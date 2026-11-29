@@ -1,3 +1,5 @@
+import { Calendar } from './components/calendar';
+import { CalendarState } from './services/calendar-state.service';
 import { DraftService, type Draft } from './services/draft.service';
 import { DateField } from './components/date-field';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -7,17 +9,24 @@ import { DataService } from './services/data.service';
 import { type RecordValue, type TableName, colors, categories } from '../core/db/schemas';
 import { type UndoEntry } from '../core/operations/operations';
 import { backupSchema, exportBackup, restoreBackup, type Backup } from '../core/backup/backup';
-import { formatTime, parseTime, today } from '../core/lib/time';
+import { formatTime, parseTime } from '../core/lib/time';
 import { searchNotes } from '../core/db/queries';
 
 type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
-@Component({ selector: 'app-root', standalone: true, imports: [FormsModule, DateField], templateUrl: './app.html' })
+@Component({ selector: 'app-root', standalone: true, imports: [FormsModule, DateField, Calendar], templateUrl: './app.html' })
 export class App {
   readonly service = inject(DataService);
   readonly screens: Screen[] = ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu'];
   readonly screen = signal<Screen>('Việc có lịch');
-  readonly selectedDate = signal(today());
+  readonly calendar = inject(CalendarState);
+  readonly selectedDate = this.calendar.selectedDate;
   readonly isSunday = computed(() => new Date(this.selectedDate() + 'T12:00:00').getDay() === 0);
+  readonly selectedLabel = computed(() => {
+    const date = this.selectedDate();
+    if(!date) return '';
+    const local = new Date(date+'T12:00:00');
+    return new Intl.DateTimeFormat('vi-VN', {weekday:'long'}).format(local) + '\n' + new Intl.DateTimeFormat('vi-VN', {month:'long',year:'numeric'}).format(local);
+  });
   readonly colors = colors;
   readonly categories = categories;
   readonly categoryLabels = ['Ăn uống', 'Đi lại', 'Mua sắm', 'Hóa đơn', 'Giải trí', 'Sức khỏe', 'Khác'];

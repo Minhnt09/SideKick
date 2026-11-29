@@ -36,7 +36,7 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await expect(empty.getByRole('status')).toContainText('Đã khôi phục');
   for (const [screen, text] of [['Việc có lịch', 'Có lịch'], ['Chưa xếp lịch', 'Chưa có lịch'], ['Chi tiêu', 'Tiền điện'], ['Note', 'Ghi chép']]) {
     await empty.getByRole('button', { name: screen, exact: true }).click();
-    await expect(empty.getByText(text, { exact: true })).toBeVisible();
+    await expect(empty.getByRole('region', {name:'Danh sách',exact:true}).getByText(text, { exact: true })).toBeVisible();
   }
   await context.close();
 });

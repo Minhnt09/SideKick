@@ -9,7 +9,7 @@ import { today } from '../../core/lib/time';
         >{{ label()
         }}<input
           [attr.aria-label]="label()"
-          [value]="text() ?? format(value())"
+          [value]="display()"
           placeholder="dd/MM/yyyy"
           (input)="enter($event)"
           [attr.aria-invalid]="error() ? 'true' : null"
@@ -45,6 +45,12 @@ export class DateField {
   readonly label = input('Ngày');
   readonly text = signal<string | undefined>(undefined);
   readonly error = signal('');
+  private readonly editedModel = signal<string | undefined>(undefined);
+  readonly display = computed(() =>
+    this.editedModel() === this.value()
+      ? (this.text() ?? formatDate(this.value()))
+      : formatDate(this.value()),
+  );
   readonly opened = signal(false);
   readonly month = signal(today().slice(0, 7));
   readonly format = formatDate;
@@ -57,9 +63,12 @@ export class DateField {
     const value = (event.target as HTMLInputElement).value;
     this.text.set(value);
     try {
-      this.value.set(parseDate(value));
+      const parsed = parseDate(value);
+      this.editedModel.set(parsed);
+      this.value.set(parsed);
       this.error.set('');
     } catch (error: unknown) {
+      this.editedModel.set('');
       this.value.set('');
       this.error.set(error instanceof Error ? error.message : 'Ngày không hợp lệ.');
     }

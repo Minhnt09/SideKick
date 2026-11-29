@@ -1,15 +1,30 @@
 <main class="shell">
-  <header><h1>Lịch AI</h1><p class="muted">Lên kế hoạch cho ngày của bạn</p></header>
-  <nav aria-label="Các phần">
-    @for (item of screens; track item) {
-      <button type="button" [attr.aria-pressed]="screen() === item" (click)="changeScreen(item)">{{ item }}</button>
-    }
+  <header class="app-header">
+    <h1>Lịch AI</h1>
+    <nav aria-label="Điều hướng chính" class="main-navigation">
+      <button type="button" aria-label="Việc có lịch" [attr.aria-pressed]="screen()==='Việc có lịch'" (click)="changeScreen('Việc có lịch')">Lịch</button>
+      <button type="button" [attr.aria-pressed]="screen()==='Note'" (click)="changeScreen('Note')">Note</button>
+      <button type="button" aria-label="Sao lưu" [attr.aria-pressed]="screen()==='Sao lưu'" (click)="changeScreen('Sao lưu')">Cài đặt</button>
+    </nav>
+    <div class="week-controls">
+      <button type="button" aria-label="Tuần trước" (click)="calendar.changeWeek(-7)">‹</button>
+      <span class="week-range" aria-label="Tuần đang xem">{{ calendar.range() }}</span>
+      <button type="button" aria-label="Tuần sau" (click)="calendar.changeWeek(7)">›</button>
+      <button type="button" (click)="calendar.goToday()">Hôm nay</button>
+    </div>
+  </header>
+  <nav class="secondary-navigation" aria-label="Các phần">
+    <button type="button" [attr.aria-pressed]="screen()==='Chưa xếp lịch'" (click)="changeScreen('Chưa xếp lịch')">Chưa xếp lịch</button>
+    <button type="button" [attr.aria-pressed]="screen()==='Chi tiêu'" (click)="changeScreen('Chi tiêu')">Chi tiêu</button>
   </nav>
   <section class="date-line">
     <span class="date-number" [class.sunday]="isSunday()">{{ selectedDate().slice(8) }}</span>
+    <p class="selected-date-label">{{ selectedLabel() }}</p>
     <app-date-field label="Ngày đang chọn" [value]="selectedDate()" (valueChange)="selectedDate.set($event)" />
   </section>
-  <h2>{{ screen() }}</h2>
+  @if(screen()==='Việc có lịch'){
+    <app-calendar [tasks]="service.data().tasks" (edit)="open($event)" (toggle)="toggle($event)" />
+  } @else { <h2>{{ screen() }}</h2> }
   @if (error()) {
     <div class="error" role="alert"><strong>⚠ Lỗi: {{ error() }}</strong></div>
   }
@@ -63,7 +78,7 @@
               <label>Giờ kết thúc<input name="end" [(ngModel)]="end" placeholder="HH:mm"></label></div>
             <p class="muted">Việc qua nửa đêm cần tạo hai việc riêng, đến 24:00 và từ 00:00 hôm sau.</p>
           }
-          <label>Màu<select name="color" [(ngModel)]="color">@for (value of colors; track value; let i = $index) { <option [value]="value">{{ colorLabels[i] }}</option> }</select></label>
+          <label>Màu<select aria-label="Màu" name="color" [(ngModel)]="color">@for (value of colors; track value; let i = $index) { <option [value]="value">{{ colorLabels[i] }}</option> }</select></label>
         }
         @if (screen() === 'Chi tiêu') {
           <div class="fields"><app-date-field label="Ngày" [(value)]="date" />

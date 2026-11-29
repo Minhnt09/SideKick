@@ -1,0 +1,76 @@
+<section class="calendar" aria-label="Lịch kế hoạch">
+  <div class="calendar-days">
+    <span class="calendar-gutter" aria-hidden="true"></span>
+    @for (day of state.days(); track $index) {
+      <button
+        type="button"
+        class="day-heading"
+        [class.selected]="day === state.selectedDate()"
+        [class.today]="day === state.today"
+        [attr.aria-pressed]="day === state.selectedDate()"
+        [attr.aria-current]="day === state.today ? 'date' : null"
+        [attr.aria-label]="'Chọn ngày ' + date(day)"
+        (click)="state.select(day)"
+      >
+        <span class="weekday">{{ weekday(day) }}</span>
+        <time [attr.datetime]="day" [class.sunday]="isSunday(day)">{{ day.slice(8) }}</time>
+      </button>
+    }
+  </div>
+  <div class="calendar-scroll" #scroll tabindex="0" aria-label="Lưới giờ từ 00:00 đến 24:00">
+    <div class="calendar-grid" [style.height.px]="dayHeight">
+      <div class="calendar-gutter hours" aria-hidden="true">
+        @for (hour of hours; track hour) {
+          <span class="calendar-hour" [style.top.px]="hour * hourHeight"
+            >{{ hour.toString().padStart(2, '0') }}:00</span
+          >
+        }
+      </div>
+      @for (lane of placed(); track $index) {
+        <div
+          class="calendar-lane"
+          [class.day-hidden]="lane.day !== state.selectedDate()"
+          [attr.data-date]="lane.day"
+        >
+          @for (hour of hours; track hour) {
+            @if (hour < 24) {
+              <div class="hour-line" aria-hidden="true"></div>
+            }
+          }
+          @for (task of lane.tasks; track task.id) {
+            <div
+              class="calendar-task"
+              [attr.data-color]="task.color"
+              [class.completed]="task.status === 'done'"
+              [class.short-task]="task.height < 36"
+              [style.top.px]="task.top"
+              [style.height.px]="task.height"
+            >
+              <button
+                type="button"
+                class="task-open"
+                [attr.aria-label]="task.title"
+                (click)="edit.emit(task)"
+              >
+                <strong>{{ task.status === 'done' ? '✓ ' : '' }}{{ task.title }}</strong>
+                <span class="task-time">{{ time(task.start ?? 0) }}–{{ time(task.end ?? 0) }}</span>
+              </button>
+              @if (task.height >= 44) {
+                <button
+                  type="button"
+                  class="task-check"
+                  [attr.aria-label]="
+                    (task.status === 'done' ? 'Bỏ tích ' : 'Tích xong ') + task.title
+                  "
+                  (click)="toggle.emit(task)"
+                >
+                  <span aria-hidden="true">{{ task.status === 'done' ? '✓' : '' }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

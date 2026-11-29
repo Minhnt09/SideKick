@@ -43,3 +43,13 @@ Nhập từng hàm Zod thay namespace z để bundler loại bỏ API không dù
 WebKit hiện đã có đủ thư viện hệ thống và khởi chạy thành công. Bật project webkit-data, chạy cùng app.spec.ts, backup.spec.ts và manual.spec.ts với Chromium. Hai trang kiểm tra đồng bộ dùng cùng browser context. Giới hạn hai worker để giảm tranh tài nguyên trên máy.
 
 Kết quả 26 E2E đạt, gồm 15 Chromium và 11 WebKit. Không ghi nhận khác biệt kết quả hành vi giữa hai browser trong các ca dữ liệu. Có khác thời gian chạy, không thay đổi kỳ vọng hoặc bỏ qua ca kiểm thử.
+
+## Giai đoạn 2a
+
+- 2a là phần đầu giai đoạn 2 của 03 §14. Trùng giờ và các phần giao diện khác vẫn giữ trong các phần tiếp theo, không thay đổi lộ trình.
+- Tuần đang xem và ngày đang chọn nằm trong CalendarState dùng chung. Header và lịch cùng đọc signals để giữ trạng thái khi đổi màn hình hoặc kích thước.
+- Giữ tên truy cập “Việc có lịch” cho nút Lịch và “Sao lưu” cho nút Cài đặt để các caller và test giai đoạn 1 tiếp tục làm việc.
+- Từ nhánh wip chỉ đưa test chuyển bố cục vào tập test đang chạy. Mã calendar được chỉnh theo phạm vi 2a, phần trùng giờ và bản App cũ vẫn lưu nguyên trong tests/pending.
+- Mở khối việc dùng form sửa hiện có. Công cụ nhập tay tiếp tục nằm dưới lịch để dùng trên mọi kích thước.
+
+Các test cũ đọc dữ liệu trong danh sách được định vị bằng region Danh sách sau khi cùng việc xuất hiện thêm trên lưới. Giữ tất cả kỳ vọng nội dung và trạng thái, bổ sung test riêng cho khối trên lịch. Kiểm tra focus mới dùng trạng thái bàn phím trước khi mở khối. Ô ngày đồng bộ lại phần chữ hiển thị khi ngày được đổi từ thanh tuần.
