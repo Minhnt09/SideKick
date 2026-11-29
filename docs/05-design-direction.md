@@ -16,7 +16,8 @@
 | Mực chính | Chữ chính, số ngày và viền focus | `#1C252D` | `#F0F3F5` |
 | Mực phụ | Chữ phụ và viền ô nhập, nút, ô tích | `#51606C` | `#AEB9C3` |
 | Đường kẻ | Chỉ ngăn các vùng, hàng hoặc cột | `#D2D8DE` | `#434E59` |
-| Đỏ Chủ nhật | Số ngày Chủ nhật, kể cả khi là ngày đang chọn | `#A12835` | `#FF9AA1` |
+| Đỏ Chủ nhật nhỏ | Số ngày dưới ngưỡng chữ lớn | `#A12835` | `#FF9AA1` |
+| Đỏ Chủ nhật lớn | Số ngày bloc lớn, độ đậm 700 | `#A12835` | `#FF6B76` |
 
 | Vai trò chữ | Cỡ chữ / chiều cao dòng | Độ đậm |
 |---|---|---|
@@ -97,7 +98,7 @@ Cặp thấp nhất trong bảng là **4,40:1**, giữa viền **Xanh lá** `#48
 
 ## 7. Màu của trạng thái giao diện
 
-Màu **Đỏ Chủ nhật** ở mục 2 là token đỏ duy nhất và chỉ dùng cho số ngày Chủ nhật. Số này vẫn đỏ khi trùng với hôm nay hoặc ngày đang chọn. Thông báo lỗi bắt đầu bằng **“Lỗi:”**, dùng biểu tượng cảnh báo, dòng chính in đậm, viền **Mực phụ** dày 2 px và `role="alert"`. Thông báo lỗi giữ nguyên cho đến khi người dùng sửa lỗi hoặc chủ động đóng. Thông báo thành công dùng ✓ và chữ, với nút **Hoàn tác** có nền đặc tương phản, rồi tự tắt sau 5 giây.
+Màu **Đỏ Chủ nhật** ở mục 2 có hai token theo cỡ chữ và chỉ dùng cho số ngày Chủ nhật. Số này vẫn đỏ khi trùng với hôm nay hoặc ngày đang chọn. Thông báo lỗi bắt đầu bằng **“Lỗi:”**, dùng biểu tượng cảnh báo, dòng chính in đậm, viền **Mực phụ** dày 2 px và `role="alert"`. Thông báo lỗi giữ nguyên cho đến khi người dùng sửa lỗi hoặc chủ động đóng. Thông báo thành công dùng ✓ và chữ, với nút **Hoàn tác** có nền đặc tương phản, rồi tự tắt sau 5 giây.
 
 | Trạng thái | Sáng | Tối | Dấu hiệu nhận biết |
 |---|---|---|---|
@@ -111,10 +112,14 @@ Màu **Đỏ Chủ nhật** ở mục 2 là token đỏ duy nhất và chỉ dù
 
 Nếu hôm nay cũng là ngày đang chọn, giữ cả gạch chân và nền đặc. Dấu hiệu focus vẫn hiện khi các trạng thái này trùng nhau. Với nút nền đặc như **Hoàn tác**, khoảng cách 2 px giữa nút và vòng focus để lộ nền thông báo.
 
-Ở trạng thái giao diện trên, số đỏ Chủ nhật trên nền ngày chọn có tương phản **5,92:1** ở sáng và **5,30:1** ở tối. Viền vùng thả so với nền bên trong có tương phản **5,57:1** và **6,52:1**. Chữ nút **Hoàn tác** có tương phản **15,53:1** và **13,02:1**.
+Ở trạng thái giao diện trên, số đỏ Chủ nhật nhỏ trên nền ngày chọn có tương phản **5,92:1** ở sáng và **5,30:1** ở tối. Số lớn tối dùng `#FF6B76` với tương phản **3,89:1** trên cùng nền. Viền vùng thả so với nền bên trong có tương phản **5,57:1** và **6,52:1**. Chữ nút **Hoàn tác** có tương phản **15,53:1** và **13,02:1**.
 
 ### Ca Playwright · Phân biệt lỗi và thành công
 
 Chạy cùng một ca ở cả `colorScheme: 'light'` và `'dark'`. Gây lỗi lưu, kiểm tra thông báo có `role="alert"`, dòng đậm bắt đầu bằng “Lỗi:”, biểu tượng cảnh báo và viền 2 px đúng token **Mực phụ**. Dùng đồng hồ Playwright tiến 6 giây và kiểm tra lỗi vẫn hiện. Sửa dữ liệu và lưu thành công. Kiểm tra thông báo trung tính có ✓, câu xác nhận và nút **Hoàn tác** nền đặc, rồi kiểm tra thông báo tự ẩn sau 5 giây.
 
 [Ca Playwright của bản xem thử](preview/palette.spec.cjs) chạy trên Chrome với `@playwright/test`, kiểm tra các bước trên và chụp sáu ảnh từ [palette.html](preview/palette.html).
+
+## 8. Token đỏ theo cỡ chữ
+
+Dùng sunday-small-text cho số nhỏ với tương phản tối thiểu 4,5:1. Dùng sunday-large-text cho số ngày bloc 56/72 px, đậm 700, với tương phản tối thiểu 3:1. Cả hai token cùng mang nghĩa Chủ nhật. Ở sáng, hai token dùng #A12835. Ở tối, số nhỏ dùng #FF9AA1 và số lớn dùng #FF6B76. [Bảng tỷ lệ](DECISIONS.md#bước-0f).

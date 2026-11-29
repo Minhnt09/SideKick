@@ -43,7 +43,8 @@
   input[type=checkbox]:checked::after { content: '✓'; display: block; text-align: center; }
   .date-line { display: flex; align-items: center; gap: 16px; margin: 24px 0; }
   .date-number { font-size: 72px; line-height: 80px; font-weight: 700; }
-  .sunday { color: var(--sunday-text); }
+  .sunday { color: var(--sunday-small-text); }
+  .date-number.sunday { color: var(--sunday-large-text); }
   .form-panel { padding: 16px; margin: 16px 0; border-radius: 12px; background: var(--surface-background); }
   .record { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--divider); }
   .notice, .error { padding: 12px 16px; background: var(--notice-background); border-radius: 12px; margin: 12px 0; }

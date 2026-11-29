@@ -17,3 +17,14 @@
 ## Bước 0e
 
 Bản nháp form nằm trong signal của DraftService dùng chung. Các getter/setter của App chuyển tiếp để giữ liên kết ngModel. Kiểm tra Angular xác nhận dữ liệu còn khi component được tạo lại, E2E xác nhận qua resize 768/1024. Quyết định này thay lựa chọn giữ bản nháp riêng trong component ở giai đoạn 1.
+
+
+## Bước 0f
+
+| Màu tối | Nền lịch #1B2026 | Mặt form #232A31 | Ngày chọn #353F49 |
+|---|---|---|---|
+| #FF9AA1 | 8,11:1 | 7,18:1 | 5,30:1 |
+| #FF8089 | 6,79:1 | 6,01:1 | 4,44:1 |
+| #FF6B76 | 5,94:1 | 5,26:1 | 3,89:1 |
+
+Theo lựa chọn đã duyệt, số lớn dùng #FF6B76 vì đạt 3:1 trên cả ba nền. Số nhỏ giữ #FF9AA1 để đạt 4,5:1. CSS tách sunday-large-text và sunday-small-text, cùng mang nghĩa Chủ nhật. Cập nhật bảng ở 02 §12 và 05 §2 cho nhất quán.

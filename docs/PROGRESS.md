@@ -8,8 +8,8 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại 
 | 0b | Đạt năm lệnh | 9c0c2b2 |
 | 0c | Đạt năm lệnh | 3f6ea09 |
 | 0d | Đạt năm lệnh | ba88704 |
-| 0e | Bản nháp trong signal của DraftService; kiểm tra qua resize và tạo lại component | commit hiện tại |
-| 0f | Chờ | |
+| 0e | Đạt năm lệnh | f697985 |
+| 0f | Tách token số lớn/nhỏ, đo ba nền và kiểm tra app tối | commit hiện tại |
 | 0g | Chờ | |
 | 0h | Chờ | |
 | 0i | Chờ | |
