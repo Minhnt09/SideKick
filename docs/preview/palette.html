@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch AI — Xem thử bảng màu</title>
+  <style>
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("./fonts/be-vietnam-pro-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("./fonts/be-vietnam-pro-vietnamese-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("./fonts/be-vietnam-pro-latin-600-normal.woff2") format("woff2");
+      font-weight: 600;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("./fonts/be-vietnam-pro-vietnamese-600-normal.woff2") format("woff2");
+      font-weight: 600;
+      unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("./fonts/be-vietnam-pro-latin-700-normal.woff2") format("woff2");
+      font-weight: 700;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("./fonts/be-vietnam-pro-vietnamese-700-normal.woff2") format("woff2");
+      font-weight: 700;
+      unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+    }
+
+    :root {
+      color-scheme: light dark;
+      --page: #F5F6F7;
+      --surface: #FFFFFF;
+      --ink: #1C252D;
+      --muted: #51606C;
+      --rule: #D2D8DE;
+      --sunday: #A12835;
+      --selected: #E2E8ED;
+      --drop: #EBEEF1;
+      --blue-bg: #E7F0FF; --blue-text: #153B71; --blue-border: #4A6EA6;
+      --green-bg: #E7F4EA; --green-text: #17472E; --green-border: #487856;
+      --orange-bg: #FFF2D5; --orange-text: #543400; --orange-border: #956000;
+      --purple-bg: #F1E9FA; --purple-text: #472B65; --purple-border: #795498;
+      --cyan-bg: #E3F4F6; --cyan-text: #13434D; --cyan-border: #387480;
+      --slate-bg: #EBEDF0; --slate-text: #363B44; --slate-border: #626B77;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #1B2026;
+        --surface: #232A31;
+        --ink: #F0F3F5;
+        --muted: #AEB9C3;
+        --rule: #434E59;
+        --sunday: #FF9AA1;
+        --selected: #353F49;
+        --drop: #2A323A;
+        --blue-bg: #202F47; --blue-text: #D5E5FF; --blue-border: #86ABEF;
+        --green-bg: #22382B; --green-text: #CCF1D6; --green-border: #81C899;
+        --orange-bg: #412F15; --orange-text: #FFE4A8; --orange-border: #F6BA62;
+        --purple-bg: #362943; --purple-text: #ECDAFC; --purple-border: #C09AE2;
+        --cyan-bg: #19363D; --cyan-text: #C9EFF5; --cyan-border: #73C4D3;
+        --slate-bg: #30343D; --slate-text: #E2E7EE; --slate-border: #A7AFBC;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 400 14px/20px "Be Vietnam Pro", sans-serif;
+    }
+
+    header, main {
+      width: min(1200px, calc(100% - 64px));
+      margin-inline: auto;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-block: 16px 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .brand { font: 600 16px/24px "Be Vietnam Pro", sans-serif; }
+    .preview-label { color: var(--muted); font-size: 12px; line-height: 16px; }
+    main { padding-block: 24px 32px; }
+
+    .week {
+      --hour: 48px;
+      --gutter: 52px;
+      --height: calc(8 * var(--hour));
+    }
+
+    .week-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-block-end: 20px;
+    }
+
+    .date-folio {
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .folio-number {
+      padding-inline-end: 12px;
+      border-inline-end: 1px solid var(--rule);
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 80px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .folio-day { display: block; font-weight: 600; font-size: 16px; line-height: 24px; }
+    .folio-month, .week-range, .day-label { color: var(--muted); font-size: 12px; line-height: 16px; }
+    .week-heading h1 { margin: 0 0 4px; font-size: 24px; font-weight: 600; line-height: 32px; }
+    .week-caption { text-align: end; }
+
+    .week-days, .week-grid {
+      display: grid;
+      grid-template-columns: var(--gutter) repeat(7, minmax(0, 1fr));
+    }
+
+    .week-days {
+      border-bottom: 1px solid var(--rule);
+      text-align: center;
+    }
+
+    .week-day { display: grid; align-content: center; gap: 4px; min-height: 56px; }
+    .week-day.is-selected { background: var(--selected); }
+    .short-day { display: none; }
+    .day-number { justify-self: center; font-size: 16px; font-weight: 600; line-height: 24px; }
+    .is-today .day-number { text-decoration: underline var(--ink) 2px; text-underline-offset: 4px; }
+    .sunday-number { color: var(--sunday); }
+    .week-grid { border-bottom: 1px solid var(--rule); }
+
+    .hours {
+      display: grid;
+      grid-template-rows: repeat(8, var(--hour));
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hours time { padding-block-start: 4px; }
+
+    .lane {
+      position: relative;
+      display: grid;
+      grid-template-rows: repeat(8, var(--hour));
+      min-width: 0;
+      height: var(--height);
+      border-inline-start: 1px solid var(--rule);
+    }
+
+    .lane-lines {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: inherit;
+      pointer-events: none;
+    }
+
+    .lane-lines span + span { border-top: 1px solid var(--rule); }
+    .lane-label { display: none; }
+
+    .task, .drop-zone {
+      position: absolute;
+      top: calc(var(--row) * var(--hour) + 4px);
+      inset-inline: 4px;
+      height: calc(1.5 * var(--hour) - 8px);
+      min-width: 0;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    [data-color="blue"] { --task-bg: var(--blue-bg); --task-text: var(--blue-text); --task-border: var(--blue-border); }
+    [data-color="green"] { --task-bg: var(--green-bg); --task-text: var(--green-text); --task-border: var(--green-border); }
+    [data-color="orange"] { --task-bg: var(--orange-bg); --task-text: var(--orange-text); --task-border: var(--orange-border); }
+    [data-color="purple"] { --task-bg: var(--purple-bg); --task-text: var(--purple-text); --task-border: var(--purple-border); }
+    [data-color="cyan"] { --task-bg: var(--cyan-bg); --task-text: var(--cyan-text); --task-border: var(--cyan-border); }
+    [data-color="slate"] { --task-bg: var(--slate-bg); --task-text: var(--slate-text); --task-border: var(--slate-border); }
+
+    .task {
+      display: grid;
+      align-content: start;
+      gap: 4px;
+      background: var(--task-bg);
+      color: var(--task-text);
+      border: 1px solid var(--task-border);
+      border-inline-start-width: 3px;
+    }
+
+    .task.is-done { background: var(--page); color: var(--muted); }
+    .task.is-done .task-name { font-weight: 400; text-decoration: line-through; text-decoration-thickness: 1px; }
+    .task-name { font-weight: 600; }
+    .task-time, .drop-time { font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .drop-zone {
+      display: grid;
+      align-content: center;
+      justify-items: start;
+      gap: 4px;
+      border: 2px dashed var(--muted);
+      background: var(--drop);
+      color: var(--ink);
+    }
+
+    .notice-board {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      margin-block: 16px;
+    }
+
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-radius: 12px;
+    }
+
+    .notice-success { justify-content: space-between; gap: 24px; }
+    .notice-error { justify-self: start; border: 2px solid var(--muted); }
+    .notice-copy { display: flex; align-items: flex-start; gap: 8px; }
+    .notice-copy svg { flex: 0 0 20px; }
+    .notice p { margin: 0; }
+    .notice-error p + p { margin-top: 4px; }
+
+    button, input {
+      min-height: 44px;
+      border: 1px solid var(--muted);
+      border-radius: 6px;
+      padding-inline: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      font: 600 16px/24px "Be Vietnam Pro", sans-serif;
+    }
+
+    button { cursor: pointer; }
+    .undo { background: var(--ink); color: var(--surface); white-space: nowrap; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .demo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding-block-start: 12px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .demo label { font-weight: 600; }
+    .demo input { font: inherit; font-variant-numeric: tabular-nums; }
+    .demo input[type="text"] { width: 84px; }
+    .demo input[type="checkbox"] { appearance: none; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; border-radius: 4px; }
+    .demo input[type="checkbox"]:checked::after { display: block; content: "✓"; text-align: center; }
+    .demo .check-label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+
+    @media (min-width: 661px) and (max-width: 900px) {
+      header, main { width: calc(100% - 48px); }
+      .week { --gutter: 48px; }
+      .task, .drop-zone {
+        top: calc(var(--row) * var(--hour) + 2px);
+        inset-inline: 2px;
+        height: calc(1.5 * var(--hour) - 4px);
+        padding-inline: 4px;
+      }
+    }
+
+    @media (max-width: 660px) {
+      header, main { width: calc(100% - 32px); }
+      .masthead { padding-block: 12px 8px; }
+      main { padding-block: 16px; }
+      .week-heading { align-items: center; margin-block-end: 12px; }
+      .folio-number { font-size: 56px; line-height: 64px; }
+      .week-heading h1 { font-size: 16px; line-height: 24px; }
+      .week-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      .week-day { gap: 0; min-height: 44px; }
+      .day-long, .week-gutter, .hours, .lane-lines { display: none; }
+      .short-day { display: inline; }
+      .week-grid { display: block; }
+      .lane {
+        grid-template-columns: 32px repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto;
+        align-items: stretch;
+        gap: 4px;
+        height: auto;
+        min-height: 48px;
+        padding-block: 4px;
+        border-inline-start: 0;
+      }
+      .lane + .lane { border-top: 1px solid var(--rule); }
+      .lane-label { display: grid; place-content: center; align-self: stretch; font-size: 12px; font-weight: 600; }
+      .lane-label.is-selected { background: var(--selected); }
+      .lane-label.is-today { text-decoration: underline var(--ink) 2px; text-underline-offset: 3px; }
+      .task, .drop-zone { position: static; height: auto; align-content: center; gap: 0; }
+      .task { min-height: 44px; }
+      .drop-zone { grid-column: 2 / 4; grid-template-columns: 1fr auto; align-items: center; padding-inline: 8px; }
+      .notice-board { grid-template-columns: 1fr; gap: 8px; margin-block: 12px; }
+      .notice { gap: 8px; padding: 8px 12px; }
+      .notice-error { justify-self: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Bản xem thử dùng một lần. Bố cục và mã minh họa trong file này không thuộc đặc tả. -->
+  <header class="masthead">
+    <span class="brand">Lịch AI</span>
+    <span class="preview-label">Bản xem thử (không thuộc đặc tả)</span>
+  </header>
+
+  <main>
+    <section class="week" aria-label="Lịch mẫu từ ngày 23 đến 29 tháng 11 năm 2026">
+      <div class="week-heading">
+        <div class="date-folio" aria-label="Ngày đang chọn, thứ Năm 26 tháng 11 năm 2026">
+          <span class="folio-number">26</span>
+          <div><span class="folio-day">Thứ Năm</span><span class="folio-month">Tháng 11 năm 2026</span></div>
+        </div>
+        <div class="week-caption">
+          <h1>Tuần mẫu</h1>
+          <span class="week-range">23–29 tháng 11</span>
+        </div>
+      </div>
+
+      <div class="week-days">
+        <span class="week-gutter" aria-hidden="true"></span>
+        <div class="week-day"><span class="day-label"><span class="day-long">Thứ Hai</span><span class="short-day">T2</span></span><time class="day-number" datetime="2026-11-23">23</time></div>
+        <div class="week-day"><span class="day-label"><span class="day-long">Thứ Ba</span><span class="short-day">T3</span></span><time class="day-number" datetime="2026-11-24">24</time></div>
+        <div class="week-day"><span class="day-label"><span class="day-long">Thứ Tư</span><span class="short-day">T4</span></span><time class="day-number" datetime="2026-11-25">25</time></div>
+        <div class="week-day is-selected"><span class="day-label"><span class="day-long">Thứ Năm</span><span class="short-day">T5</span></span><time class="day-number" datetime="2026-11-26">26</time></div>
+        <div class="week-day"><span class="day-label"><span class="day-long">Thứ Sáu</span><span class="short-day">T6</span></span><time class="day-number" datetime="2026-11-27">27</time></div>
+        <div class="week-day"><span class="day-label"><span class="day-long">Thứ Bảy</span><span class="short-day">T7</span></span><time class="day-number" datetime="2026-11-28">28</time></div>
+        <div class="week-day is-today" aria-current="date"><span class="day-label"><span class="day-long">Chủ nhật</span><span class="short-day">CN</span></span><time class="day-number sunday-number" datetime="2026-11-29">29</time></div>
+      </div>
+
+      <div class="week-grid">
+        <div class="hours" aria-hidden="true">
+          <time>08:00</time><time>09:00</time><time>10:00</time><time>11:00</time>
+          <time>12:00</time><time>13:00</time><time>14:00</time><time>15:00</time>
+        </div>
+        <article class="lane" aria-label="Thứ Hai, 23 tháng 11">
+          <div class="lane-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="lane-label" aria-hidden="true">23</span>
+          <div class="task" data-color="blue" style="--row: 0"><span class="task-name">Họp nhóm</span><span class="task-time">08:00–09:30</span></div>
+          <div class="task is-done" data-color="blue" style="--row: 5"><span><span aria-label="Đã xong">✓</span> <span class="task-name">Gửi báo giá</span></span><span class="task-time">13:00–14:30</span></div>
+        </article>
+        <article class="lane" aria-label="Thứ Ba, 24 tháng 11">
+          <div class="lane-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="lane-label" aria-hidden="true">24</span>
+          <div class="task" data-color="green" style="--row: 1"><span class="task-name">Đọc tài liệu</span><span class="task-time">09:00–10:30</span></div>
+          <div class="task is-done" data-color="green" style="--row: 5.5"><span><span aria-label="Đã xong">✓</span> <span class="task-name">Ôn bài</span></span><span class="task-time">13:30–15:00</span></div>
+        </article>
+        <article class="lane" aria-label="Thứ Tư, 25 tháng 11">
+          <div class="lane-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="lane-label" aria-hidden="true">25</span>
+          <div class="task" data-color="orange" style="--row: 2"><span class="task-name">Soát hóa đơn</span><span class="task-time">10:00–11:30</span></div>
+          <div class="task is-done" data-color="orange" style="--row: 5"><span><span aria-label="Đã xong">✓</span> <span class="task-name">Đổi lịch</span></span><span class="task-time">13:00–14:30</span></div>
+        </article>
+        <article class="lane" aria-label="Thứ Năm, 26 tháng 11">
+          <div class="lane-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="lane-label is-selected" aria-hidden="true">26</span>
+          <div class="task" data-color="purple" style="--row: 0.5"><span class="task-name">Viết ghi chú</span><span class="task-time">08:30–10:00</span></div>
+          <div class="task is-done" data-color="purple" style="--row: 6.5"><span><span aria-label="Đã xong">✓</span> <span class="task-name">Chốt đề cương</span></span><span class="task-time">14:30–16:00</span></div>
+        </article>
+        <article class="lane" aria-label="Thứ Sáu, 27 tháng 11">
+          <div class="lane-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="lane-label" aria-hidden="true">27</span>
+          <div class="drop-zone" style="--row: 3.5"><strong>Thả tại đây</strong><span class="drop-time">11:30–13:00</span></div>
+        </article>
+        <article class="lane" aria-label="Thứ Bảy, 28 tháng 11">
+          <div class="lane-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="lane-label" aria-hidden="true">28</span>
+          <div class="task" data-color="cyan" style="--row: 1.25"><span class="task-name">Học tiếng Việt</span><span class="task-time">09:15–10:45</span></div>
+          <div class="task is-done" data-color="cyan" style="--row: 6"><span><span aria-label="Đã xong">✓</span> <span class="task-name">Đọc bài</span></span><span class="task-time">14:00–15:30</span></div>
+        </article>
+        <article class="lane" aria-label="Chủ nhật, 29 tháng 11, hôm nay">
+          <div class="lane-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="lane-label sunday-number is-today" aria-hidden="true">29</span>
+          <div class="task" data-color="slate" style="--row: 2.5"><span class="task-name">Lên kế hoạch</span><span class="task-time">10:30–12:00</span></div>
+          <div class="task is-done" data-color="slate" style="--row: 5"><span><span aria-label="Đã xong">✓</span> <span class="task-name">Dọn bàn</span></span><span class="task-time">13:00–14:30</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="notice-board" aria-label="Thông báo mẫu">
+      <div class="notice notice-success" data-notice="success">
+        <div class="notice-copy" role="status">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" data-icon="check">
+            <path d="m4 10 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p>Đã lưu thay đổi.</p>
+        </div>
+        <button class="undo" type="button">Hoàn tác</button>
+      </div>
+      <div class="notice notice-error" data-notice="error" role="alert">
+        <div class="notice-copy">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" data-icon="warning">
+            <path d="M10 3 18 17H2L10 3Zm0 5v3.5m0 2v.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <p><strong>Lỗi: Giờ kết thúc phải sau giờ bắt đầu.</strong></p>
+            <p>Chọn giờ kết thúc sau 09:00.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <form class="demo" aria-label="Thử thông báo" novalidate>
+      <label for="end-time">Giờ kết thúc</label>
+      <input id="end-time" type="text" value="08:30" maxlength="5" placeholder="HH:MM" autocomplete="off">
+      <label class="check-label"><input type="checkbox"> Đã xong</label>
+      <button type="submit">Lưu thay đổi</button>
+    </form>
+  </main>
+
+  <script>
+    const successNotice = document.querySelector('[data-notice="success"]');
+    const errorNotice = document.querySelector('[data-notice="error"]');
+    const endTime = document.querySelector('#end-time');
+    const undo = document.querySelector('.undo');
+    const done = document.querySelector('.check-label input');
+    const errorTitle = errorNotice.querySelector('strong');
+    const errorHint = errorNotice.querySelector('p + p');
+
+    let successTimer;
+    let saved = { time: '10:00', done: false };
+    let previous = saved;
+
+    function hideSuccess() {
+      clearTimeout(successTimer);
+      successNotice.hidden = true;
+    }
+
+    function showSuccess() {
+      clearTimeout(successTimer);
+      successNotice.hidden = false;
+      successTimer = setTimeout(hideSuccess, 5000);
+    }
+
+    document.querySelector('.demo').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const validFormat = /^([01]\d|2[0-3]):[0-5]\d$/.test(endTime.value);
+      if (!validFormat || endTime.value <= '09:00') {
+        hideSuccess();
+        errorTitle.textContent = validFormat
+          ? 'Lỗi: Giờ kết thúc phải sau giờ bắt đầu.'
+          : 'Lỗi: Giờ kết thúc sai định dạng.';
+        errorHint.textContent = validFormat
+          ? 'Chọn giờ kết thúc sau 09:00.'
+          : 'Nhập giờ dạng 24 giờ, ví dụ 10:15.';
+        errorNotice.hidden = false;
+        return;
+      }
+
+      errorNotice.hidden = true;
+      previous = saved;
+      saved = { time: endTime.value, done: done.checked };
+      showSuccess();
+    });
+
+    undo.addEventListener('click', () => {
+      saved = previous;
+      endTime.value = saved.time;
+      done.checked = saved.done;
+      errorNotice.hidden = true;
+      hideSuccess();
+      endTime.focus();
+    });
+
+    showSuccess();
+  </script>
+</body>
+</html>
