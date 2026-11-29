@@ -15,7 +15,7 @@
 | §5 kiểm tra ID khi Hoàn tác xóa | tests/core/data.test.ts — Hoàn tác xóa từ chối khi ID xuất hiện lại |
 | §5 dataRev cùng transaction, rollback không tăng | tests/core/data.test.ts — Hoàn tác tăng dataRev một lần và rollback không tăng khi ghi lỗi giữa chừng; giao dịch nhóm rollback khi một bản ghi sai |
 | §5 lastRestoreRev chặn Hoàn tác cũ | tests/core/data.test.ts — khôi phục cùng ID và rev vẫn chặn hoàn tác cũ, settings không xuất; Hoàn tác xóa cũ bị chặn kể cả ID vắng mặt sau khôi phục |
-| §5 lịch sử 20 mục và reset khi reload | tests/core/data.test.ts — lịch sử chỉ giữ 20 mục, thao tác sửa giữ createdAt và tăng rev |
+| §5 lịch sử 20 mục và reset khi reload | Giới hạn 20 mục trong tests/core/data.test.ts — lịch sử chỉ giữ 20 mục, thao tác sửa giữ createdAt và tăng rev. Chưa có test riêng reset khi reload |
 | §5 lỗi lưu giữ form | tests/e2e/manual.spec.ts — thông báo lỗi bền và thành công tự tắt light/dark |
 | §5 mọi thay đổi có nút Hoàn tác | tests/e2e/manual.spec.ts — Hoàn tác sau tạo sửa tích bỏ lịch và xóa; khoản chi và Note có Hoàn tác sau mỗi lần ghi |
 | §6 mốc 00:00, 23:59, 24:00 chỉ kết thúc | tests/core/time.test.ts — mốc giờ đầu cuối ngày và phút cuối; 24:00 chỉ hợp lệ làm giờ kết thúc |
@@ -52,3 +52,5 @@
 | Ngày tự làm, có bộ chọn, không dùng input date | tests/core/date.test.ts và tests/e2e/manual.spec.ts — ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai |
 
 Bổ sung rollback giữa nhóm với bản ghi đã sửa và lastRestoreRev khi khôi phục lỗi trong tests/core/data.test.ts.
+
+Bộ dữ liệu E2E trong app.spec.ts, backup.spec.ts và manual.spec.ts được cấu hình chạy cùng mã test trên chromium và webkit-data. Chi tiết kết quả ở PROGRESS.md.

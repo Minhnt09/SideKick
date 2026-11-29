@@ -10,7 +10,7 @@
 - Đã bỏ nhóm Đã xong khỏi Note và Chi tiêu. Đã thay phần chọn file mặc định tiếng Anh bằng nhãn Chọn bản sao có focus nhìn thấy.
 - Màu chỉ lấy từ tokens.css. Viền điều khiển dùng Mực phụ, nền và chữ cùng token đã đo trong 05. Không có gradient, bóng mờ hoặc hiệu ứng xuất hiện.
 - Bản hiện tại còn nét form thông thường ở nav và các trường nhập. Dùng số ngày lớn và đường kẻ để giữ phân cấp, chưa thêm trang trí.
-- Kiểm tra trên Chrome desktop giả lập viewport. Chưa kiểm tra trên điện thoại hay iPad thật.
+- Ảnh chụp trên Chrome desktop giả lập viewport, đã cập nhật sau bước 0. Bộ dữ liệu E2E chạy cả Chromium và WebKit. Chưa kiểm tra trên điện thoại hay iPad thật.
 
 ## Ảnh chụp
 
@@ -23,3 +23,5 @@ Số cuối tên file tương ứng 0 Việc có lịch, 1 Chưa xếp lịch, 2
 | Chi tiêu | [Ảnh](phone-light-2.png) | [Ảnh](phone-dark-2.png) | [Ảnh](tablet-light-2.png) | [Ảnh](tablet-dark-2.png) | [Ảnh](desktop-light-2.png) | [Ảnh](desktop-dark-2.png) |
 | Note | [Ảnh](phone-light-3.png) | [Ảnh](phone-dark-3.png) | [Ảnh](tablet-light-3.png) | [Ảnh](tablet-dark-3.png) | [Ảnh](desktop-light-3.png) | [Ảnh](desktop-dark-3.png) |
 | Sao lưu | [Ảnh](phone-light-4.png) | [Ảnh](phone-dark-4.png) | [Ảnh](tablet-light-4.png) | [Ảnh](tablet-dark-4.png) | [Ảnh](desktop-light-4.png) | [Ảnh](desktop-dark-4.png) |
+
+Sau bước 0, ảnh dùng ô ngày dd/MM/yyyy, nút thường trung tính, Hoàn tác nền đặc và số Chủ nhật lớn tối #FF6B76. Đã xem lại hai contact sheet gồm đủ 30 ảnh. Form dài trên điện thoại cần cuộn, các trường và nút không tràn ngang.

@@ -36,3 +36,10 @@ Giữ nền trung tính cho mọi nút hành động thường. Chỉ nút Hoàn
 ## Bước 0h
 
 Nhập từng hàm Zod thay namespace z để bundler loại bỏ API không dùng. Giữ toàn bộ kiểm tra schema và ngưỡng budget 500 kB. Không có date-fns trong dependency hiện tại nên không có import date-fns để tối ưu. Đo trước/sau bằng ng build --stats-json, xem docs/reviews/phase-1/BUNDLE.md.
+
+
+## Bước 0i
+
+WebKit hiện đã có đủ thư viện hệ thống và khởi chạy thành công. Bật project webkit-data, chạy cùng app.spec.ts, backup.spec.ts và manual.spec.ts với Chromium. Hai trang kiểm tra đồng bộ dùng cùng browser context. Giới hạn hai worker để giảm tranh tài nguyên trên máy.
+
+Kết quả 26 E2E đạt, gồm 15 Chromium và 11 WebKit. Không ghi nhận khác biệt kết quả hành vi giữa hai browser trong các ca dữ liệu. Có khác thời gian chạy, không thay đổi kỳ vọng hoặc bỏ qua ca kiểm thử.

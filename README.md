@@ -30,4 +30,4 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright khởi chạy webServer tự động và dùng Chrome được cài trên máy. Ảnh kiểm tra nằm trong `docs/reviews/phase-1/`. Vitest của Angular chỉ chạy test trong `src/`; `vitest.core.config.ts` chạy riêng `tests/core/`.
+Playwright khởi chạy webServer tự động trên cổng 43177. Project chromium dùng Chrome cài trên máy, project webkit-data chạy cùng các ca dữ liệu bằng WebKit. Cài browser bằng npm exec -- playwright install webkit nếu cần. Ảnh kiểm tra nằm trong `docs/reviews/phase-1/`. Vitest của Angular chỉ chạy test trong `src/`; `vitest.core.config.ts` chạy riêng `tests/core/`.
