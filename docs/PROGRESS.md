@@ -10,8 +10,8 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại 
 | 0d | Đạt năm lệnh | ba88704 |
 | 0e | Đạt năm lệnh | f697985 |
 | 0f | Đạt năm lệnh | 4977e39 |
-| 0g | Nút thường trung tính, Hoàn tác nền đặc, điều hướng có gạch chân | commit hiện tại |
-| 0h | Chờ | |
+| 0g | Đạt năm lệnh | c379f1b |
+| 0h | Đo browser-stats trước/sau import từng hàm Zod; giữ budget | commit hiện tại |
 | 0i | Chờ | |
 
 ## Bảo quản phần giai đoạn 2

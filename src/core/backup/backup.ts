@@ -1,13 +1,13 @@
-import { z } from 'zod';
+import { object, literal, array, iso, type infer as Infer } from 'zod';
 import type { Database } from '../db/database';
 import { taskSchema, expenseSchema, noteSchema } from '../db/schemas';
 import { snapshot } from '../db/queries';
 
-export const backupSchema = z.object({
-  version: z.literal(1), exportedAt: z.iso.datetime(),
-  tasks: z.array(taskSchema), expenses: z.array(expenseSchema), notes: z.array(noteSchema),
+export const backupSchema = object({
+  version: literal(1), exportedAt: iso.datetime(),
+  tasks: array(taskSchema), expenses: array(expenseSchema), notes: array(noteSchema),
 }).strict().refine(data => [data.tasks, data.expenses, data.notes].every(rows => new Set(rows.map(row => row.id)).size === rows.length), 'ID trùng trong một bảng.');
-export type Backup = z.infer<typeof backupSchema>;
+export type Backup = Infer<typeof backupSchema>;
 export async function exportBackup(db: Database): Promise<Backup> {
   const data = await snapshot(db);
   return { version: 1, exportedAt: new Date().toISOString(), tasks: data.tasks, expenses: data.expenses, notes: data.notes };

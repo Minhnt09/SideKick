@@ -32,3 +32,7 @@ Theo lựa chọn đã duyệt, số lớn dùng #FF6B76 vì đạt 3:1 trên c�
 ## Bước 0g
 
 Giữ nền trung tính cho mọi nút hành động thường. Chỉ nút Hoàn tác dùng nền đặc đảo ngược. Thanh điều hướng dùng gạch chân và viền dưới dày cùng aria-pressed cho mục đang chọn. E2E kiểm tra màu theo token và hình thái của mục chọn ở cả sáng/tối.
+
+## Bước 0h
+
+Nhập từng hàm Zod thay namespace z để bundler loại bỏ API không dùng. Giữ toàn bộ kiểm tra schema và ngưỡng budget 500 kB. Không có date-fns trong dependency hiện tại nên không có import date-fns để tối ưu. Đo trước/sau bằng ng build --stats-json, xem docs/reviews/phase-1/BUNDLE.md.
