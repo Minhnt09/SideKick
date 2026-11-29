@@ -23,7 +23,7 @@
     <app-date-field label="Ngày đang chọn" [value]="selectedDate()" (valueChange)="selectedDate.set($event)" />
   </section>
   @if(screen()==='Việc có lịch'){
-    <app-calendar [tasks]="service.data().tasks" (edit)="showDetails($event)" (toggle)="toggle($event)" (create)="createAt($event)" (showDay)="showDay($event)" />
+    <app-calendar [tasks]="service.data().tasks" (edit)="showDetails($event)" (toggle)="toggle($event)" (create)="createAt($event)" (showDay)="showDay($event)" (reschedule)="moveTask($event)" (adjust)="open($event)" />
   } @else { <h2>{{ screen() }}</h2> }
   @if(detail();as task){
     <section class="task-details" role="dialog" aria-label="Chi tiết việc" tabindex="-1" (keydown.escape)="detailId.set(undefined)">
@@ -76,6 +76,7 @@
       </section>
     }
   } @else {
+    @if (screen() === 'Chi tiêu' && calendar.wide()) {<app-expense-week [expenses]="service.data().expenses" (edit)="open($event)" (reschedule)="moveExpense($event)" />}
     @if (screen() === 'Chi tiêu') { <p>Ngày đang chọn: {{ money(dayTotal()) }}. Tháng {{ selectedDate().slice(0,7) }}: {{ money(monthTotal()) }}</p> }
     @if (screen() === 'Note') {
       <label>Tìm ghi chú<input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)"></label>

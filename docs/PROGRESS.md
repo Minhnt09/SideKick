@@ -1,6 +1,6 @@
 # Tiến độ triển khai
 
-Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại: 2b, dừng sau tag phase-2b. Bước 0 và 2a đã hoàn tất.
+Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại: đã hoàn tất giai đoạn 3, dừng tại tag phase-3. Bước 0, 2a và 2b đã hoàn tất.
 
 | Mục | Trạng thái | Commit |
 |---|---|---|
@@ -15,6 +15,7 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại:
 | 0i | Đạt năm lệnh, 26 E2E gồm 11 WebKit | phase-1b |
 | 2a | Đạt năm lệnh, 35 E2E | 3756a7e, tag phase-2a |
 | 2b | Đạt năm lệnh, 42 E2E | tag phase-2b |
+| 3 | Đạt năm lệnh, 51 E2E | tag phase-3 |
 
 ## Bảo quản phần giai đoạn 2
 
@@ -88,3 +89,38 @@ Lượt cuối (tmp/phase-2b-4.log): cả chuỗi năm lệnh kết thúc mã 0.
 Đã duyệt tám ảnh 390/768/1024/1440 × sáng/tối ở docs/reviews/phase-2b, gồm cụm có nhiều việc ẩn. Kế hoạch, nhận xét và phạm vi test ở PLAN.md và README.md cùng thư mục. Ảnh giai đoạn trước được phục hồi về bản đã commit sau khi các test chụp ảnh chạy lại, giữ lịch sử duyệt ảnh riêng từng giai đoạn.
 
 Commit chứa mục này được gắn tag phase-2b. Không merge, không đẩy remote. Dừng ở 2b; chưa kéo thả, Nhập nhanh hoặc thống kê. Các phần giao diện Note/chi tiêu còn lại vẫn thuộc phần tiếp theo của giai đoạn 2.
+
+## Giai đoạn 3 · Đang thực hiện
+
+Đọc lại 03 §14, 02 §5/§7 và 05. Các test còn được yêu cầu (chuỗi A-B-C, một phút, cùng giờ bắt đầu) đã có trong tests/core/layout.test.ts, giữ nguyên. Build đo lại trước code: 451,02 kB / 500 kB. Không tăng budget. So sánh CDK thật trong bản thử rồi loại dependency thử khỏi ứng dụng nếu chọn Pointer Events. Kế hoạch trước code ở docs/reviews/phase-3/PLAN.md. Lõi quy đổi pixel/phút và biên ngày được viết test trước/cùng implementation.
+
+Phạm vi theo 03 §14 còn có kéo khoản chi giữa bảy ngày ở bố cục rộng; thực hiện cùng giai đoạn này, không đưa Nhập nhanh/thống kê vào. Phần giao diện giai đoạn 2 khác vẫn chưa đánh dấu hoàn tất.
+
+### Thử nghiệm và các lượt sửa giai đoạn 3
+
+Bản thử CDK 22.3.0 và Pointer Events chạy Chrome thật + CDP touch, dữ liệu ở docs/reviews/phase-3/experiment/results.json. Cùng harness production: có CDK 192,79 kB, bỏ CDK 133,44 kB, chênh 59,35 kB. Chọn Pointer Events và tay cầm riêng; chưa thêm dependency vào package.json hoặc lock. Build app thử: 463,76 kB, budget giữ 500 kB.
+
+Lint ban đầu quét cả JavaScript build thử trong tmp/ (đã được Git bỏ qua); thêm tmp/** vào danh sách output bỏ qua của ESLint, không thay rule hoặc test.
+
+- Targeted ban đầu: 3/5 đạt. Phát hiện nhấp thường bị capture vào div và Enter chưa vào form.
+- Sửa 1: chặn click sau kéo và cho keyboard click đi qua. 5/8 đạt, gồm hai ca touch ở 390/1180; còn preview khi đổi kích thước, phím vào form và nhấp khối.
+- Sửa 2: defer capture và tách output mở form. 4/8 đạt; keyboard đúng nhưng bắt đầu kéo nhanh trên khối thấp đi ra khỏi khối trước khi capture; implicit capture touch phát sinh lostpointercapture ở nút con.
+- Sửa 3: capture nút gốc để giữ nhấp thường, chuyển capture khi kéo và chỉ hủy khi thực sự mất capture; giữ chặn click sau Escape đến mouseup. Focus form không cuộn trang. Fixture chờ hết thông báo và viewport ổn định trước chụp. Lượt sửa 3 đạt 8/8 ca kéo thả, gồm hai ca cảm ứng, biên ngày và bàn phím. Chuỗi sửa không thất bại sau lượt thứ ba.
+
+
+### Duyệt ảnh và chuẩn bị kiểm tra đầy đủ
+
+Ảnh fullPage làm Playwright thay viewport để chụp, kích hoạt đúng cơ chế hủy kéo khi resize; preview vì vậy không còn trong ảnh dù có trước chụp. Chuyển fixture sang chụp viewport và thêm kiểm tra preview còn hiện sau khi chụp. Không đổi hành vi hủy kéo hoặc nới test. Bổ sung ảnh Chi tiêu để duyệt bảy đích nhận thả mới.
+
+
+### Hoàn tất giai đoạn 3
+
+Chuỗi năm lệnh ở tmp/phase-3-full.log kết thúc mã 0: npm run lint đạt; npm run test:core 35 đạt; npm test -- --watch=false 3 đạt; npm run build đạt 464,20 kB (ước lượng truyền 123,76 kB); npm run test:e2e 51 đạt, gồm 40 Chromium và 11 WebKit. Không bỏ qua/làm yếu test; giữ nguyên toàn bộ ca trùng giờ từ 2b và kiểm tra bản nháp qua 1024 px. Không tăng budget 500 kB.
+
+So với trước giai đoạn 3, gói tăng 451,02 → 464,20 kB, còn 35,80 kB dưới ngưỡng cảnh báo. Không thêm CDK vào dependency khai báo; đã prune package thử. Tất cả source và ảnh trong lich-ai, không sửa đặc tả 01–05.
+
+Đã chụp và duyệt 16 ảnh ở docs/reviews/phase-3/: tám ảnh lịch đang kéo ở 390/768/1024/1440 × sáng/tối, và tám ảnh Chi tiêu (bố cục rộng có đích thả đang hoạt động). Test xác nhận preview/đích thả còn hiện sau chụp, không hủy kéo để tạo ảnh. Nhận xét, giới hạn khối ngắn/hẹp trên cảm ứng và lệnh chạy lại ở README.md cùng thư mục. Chưa kiểm tra iPad/iPhone vật lý.
+
+Đã làm kéo việc đổi giờ/ngày ở lịch tuần, lịch ngày đổi giờ; resize, bước 15, kẹp biên, preview/đích thả, cuộn sát mép, hủy ngoài/cancel/Escape/resize, form thay thế bằng bàn phím, rev chống ghi đè và Hoàn tác khi thả. Theo 03 §14 có thêm kéo khoản chi giữa bảy ngày ở bố cục rộng; nhỏ hơn 1024 px dùng form. Các quyết định và thử CDK thật ghi trong DECISIONS.md và thư mục experiment.
+
+Commit chứa mục này gắn tag phase-3 trên build/all-phases. Không merge hoặc push. Dừng ở giai đoạn 3; chưa làm Nhập nhanh, thống kê hoặc phần giao diện giai đoạn 2 còn lại. Ảnh các giai đoạn cũ bị test chụp lại đã phục hồi về bản đã commit để giữ lịch sử duyệt ảnh.

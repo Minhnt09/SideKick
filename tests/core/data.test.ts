@@ -154,3 +154,16 @@ test('lastRestoreRev không đổi nếu khôi phục lỗi và dataRev cùng tr
   expect(await db.revision()).toBe(3);
   expect(await db.revision('lastRestoreRev')).toBe(2);
 });
+
+test('thả kéo dùng rev chụp lúc bắt đầu, xung đột rollback cả nhóm và không tăng dataRev', async () => {
+ const created=await ops.applyBatch([{table:'tasks',patch:{...task,date:'2026-11-23',start:420,end:480}}]);
+ const id=created.images[0].id;
+ await ops.applyBatch([{table:'tasks',id,patch:{start:450,end:510}}]);
+ const rev=await db.revision(),history=ops.history.length;
+ await expect(ops.applyBatch([
+  {table:'notes',patch:{title:'Không được lưu',body:''}},
+  {table:'tasks',id,expectedRev:1,patch:{start:435,end:495}}
+ ])).rejects.toThrow('đã thay đổi');
+ expect(await db.notes.count()).toBe(0);expect(await db.revision()).toBe(rev);expect(ops.history.length).toBe(history);
+ expect((await db.tasks.get(id))?.start).toBe(450);
+});

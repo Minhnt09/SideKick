@@ -1,0 +1,83 @@
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { PointerDrag, type PointerGesture } from './pointer-drag';
+import { CalendarState } from '../services/calendar-state.service';
+import { formatDate } from '../../core/lib/date';
+import type { Expense } from '../../core/db/schemas';
+@Component({
+  selector: 'app-expense-week',
+  imports: [PointerDrag],
+  template: `<section aria-label="Chi tiêu trong tuần" class="expense-week">
+      @for (day of calendar.days(); track day) {
+        <div
+          class="expense-day"
+          [attr.data-expense-date]="day"
+          [class.drop-target]="target() === day"
+        >
+          <h3>{{ date(day) }}</h3>
+          @for (row of expenses(); track row.id) {
+            @if (row.date === day) {
+              <article
+                class="expense-card"
+                appPointerDrag
+                (gesture)="drag($event, row)"
+                [class.drag-origin]="dragged()?.id === row.id"
+              >
+                <button type="button" class="task-open" (click)="edit.emit(row)">
+                  <strong>{{ row.text }}</strong><span>{{ money(row.amount) }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="expense-handle"
+                  data-drag-mode="move"
+                  [attr.aria-label]="'Đổi ngày ' + row.text"
+                  (click)="edit.emit(row)"
+                >
+                  ⠿
+                </button>
+              </article>
+            }
+          }
+          @if (!dates().has(day)) {
+            <p class="muted">Chưa có khoản chi</p>
+          }
+        </div>
+      }
+    </section>
+    @if (dragged(); as row) {
+      <p class="expense-drag-feedback" role="status">
+        {{
+          target()
+            ? 'Thả để đổi ngày sang ' + date(target() ?? row.date)
+            : 'Thả ngoài các ô ngày sẽ hủy'
+        }}: {{ row.text }}
+      </p>
+    }`,
+})
+export class ExpenseWeek {
+  readonly calendar = inject(CalendarState);
+  readonly expenses = input<Expense[]>([]);
+  readonly edit = output<Expense>();
+  readonly reschedule = output<{ expense: Expense; date: string }>();
+  readonly dragged = signal<Expense | undefined>(undefined);
+  readonly target = signal<string | undefined>(undefined);
+  readonly dates = computed(() => new Set(this.expenses().map((row) => row.date)));
+  readonly date = formatDate;
+  readonly money = (amount: number) => new Intl.NumberFormat('vi-VN').format(amount) + ' đ';
+  drag(event: PointerGesture, row: Expense): void {
+    if (event.phase === 'start') this.dragged.set({ ...row });
+    if (!this.dragged()) return;
+    const target = document
+      .elementsFromPoint(event.x, event.y)
+      .map((node) => node.closest<HTMLElement>('[data-expense-date]'))
+      .find((node) => node !== null);
+    this.target.set(target?.dataset['expenseDate']);
+    if (event.phase === 'drop' || event.phase === 'cancel') {
+      const original = this.dragged(),
+        date = this.target();
+      this.dragged.set(undefined);
+      this.target.set(undefined);
+      if (event.phase === 'drop' && original && date && date !== original.date)
+        this.reschedule.emit({ expense: original, date });
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { ExpenseWeek } from './components/expense-week';
 import { Calendar } from './components/calendar';
 import { CalendarState } from './services/calendar-state.service';
 import { DraftService, type Draft } from './services/draft.service';
@@ -6,7 +7,7 @@ import { Component, computed, inject, signal, viewChild, ElementRef, effect } fr
 import { FormsModule } from '@angular/forms';
 import { ZodError } from 'zod';
 import { DataService } from './services/data.service';
-import { type RecordValue, type TableName, type Task, colors, categories } from '../core/db/schemas';
+import { type RecordValue, type TableName, type Task, type Expense, colors, categories } from '../core/db/schemas';
 import { type UndoEntry } from '../core/operations/operations';
 import { backupSchema, exportBackup, restoreBackup, type Backup } from '../core/backup/backup';
 import { formatTime, parseTime } from '../core/lib/time';
@@ -14,7 +15,7 @@ import { formatDate } from '../core/lib/date';
 import { searchNotes } from '../core/db/queries';
 
 type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
-@Component({ selector: 'app-root', standalone: true, imports: [FormsModule, DateField, Calendar], templateUrl: './app.html' })
+@Component({ selector: 'app-root', standalone: true, imports: [FormsModule, DateField, Calendar, ExpenseWeek], templateUrl: './app.html' })
 export class App {
   readonly service = inject(DataService);
   readonly screens: Screen[] = ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu'];
@@ -51,11 +52,11 @@ export class App {
   readonly detailId = signal<string | undefined>(undefined);
   readonly detail = computed(()=>this.service.data().tasks.find(task=>task.id===this.detailId()));
   constructor(){
-    effect(()=>{const input=this.titleField()?.nativeElement;if(input)setTimeout(()=>input.focus());});
+    effect(()=>{const input=this.titleField()?.nativeElement;if(input)setTimeout(()=>input.focus({preventScroll:true}));});
   }
   showDetails(task:Task):void {
     this.detailId.set(task.id);
-    setTimeout(()=>document.querySelector<HTMLElement>('.task-details')?.focus());
+    setTimeout(()=>document.querySelector<HTMLElement>('.task-details')?.focus({preventScroll:true}));
   }
   showDay(date:string):void {
     this.selectedDate.set(date);
@@ -192,6 +193,20 @@ export class App {
       this.editing.set(false);
       this.success('Đã lưu thay đổi.', entry);
       try { await navigator.storage?.persist?.(); } catch { /* Trình duyệt vẫn cho phép sử dụng lưu trữ cục bộ. */ }
+    });
+  }
+  async moveExpense(change:{expense:Expense;date:string}):Promise<void> {
+    await this.perform(async()=>{
+      const entry=await this.service.operations.applyBatch([{table:'expenses',id:change.expense.id,expectedRev:change.expense.rev,patch:{date:change.date}}]);
+      this.selectedDate.set(change.date);
+      this.success('Đã đổi ngày cho “'+change.expense.text+'”, '+formatDate(change.date)+'.',entry);
+    });
+  }
+  async moveTask(change:{task:Task;date:string;start:number;end:number}):Promise<void> {
+    await this.perform(async()=>{
+      const entry=await this.service.operations.applyBatch([{table:'tasks',id:change.task.id,expectedRev:change.task.rev,patch:{date:change.date,start:change.start,end:change.end}}]);
+      this.selectedDate.set(change.date);
+      this.success('Đã đổi lịch cho “'+change.task.title+'”, '+formatDate(change.date)+', '+formatTime(change.start)+'–'+formatTime(change.end)+'.',entry);
     });
   }
   async remove(row: RecordValue): Promise<void> {

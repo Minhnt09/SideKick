@@ -1,7 +1,11 @@
+import { PointerDrag, type PointerGesture } from './pointer-drag';
+import { moveRange, resizeRange, minutesToPixels } from '../../core/calendar/drag';
 import { layoutTasks } from '../../core/calendar/layout';
 import { weekProgress } from '../../core/calendar/progress';
 import {
   Component,
+  DestroyRef,
+  signal,
   ElementRef,
   afterNextRender,
   computed,
@@ -19,12 +23,134 @@ import { formatTime } from '../../core/lib/time';
 @Component({
   selector: 'app-calendar',
   standalone: true,
+  imports: [PointerDrag],
   templateUrl: './calendar.html',
 })
 export class Calendar {
   readonly state = inject(CalendarState);
   readonly tasks = input<Task[]>([]);
   readonly edit = output<Task>();
+  readonly adjust = output<Task>();
+  readonly reschedule = output<{ task: Task; date: string; start: number; end: number }>();
+  readonly dragging = signal<
+    | {
+        id: string;
+        title: string;
+        color: string;
+        date: string;
+        start: number;
+        end: number;
+        left: number;
+        width: number;
+        valid: boolean;
+      }
+    | undefined
+  >(undefined);
+  readonly dragMessage = signal('');
+  private session?: { task: Task; event: PointerGesture; scrollTop: number };
+  private frame?: number;
+  readonly pixels = minutesToPixels;
+  gesture(event: PointerGesture, task: Task): void {
+    if (event.phase === 'start') {
+      if (task.start === undefined || task.end === undefined || !task.date) return;
+      this.session = {
+        task: { ...task },
+        event,
+        scrollTop: this.scroll()?.nativeElement.scrollTop ?? 0,
+      };
+      this.dragMessage.set('');
+    }
+    if (!this.session) return;
+    if (event.phase === 'cancel') {
+      this.stopDrag();
+      return;
+    }
+    this.session.event = event;
+    this.preview();
+    if (event.phase === 'move') this.autoScroll();
+    if (event.phase === 'drop') {
+      const preview = this.dragging(),
+        original = this.session.task;
+      this.stopDrag();
+      if (
+        preview?.valid &&
+        (preview.date !== original.date ||
+          preview.start !== original.start ||
+          preview.end !== original.end)
+      )
+        this.reschedule.emit({
+          task: original,
+          date: preview.date,
+          start: preview.start,
+          end: preview.end,
+        });
+      else if (!preview?.valid) this.dragMessage.set('Đã hủy kéo. Việc giữ nguyên vị trí.');
+    }
+  }
+  private preview(): void {
+    const session = this.session,
+      scroll = this.scroll()?.nativeElement;
+    if (!session || !scroll) return;
+    const { event, task } = session;
+    const viewport = scroll.getBoundingClientRect();
+    const lanes = Array.from(scroll.querySelectorAll<HTMLElement>('.calendar-lane'));
+    const lane = lanes.find((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && event.x >= rect.left && event.x < rect.right;
+    });
+    const origin = lanes.find((node) => node.dataset['date'] === task.date);
+    const target = lane ?? origin;
+    if (!target) return;
+    const delta = event.y - event.startY + scroll.scrollTop - session.scrollTop;
+    const range =
+      event.mode === 'resize'
+        ? resizeRange(task.start ?? 0, task.end ?? 1, delta)
+        : moveRange(task.start ?? 0, task.end ?? 1, delta);
+    this.dragging.set({
+      id: task.id,
+      title: task.title,
+      color: task.color,
+      date:
+        event.mode === 'resize' || !this.state.wide()
+          ? (task.date ?? '')
+          : (target.dataset['date'] ?? ''),
+      ...range,
+      left: (event.mode === 'resize' ? origin : target)?.offsetLeft ?? 0,
+      width: (event.mode === 'resize' ? origin : target)?.clientWidth ?? 0,
+      valid: !!lane && event.y >= viewport.top && event.y < viewport.bottom,
+    });
+  }
+  private autoScroll(): void {
+    if (this.frame !== undefined) return;
+    const tick = () => {
+      this.frame = undefined;
+      const session = this.session,
+        scroll = this.scroll()?.nativeElement;
+      if (!session || !scroll) return;
+      const rect = scroll.getBoundingClientRect(),
+        event = session.event;
+      if (
+        event.x < rect.left ||
+        event.x >= rect.right ||
+        event.y < rect.top ||
+        event.y >= rect.bottom
+      )
+        return;
+      const direction = event.y < rect.top + 24 ? -1 : event.y > rect.bottom - 24 ? 1 : 0;
+      if (direction) {
+        scroll.scrollTop += direction * 6;
+        this.preview();
+        this.frame = requestAnimationFrame(tick);
+      }
+    };
+    this.frame = requestAnimationFrame(tick);
+  }
+  private stopDrag(): void {
+    if (this.frame !== undefined) cancelAnimationFrame(this.frame);
+    this.frame = undefined;
+    this.session = undefined;
+    this.dragging.set(undefined);
+  }
   readonly create = output<{ date: string; start: number }>();
   readonly showDay = output<string>();
   readonly progress = computed(() => weekProgress(this.tasks(), this.state.week()));
@@ -76,6 +202,7 @@ export class Calendar {
     this.create.emit({ date: day, start });
   }
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.stopDrag());
     afterNextRender(() => {
       const element = this.scroll()?.nativeElement;
       if (element) element.scrollTop = 6 * HOUR_HEIGHT;

@@ -1,0 +1,51 @@
+[
+  {
+    "handles": true,
+    "mouseCDK": "{\"kind\":\"cdk\",\"position\":{\"x\":0,\"y\":48}}",
+    "mousePointer": "{\"kind\":\"pointer\",\"position\":48,\"height\":160}",
+    "customResize": "{\"kind\":\"pointer\",\"position\":48,\"height\":184}",
+    "cdkBody": {
+      "scroll": 69,
+      "result": "{\"kind\":\"pointer\",\"position\":48,\"height\":184}"
+    },
+    "pointerBody": {
+      "scroll": 72,
+      "result": "{\"kind\":\"pointer\",\"position\":48,\"height\":184}"
+    },
+    "cdkHold": {
+      "scroll": 72,
+      "result": "{\"kind\":\"pointer\",\"position\":48,\"height\":184}"
+    },
+    "cdkHandle": {
+      "scroll": 2,
+      "result": "{\"kind\":\"cdk\",\"position\":{\"x\":0,\"y\":-36}}"
+    },
+    "pointerHandle": {
+      "scroll": 0,
+      "result": "{\"kind\":\"pointer\",\"position\":-36,\"height\":184}"
+    }
+  },
+  {
+    "handles": false,
+    "mouseCDK": "{\"kind\":\"cdk\",\"position\":{\"x\":0,\"y\":48}}",
+    "mousePointer": "{\"kind\":\"pointer\",\"position\":48,\"height\":160}",
+    "customResize": "{\"kind\":\"pointer\",\"position\":48,\"height\":184}",
+    "cdkBody": {
+      "scroll": 68,
+      "result": "{\"kind\":\"pointer\",\"position\":48,\"height\":184}"
+    },
+    "pointerBody": {
+      "scroll": 72,
+      "result": "{\"kind\":\"pointer\",\"position\":48,\"height\":184}"
+    },
+    "cdkHold": {
+      "scroll": 70,
+      "result": "{\"kind\":\"cdk\",\"position\":{\"x\":0,\"y\":-36}}"
+    },
+    "cdkHandle": null,
+    "pointerHandle": {
+      "scroll": 3,
+      "result": "{\"kind\":\"pointer\",\"position\":-36,\"height\":184}"
+    }
+  }
+]

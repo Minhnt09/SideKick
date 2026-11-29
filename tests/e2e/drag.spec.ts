@@ -1,0 +1,114 @@
+import { expect, test, type Page } from '@playwright/test';
+async function create(page: Page, title = 'Kéo việc', start = '07:00', end = '09:00') {
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill(title);
+  await page.getByLabel('Giờ bắt đầu').fill(start);
+  await page.getByLabel('Giờ kết thúc').fill(end);
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.locator('form')).toHaveCount(0);
+}
+async function drag(page: Page, selector: string, dx: number, dy: number, drop = true) {
+  const box = await page.locator(selector).boundingBox();
+  if (!box) throw new Error('Không có khối để kéo');
+  const x = box.x + box.width / 2,
+    y = box.y + Math.min(12, box.height / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 8 });
+  if (drop) await page.mouse.up();
+  return { x: x + dx, y: y + dy };
+}
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-23T12:00:00+07:00'));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+});
+test('chuột đổi giờ bước 15 và ngày; chỉ thả mới ghi, có Hoàn tác', async ({ page, context }) => {
+  await create(page);
+  const second = await context.newPage();
+  await second.goto('/');
+  await drag(page, '.task-open', 0, 12, false);
+  await expect(page.locator('.drag-preview')).toContainText('07:15');
+  await expect(second.locator('.task-time')).toHaveText('07:00–09:00');
+  await page.mouse.up();
+  await expect(second.locator('.task-time')).toHaveText('07:15–09:15');
+  await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.task-time')).toHaveText('07:00–09:00');
+  const lane = await page.locator('.calendar-lane').first().boundingBox();
+  if (!lane) throw new Error('Không có cột ngày');
+  await drag(page, '.task-open', lane.width, 24);
+  await expect(page.locator('.calendar-lane[data-date="2026-11-24"] .task-time')).toHaveText(
+    '07:30–09:30',
+  );
+  await expect(page.getByRole('status')).toContainText('Đã đổi lịch');
+});
+test('kéo mép dưới đổi độ dài, thả ngoài và Escape trả về dữ liệu cũ', async ({ page }) => {
+  await create(page);
+  const handle = page.locator('.resize-handle');
+  await handle.scrollIntoViewIfNeeded();
+  await drag(page, '.resize-handle', 0, 12);
+  await expect(page.locator('.task-time')).toHaveText('07:00–09:15');
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await drag(page, '.task-open', 0, 24, false);
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await expect(page.locator('.task-time')).toHaveText('07:00–09:00');
+  await expect(page.locator('.drag-preview')).toHaveCount(0);
+  await drag(page, '.task-open', 0, 24, false);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(page.locator('.task-time')).toHaveText('07:00–09:00');
+  await expect(page.getByRole('dialog', { name: 'Chi tiết việc' })).toHaveCount(0);
+});
+test('lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày và độ dài', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await create(page);
+  await drag(page, '.move-handle', 20, 12);
+  await expect(page.locator('.task-time')).toHaveText('07:15–09:15');
+  const handle = page.locator('.move-handle');
+  await handle.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Kéo việc');
+  await page.getByLabel('Ngày', { exact: true }).fill('24/11/2026');
+  await page.getByLabel('Giờ kết thúc').fill('10:00');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByLabel('Ngày đang chọn', { exact: true }).fill('24/11/2026');
+  await expect(page.locator('.task-time')).toHaveText('07:15–10:00');
+});
+test('kéo bám biên 00:00 và 24:00, không vượt ngày', async ({ page }) => {
+  await create(page, 'Biên ngày', '06:00', '07:00');
+  await page.locator('.calendar-scroll').evaluate((el) => (el.scrollTop = 0));
+  await drag(page, '.task-open', 0, -300);
+  await expect(page.locator('.task-time')).toHaveText('00:00–01:00');
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await page.locator('.task-open').click();
+  await page
+    .getByRole('dialog', { name: 'Chi tiết việc' })
+    .getByRole('button', { name: 'Đổi lịch', exact: true })
+    .click();
+  await page.getByLabel('Giờ bắt đầu').fill('23:00');
+  await page.getByLabel('Giờ kết thúc').fill('23:30');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.locator('.calendar-scroll').evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await drag(page, '.task-open', 0, 24);
+  await expect(page.locator('.task-time')).toHaveText('23:30–24:00');
+});
+test('khoản chi có đủ bảy đích ngày, kéo đổi ngày và Hoàn tác', async ({ page }) => {
+  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
+  await page.getByLabel('Số tiền VND').fill('50000');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.locator('.expense-day')).toHaveCount(7);
+  const first = await page.locator('.expense-day').first().boundingBox();
+  if (!first) throw new Error('Không có ngày chi tiêu');
+  await drag(page, '.expense-card .task-open', first.width, 0);
+  await expect(page.locator('[data-expense-date="2026-11-24"] .expense-card')).toContainText(
+    'Ăn trưa',
+  );
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('[data-expense-date="2026-11-23"] .expense-card')).toContainText(
+    'Ăn trưa',
+  );
+});

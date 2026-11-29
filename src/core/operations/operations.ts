@@ -1,7 +1,7 @@
 import type { Database } from '../db/database';
 import { validate, type TableName, type RecordValue } from '../db/schemas';
 
-export type Change = { table: TableName; id?: string; patch?: Record<string, unknown>; remove?: boolean };
+export type Change = { table: TableName; id?: string; expectedRev?: number; patch?: Record<string, unknown>; remove?: boolean };
 type Image = { table: TableName; id: string; before?: RecordValue; after?: RecordValue };
 export type UndoEntry = { id: string; dataRev: number; images: Image[] };
 export class Operations {
@@ -14,6 +14,7 @@ export class Operations {
         const table = this.db.records(change.table);
         const id = change.id ?? crypto.randomUUID();
         const before = await table.get(id);
+        if (change.expectedRev !== undefined && before?.rev !== change.expectedRev) throw new Error('Bản ghi đã thay đổi trong lúc kéo. Thử lại từ vị trí mới.');
         if (change.id && !before) throw new Error('Bản ghi đã bị xóa. Tải lại danh sách.');
         if (images.some(image => image.table === change.table && image.id === id)) throw new Error('Một nhóm chỉ được thay đổi mỗi bản ghi một lần.');
         let after: RecordValue | undefined;

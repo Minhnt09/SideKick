@@ -43,6 +43,7 @@
           class="calendar-lane"
           (click)="blank($event, lane.day)"
           [class.day-hidden]="lane.day !== state.selectedDate()"
+          [class.drop-target]="dragging()?.valid && dragging()?.date === lane.day"
           [attr.data-date]="lane.day"
         >
           @for (hour of hours; track hour) {
@@ -68,9 +69,13 @@
           @for (task of lane.tasks; track task.id) {
             <div
               class="calendar-task"
+              appPointerDrag
+              (gesture)="gesture($event, task)"
+              [class.drag-origin]="dragging()?.id === task.id"
               [attr.data-color]="task.color"
               [class.completed]="task.status === 'done'"
               [class.short-task]="task.height < 36"
+              [class.tall-task]="task.height >= 88"
               [class.stacked-time]="state.wide() && task.columns > 1 && task.height >= 64"
               [style.top.px]="task.top"
               [style.height.px]="task.height"
@@ -88,6 +93,24 @@
                   ><span>{{ time(task.start ?? 0) }}</span
                   ><span class="time-separator">–</span><span>{{ time(task.end ?? 0) }}</span></span
                 >
+              </button>
+              <button
+                type="button"
+                class="resize-handle"
+                data-drag-mode="resize"
+                [attr.aria-label]="'Đổi độ dài ' + task.title"
+                (click)="adjust.emit(task)"
+              >
+                ↕
+              </button>
+              <button
+                type="button"
+                class="move-handle"
+                data-drag-mode="move"
+                [attr.aria-label]="'Đổi lịch ' + task.title"
+                (click)="adjust.emit(task)"
+              >
+                ⠿
               </button>
               @if (task.height >= 44) {
                 <button
@@ -115,6 +138,32 @@
           }
         </div>
       }
+      @if (dragging(); as preview) {
+        <div
+          class="calendar-task drag-preview"
+          [attr.data-color]="preview.color"
+          [class.invalid-drop]="!preview.valid"
+          [style.top.px]="pixels(preview.start)"
+          [style.left.px]="preview.left"
+          [style.width.px]="preview.width"
+          [style.height.px]="
+            pixels(preview.end - preview.start) < 20 ? 20 : pixels(preview.end - preview.start)
+          "
+        >
+          <strong>{{ preview.title }}</strong><span
+            >{{ time(preview.start) }}–{{ time(preview.end) }}</span
+          >
+        </div>
+      }
     </div>
   </div>
+  @if (dragging(); as preview) {
+    <p class="drag-feedback" role="status">
+      {{ preview.valid ? 'Thả để lưu' : 'Thả ngoài lưới sẽ hủy' }}: {{ date(preview.date) }},
+      {{ time(preview.start) }}–{{ time(preview.end) }}
+    </p>
+  }
+  @if (dragMessage()) {
+    <p class="drag-feedback" role="status">{{ dragMessage() }}</p>
+  }
 </section>

@@ -182,3 +182,33 @@
  .stacked-time .task-time > .time-separator { display:none; }
  .stacked-time .task-check { top:auto; bottom:0; }
 }
+
+@layer components {
+ .calendar-task { container-type:inline-size; }
+ .task-open { touch-action:pan-y; user-select:none; cursor:grab; }
+ .move-handle,.resize-handle { position:absolute; bottom:0; width:44px; height:44px; min-height:44px; padding:0; border:0; background:none; color:inherit; touch-action:none; font-size:18px; }
+ .move-handle { left:0; cursor:grab; }
+ .resize-handle { right:0; cursor:ns-resize; }
+ .move-handle,.resize-handle { display:none; }
+ .calendar-task { --handles-visible:none; }
+ @container (min-width:100px) { .calendar-task .move-handle,.calendar-task .resize-handle { display:var(--handles-visible); } }
+ .calendar-task.tall-task { --handles-visible:block; }
+ .short-task .move-handle,.short-task .resize-handle { display:none; }
+ .drag-origin { opacity:.5; }
+ .drag-preview { z-index:20; pointer-events:none; opacity:.85; padding:4px; overflow:hidden; display:grid; align-content:start; font-size:12px; }
+ .drag-preview strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+ .drag-preview.invalid-drop { opacity:.4; }
+ .drop-target { outline:2px dashed var(--drop-border); outline-offset:-2px; }
+ .drop-target .hour-line { background:var(--drop-background); }
+ .drag-feedback { min-height:24px; color:var(--text-secondary); }
+ @media(prefers-reduced-motion:reduce){ .drag-preview,.calendar-task { transition:none; animation:none; } }
+}
+@layer components {
+ .expense-week { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:16px 0;border-block:1px solid var(--divider); }
+ .expense-day { min-height:160px;border-inline-start:1px solid var(--divider);padding:8px; }
+ .expense-day h3 { font-size:12px;margin-bottom:12px; }
+ .expense-card { position:relative;border-block-end:1px solid var(--divider);padding-bottom:44px;margin-bottom:8px; }
+ .expense-card .task-open { min-height:44px;grid-template-rows:auto auto; }
+ .expense-handle { width:44px;height:44px;position:absolute;bottom:0;right:0;touch-action:none;cursor:grab; }
+ .expense-day.drop-target { background:var(--drop-background); }
+}
