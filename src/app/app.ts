@@ -1,3 +1,4 @@
+import { DraftService, type Draft } from './services/draft.service';
 import { DateField } from './components/date-field';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -47,16 +48,27 @@ export class App {
   readonly query = signal('');
   readonly dayTotal = computed(() => this.service.data().expenses.filter(row => row.date === this.selectedDate()).reduce((sum, row) => sum + row.amount, 0));
   readonly monthTotal = computed(() => this.service.data().expenses.filter(row => row.date.startsWith(this.selectedDate().slice(0, 7))).reduce((sum, row) => sum + row.amount, 0));
-  id?: string;
-  title = '';
-  body = '';
-  date = today();
-  start = '09:00';
-  end = '10:00';
-  color: typeof colors[number] = 'blue';
-  category: typeof categories[number] = 'other';
-  amount = 1;
-  scheduled = false;
+  readonly draft = inject(DraftService);
+  get id(): Draft["id"] { return this.draft.value().id; }
+  set id(value: Draft["id"]) { this.draft.set('id', value); }
+  get title(): string { return this.draft.value().title; }
+  set title(value: string) { this.draft.set('title', value); }
+  get body(): string { return this.draft.value().body; }
+  set body(value: string) { this.draft.set('body', value); }
+  get date(): string { return this.draft.value().date; }
+  set date(value: string) { this.draft.set('date', value); }
+  get start(): string { return this.draft.value().start; }
+  set start(value: string) { this.draft.set('start', value); }
+  get end(): string { return this.draft.value().end; }
+  set end(value: string) { this.draft.set('end', value); }
+  get color(): Draft["color"] { return this.draft.value().color; }
+  set color(value: Draft["color"]) { this.draft.set('color', value); }
+  get category(): Draft["category"] { return this.draft.value().category; }
+  set category(value: Draft["category"]) { this.draft.set('category', value); }
+  get amount(): number { return this.draft.value().amount; }
+  set amount(value: number) { this.draft.set('amount', value); }
+  get scheduled(): boolean { return this.draft.value().scheduled; }
+  set scheduled(value: boolean) { this.draft.set('scheduled', value); }
   private timer?: ReturnType<typeof setTimeout>;
   private original = '';
   readonly time = formatTime;

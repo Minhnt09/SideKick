@@ -13,3 +13,7 @@
 | Kiểm tra giao diện | Chuyển kiểm tra thông báo của palette sang manual.spec.ts; giữ bản minh họa cũ làm tài liệu | App thật đã có đường lưu lỗi và thành công |
 | Giao diện tạm | Form giữ một bản nháp trong bộ nhớ component, Note tìm trong tiêu đề và nội dung | Đủ thao tác tay và lưu lỗi, chưa làm bố cục lịch giai đoạn 2 |
 | Kích thước bundle | Giữ budget mặc định, báo cảnh báo initial bundle trong báo cáo | Chưa tối ưu tải theo màn hình ở giai đoạn dữ liệu |
+
+## Bước 0e
+
+Bản nháp form nằm trong signal của DraftService dùng chung. Các getter/setter của App chuyển tiếp để giữ liên kết ngModel. Kiểm tra Angular xác nhận dữ liệu còn khi component được tạo lại, E2E xác nhận qua resize 768/1024. Quyết định này thay lựa chọn giữ bản nháp riêng trong component ở giai đoạn 1.
