@@ -1,19 +1,107 @@
-<main class="mx-auto max-w-5xl px-4 sm:px-8">
-  <header class="border-b border-divider py-4">
-    <h1 class="text-2xl leading-8 font-semibold">Lịch AI</h1>
-  </header>
-
-  <section aria-labelledby="today-heading" class="flex items-center gap-3 py-6">
-    <span
-      class="border-r border-divider pr-3 text-[56px]/[64px] font-bold tabular-nums md:text-[72px]/[80px]"
-      [class.text-sunday]="isSunday"
-    >
-      {{ day }}
-    </span>
-    <div>
-      <h2 id="today-heading" class="text-xs leading-4 text-muted">Hôm nay</h2>
-      <p class="text-base leading-6 font-semibold">{{ weekday }}</p>
-      <p class="text-xs leading-4 text-muted">{{ monthAndYear }}</p>
-    </div>
+<main class="shell">
+  <header><h1>Lịch AI</h1><p class="muted">Lên kế hoạch cho ngày của bạn</p></header>
+  <nav aria-label="Các phần">
+    @for (item of screens; track item) {
+      <button type="button" [attr.aria-pressed]="screen() === item" (click)="changeScreen(item)">{{ item }}</button>
+    }
+  </nav>
+  <section class="date-line">
+    <span class="date-number" [class.sunday]="isSunday()">{{ selectedDate().slice(8) }}</span>
+    <label>Ngày đang chọn<input type="date" [ngModel]="selectedDate()" (ngModelChange)="selectedDate.set($event)"></label>
   </section>
+  <h2>{{ screen() }}</h2>
+  @if (error()) {
+    <div class="error" role="alert"><strong>⚠ Lỗi: {{ error() }}</strong></div>
+  }
+  @if (notice()) {
+    <div class="notice"><span role="status">✓ {{ notice() }}</span>
+      @if (undoEntry()) { <button class="primary" (click)="undo()" [disabled]="busy() || !undoAvailable()">Hoàn tác</button> }
+      @if (undoEntry() && !undoAvailable()) { <span>Bản ghi đã đổi hoặc đã khôi phục. Hoàn tác đã hết hiệu lực.</span> }
+    </div>
+  }
+  @if (leaveFor()) {
+    <section class="form-panel" role="dialog" aria-label="Thay đổi chưa lưu">
+      <h3>Lưu thay đổi trước khi rời form?</h3>
+      <div class="actions">
+        <button (click)="saveAndLeave()" [disabled]="busy()">Lưu</button>
+        <button (click)="discardAndLeave()">Bỏ thay đổi</button>
+        <button (click)="leaveFor.set(undefined)">Tiếp tục sửa</button>
+      </div>
+    </section>
+  }
+  @if (screen() === 'Sao lưu') {
+    <p>Dữ liệu lưu theo trình duyệt và thiết bị này. Hãy sao lưu định kỳ.</p>
+    <p class="muted">Trình duyệt khởi tạo tải xuống nhưng không xác nhận file đã lưu.</p>
+    <div class="actions"><button (click)="export()" [disabled]="busy()">Xuất JSON</button>
+    <label class="upload">Chọn bản sao<input aria-label="Chọn bản sao" type="file" accept=".json,application/json" (change)="readFile($event)"></label></div>
+    @if (pending(); as backup) {
+      <section class="form-panel">
+        <h3>Xác nhận thay thế toàn bộ dữ liệu</h3>
+        <p>Việc có lịch: {{ scheduledCount() }}</p>
+        <p>Việc chưa xếp lịch: {{ backup.tasks.length - scheduledCount() }}</p>
+        <p>Khoản chi: {{ backup.expenses.length }}</p><p>Ghi chú: {{ backup.notes.length }}</p>
+        <p>App tải bản sao dữ liệu hiện tại trước khi thay thế.</p>
+        <button class="primary" (click)="restore()" [disabled]="busy()">Thay thế toàn bộ</button>
+        <button (click)="pending.set(undefined)">Hủy khôi phục</button>
+      </section>
+    }
+  } @else {
+    @if (screen() === 'Chi tiêu') { <p>Ngày đang chọn: {{ money(dayTotal()) }}. Tháng {{ selectedDate().slice(0,7) }}: {{ money(monthTotal()) }}</p> }
+    @if (screen() === 'Note') {
+      <label>Tìm ghi chú<input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)"></label>
+    }
+    <button class="primary" (click)="open()">{{ screen() === 'Note' ? '+ Ghi chú' : screen() === 'Chi tiêu' ? '+ Thêm khoản chi' : '+ Thêm việc' }}</button>
+    @if (editing()) {
+      <form class="form-panel" (ngSubmit)="save()" novalidate>
+        <h3>{{ id ? 'Sửa' : 'Thêm' }} {{ screen() === 'Note' ? 'ghi chú' : screen() === 'Chi tiêu' ? 'khoản chi' : 'việc' }}</h3>
+        <label>{{ screen() === 'Chi tiêu' ? 'Nội dung' : 'Tên' }}<input name="title" [(ngModel)]="title" maxlength="120"></label>
+        @if (screen() === 'Việc có lịch' || screen() === 'Chưa xếp lịch') {
+          <label class="checkbox"><input type="checkbox" name="scheduled" [(ngModel)]="scheduled"> Xếp lịch</label>
+          @if (scheduled) {
+            <div class="fields"><label>Ngày<input type="date" name="date" [(ngModel)]="date"></label>
+              <label>Giờ bắt đầu<input name="start" [(ngModel)]="start" placeholder="HH:mm"></label>
+              <label>Giờ kết thúc<input name="end" [(ngModel)]="end" placeholder="HH:mm"></label></div>
+            <p class="muted">Việc qua nửa đêm cần tạo hai việc riêng, đến 24:00 và từ 00:00 hôm sau.</p>
+          }
+          <label>Màu<select name="color" [(ngModel)]="color">@for (value of colors; track value; let i = $index) { <option [value]="value">{{ colorLabels[i] }}</option> }</select></label>
+        }
+        @if (screen() === 'Chi tiêu') {
+          <div class="fields"><label>Ngày<input type="date" name="date" [(ngModel)]="date"></label>
+          <label>Số tiền VND<input type="number" name="amount" [(ngModel)]="amount" min="1" max="999999999" step="1"></label></div>
+          <label>Nhóm<select name="category" [(ngModel)]="category">@for (value of categories; track value; let i = $index) { <option [value]="value">{{ categoryLabels[i] }}</option> }</select></label>
+        } @else {
+          <label>{{ screen() === 'Note' ? 'Nội dung' : 'Mô tả' }}<textarea name="body" [(ngModel)]="body" [attr.maxlength]="screen() === 'Note' ? 50000 : 2000" rows="5"></textarea></label>
+        }
+        <div class="actions"><button class="primary" type="submit" [disabled]="busy()">Lưu thay đổi</button><button type="button" (click)="cancel()">Bỏ thay đổi</button></div>
+      </form>
+    }
+    <section aria-label="Danh sách">
+      @for (row of rows(); track row.id) {
+        @if (!('status' in row) || row.status !== 'done') {
+          <article class="record">
+            <div><strong>{{ 'text' in row ? row.text : row.title }}</strong>
+            @if ('amount' in row) { <p>{{ money(row.amount) }}</p> }
+            @if ('start' in row && row.start !== undefined && row.end !== undefined) { <p>{{ time(row.start) }}–{{ time(row.end) }}</p> }
+            @if ('body' in row) { <p class="note-body">{{ row.body }}</p> }</div>
+            <div class="actions"><button (click)="open(row)">Sửa</button>
+            @if ('status' in row) {
+              <button (click)="toggle(row)">Tích xong</button>
+              @if (row.date) { <button (click)="unschedule(row)">Bỏ xếp lịch</button> }
+              @else { <button (click)="open(row); scheduled = true">Xếp lịch</button> }
+            }
+            <button (click)="remove(row)">Xóa</button></div>
+          </article>
+        }
+      } @empty { <p class="muted">Thêm mục đầu tiên để bắt đầu.</p> }
+      @if (screen() === 'Việc có lịch' || screen() === 'Chưa xếp lịch') {
+      <details><summary>Đã xong</summary>
+        @for (row of rows(); track row.id) {
+          @if ('status' in row && row.status === 'done') {
+            <article class="record"><span>✓ <s>{{ row.title }}</s></span><div class="actions"><button (click)="toggle(row)">Bỏ tích</button><button (click)="open(row)">Sửa</button><button (click)="remove(row)">Xóa</button></div></article>
+          }
+        }
+      </details>
+      }
+    </section>
+  }
 </main>

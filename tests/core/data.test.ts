@@ -51,3 +51,38 @@ test('tìm Note không dấu, hoàn tác xóa', async () => {
   await ops.undo(removed.id);
   expect((await db.notes.toArray())[0].rev).toBe(2);
 });
+test('undo nhóm không đảo một phần khi có xung đột', async () => {
+  const batch = await ops.applyBatch([{ table: 'tasks', patch: task }, { table: 'tasks', patch: { ...task, title: 'Hai' } }]);
+  await ops.applyBatch([{ table: 'tasks', id: batch.images[1].id, patch: { title: 'Đã sửa' } }]);
+  await expect(ops.undo(batch.id)).rejects.toThrow('đã thay đổi');
+  expect(await db.tasks.count()).toBe(2);
+  expect(await db.revision()).toBe(2);
+});
+test('Hoàn tác xóa cũ bị chặn kể cả ID vắng mặt sau khôi phục', async () => {
+  const entry = await ops.applyBatch([{ table: 'tasks', patch: task }]);
+  const deleted = await ops.applyBatch([{ table: 'tasks', id: entry.images[0].id, remove: true }]);
+  await restoreBackup(db, await exportBackup(db), async () => {});
+  await expect(ops.undo(deleted.id)).rejects.toThrow('hết hiệu lực');
+  expect(await db.tasks.count()).toBe(0);
+});
+test('schema chặn ngày sai, tiền lẻ, tên trắng, note quá dài', async () => {
+  const cases = [
+    { table: 'tasks' as const, patch: { ...task, date: '2026-02-30', start: 0, end: 1 } },
+    { table: 'expenses' as const, patch: { text: 'cơm', date: '2026-11-29', amount: 1.5, category: 'other', createdBy: 'manual' } },
+    { table: 'notes' as const, patch: { title: '  ', body: '' } },
+    { table: 'notes' as const, patch: { title: 'note', body: 'x'.repeat(50001) } },
+  ];
+  for (const change of cases) await expect(ops.applyBatch([change])).rejects.toThrow();
+  expect(await db.revision()).toBe(0);
+});
+test('lỗi ghi khôi phục rollback cả bảng và phiên bản', async () => {
+  await ops.applyBatch([{ table: 'tasks', patch: task }]);
+  const backup = await exportBackup(db);
+  const reject = () => { throw new Error('Lỗi ghi'); };
+  db.tasks.hook('creating', reject);
+  try {
+    await expect(restoreBackup(db, backup, async () => {})).rejects.toThrow('Lỗi ghi');
+    expect(await db.tasks.count()).toBe(1);
+    expect(await db.revision()).toBe(1);
+  } finally { db.tasks.hook('creating').unsubscribe(reject); }
+});

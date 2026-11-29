@@ -1,20 +1,195 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ZodError } from 'zod';
+import { DataService } from './services/data.service';
+import { type RecordValue, type TableName, colors, categories } from '../core/db/schemas';
+import { type UndoEntry } from '../core/operations/operations';
+import { backupSchema, exportBackup, restoreBackup, type Backup } from '../core/backup/backup';
+import { formatTime, parseTime, today } from '../core/lib/time';
+import { searchNotes } from '../core/db/queries';
 
-@Component({
-  selector: 'app-root',
-  standalone: true,
-  templateUrl: './app.html',
-})
+type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
+@Component({ selector: 'app-root', standalone: true, imports: [FormsModule], templateUrl: './app.html' })
 export class App {
-  private readonly today = new Date();
-
-  protected readonly day = new Intl.DateTimeFormat('vi-VN', { day: '2-digit' }).format(this.today);
-  protected readonly weekday = new Intl.DateTimeFormat('vi-VN', { weekday: 'long' }).format(
-    this.today,
-  );
-  protected readonly monthAndYear = new Intl.DateTimeFormat('vi-VN', {
-    month: 'long',
-    year: 'numeric',
-  }).format(this.today);
-  protected readonly isSunday = this.today.getDay() === 0;
+  readonly service = inject(DataService);
+  readonly screens: Screen[] = ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu'];
+  readonly screen = signal<Screen>('Việc có lịch');
+  readonly selectedDate = signal(today());
+  readonly isSunday = computed(() => new Date(this.selectedDate() + 'T12:00:00').getDay() === 0);
+  readonly colors = colors;
+  readonly categories = categories;
+  readonly categoryLabels = ['Ăn uống', 'Đi lại', 'Mua sắm', 'Hóa đơn', 'Giải trí', 'Sức khỏe', 'Khác'];
+  readonly colorLabels = ['Xanh dương', 'Xanh lá', 'Cam hổ phách', 'Tím', 'Xanh lơ', 'Xám đá'];
+  readonly error = signal('');
+  readonly notice = signal('');
+  readonly undoEntry = signal<UndoEntry | undefined>(undefined);
+  readonly busy = signal(false);
+  readonly leaveFor = signal<Screen | undefined>(undefined);
+  readonly undoAvailable = computed(() => {
+    const entry = this.undoEntry();
+    const data = this.service.data();
+    if (!entry || entry.dataRev < data.lastRestoreRev) return false;
+    return entry.images.every(image => {
+      const current = data[image.table].find(row => row.id === image.id);
+      return image.after ? current?.rev === image.after.rev : current === undefined;
+    });
+  });
+  readonly editing = signal(false);
+  readonly pending = signal<Backup | undefined>(undefined);
+  readonly scheduledCount = computed(() => this.pending()?.tasks.filter(task => task.date).length ?? 0);
+  readonly rows = computed(() => {
+    const data = this.service.data();
+    if (this.screen() === 'Note') return searchNotes(data.notes, this.query());
+    if (this.screen() === 'Chi tiêu') return data.expenses.filter(row => row.date === this.selectedDate());
+    return data.tasks.filter(task => this.screen() === 'Chưa xếp lịch' ? !task.date : task.date === this.selectedDate());
+  });
+  readonly query = signal('');
+  readonly dayTotal = computed(() => this.service.data().expenses.filter(row => row.date === this.selectedDate()).reduce((sum, row) => sum + row.amount, 0));
+  readonly monthTotal = computed(() => this.service.data().expenses.filter(row => row.date.startsWith(this.selectedDate().slice(0, 7))).reduce((sum, row) => sum + row.amount, 0));
+  id?: string;
+  title = '';
+  body = '';
+  date = today();
+  start = '09:00';
+  end = '10:00';
+  color: typeof colors[number] = 'blue';
+  category: typeof categories[number] = 'other';
+  amount = 1;
+  scheduled = false;
+  private timer?: ReturnType<typeof setTimeout>;
+  private original = '';
+  readonly time = formatTime;
+  readonly money = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
+  table(): TableName {
+    if (this.screen() === 'Note') return 'notes';
+    if (this.screen() === 'Chi tiêu') return 'expenses';
+    return 'tasks';
+  }
+  formState(): string {
+    return JSON.stringify([this.title, this.body, this.date, this.start, this.end, this.color, this.category, this.amount, this.scheduled]);
+  }
+  changeScreen(screen: Screen): void {
+    if (this.editing() && this.formState() !== this.original) { this.leaveFor.set(screen); return; }
+    this.editing.set(false);
+    this.screen.set(screen);
+    this.error.set('');
+  }
+  discardAndLeave(): void {
+    const screen = this.leaveFor();
+    this.leaveFor.set(undefined);
+    this.editing.set(false);
+    if (screen) this.screen.set(screen);
+  }
+  async saveAndLeave(): Promise<void> {
+    await this.save();
+    if (!this.editing()) this.discardAndLeave();
+  }
+  open(row?: RecordValue): void {
+    this.id = row?.id;
+    this.title = row ? ('text' in row ? row.text : row.title) : '';
+    this.body = row ? ('body' in row ? row.body : 'description' in row ? row.description ?? '' : '') : '';
+    this.date = row && 'date' in row ? row.date ?? this.selectedDate() : this.selectedDate();
+    this.start = row && 'start' in row && row.start !== undefined ? formatTime(row.start) : '09:00';
+    this.end = row && 'end' in row && row.end !== undefined ? formatTime(row.end) : '10:00';
+    this.scheduled = row ? 'date' in row && row.date !== undefined : this.screen() === 'Việc có lịch';
+    this.color = row && 'color' in row ? row.color : 'blue';
+    this.category = row && 'category' in row ? row.category : 'other';
+    this.amount = row && 'amount' in row ? row.amount : 1;
+    this.original = this.formState();
+    this.editing.set(true);
+  }
+  cancel(): void {
+    if (this.formState() === this.original || window.confirm('Bỏ thay đổi đang nhập?')) this.editing.set(false);
+  }
+  async perform(action: () => Promise<void>): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    try { await action(); } catch (error: unknown) {
+      this.error.set(error instanceof ZodError ? 'Kiểm tra tên, ngày giờ và các giới hạn trong form.' : error instanceof Error ? error.message : 'Không lưu được dữ liệu. Hãy thử lại.');
+    } finally { this.busy.set(false); }
+  }
+  success(message: string, entry?: UndoEntry): void {
+    clearTimeout(this.timer);
+    this.notice.set(message);
+    this.undoEntry.set(entry);
+    this.timer = setTimeout(() => this.notice.set(''), 5000);
+  }
+  async save(): Promise<void> {
+    await this.perform(async () => {
+      if (!this.title.trim() || this.title.trim().length > 120) throw new Error('Nhập tên hoặc nội dung từ 1 đến 120 ký tự.');
+      if (this.table() === 'tasks' && this.scheduled && this.end && parseTime(this.end, true) <= parseTime(this.start)) throw new Error('Giờ kết thúc phải sau giờ bắt đầu. Tạo hai việc riêng nếu qua nửa đêm.');
+      if (this.table() === 'expenses' && (!Number.isInteger(this.amount) || this.amount < 1 || this.amount > 999999999)) throw new Error('Nhập số tiền nguyên từ 1 đến 999.999.999 đồng.');
+      let patch: Record<string, unknown>;
+      if (this.table() === 'notes') patch = { title: this.title, body: this.body };
+      else if (this.table() === 'expenses') patch = { text: this.title, date: this.date, amount: this.amount, category: this.category, createdBy: 'manual' };
+      else patch = {
+        title: this.title, description: this.body, color: this.color,
+        ...(!this.id ? { status: 'todo', createdBy: 'manual' } : {}),
+        date: this.scheduled ? this.date : undefined,
+        start: this.scheduled ? parseTime(this.start) : undefined,
+        end: this.scheduled ? parseTime(this.end || formatTime(Math.min(parseTime(this.start) + 60, 1440)), true) : undefined,
+      };
+      const entry = await this.service.operations.applyBatch([{ table: this.table(), id: this.id, patch }]);
+      this.editing.set(false);
+      this.success('Đã lưu thay đổi.', entry);
+      try { await navigator.storage?.persist?.(); } catch { /* Trình duyệt vẫn cho phép sử dụng lưu trữ cục bộ. */ }
+    });
+  }
+  async remove(row: RecordValue): Promise<void> {
+    await this.perform(async () => {
+      const entry = await this.service.operations.applyBatch([{ table: this.table(), id: row.id, remove: true }]);
+      this.success('Đã xóa.', entry);
+    });
+  }
+  async toggle(row: RecordValue): Promise<void> {
+    if (!('status' in row)) return;
+    await this.perform(async () => {
+      const entry = await this.service.operations.applyBatch([{ table: 'tasks', id: row.id, patch: { status: row.status === 'done' ? 'todo' : 'done' } }]);
+      this.success('Đã đổi trạng thái.', entry);
+    });
+  }
+  async unschedule(row: RecordValue): Promise<void> {
+    await this.perform(async () => {
+      const entry = await this.service.operations.applyBatch([{ table: 'tasks', id: row.id, patch: { date: undefined, start: undefined, end: undefined } }]);
+      this.success('Đã bỏ xếp lịch.', entry);
+    });
+  }
+  async undo(): Promise<void> {
+    const entry = this.undoEntry();
+    if (!entry) return;
+    await this.perform(async () => { await this.service.operations.undo(entry.id); this.success('Đã hoàn tác.'); });
+  }
+  async download(data: Backup): Promise<void> {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    try {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'lich-ai-' + Date.now() + '.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  }
+  async export(): Promise<void> {
+    await this.perform(async () => { await this.download(await exportBackup(this.service.db)); this.success('Đã xuất bản sao.'); });
+  }
+  async readFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.pending.set(undefined);
+    if (!file) return;
+    await this.perform(async () => { this.pending.set(backupSchema.parse(JSON.parse(await file.text()))); });
+    input.value = '';
+  }
+  async restore(): Promise<void> {
+    const pending = this.pending();
+    if (!pending) return;
+    await this.perform(async () => {
+      await restoreBackup(this.service.db, pending, data => this.download(data));
+      this.service.operations.history.length = 0;
+      this.pending.set(undefined);
+      this.success('Đã khôi phục dữ liệu.');
+    });
+  }
 }

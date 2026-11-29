@@ -22,3 +22,44 @@
     outline-offset: 2px;
   }
 }
+
+@layer components {
+  .shell { max-width: 1100px; margin: auto; padding: 24px; }
+  header { border-bottom: 1px solid var(--divider); padding-bottom: 16px; }
+  h1 { font-size: 24px; line-height: 32px; font-weight: 600; }
+  h2 { font-size: 24px; line-height: 32px; margin: 24px 0 16px; }
+  h3 { font-size: 16px; font-weight: 600; }
+  .muted { color: var(--text-secondary); }
+  nav, .actions, .fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  nav { margin: 16px 0; }
+  button, input, select, textarea { border: 1px solid var(--control-border); border-radius: 6px; padding: 8px 12px; min-height: 44px; background: var(--surface-background); color: var(--text-primary); font: inherit; max-width: 100%; }
+  button { cursor: pointer; font-weight: 600; }
+  button:disabled { cursor: wait; }
+  button[aria-pressed=true] { background: var(--selected-date-background); }
+  .primary { background: var(--undo-background); color: var(--undo-text); }
+  label { display: grid; gap: 4px; margin: 12px 0; }
+  .checkbox { display: flex; align-items: center; }
+  input[type=checkbox] { appearance: none; width: 24px; min-height: 24px; padding: 0; }
+  input[type=checkbox]:checked::after { content: '✓'; display: block; text-align: center; }
+  .date-line { display: flex; align-items: center; gap: 16px; margin: 24px 0; }
+  .date-number { font-size: 72px; line-height: 80px; font-weight: 700; }
+  .sunday { color: var(--sunday-text); }
+  .form-panel { padding: 16px; margin: 16px 0; border-radius: 12px; background: var(--surface-background); }
+  .record { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--divider); }
+  .notice, .error { padding: 12px 16px; background: var(--notice-background); border-radius: 12px; margin: 12px 0; }
+  .notice { display: flex; align-items: center; gap: 16px; }
+  .error { border: 2px solid var(--error-border); }
+  .note-body { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 200px; overflow: auto; }
+  summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
+  @media (max-width: 660px) {
+    .shell { padding: 16px; }
+    .date-number { font-size: 56px; line-height: 64px; }
+    .record { flex-direction: column; }
+    .fields { display: grid; }
+  }
+}
+@layer components {
+  .upload { position: relative; border: 1px solid var(--control-border); border-radius: 6px; padding: 12px; min-height: 44px; background: var(--surface-background); font-weight: 600; cursor: pointer; }
+  .upload input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .upload:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+}

@@ -1,0 +1,97 @@
+import { expect, test } from '@playwright/test';
+
+test('việc chưa lịch, xếp và bỏ lịch, hoàn thành', async ({ page, context }) => {
+  await page.goto('/');
+  const second = await context.newPage();
+  await second.goto('/');
+  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await second.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: '+ Thêm việc' }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Gửi báo giá');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(second.getByText('Gửi báo giá', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Gửi báo giá mới');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: 'Xếp lịch', exact: true }).click();
+  await page.getByLabel('Giờ bắt đầu').fill('23:30');
+  await page.getByLabel('Giờ kết thúc').fill('24:00');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
+  await expect(page.getByText('23:30–24:00')).toBeVisible();
+  await page.getByRole('button', { name: 'Bỏ xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: 'Tích xong', exact: true }).click();
+  await page.getByText('Đã xong', { exact: true }).click();
+  await expect(page.locator('s')).toHaveText('Gửi báo giá mới');
+});
+
+test('sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn tác', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('Ăn cơm');
+  await page.getByLabel('Số tiền VND').fill('40000');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await page.getByLabel('Ngày', { exact: true }).fill('2026-11-28');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByLabel('Ngày đang chọn').fill('2026-11-28');
+  await expect(page.getByText('Ăn cơm', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: '+ Ghi chú' }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Họp nhóm');
+  await page.getByLabel('Nội dung', { exact: true }).fill('Đọc báo cáo');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByLabel('Tìm ghi chú').fill('doc bao');
+  await expect(page.getByText('Họp nhóm', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('Đọc báo cáo đã cập nhật');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.getByText('Đọc báo cáo đã cập nhật', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.getByText('Họp nhóm', { exact: true })).toBeVisible();
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('thông báo lỗi bền và thành công tự tắt ' + colorScheme, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    await page.clock.install();
+    await page.getByRole('button', { name: '+ Thêm việc' }).click();
+    await page.getByLabel('Tên', { exact: true }).fill('Họp nhóm');
+    await page.getByLabel('Giờ kết thúc').fill('08:00');
+    await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    const error = page.getByRole('alert');
+    await expect(error).toContainText('Lỗi:');
+    await expect(error).toHaveCSS('border-top-width', '2px');
+    await page.clock.runFor(6000);
+    await expect(error).toBeVisible();
+    await page.getByLabel('Giờ kết thúc').fill('10:00');
+    await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    await expect(page.getByRole('status')).toContainText('✓');
+    await expect(page.getByRole('button', { name: 'Hoàn tác' })).toBeVisible();
+    await page.clock.runFor(5000);
+    await expect(page.getByRole('status')).toHaveCount(0);
+  });
+}
+
+test('đổi kích thước giữ bản nháp và chặn Hoàn tác xung đột giữa hai tab', async ({ context, page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '+ Thêm việc' }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Bản nháp');
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  const second = await context.newPage();
+  await second.goto('/');
+  await second.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await second.getByLabel('Tên', { exact: true }).fill('Tab thứ hai');
+  await second.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.getByText('Tab thứ hai', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeDisabled();
+});

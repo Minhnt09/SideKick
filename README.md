@@ -19,3 +19,15 @@ Mở `http://localhost:4200`. Chạy `npm run build` để tạo bản dựng v�
 [src/styles/tokens.css](src/styles/tokens.css) chứa màu sáng/tối và ánh xạ token sang các utility Tailwind. Khi viết giao diện, dùng các utility màu theo token. Màu theo lựa chọn sáng/tối của thiết bị.
 
 Be Vietnam Pro được đóng gói từ `@fontsource/be-vietnam-pro` với các subset Latin và Vietnamese ở độ đậm 400, 600 và 700. [Giấy phép SIL OFL](public/licenses/be-vietnam-pro-OFL.txt) được phân phối cùng bản dựng.
+
+## Kiểm tra giai đoạn 1
+
+```sh
+npm run lint
+npm run test:core
+npm test -- --watch=false
+npm run build
+npm run test:e2e
+```
+
+Playwright khởi chạy webServer tự động và dùng Chrome được cài trên máy. Ảnh kiểm tra nằm trong `docs/reviews/phase-1/`. Vitest của Angular chỉ chạy test trong `src/`; `vitest.core.config.ts` chạy riêng `tests/core/`.
