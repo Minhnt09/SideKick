@@ -63,3 +63,9 @@
   .upload input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .upload:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 }
+@layer components {
+  .date-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .date-picker { background: var(--surface-background); padding: 16px; border: 1px solid var(--control-border); max-width: 420px; }
+  .picker-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-top: 8px; }
+  .picker-grid button { padding: 4px; }
+}

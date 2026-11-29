@@ -7,7 +7,7 @@
   </nav>
   <section class="date-line">
     <span class="date-number" [class.sunday]="isSunday()">{{ selectedDate().slice(8) }}</span>
-    <label>Ngày đang chọn<input type="date" [ngModel]="selectedDate()" (ngModelChange)="selectedDate.set($event)"></label>
+    <app-date-field label="Ngày đang chọn" [value]="selectedDate()" (valueChange)="selectedDate.set($event)" />
   </section>
   <h2>{{ screen() }}</h2>
   @if (error()) {
@@ -58,7 +58,7 @@
         @if (screen() === 'Việc có lịch' || screen() === 'Chưa xếp lịch') {
           <label class="checkbox"><input type="checkbox" name="scheduled" [(ngModel)]="scheduled"> Xếp lịch</label>
           @if (scheduled) {
-            <div class="fields"><label>Ngày<input type="date" name="date" [(ngModel)]="date"></label>
+            <div class="fields"><app-date-field label="Ngày" [(value)]="date" />
               <label>Giờ bắt đầu<input name="start" [(ngModel)]="start" placeholder="HH:mm"></label>
               <label>Giờ kết thúc<input name="end" [(ngModel)]="end" placeholder="HH:mm"></label></div>
             <p class="muted">Việc qua nửa đêm cần tạo hai việc riêng, đến 24:00 và từ 00:00 hôm sau.</p>
@@ -66,7 +66,7 @@
           <label>Màu<select name="color" [(ngModel)]="color">@for (value of colors; track value; let i = $index) { <option [value]="value">{{ colorLabels[i] }}</option> }</select></label>
         }
         @if (screen() === 'Chi tiêu') {
-          <div class="fields"><label>Ngày<input type="date" name="date" [(ngModel)]="date"></label>
+          <div class="fields"><app-date-field label="Ngày" [(value)]="date" />
           <label>Số tiền VND<input type="number" name="amount" [(ngModel)]="amount" min="1" max="999999999" step="1"></label></div>
           <label>Nhóm<select name="category" [(ngModel)]="category">@for (value of categories; track value; let i = $index) { <option [value]="value">{{ categoryLabels[i] }}</option> }</select></label>
         } @else {

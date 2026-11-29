@@ -34,9 +34,9 @@ test('sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn 
   await page.getByLabel('Số tiền VND').fill('40000');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
-  await page.getByLabel('Ngày', { exact: true }).fill('2026-11-28');
+  await page.getByLabel('Ngày', { exact: true }).fill('28/11/2026');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
-  await page.getByLabel('Ngày đang chọn').fill('2026-11-28');
+  await page.getByLabel('Ngày đang chọn').fill('28/11/2026');
   await expect(page.getByText('Ăn cơm', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByRole('button', { name: '+ Ghi chú' }).click();
@@ -134,4 +134,29 @@ test('khoản chi và Note có Hoàn tác sau mỗi lần ghi', async ({ page })
     await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
     await expect(page.getByText('Mục kiểm tra',{exact:true})).toBeVisible();
   }
+});
+
+test('ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('input[type=date]')).toHaveCount(0);
+  await page.getByLabel('Ngày đang chọn', { exact: true }).fill('31/02/2026');
+  await expect(page.getByRole('alert')).toContainText('Ngày không tồn tại');
+  await page.getByLabel('Ngày đang chọn', { exact: true }).fill('28/11/2026');
+  await page.getByRole('button', { name: 'Mở bộ chọn lịch', exact:true }).click();
+  await expect(page.getByRole('group', {name:'Bộ chọn Ngày đang chọn'})).toBeVisible();
+});
+test('bộ chọn ngày cập nhật form và lưu ngày đúng', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button',{name:'+ Thêm việc'}).click();
+  await page.getByLabel('Tên',{exact:true}).fill('Ngày chọn từ lịch');
+  await page.getByLabel('Ngày',{exact:true}).fill('31/02/2026');
+  await page.getByRole('button',{name:'Lưu thay đổi'}).click();
+  await expect(page.locator('form')).toBeVisible();
+  const form = page.locator('form');
+  await form.getByRole('button',{name:'Mở bộ chọn lịch'}).click();
+  const picker=form.getByRole('group',{name:'Bộ chọn Ngày',exact:true});
+  await picker.getByRole('button',{name:'15',exact:true}).click();
+  await expect(form.getByLabel('Ngày',{exact:true})).toHaveValue(/15\/\d{2}\/\d{4}/);
+  await page.getByRole('button',{name:'Lưu thay đổi'}).click();
+  await expect(form).toHaveCount(0);
 });

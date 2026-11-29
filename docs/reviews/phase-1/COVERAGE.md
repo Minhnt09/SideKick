@@ -48,7 +48,7 @@
 | §12 cảm ứng trên điện thoại/iPad thật | Chưa có |
 | §12 giữ bản nháp qua 768/1024 | tests/e2e/manual.spec.ts — đổi kích thước giữ bản nháp và chặn Hoàn tác xung đột giữa hai tab |
 | §12 lưới ngày tại 768 và tuần tại 1024 | Chưa có, giai đoạn 2 |
-| Ngày dd/MM/yyyy, năm nhuận, từ chối ngày sai | Chưa có ở commit 0b; bổ sung ở 0d |
-| Ngày tự làm, có bộ chọn, không dùng input date | Chưa có ở commit 0b; bổ sung ở 0d |
+| Ngày dd/MM/yyyy, năm nhuận, từ chối ngày sai | tests/core/date.test.ts và tests/e2e/manual.spec.ts — ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai |
+| Ngày tự làm, có bộ chọn, không dùng input date | tests/core/date.test.ts và tests/e2e/manual.spec.ts — ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai |
 
 Bổ sung rollback giữa nhóm với bản ghi đã sửa và lastRestoreRev khi khôi phục lỗi trong tests/core/data.test.ts.

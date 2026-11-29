@@ -1,3 +1,4 @@
+import { DateField } from './components/date-field';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ZodError } from 'zod';
@@ -9,7 +10,7 @@ import { formatTime, parseTime, today } from '../core/lib/time';
 import { searchNotes } from '../core/db/queries';
 
 type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
-@Component({ selector: 'app-root', standalone: true, imports: [FormsModule], templateUrl: './app.html' })
+@Component({ selector: 'app-root', standalone: true, imports: [FormsModule, DateField], templateUrl: './app.html' })
 export class App {
   readonly service = inject(DataService);
   readonly screens: Screen[] = ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu'];
