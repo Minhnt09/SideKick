@@ -1,0 +1,30 @@
+import { z } from 'zod';
+import type { Database } from '../db/database';
+import { taskSchema, expenseSchema, noteSchema } from '../db/schemas';
+import { snapshot } from '../db/queries';
+
+export const backupSchema = z.object({
+  version: z.literal(1), exportedAt: z.iso.datetime(),
+  tasks: z.array(taskSchema), expenses: z.array(expenseSchema), notes: z.array(noteSchema),
+}).strict().refine(data => [data.tasks, data.expenses, data.notes].every(rows => new Set(rows.map(row => row.id)).size === rows.length), 'ID trùng trong một bảng.');
+export type Backup = z.infer<typeof backupSchema>;
+export async function exportBackup(db: Database): Promise<Backup> {
+  const data = await snapshot(db);
+  return { version: 1, exportedAt: new Date().toISOString(), tasks: data.tasks, expenses: data.expenses, notes: data.notes };
+}
+export async function restoreBackup(db: Database, input: unknown, download: (data: Backup) => Promise<void>): Promise<void> {
+  const replacement = backupSchema.parse(input);
+  const before = await snapshot(db);
+  await download({ version: 1, exportedAt: new Date().toISOString(), tasks: before.tasks, expenses: before.expenses, notes: before.notes });
+  await db.transaction('rw', db.tasks, db.expenses, db.notes, db.settings, async () => {
+    if (await db.revision() !== before.dataRev) throw new Error('Dữ liệu đã đổi. Hãy thử khôi phục lại.');
+    await db.tasks.clear();
+    await db.expenses.clear();
+    await db.notes.clear();
+    await db.tasks.bulkAdd(replacement.tasks);
+    await db.expenses.bulkAdd(replacement.expenses);
+    await db.notes.bulkAdd(replacement.notes);
+    const value = await db.advance();
+    await db.settings.put({ key: 'lastRestoreRev', value });
+  });
+}

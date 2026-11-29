@@ -1,0 +1,53 @@
+import { afterEach, expect, test } from 'vitest';
+import { Database } from '../../src/core/db/database';
+import { Operations } from '../../src/core/operations/operations';
+import { exportBackup, restoreBackup } from '../../src/core/backup/backup';
+import { searchNotes } from '../../src/core/db/queries';
+
+const db = new Database('test-' + crypto.randomUUID());
+const ops = new Operations(db);
+const task = { title: 'Đọc tài liệu', status: 'todo', color: 'blue', createdBy: 'manual' };
+afterEach(async () => { await db.tasks.clear(); await db.expenses.clear(); await db.notes.clear(); await db.settings.clear(); ops.history.length = 0; });
+test('giao dịch nhóm rollback khi một bản ghi sai', async () => {
+  await expect(ops.applyBatch([{ table: 'tasks', patch: task }, { table: 'notes', patch: { title: '', body: '' } }])).rejects.toThrow();
+  expect(await db.tasks.count()).toBe(0);
+  expect(await db.revision()).toBe(0);
+});
+test('xếp và bỏ lịch giữ ID, tăng rev và dataRev, hoàn tác đúng thay đổi', async () => {
+  const entry = await ops.applyBatch([{ table: 'tasks', patch: task }]);
+  const id = entry.images[0].id;
+  await ops.applyBatch([{ table: 'tasks', id, patch: { date: '2026-11-29', start: 1410, end: 1440 } }]);
+  const removal = await ops.applyBatch([{ table: 'tasks', id, patch: { date: undefined, start: undefined, end: undefined } }]);
+  expect((await db.tasks.get(id))?.date).toBeUndefined();
+  await ops.undo(removal.id);
+  expect((await db.tasks.get(id))?.end).toBe(1440);
+  expect(await db.revision()).toBe(4);
+  await expect(ops.undo(entry.id)).rejects.toThrow();
+});
+test('khôi phục bị hủy nếu dữ liệu đổi sau lúc chụp bản sao', async () => {
+  const backup = await exportBackup(db);
+  await expect(restoreBackup(db, backup, async () => { await ops.applyBatch([{ table: 'tasks', patch: task }]); })).rejects.toThrow('Dữ liệu đã đổi');
+  expect(await db.tasks.count()).toBe(1);
+});
+test('khôi phục cùng ID và rev vẫn chặn hoàn tác cũ, settings không xuất', async () => {
+  const old = await ops.applyBatch([{ table: 'tasks', patch: task }]);
+  const backup = await exportBackup(db);
+  expect(Object.keys(backup).sort()).toEqual(['expenses', 'exportedAt', 'notes', 'tasks', 'version']);
+  await restoreBackup(db, backup, async () => {});
+  expect(await db.revision('lastRestoreRev')).toBe(2);
+  await expect(ops.undo(old.id)).rejects.toThrow('hết hiệu lực');
+});
+test('lỗi tải bản sao không thay dữ liệu, ID trùng bị từ chối', async () => {
+  await ops.applyBatch([{ table: 'tasks', patch: task }]);
+  const backup = await exportBackup(db);
+  await expect(restoreBackup(db, backup, async () => { throw new Error('download'); })).rejects.toThrow('download');
+  await expect(restoreBackup(db, { ...backup, tasks: [...backup.tasks, ...backup.tasks] }, async () => {})).rejects.toThrow();
+  expect(await db.revision()).toBe(1);
+});
+test('tìm Note không dấu, hoàn tác xóa', async () => {
+  const created = await ops.applyBatch([{ table: 'notes', patch: { title: 'Họp', body: 'Đọc báo cáo' } }]);
+  expect(searchNotes(await db.notes.toArray(), 'doc bao')).toHaveLength(1);
+  const removed = await ops.applyBatch([{ table: 'notes', id: created.images[0].id, remove: true }]);
+  await ops.undo(removed.id);
+  expect((await db.notes.toArray())[0].rev).toBe(2);
+});
