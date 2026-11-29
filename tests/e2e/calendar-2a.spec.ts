@@ -73,6 +73,10 @@ test('khối ngắn 20px, ô tích từ 44px, đã xong và mở sửa bằng b�
   await opener.focus();
   await expect(opener).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
+  await page
+    .getByRole('dialog', { name: 'Chi tiết việc' })
+    .getByRole('button', { name: 'Sửa', exact: true })
+    .click();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Việc một phút');
 });
 
@@ -124,14 +128,14 @@ test('khối ngắn giữ cả tên và giờ, ô tích hiển thị gọn vẫn
   await expect(check.locator('span')).toHaveCSS('width', '18px');
 });
 
-test('ô trống không ghi dữ liệu trong phạm vi 2a và cuối ngày vẫn mở sửa được', async ({
-  page,
-}) => {
+test('ô trống mở bản nháp chưa ghi dữ liệu và cuối ngày vẫn mở sửa được', async ({ page }) => {
   await page
     .locator('.calendar-lane:visible')
     .last()
     .click({ position: { x: 40, y: 310 } });
-  await expect(page.locator('form')).toHaveCount(0);
+  await expect(page.locator('form')).toHaveCount(1);
+  await expect(page.locator('.calendar-task')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bỏ thay đổi', exact: true }).click();
   await createTask(page, 'Phút cuối ngày', '23:59', '24:00');
   await page
     .locator('.calendar-scroll')
@@ -139,5 +143,9 @@ test('ô trống không ghi dữ liệu trong phạm vi 2a và cuối ngày vẫ
   const task = page.locator('.calendar-task').filter({ hasText: 'Phút cuối ngày' });
   await expect(task).toHaveCSS('height', '20px');
   await task.getByRole('button', { name: 'Phút cuối ngày', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Chi tiết việc' })
+    .getByRole('button', { name: 'Sửa', exact: true })
+    .click();
   await expect(page.getByLabel('Giờ kết thúc')).toHaveValue('24:00');
 });

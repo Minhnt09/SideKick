@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, signal } from '@angular/core';
+import { Injectable, computed, effect, signal, DestroyRef, inject } from '@angular/core';
 import { formatDate, shiftDate, weekStart } from '../../core/lib/date';
 import { dateSchema } from '../../core/db/schemas';
 import { today } from '../../core/lib/time';
@@ -6,6 +6,7 @@ import { today } from '../../core/lib/time';
 @Injectable({ providedIn: 'root' })
 export class CalendarState {
   readonly today = today();
+  readonly wide = signal(window.innerWidth >= 1024);
   readonly selectedDate = signal(this.today);
   readonly week = signal(weekStart(this.today));
   readonly days = computed(() =>
@@ -17,6 +18,9 @@ export class CalendarState {
     return first.slice(0, 5) + '–' + last;
   });
   constructor() {
+    const listener = () => this.wide.set(window.innerWidth >= 1024);
+    window.addEventListener('resize', listener);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('resize', listener));
     effect(() => {
       const date = this.selectedDate();
       if (dateSchema.safeParse(date).success && !this.days().includes(date))

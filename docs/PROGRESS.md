@@ -1,6 +1,6 @@
 # Tiến độ triển khai
 
-Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại chỉ bước 0, dừng ở phase-1b.
+Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại: 2b, dừng sau tag phase-2b. Bước 0 và 2a đã hoàn tất.
 
 | Mục | Trạng thái | Commit |
 |---|---|---|
@@ -13,6 +13,8 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại 
 | 0g | Đạt năm lệnh | c379f1b |
 | 0h | Đạt năm lệnh | 5d52f67 |
 | 0i | Đạt năm lệnh, 26 E2E gồm 11 WebKit | phase-1b |
+| 2a | Đạt năm lệnh, 35 E2E | 3756a7e, tag phase-2a |
+| 2b | Đạt năm lệnh, 42 E2E | tag phase-2b |
 
 ## Bảo quản phần giai đoạn 2
 
@@ -62,3 +64,27 @@ Commit gắn tag phase-2a. Đã khôi phục WIP bằng cherry-pick --no-commit,
 Năm lệnh lượt cuối đều kết thúc mã 0. Lint đạt, 23 test lõi, 3 test Angular, 35 E2E đạt. Tám cấu hình ảnh cùng nhận xét ở docs/reviews/phase-2a/README.md. Test đầy đủ bản nháp giữ tên, mô tả, màu, ngày và giờ khi chuyển 768 → 1024 → 768 trên lịch thật.
 
 Không sửa đặc tả 01–05. 2a là một phần giai đoạn 2, các mục còn lại chưa đánh dấu hoàn tất. Dừng sau tag phase-2a.
+
+## Giai đoạn 2b
+
+Đang làm phần tiếp theo giai đoạn 2 trong 03 §14: tương tác nhập tay trên lịch, chi tiết, trùng giờ, danh sách ngày và tiến độ. Cách chia 2a/2b là chia nhỏ cùng giai đoạn, không đổi lộ trình. Kéo thả và Nhập nhanh vẫn ở giai đoạn sau. Kế hoạch trước code ở docs/reviews/phase-2b/PLAN.md.
+
+### Kiểm tra 2b lượt đầu
+
+Lint và 29 test lõi đạt. Test Angular phát hiện matchMedia không có trong môi trường jsdom. Chuyển theo dõi chiều rộng sang resize/innerWidth với cleanup. Chưa chạy E2E lượt đầu vì chuỗi kiểm tra dừng đúng tại lỗi Angular. Đã thêm test và ảnh nhiều việc trùng giờ, giữ nguyên test layout từ WIP và bổ sung các trường hợp 2/3/4 việc, A-B-C, cùng giờ và 1 phút.
+
+### Lượt hai, ba và duyệt ảnh 2b
+
+Lượt hai và ba: năm lệnh đạt, 29 test lõi, 3 test Angular, 41 E2E. Lượt ba kết thúc mã 0. Không có ba lượt sửa thất bại liên tiếp.
+
+Qua ảnh: gộp danh sách ngày với danh sách nhập tay để không lặp việc; tách giờ trên khối nhiều cột cao; chuyển ô tích xuống cuối các khối đó để không che tên. Chờ giao dịch lưu hoàn tất rồi chạy đúng 5 giây trong fixture chụp ảnh, tránh chụp khi thông báo chưa hết hạn. Thêm ca danh sách theo thứ tự giờ, focus bằng bàn phím, Escape đóng chi tiết và ngày trống trong tuần vẫn có việc.
+
+Không sửa đặc tả 01–05. Những cách xử lý chi tiết được ghi trong DECISIONS.md. Giữ nguyên toàn bộ kỳ vọng test cũ; các bước mở khối được cập nhật qua Chi tiết rồi Sửa theo luồng 2b. Không xóa hoặc bỏ qua test từ WIP.
+
+### Hoàn tất 2b
+
+Lượt cuối (tmp/phase-2b-4.log): cả chuỗi năm lệnh kết thúc mã 0. Lint đạt, 29 test lõi, 3 test Angular, build 451,02 kB (budget 500 kB không đổi), 42 E2E đạt gồm 31 Chromium và 11 WebKit. Ca bản nháp đầy đủ trên bố cục thật 2a và ca form ô trống mới 2b đều đạt qua mốc 1024 px.
+
+Đã duyệt tám ảnh 390/768/1024/1440 × sáng/tối ở docs/reviews/phase-2b, gồm cụm có nhiều việc ẩn. Kế hoạch, nhận xét và phạm vi test ở PLAN.md và README.md cùng thư mục. Ảnh giai đoạn trước được phục hồi về bản đã commit sau khi các test chụp ảnh chạy lại, giữ lịch sử duyệt ảnh riêng từng giai đoạn.
+
+Commit chứa mục này được gắn tag phase-2b. Không merge, không đẩy remote. Dừng ở 2b; chưa kéo thả, Nhập nhanh hoặc thống kê. Các phần giao diện Note/chi tiêu còn lại vẫn thuộc phần tiếp theo của giai đoạn 2.

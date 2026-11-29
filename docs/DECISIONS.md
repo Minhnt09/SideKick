@@ -53,3 +53,17 @@ Kết quả 26 E2E đạt, gồm 15 Chromium và 11 WebKit. Không ghi nhận kh
 - Mở khối việc dùng form sửa hiện có. Công cụ nhập tay tiếp tục nằm dưới lịch để dùng trên mọi kích thước.
 
 Các test cũ đọc dữ liệu trong danh sách được định vị bằng region Danh sách sau khi cùng việc xuất hiện thêm trên lưới. Giữ tất cả kỳ vọng nội dung và trạng thái, bổ sung test riêng cho khối trên lịch. Kiểm tra focus mới dùng trạng thái bàn phím trước khi mở khối. Ô ngày đồng bộ lại phần chữ hiển thị khi ngày được đổi từ thanh tuần.
+
+## Giai đoạn 2b
+
+- 2b tiếp tục giai đoạn 2 theo 03 §14. Các màn hình phụ và thống kê không thuộc phần này.
+- Khi chưa có Nhập nhanh, trạng thái trống mời “Nhấp vào ô trống để thêm việc”, tránh hướng dẫn dùng tính năng chưa có.
+- Click ô trống lấy phút theo vị trí thật trên lưới; bàn phím dùng các ô giờ với nhãn ngày và giờ. Form cho sửa tới từng phút và mặc định một giờ, kẹp đến 24:00.
+- Mỗi cụm có tối đa ba cột ở chiều rộng từ 1024 px, hai cột dưới mốc đó. Nhãn đặt trên góc phải cụm, không cấp cột cho nhãn. Danh sách ngày giữ đủ cả việc ẩn.
+- Form việc có lịch rộng tối đa 520 px, mở nổi và focus ô tên. Chi tiết là vùng riêng với đầy đủ hành động, dùng chung operations và Hoàn tác.
+- Chỉ số viewport cập nhật bằng resize và được hủy listener khi service bị hủy. Cách này chạy được trong cả trình duyệt thật và môi trường test Angular không có matchMedia.
+- Test 2a cho ô trống được mở rộng theo hành vi mới của 2b, vẫn kiểm tra không ghi dữ liệu trước khi Lưu. Test mở khối nay đi qua Chi tiết rồi Sửa, giữ nguyên kiểm tra dữ liệu form.
+
+- Danh sách ngày dùng lại vùng danh sách nhập tay của giai đoạn 1 để tránh lặp dữ liệu. Luôn có dưới lưới; ở lịch tuần, nút **Xem danh sách việc** và nhãn **+N việc** đưa focus tới danh sách của ngày tương ứng. Giữ các nút thao tác nhập tay đã có. Hàng vẫn mở chi tiết, có đủ tên, giờ, trạng thái, kể cả việc đã xong và việc bị ẩn trên lưới.
+- Danh sách ngày xếp theo giờ bắt đầu, giờ kết thúc giảm dần rồi ID, cùng thứ tự ưu tiên trên lưới. Khối nhiều cột cao từ 64 px tách giờ bắt đầu và kết thúc thành hai dòng để đọc được ở 1024 px. Tên vẫn có thể rút gọn, nội dung đầy đủ nằm ở danh sách và chi tiết.
+- Chi tiết dùng ngày dd/MM/yyyy, đóng được bằng Escape. Thông báo trống xét ngày đang chọn ở lịch một ngày, xét tuần đang xem ở lịch tuần; tiến độ luôn xét cả tuần.

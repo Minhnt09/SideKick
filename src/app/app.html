@@ -23,10 +23,25 @@
     <app-date-field label="Ngày đang chọn" [value]="selectedDate()" (valueChange)="selectedDate.set($event)" />
   </section>
   @if(screen()==='Việc có lịch'){
-    <app-calendar [tasks]="service.data().tasks" (edit)="open($event)" (toggle)="toggle($event)" />
+    <app-calendar [tasks]="service.data().tasks" (edit)="showDetails($event)" (toggle)="toggle($event)" (create)="createAt($event)" (showDay)="showDay($event)" />
   } @else { <h2>{{ screen() }}</h2> }
+  @if(detail();as task){
+    <section class="task-details" role="dialog" aria-label="Chi tiết việc" tabindex="-1" (keydown.escape)="detailId.set(undefined)">
+      <div class="actions"><h2>{{ task.title }}</h2><button type="button" (click)="detailId.set(undefined)">Đóng chi tiết</button></div>
+      <p>{{ formattedDate(task.date ?? selectedDate()) }} {{ time(task.start ?? 0) }}–{{ time(task.end ?? 0) }}</p>
+      <p>{{ task.status==='done'?'Đã xong':'Đang làm' }}</p>
+      @if(task.description){<p class="note-body">{{ task.description }}</p>}
+      <div class="actions">
+        <button type="button" (click)="detailEdit(task)">Sửa</button>
+        <button type="button" (click)="detailEdit(task)">Đổi lịch</button>
+        <button type="button" [disabled]="busy()" (click)="detailAction('unschedule',task)">Bỏ xếp lịch</button>
+        <button type="button" [disabled]="busy()" (click)="detailAction('delete',task)">Xóa</button>
+        <button type="button" [disabled]="busy()" (click)="detailAction('toggle',task)">{{ task.status==='done'?'Bỏ tích':'Tích xong' }}</button>
+      </div>
+    </section>
+  }
   @if (error()) {
-    <div class="error" role="alert"><strong>⚠ Lỗi: {{ error() }}</strong></div>
+    <div class="error" [class.editor-feedback]="editing() && screen()==='Việc có lịch'" role="alert"><strong>⚠ Lỗi: {{ error() }}</strong></div>
   }
   @if (notice()) {
     <div class="notice"><span role="status">✓ {{ notice() }}</span>
@@ -67,9 +82,9 @@
     }
     <button  (click)="open()">{{ screen() === 'Note' ? '+ Ghi chú' : screen() === 'Chi tiêu' ? '+ Thêm khoản chi' : '+ Thêm việc' }}</button>
     @if (editing()) {
-      <form class="form-panel" (ngSubmit)="save()" novalidate>
+      <form class="form-panel" [class.calendar-editor]="screen()==='Việc có lịch'" (keydown.escape)="cancel()" (ngSubmit)="save()" novalidate>
         <h3>{{ id ? 'Sửa' : 'Thêm' }} {{ screen() === 'Note' ? 'ghi chú' : screen() === 'Chi tiêu' ? 'khoản chi' : 'việc' }}</h3>
-        <label>{{ screen() === 'Chi tiêu' ? 'Nội dung' : 'Tên' }}<input name="title" [(ngModel)]="title" maxlength="120"></label>
+        <label>{{ screen() === 'Chi tiêu' ? 'Nội dung' : 'Tên' }}<input #titleField name="title" [(ngModel)]="title" maxlength="120"></label>
         @if (screen() === 'Việc có lịch' || screen() === 'Chưa xếp lịch') {
           <label class="checkbox"><input type="checkbox" name="scheduled" [(ngModel)]="scheduled"> Xếp lịch</label>
           @if (scheduled) {
@@ -90,17 +105,25 @@
         <div class="actions"><button  type="submit" [disabled]="busy()">Lưu thay đổi</button><button type="button" (click)="cancel()">Bỏ thay đổi</button></div>
       </form>
     }
+    <div [class.daily-tasks]="screen()==='Việc có lịch'" [attr.role]="screen()==='Việc có lịch'?'region':null" [attr.aria-label]="screen()==='Việc có lịch'?'Việc trong ngày':null" tabindex="-1">
+    @if(screen()==='Việc có lịch'){<h2>Việc trong ngày</h2>}
     <section aria-label="Danh sách">
       @for (row of rows(); track row.id) {
-        @if (!('status' in row) || row.status !== 'done') {
+        @if (!('status' in row) || row.status !== 'done' || screen()==='Việc có lịch') {
           <article class="record">
+            @if(screen()==='Việc có lịch' && 'status' in row){
+              <button type="button" class="day-task-row" [class.completed-row]="row.status==='done'" (click)="showDetails(row)">
+                <strong>{{ row.title }}</strong><span>{{ time(row.start ?? 0) }}–{{ time(row.end ?? 0) }}</span><span>{{ row.status==='done'?'✓ Đã xong':'Đang làm' }}</span>
+              </button>
+            } @else {
             <div><strong>{{ 'text' in row ? row.text : row.title }}</strong>
             @if ('amount' in row) { <p>{{ money(row.amount) }}</p> }
             @if ('start' in row && row.start !== undefined && row.end !== undefined) { <p>{{ time(row.start) }}–{{ time(row.end) }}</p> }
             @if ('body' in row) { <p class="note-body">{{ row.body }}</p> }</div>
+            }
             <div class="actions"><button (click)="open(row)">Sửa</button>
             @if ('status' in row) {
-              <button (click)="toggle(row)">Tích xong</button>
+              <button (click)="toggle(row)">{{ row.status==='done'?'Bỏ tích':'Tích xong' }}</button>
               @if (row.date) { <button (click)="unschedule(row)">Bỏ xếp lịch</button> }
               @else { <button (click)="open(row); scheduled = true">Xếp lịch</button> }
             }
@@ -108,7 +131,7 @@
           </article>
         }
       } @empty { <p class="muted">Thêm mục đầu tiên để bắt đầu.</p> }
-      @if (screen() === 'Việc có lịch' || screen() === 'Chưa xếp lịch') {
+      @if (screen() === 'Chưa xếp lịch') {
       <details><summary>Đã xong</summary>
         @for (row of rows(); track row.id) {
           @if ('status' in row && row.status === 'done') {
@@ -118,5 +141,6 @@
       </details>
       }
     </section>
+    </div>
   }
 </main>

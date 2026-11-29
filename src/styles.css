@@ -151,3 +151,34 @@
     .date-line app-date-field button { font-size:12px; padding-inline:8px; }
   }
 }
+@layer components {
+ .calendar-progress { display:flex; gap:16px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+ .calendar-progress p:first-child { font-weight:600; }
+ .calendar-empty { color:var(--text-secondary); padding-block:8px; }
+ .calendar-lane { cursor:crosshair; }
+ button.hour-line { display:block; width:100%; min-height:48px; padding:0; border:0; border-bottom:1px solid var(--divider); background:var(--calendar-background); border-radius:0; }
+ .calendar-task { inset-inline:auto; padding-inline-end:4px; cursor:auto; }
+ .overlap-label { position:absolute; right:4px; min-height:44px; z-index:3; padding:4px 8px; font-size:12px; background:var(--surface-background); }
+ .day-list-control { display:flex; justify-content:flex-end; padding-block:8px; }
+ .daily-tasks { display:block; border-block:1px solid var(--divider); margin:16px 0; padding:12px 0; }
+ .day-task-row { display:flex; width:100%; align-items:center; gap:16px; text-align:left; border:0; border-radius:0; border-bottom:1px solid var(--divider); background:var(--calendar-background); min-height:44px; padding:12px 0; flex-wrap:wrap; }
+ .day-task-row strong { flex:1; min-width:120px; overflow-wrap:anywhere; }
+ .day-task-row span { font-size:12px; font-weight:400; }
+ .calendar-editor,.task-details { position:fixed; right:24px; top:50%; transform:translateY(-50%); z-index:10; width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; border:1px solid var(--control-border); border-radius:12px; padding:16px; background:var(--surface-background); margin:0; }
+ .task-details h2 { margin:0; font-size:20px; line-height:28px; }
+ .task-details p { margin-block:12px; }
+ .editor-feedback { position:fixed; z-index:12; top:0; right:24px; width:min(520px,calc(100vw - 32px)); }
+ @media(max-width:1023px){.daily-tasks{display:block;}.day-list-control{display:none;}}
+ @media(max-width:660px){.calendar-editor,.task-details,.editor-feedback{right:16px;}}
+}
+
+@layer components {
+ .daily-tasks .record { align-items:center; }
+ .daily-tasks .day-task-row { border-bottom:0; flex:1; }
+ .completed-row strong { text-decoration:line-through; }
+ .stacked-time .task-open { grid-template-rows:18px auto; padding-inline:1px; }
+ .calendar-task.stacked-time:has(.task-check) .task-open strong { padding-right:0; }
+ .stacked-time .task-time > span { display:block; }
+ .stacked-time .task-time > .time-separator { display:none; }
+ .stacked-time .task-check { top:auto; bottom:0; }
+}

@@ -2,14 +2,15 @@ import { Calendar } from './components/calendar';
 import { CalendarState } from './services/calendar-state.service';
 import { DraftService, type Draft } from './services/draft.service';
 import { DateField } from './components/date-field';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild, ElementRef, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ZodError } from 'zod';
 import { DataService } from './services/data.service';
-import { type RecordValue, type TableName, colors, categories } from '../core/db/schemas';
+import { type RecordValue, type TableName, type Task, colors, categories } from '../core/db/schemas';
 import { type UndoEntry } from '../core/operations/operations';
 import { backupSchema, exportBackup, restoreBackup, type Backup } from '../core/backup/backup';
 import { formatTime, parseTime } from '../core/lib/time';
+import { formatDate } from '../core/lib/date';
 import { searchNotes } from '../core/db/queries';
 
 type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
@@ -46,13 +47,45 @@ export class App {
     });
   });
   readonly editing = signal(false);
+  readonly titleField = viewChild<ElementRef<HTMLInputElement>>('titleField');
+  readonly detailId = signal<string | undefined>(undefined);
+  readonly detail = computed(()=>this.service.data().tasks.find(task=>task.id===this.detailId()));
+  constructor(){
+    effect(()=>{const input=this.titleField()?.nativeElement;if(input)setTimeout(()=>input.focus());});
+  }
+  showDetails(task:Task):void {
+    this.detailId.set(task.id);
+    setTimeout(()=>document.querySelector<HTMLElement>('.task-details')?.focus());
+  }
+  showDay(date:string):void {
+    this.selectedDate.set(date);
+    setTimeout(()=>{const list=document.querySelector<HTMLElement>('.daily-tasks');list?.scrollIntoView({block:'nearest'});list?.focus();});
+  }
+  createAt(slot:{date:string;start:number}):void {
+    if(this.editing() && this.formState()!==this.original) return;
+    this.selectedDate.set(slot.date);
+    this.open();
+    this.date=slot.date;
+    this.scheduled=true;
+    this.start=formatTime(slot.start);
+    this.end=formatTime(Math.min(slot.start+60,1440));
+    this.original=this.formState();
+  }
+  detailEdit(task:Task):void {this.detailId.set(undefined);this.open(task);}
+  async detailAction(action:'toggle'|'unschedule'|'delete',task:Task):Promise<void>{
+    if(action==='toggle') await this.toggle(task);
+    if(action==='unschedule') await this.unschedule(task);
+    if(action==='delete') await this.remove(task);
+    if(!this.error()) this.detailId.set(undefined);
+  }
   readonly pending = signal<Backup | undefined>(undefined);
   readonly scheduledCount = computed(() => this.pending()?.tasks.filter(task => task.date).length ?? 0);
   readonly rows = computed(() => {
     const data = this.service.data();
     if (this.screen() === 'Note') return searchNotes(data.notes, this.query());
     if (this.screen() === 'Chi tiêu') return data.expenses.filter(row => row.date === this.selectedDate());
-    return data.tasks.filter(task => this.screen() === 'Chưa xếp lịch' ? !task.date : task.date === this.selectedDate());
+    const tasks = data.tasks.filter(task => this.screen() === 'Chưa xếp lịch' ? !task.date : task.date === this.selectedDate());
+    return this.screen() === 'Việc có lịch' ? tasks.sort((a,b) => (a.start ?? 0)-(b.start ?? 0) || (b.end ?? 0)-(a.end ?? 0) || a.id.localeCompare(b.id)) : tasks;
   });
   readonly query = signal('');
   readonly dayTotal = computed(() => this.service.data().expenses.filter(row => row.date === this.selectedDate()).reduce((sum, row) => sum + row.amount, 0));
@@ -81,6 +114,7 @@ export class App {
   private timer?: ReturnType<typeof setTimeout>;
   private original = '';
   readonly time = formatTime;
+  readonly formattedDate = formatDate;
   readonly money = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
   table(): TableName {
     if (this.screen() === 'Note') return 'notes';
@@ -94,6 +128,7 @@ export class App {
     if (this.editing() && this.formState() !== this.original) { this.leaveFor.set(screen); return; }
     this.editing.set(false);
     this.screen.set(screen);
+    this.detailId.set(undefined);
     this.error.set('');
   }
   discardAndLeave(): void {
@@ -107,6 +142,7 @@ export class App {
     if (!this.editing()) this.discardAndLeave();
   }
   open(row?: RecordValue): void {
+    this.detailId.set(undefined);
     this.id = row?.id;
     this.title = row ? ('text' in row ? row.text : row.title) : '';
     this.body = row ? ('body' in row ? row.body : 'description' in row ? row.description ?? '' : '') : '';
