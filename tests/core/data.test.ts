@@ -86,3 +86,71 @@ test('lỗi ghi khôi phục rollback cả bảng và phiên bản', async () =>
     expect(await db.revision()).toBe(1);
   } finally { db.tasks.hook('creating').unsubscribe(reject); }
 });
+test('sao lưu sai phiên bản hoặc sai kiểu không ghi và không tải bản sao', async () => {
+  const backup = await exportBackup(db);
+  let downloads = 0;
+  for (const input of [{...backup,version:2}, {...backup,notes:'sai'}, {...backup,exportedAt:12}]) {
+    await expect(restoreBackup(db,input,async()=>{downloads++;})).rejects.toThrow();
+  }
+  expect(downloads).toBe(0);
+  expect(await db.revision()).toBe(0);
+});
+test('kết thúc bằng hoặc trước bắt đầu bị từ chối trong transaction', async () => {
+  for (const end of [0,59,60]) await expect(ops.applyBatch([{table:'tasks',patch:{...task,date:'2026-11-29',start:60,end}}])).rejects.toThrow();
+  expect(await db.revision()).toBe(0);
+});
+test('Hoàn tác tăng dataRev một lần và rollback không tăng khi ghi lỗi giữa chừng', async () => {
+  const group = await ops.applyBatch([{table:'notes',patch:{title:'Một',body:''}},{table:'notes',patch:{title:'Hai',body:''}}]);
+  expect(await db.revision()).toBe(1);
+  const reject = () => { throw new Error('ghi lỗi'); };
+  db.notes.hook('deleting',reject);
+  try {
+    await expect(ops.undo(group.id)).rejects.toThrow('ghi lỗi');
+    expect(await db.notes.count()).toBe(2);
+    expect(await db.revision()).toBe(1);
+  } finally { db.notes.hook('deleting').unsubscribe(reject); }
+  await ops.undo(group.id);
+  expect(await db.revision()).toBe(2);
+});
+test('lịch sử chỉ giữ 20 mục, thao tác sửa giữ createdAt và tăng rev', async () => {
+  const created = await ops.applyBatch([{table:'tasks',patch:task}]);
+  const id = created.images[0].id;
+  const before = await db.tasks.get(id);
+  for (let i=0;i<21;i++) await ops.applyBatch([{table:'tasks',id,patch:{title:'Việc '+i}}]);
+  expect(ops.history).toHaveLength(20);
+  const current = await db.tasks.get(id);
+  expect(current?.createdAt).toBe(before?.createdAt);
+  expect(current?.rev).toBe(22);
+  expect(await db.revision()).toBe(22);
+});
+test('Hoàn tác xóa từ chối khi ID xuất hiện lại', async () => {
+  const created = await ops.applyBatch([{table:'tasks',patch:task}]);
+  const id = created.images[0].id;
+  const before = await db.tasks.get(id);
+  const removed = await ops.applyBatch([{table:'tasks',id,remove:true}]);
+  if (!before) throw new Error('Thiếu fixture');
+  await db.tasks.add(before);
+  await expect(ops.undo(removed.id)).rejects.toThrow('đã thay đổi');
+});
+test('rollback giữa nhóm giữ nguyên rev và dataRev của bản ghi đã sửa', async () => {
+  const created = await ops.applyBatch([{table:'tasks',patch:task}]);
+  const id = created.images[0].id;
+  const before = await db.tasks.get(id);
+  await expect(ops.applyBatch([
+    {table:'tasks',id,patch:{title:'Tên mới'}},
+    {table:'notes',patch:{title:'',body:''}},
+  ])).rejects.toThrow();
+  expect(await db.tasks.get(id)).toEqual(before);
+  expect(await db.revision()).toBe(1);
+});
+test('lastRestoreRev không đổi nếu khôi phục lỗi và dataRev cùng transaction khi thành công', async () => {
+  const entry = await ops.applyBatch([{table:'tasks',patch:task}]);
+  const backup = await exportBackup(db);
+  await restoreBackup(db,backup,async()=>{});
+  expect(await db.revision()).toBe(2);
+  expect(await db.revision('lastRestoreRev')).toBe(2);
+  await ops.applyBatch([{table:'tasks',id:entry.images[0].id,patch:{title:'Đã sửa'}}]);
+  await expect(restoreBackup(db,backup,async()=>{throw new Error('tải lỗi');})).rejects.toThrow('tải lỗi');
+  expect(await db.revision()).toBe(3);
+  expect(await db.revision('lastRestoreRev')).toBe(2);
+});

@@ -4,8 +4,8 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại 
 
 | Mục | Trạng thái | Commit |
 |---|---|---|
-| 0a | Đang kiểm tra | |
-| 0b | Chờ | |
+| 0a | Đạt năm lệnh | e07355d |
+| 0b | Kiểm tra coverage và test giao dịch bổ sung | commit hiện tại |
 | 0c | Chờ | |
 | 0d | Chờ | |
 | 0e | Chờ | |
