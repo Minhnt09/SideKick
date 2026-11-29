@@ -5,7 +5,7 @@
 | Yêu cầu | Test |
 |---|---|
 | §5 tạo, cập nhật, xóa việc, xếp và bỏ lịch, tích xong | tests/e2e/manual.spec.ts — việc chưa lịch, xếp và bỏ lịch, hoàn thành |
-| §5 tạo, cập nhật, xóa khoản chi | tests/e2e/manual.spec.ts — sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn tác. Xóa khoản chi chưa có ở commit 0b |
+| §5 tạo, cập nhật, xóa khoản chi | tests/e2e/manual.spec.ts — sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn tác. Xóa và hoàn tác khoản chi được kiểm trong khoản chi và Note có Hoàn tác sau mỗi lần ghi |
 | §5 tạo, cập nhật, xóa Note | tests/e2e/manual.spec.ts — sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn tác |
 | §5 moveTask, resizeTask và moveExpense qua kéo | Chưa có |
 | §5 applyBatch transaction cả nhóm | tests/core/data.test.ts — giao dịch nhóm rollback khi một bản ghi sai |
@@ -17,7 +17,7 @@
 | §5 lastRestoreRev chặn Hoàn tác cũ | tests/core/data.test.ts — khôi phục cùng ID và rev vẫn chặn hoàn tác cũ, settings không xuất; Hoàn tác xóa cũ bị chặn kể cả ID vắng mặt sau khôi phục |
 | §5 lịch sử 20 mục và reset khi reload | tests/core/data.test.ts — lịch sử chỉ giữ 20 mục, thao tác sửa giữ createdAt và tăng rev |
 | §5 lỗi lưu giữ form | tests/e2e/manual.spec.ts — thông báo lỗi bền và thành công tự tắt light/dark |
-| §5 mọi thay đổi có nút Hoàn tác | Chưa có test đủ từng hành động ở commit 0b; bổ sung ở 0c |
+| §5 mọi thay đổi có nút Hoàn tác | tests/e2e/manual.spec.ts — Hoàn tác sau tạo sửa tích bỏ lịch và xóa; khoản chi và Note có Hoàn tác sau mỗi lần ghi |
 | §6 mốc 00:00, 23:59, 24:00 chỉ kết thúc | tests/core/time.test.ts — mốc giờ đầu cuối ngày và phút cuối; 24:00 chỉ hợp lệ làm giờ kết thúc |
 | §6 kết thúc bằng hoặc trước bắt đầu | tests/core/data.test.ts — kết thúc bằng hoặc trước bắt đầu bị từ chối trong transaction |
 | §6 giờ HH:mm, nhập 24:00, không AM/PM | tests/e2e/manual.spec.ts — việc chưa lịch, xếp và bỏ lịch, hoàn thành. Chưa có test locale vi-VN/en-US riêng |

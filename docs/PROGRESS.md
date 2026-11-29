@@ -5,8 +5,8 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại 
 | Mục | Trạng thái | Commit |
 |---|---|---|
 | 0a | Đạt năm lệnh | e07355d |
-| 0b | Kiểm tra coverage và test giao dịch bổ sung | commit hiện tại |
-| 0c | Chờ | |
+| 0b | Đạt năm lệnh | 9c0c2b2 |
+| 0c | Bổ sung E2E Hoàn tác cho việc, khoản chi, Note; đạt năm lệnh trước commit | commit hiện tại |
 | 0d | Chờ | |
 | 0e | Chờ | |
 | 0f | Chờ | |

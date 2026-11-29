@@ -95,3 +95,43 @@ test('đổi kích thước giữ bản nháp và chặn Hoàn tác xung đột 
   await expect(page.getByText('Tab thứ hai', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeDisabled();
 });
+
+test('Hoàn tác sau tạo sửa tích bỏ lịch và xóa', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', {name:'+ Thêm việc'}).click();
+  await page.getByLabel('Tên',{exact:true}).fill('Kiểm tra Hoàn tác');
+  await page.getByRole('button',{name:'Lưu thay đổi'}).click();
+  await expect(page.getByRole('button',{name:'Hoàn tác',exact:true})).toBeEnabled();
+  await page.getByRole('button',{name:'Sửa',exact:true}).click();
+  await page.getByLabel('Tên',{exact:true}).fill('Tên mới');
+  await page.getByRole('button',{name:'Lưu thay đổi'}).click();
+  await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
+  await expect(page.getByText('Kiểm tra Hoàn tác',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Tích xong',exact:true}).click();
+  await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Tích xong',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Bỏ xếp lịch',exact:true}).click();
+  await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
+  await expect(page.getByText('Kiểm tra Hoàn tác',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Xóa',exact:true}).click();
+  await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
+  await expect(page.getByText('Kiểm tra Hoàn tác',{exact:true})).toBeVisible();
+});
+test('khoản chi và Note có Hoàn tác sau mỗi lần ghi', async ({ page }) => {
+  await page.goto('/');
+  for (const screen of ['Chi tiêu', 'Note']) {
+    await page.getByRole('button', {name:screen,exact:true}).click();
+    await page.getByRole('button', {name:screen === 'Note' ? '+ Ghi chú' : '+ Thêm khoản chi'}).click();
+    await page.getByLabel(screen === 'Note' ? 'Tên' : 'Nội dung',{exact:true}).fill('Mục kiểm tra');
+    await page.getByRole('button',{name:'Lưu thay đổi'}).click();
+    await expect(page.getByRole('button',{name:'Hoàn tác',exact:true})).toBeEnabled();
+    await page.getByRole('button',{name:'Sửa',exact:true}).click();
+    await page.getByLabel(screen === 'Note' ? 'Tên' : 'Nội dung',{exact:true}).fill('Mục đã sửa');
+    await page.getByRole('button',{name:'Lưu thay đổi'}).click();
+    await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
+    await expect(page.getByText('Mục kiểm tra',{exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'Xóa',exact:true}).click();
+    await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
+    await expect(page.getByText('Mục kiểm tra',{exact:true})).toBeVisible();
+  }
+});
