@@ -35,7 +35,7 @@
   button, input, select, textarea { border: 1px solid var(--control-border); border-radius: 6px; padding: 8px 12px; min-height: 44px; background: var(--surface-background); color: var(--text-primary); font: inherit; max-width: 100%; }
   button { cursor: pointer; font-weight: 600; }
   button:disabled { cursor: wait; }
-  button[aria-pressed=true] { background: var(--selected-date-background); }
+  button[aria-pressed=true] { background: var(--selected-date-background); border-bottom-width: 3px; text-decoration: underline; text-underline-offset: 4px; }
   .primary { background: var(--undo-background); color: var(--undo-text); }
   label { display: grid; gap: 4px; margin: 12px 0; }
   .checkbox { display: flex; align-items: center; }

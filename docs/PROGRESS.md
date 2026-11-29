@@ -9,8 +9,8 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại 
 | 0c | Đạt năm lệnh | 3f6ea09 |
 | 0d | Đạt năm lệnh | ba88704 |
 | 0e | Đạt năm lệnh | f697985 |
-| 0f | Tách token số lớn/nhỏ, đo ba nền và kiểm tra app tối | commit hiện tại |
-| 0g | Chờ | |
+| 0f | Đạt năm lệnh | 4977e39 |
+| 0g | Nút thường trung tính, Hoàn tác nền đặc, điều hướng có gạch chân | commit hiện tại |
 | 0h | Chờ | |
 | 0i | Chờ | |
 

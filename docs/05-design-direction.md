@@ -123,3 +123,7 @@ Chạy cùng một ca ở cả `colorScheme: 'light'` và `'dark'`. Gây lỗi l
 ## 8. Token đỏ theo cỡ chữ
 
 Dùng sunday-small-text cho số nhỏ với tương phản tối thiểu 4,5:1. Dùng sunday-large-text cho số ngày bloc 56/72 px, đậm 700, với tương phản tối thiểu 3:1. Cả hai token cùng mang nghĩa Chủ nhật. Ở sáng, hai token dùng #A12835. Ở tối, số nhỏ dùng #FF9AA1 và số lớn dùng #FF6B76. [Bảng tỷ lệ](DECISIONS.md#bước-0f).
+
+## 9. Phân cấp hành động
+
+Nút Thêm việc, Lưu thay đổi và các hành động thường dùng nền Mặt form và viền Mực phụ. Nền đặc đảo ngược dành cho Hoàn tác trong thông báo. Mục điều hướng đang chọn có gạch chân và nền Ngày đang chọn, cùng aria-pressed, để nhận biết bằng hình thái.

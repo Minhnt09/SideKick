@@ -28,3 +28,7 @@ Bản nháp form nằm trong signal của DraftService dùng chung. Các getter/
 | #FF6B76 | 5,94:1 | 5,26:1 | 3,89:1 |
 
 Theo lựa chọn đã duyệt, số lớn dùng #FF6B76 vì đạt 3:1 trên cả ba nền. Số nhỏ giữ #FF9AA1 để đạt 4,5:1. CSS tách sunday-large-text và sunday-small-text, cùng mang nghĩa Chủ nhật. Cập nhật bảng ở 02 §12 và 05 §2 cho nhất quán.
+
+## Bước 0g
+
+Giữ nền trung tính cho mọi nút hành động thường. Chỉ nút Hoàn tác dùng nền đặc đảo ngược. Thanh điều hướng dùng gạch chân và viền dưới dày cùng aria-pressed cho mục đang chọn. E2E kiểm tra màu theo token và hình thái của mục chọn ở cả sáng/tối.

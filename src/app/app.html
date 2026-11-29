@@ -41,7 +41,7 @@
         <p>Việc chưa xếp lịch: {{ backup.tasks.length - scheduledCount() }}</p>
         <p>Khoản chi: {{ backup.expenses.length }}</p><p>Ghi chú: {{ backup.notes.length }}</p>
         <p>App tải bản sao dữ liệu hiện tại trước khi thay thế.</p>
-        <button class="primary" (click)="restore()" [disabled]="busy()">Thay thế toàn bộ</button>
+        <button  (click)="restore()" [disabled]="busy()">Thay thế toàn bộ</button>
         <button (click)="pending.set(undefined)">Hủy khôi phục</button>
       </section>
     }
@@ -50,7 +50,7 @@
     @if (screen() === 'Note') {
       <label>Tìm ghi chú<input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)"></label>
     }
-    <button class="primary" (click)="open()">{{ screen() === 'Note' ? '+ Ghi chú' : screen() === 'Chi tiêu' ? '+ Thêm khoản chi' : '+ Thêm việc' }}</button>
+    <button  (click)="open()">{{ screen() === 'Note' ? '+ Ghi chú' : screen() === 'Chi tiêu' ? '+ Thêm khoản chi' : '+ Thêm việc' }}</button>
     @if (editing()) {
       <form class="form-panel" (ngSubmit)="save()" novalidate>
         <h3>{{ id ? 'Sửa' : 'Thêm' }} {{ screen() === 'Note' ? 'ghi chú' : screen() === 'Chi tiêu' ? 'khoản chi' : 'việc' }}</h3>
@@ -72,7 +72,7 @@
         } @else {
           <label>{{ screen() === 'Note' ? 'Nội dung' : 'Mô tả' }}<textarea name="body" [(ngModel)]="body" [attr.maxlength]="screen() === 'Note' ? 50000 : 2000" rows="5"></textarea></label>
         }
-        <div class="actions"><button class="primary" type="submit" [disabled]="busy()">Lưu thay đổi</button><button type="button" (click)="cancel()">Bỏ thay đổi</button></div>
+        <div class="actions"><button  type="submit" [disabled]="busy()">Lưu thay đổi</button><button type="button" (click)="cancel()">Bỏ thay đổi</button></div>
       </form>
     }
     <section aria-label="Danh sách">
