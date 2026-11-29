@@ -1,0 +1,118 @@
+:root {
+  --calendar-background: #f5f6f7;
+  --surface-background: #ffffff;
+  --text-primary: #1c252d;
+  --text-secondary: #51606c;
+  --divider: #d2d8de;
+  --sunday-text: #a12835;
+  --selected-date-background: #e2e8ed;
+  --drop-background: #ebeef1;
+
+  --task-blue-background: #e7f0ff;
+  --task-blue-text: #153b71;
+  --task-blue-border: #4a6ea6;
+  --task-green-background: #e7f4ea;
+  --task-green-text: #17472e;
+  --task-green-border: #487856;
+  --task-orange-background: #fff2d5;
+  --task-orange-text: #543400;
+  --task-orange-border: #956000;
+  --task-purple-background: #f1e9fa;
+  --task-purple-text: #472b65;
+  --task-purple-border: #795498;
+  --task-cyan-background: #e3f4f6;
+  --task-cyan-text: #13434d;
+  --task-cyan-border: #387480;
+  --task-slate-background: #ebedf0;
+  --task-slate-text: #363b44;
+  --task-slate-border: #626b77;
+
+  --today-underline: var(--text-primary);
+  --focus-ring: var(--text-primary);
+  --control-border: var(--text-secondary);
+  --drop-border: var(--control-border);
+  --notice-background: var(--surface-background);
+  --notice-text: var(--text-primary);
+  --error-border: var(--control-border);
+  --undo-background: var(--text-primary);
+  --undo-text: var(--surface-background);
+  --task-done-background: var(--calendar-background);
+  --task-done-text: var(--text-secondary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --calendar-background: #1b2026;
+    --surface-background: #232a31;
+    --text-primary: #f0f3f5;
+    --text-secondary: #aeb9c3;
+    --divider: #434e59;
+    --sunday-text: #ff9aa1;
+    --selected-date-background: #353f49;
+    --drop-background: #2a323a;
+
+    --task-blue-background: #202f47;
+    --task-blue-text: #d5e5ff;
+    --task-blue-border: #86abef;
+    --task-green-background: #22382b;
+    --task-green-text: #ccf1d6;
+    --task-green-border: #81c899;
+    --task-orange-background: #412f15;
+    --task-orange-text: #ffe4a8;
+    --task-orange-border: #f6ba62;
+    --task-purple-background: #362943;
+    --task-purple-text: #ecdafc;
+    --task-purple-border: #c09ae2;
+    --task-cyan-background: #19363d;
+    --task-cyan-text: #c9eff5;
+    --task-cyan-border: #73c4d3;
+    --task-slate-background: #30343d;
+    --task-slate-text: #e2e7ee;
+    --task-slate-border: #a7afbc;
+  }
+}
+
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-calendar: var(--calendar-background);
+  --color-surface: var(--surface-background);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-divider: var(--divider);
+  --color-sunday: var(--sunday-text);
+  --color-selected-date: var(--selected-date-background);
+  --color-today-underline: var(--today-underline);
+  --color-focus-ring: var(--focus-ring);
+  --color-control-border: var(--control-border);
+  --color-drop: var(--drop-background);
+  --color-drop-border: var(--drop-border);
+  --color-notice: var(--notice-background);
+  --color-notice-text: var(--notice-text);
+  --color-error-border: var(--error-border);
+  --color-undo: var(--undo-background);
+  --color-undo-text: var(--undo-text);
+
+  --color-task-blue: var(--task-blue-background);
+  --color-task-blue-ink: var(--task-blue-text);
+  --color-task-blue-border: var(--task-blue-border);
+  --color-task-green: var(--task-green-background);
+  --color-task-green-ink: var(--task-green-text);
+  --color-task-green-border: var(--task-green-border);
+  --color-task-orange: var(--task-orange-background);
+  --color-task-orange-ink: var(--task-orange-text);
+  --color-task-orange-border: var(--task-orange-border);
+  --color-task-purple: var(--task-purple-background);
+  --color-task-purple-ink: var(--task-purple-text);
+  --color-task-purple-border: var(--task-purple-border);
+  --color-task-cyan: var(--task-cyan-background);
+  --color-task-cyan-ink: var(--task-cyan-text);
+  --color-task-cyan-border: var(--task-cyan-border);
+  --color-task-slate: var(--task-slate-background);
+  --color-task-slate-ink: var(--task-slate-text);
+  --color-task-slate-border: var(--task-slate-border);
+  --color-task-done: var(--task-done-background);
+  --color-task-done-ink: var(--task-done-text);
+}

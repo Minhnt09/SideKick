@@ -1,0 +1,19 @@
+<main class="mx-auto max-w-5xl px-4 sm:px-8">
+  <header class="border-b border-divider py-4">
+    <h1 class="text-2xl leading-8 font-semibold">Lịch AI</h1>
+  </header>
+
+  <section aria-labelledby="today-heading" class="flex items-center gap-3 py-6">
+    <span
+      class="border-r border-divider pr-3 text-[56px]/[64px] font-bold tabular-nums md:text-[72px]/[80px]"
+      [class.text-sunday]="isSunday"
+    >
+      {{ day }}
+    </span>
+    <div>
+      <h2 id="today-heading" class="text-xs leading-4 text-muted">Hôm nay</h2>
+      <p class="text-base leading-6 font-semibold">{{ weekday }}</p>
+      <p class="text-xs leading-4 text-muted">{{ monthAndYear }}</p>
+    </div>
+  </section>
+</main>
