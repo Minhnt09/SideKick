@@ -1,3 +1,7 @@
+import { Calendar } from './components/calendar';
+import { RecordList } from './components/record-list';
+import { RecordForm } from './components/record-form';
+import { TaskDetails } from './components/task-details';
 import { QuickEntry } from './components/quick-entry';
 import { Autofocus } from './components/autofocus';
 import { Component, inject } from '@angular/core';
@@ -6,7 +10,16 @@ import { DateField } from './components/date-field';
 import { Workspace } from './workspace';
 @Component({
   selector: 'app-root',
-  imports: [Autofocus, RouterOutlet, DateField, QuickEntry],
+  imports: [
+    Calendar,
+    RecordList,
+    RecordForm,
+    TaskDetails,
+    Autofocus,
+    RouterOutlet,
+    DateField,
+    QuickEntry,
+  ],
   templateUrl: './app.html',
 })
 export class App {

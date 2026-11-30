@@ -14,7 +14,7 @@ import type { Expense } from '../../core/db/schemas';
           [attr.data-expense-date]="day"
           [class.drop-target]="target() === day"
         >
-          <h3>{{ date(day) }}</h3>
+          <h3><time [attr.datetime]="day" [attr.title]="date(day)">{{ date(day).slice(0,5) }}</time></h3>
           @for (row of expenses(); track row.id) {
             @if (row.date === day) {
               <article

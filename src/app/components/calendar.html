@@ -77,6 +77,7 @@
               [class.completed]="task.status === 'done'"
               [class.short-task]="task.height < 36"
               [class.tall-task]="task.height >= 88"
+              [class.extra-tall-task]="task.height >= 132"
               [class.stacked-time]="state.wide() && task.columns > 1 && task.height >= 64"
               [style.top.px]="task.top"
               [style.height.px]="task.height"

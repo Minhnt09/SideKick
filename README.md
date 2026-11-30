@@ -5,7 +5,7 @@ Lịch cá nhân bằng tiếng Việt: xem ngày/tuần, lên lịch và tích 
 ![Lịch tuần, chế độ sáng](docs/reviews/mvp/1440-light-calendar-week.png)
 ![Lịch ngày, chế độ tối](docs/reviews/mvp/390-dark-calendar-day.png)
 
-Bốn tình huống nghiệm thu đã có kiểm thử. Bảng tổng chi theo nhóm và bố cục Note đã hoàn thiện ở phase-4c; sidebar sát lịch tuần vẫn chưa đúng toàn bộ phác bố cục. Xem [checklist MVP](docs/reviews/mvp/CHECKLIST.md) và [tiến độ](docs/PROGRESS.md), không coi mọi phần đặc tả đã hoàn tất.
+Bốn tình huống nghiệm thu đã có kiểm thử. Bảng tổng chi theo nhóm và Note hoàn thiện ở phase-4c; sidebar cạnh lịch tuần và ô thêm nhanh Chưa xếp lịch hoàn thiện ở phase-4d. Xem [checklist MVP](docs/reviews/mvp/CHECKLIST.md) và [tiến độ](docs/PROGRESS.md), không coi mọi phần đặc tả đã hoàn tất.
 
 ## Chạy tại máy
 

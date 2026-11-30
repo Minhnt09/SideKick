@@ -26,9 +26,15 @@ test('ảnh đang kéo ở tám cấu hình, reduced motion và không tràn nga
       );
       const box = await page.locator('.task-open').boundingBox();
       if (!box) throw new Error('Không có khối');
-      await page.mouse.move(box.x + box.width / 2, box.y + 12);
+      expect(
+        await page.evaluate(
+          ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.task-open'),
+          { x: box.x + Math.min(8, box.width / 4), y: box.y + 12 },
+        ),
+      ).toBe(true);
+      await page.mouse.move(box.x + Math.min(8, box.width / 4), box.y + 12);
       await page.mouse.down();
-      await page.mouse.move(box.x + box.width / 2, box.y + 36, { steps: 8 });
+      await page.mouse.move(box.x + Math.min(8, box.width / 4), box.y + 36, { steps: 8 });
       await expect(page.locator('.drag-preview')).toBeVisible();
       await expect(page.locator('.drop-target')).toHaveCount(1);
       await expect(page.locator('.drag-origin')).toHaveCSS('opacity', '0.5');

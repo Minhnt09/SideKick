@@ -20,12 +20,18 @@ import { formatDate } from '../core/lib/date';
 import { expenseSummary } from '../core/lib/expense-summary';
 import { searchNotes } from '../core/db/queries';
 
-type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
+export type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
 @Injectable({ providedIn: 'root' })
 export class Workspace {
   readonly service = inject(DataService);
   readonly screens: Screen[] = ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu'];
   readonly screen = signal<Screen>('Việc có lịch');
+  readonly sidebarTab = signal<'Chi tiêu' | 'Chưa xếp lịch'>('Chi tiêu');
+  readonly quickUnscheduled = signal('');
+  readonly formScreen = signal<Screen>('Việc có lịch');
+  readonly inPlanner = computed(() =>
+    ['Việc có lịch', 'Chi tiêu', 'Chưa xếp lịch'].includes(this.screen()),
+  );
   readonly calendar = inject(CalendarState);
   readonly selectedDate = this.calendar.selectedDate;
   readonly isSunday = computed(() => new Date(this.selectedDate() + 'T12:00:00').getDay() === 0);
@@ -88,6 +94,8 @@ export class Workspace {
           (Object.keys(this.paths) as Screen[]).find((key) => this.paths[key] === path) ??
             'Việc có lịch',
         );
+        const screen = this.screen();
+        if (screen === 'Chi tiêu' || screen === 'Chưa xếp lịch') this.sidebarTab.set(screen);
       }
     });
     inject(DestroyRef).onDestroy(() => {
@@ -109,7 +117,7 @@ export class Workspace {
   createAt(slot: { date: string; start: number }): void {
     if (this.editing() && this.formState() !== this.original) return;
     this.selectedDate.set(slot.date);
-    this.open();
+    this.open(undefined, 'Việc có lịch');
     this.date = slot.date;
     this.scheduled = true;
     this.start = formatTime(slot.start);
@@ -118,7 +126,7 @@ export class Workspace {
   }
   detailEdit(task: Task): void {
     this.detailId.set(undefined);
-    this.open(task);
+    this.open(task, task.date ? 'Việc có lịch' : 'Chưa xếp lịch');
   }
   async detailAction(action: 'toggle' | 'unschedule' | 'delete', task: Task): Promise<void> {
     if (action === 'toggle') await this.toggle(task);
@@ -130,15 +138,15 @@ export class Workspace {
   readonly scheduledCount = computed(
     () => this.pending()?.tasks.filter((task) => task.date).length ?? 0,
   );
-  readonly rows = computed(() => {
+  recordsFor(screen: Screen): RecordValue[] {
     const data = this.service.data();
-    if (this.screen() === 'Note') return searchNotes(data.notes, this.query());
-    if (this.screen() === 'Chi tiêu')
+    if (screen === 'Note') return searchNotes(data.notes, this.query());
+    if (screen === 'Chi tiêu')
       return data.expenses.filter((row) => row.date === this.selectedDate());
     const tasks = data.tasks.filter((task) =>
-      this.screen() === 'Chưa xếp lịch' ? !task.date : task.date === this.selectedDate(),
+      screen === 'Chưa xếp lịch' ? !task.date : task.date === this.selectedDate(),
     );
-    return this.screen() === 'Việc có lịch'
+    return screen === 'Việc có lịch'
       ? tasks.sort(
           (a, b) =>
             (a.start ?? 0) - (b.start ?? 0) ||
@@ -146,22 +154,32 @@ export class Workspace {
             a.id.localeCompare(b.id),
         )
       : tasks;
-  });
+  }
+  readonly rows = computed(() => this.recordsFor(this.screen()));
   readonly query = signal('');
-  readonly expenseTotals = computed(() => expenseSummary(this.service.data().expenses, this.selectedDate()));
+  readonly expenseTotals = computed(() =>
+    expenseSummary(this.service.data().expenses, this.selectedDate()),
+  );
   readonly dayTotal = computed(() => this.expenseTotals().day);
   readonly monthTotal = computed(() => this.expenseTotals().month);
   readonly noteAction = signal<(() => void) | undefined>(undefined);
-  hasChanges(): boolean { return this.editing() && this.formState() !== this.original; }
+  hasChanges(): boolean {
+    return this.editing() && this.formState() !== this.original;
+  }
   requestNote(row?: Note): void {
     const action = () => this.open(row);
-    if (this.hasChanges()) this.noteAction.set(action); else action();
+    if (this.hasChanges()) this.noteAction.set(action);
+    else action();
   }
   closeNote(): void {
     const action = () => this.editing.set(false);
-    if (this.hasChanges()) this.noteAction.set(action); else action();
+    if (this.hasChanges()) this.noteAction.set(action);
+    else action();
   }
-  continueEditing(): void { this.leaveFor.set(undefined); this.noteAction.set(undefined); }
+  continueEditing(): void {
+    this.leaveFor.set(undefined);
+    this.noteAction.set(undefined);
+  }
   readonly draft = inject(DraftService);
   get id(): Draft['id'] {
     return this.draft.value().id;
@@ -229,8 +247,8 @@ export class Workspace {
   readonly formattedDate = formatDate;
   readonly money = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
   table(): TableName {
-    if (this.screen() === 'Note') return 'notes';
-    if (this.screen() === 'Chi tiêu') return 'expenses';
+    if (this.formScreen() === 'Note') return 'notes';
+    if (this.formScreen() === 'Chi tiêu') return 'expenses';
     return 'tasks';
   }
   formState(): string {
@@ -282,7 +300,18 @@ export class Workspace {
     await this.save();
     if (!this.editing()) this.discardAndLeave();
   }
-  open(row?: RecordValue): void {
+  open(row?: RecordValue, origin: Screen = this.screen()): void {
+    this.formScreen.set(
+      row
+        ? 'body' in row
+          ? 'Note'
+          : 'amount' in row
+            ? 'Chi tiêu'
+            : row.date
+              ? 'Việc có lịch'
+              : 'Chưa xếp lịch'
+        : origin,
+    );
     this.detailId.set(undefined);
     this.id = row?.id;
     this.title = row ? ('text' in row ? row.text : row.title) : '';
@@ -298,7 +327,7 @@ export class Workspace {
     this.end = row && 'end' in row && row.end !== undefined ? formatTime(row.end) : '10:00';
     this.scheduled = row
       ? 'date' in row && row.date !== undefined
-      : this.screen() === 'Việc có lịch';
+      : this.formScreen() === 'Việc có lịch';
     this.color = row && 'color' in row ? row.color : 'blue';
     this.category = row && 'category' in row ? row.category : 'other';
     this.amount = row && 'amount' in row ? row.amount : 1;
@@ -383,6 +412,21 @@ export class Workspace {
       }
     });
   }
+  async addUnscheduled(): Promise<void> {
+    await this.perform(async () => {
+      const title = this.quickUnscheduled().trim();
+      if (!title || title.length > 120) throw new Error('Nhập tên việc từ 1 đến 120 ký tự.');
+      const entry = await this.service.operations.applyBatch([
+        { table: 'tasks', patch: { title, color: 'blue', status: 'todo', createdBy: 'manual' } },
+      ]);
+      this.quickUnscheduled.set('');
+      this.success('Đã thêm việc “' + title + '”.', entry);
+    });
+  }
+  async removeEditingExpense(): Promise<void> {
+    const row = this.service.data().expenses.find((row) => row.id === this.id);
+    if (row) await this.remove(row);
+  }
   async moveExpense(change: { expense: Expense; date: string }): Promise<void> {
     await this.perform(async () => {
       const entry = await this.service.operations.applyBatch([
@@ -428,9 +472,13 @@ export class Workspace {
   async remove(row: RecordValue): Promise<void> {
     await this.perform(async () => {
       const entry = await this.service.operations.applyBatch([
-        { table: this.table(), id: row.id, remove: true },
+        {
+          table: 'body' in row ? 'notes' : 'amount' in row ? 'expenses' : 'tasks',
+          id: row.id,
+          remove: true,
+        },
       ]);
-      if (this.screen() === 'Note') this.editing.set(false);
+      if (this.id === row.id || 'body' in row) this.editing.set(false);
       this.success('Đã xóa.', entry);
     });
   }
@@ -481,7 +529,7 @@ export class Workspace {
   async export(): Promise<void> {
     await this.perform(async () => {
       const { exportBackup } = await import('../core/backup/backup');
-      await this.download(await exportBackup(this.service.db,this.service.clock.now));
+      await this.download(await exportBackup(this.service.db, this.service.clock.now));
       this.success('Đã xuất bản sao.');
     });
   }
@@ -501,7 +549,12 @@ export class Workspace {
     if (!pending) return;
     await this.perform(async () => {
       const { restoreBackup } = await import('../core/backup/backup');
-      await restoreBackup(this.service.db, pending, (data) => this.download(data),this.service.clock.now);
+      await restoreBackup(
+        this.service.db,
+        pending,
+        (data) => this.download(data),
+        this.service.clock.now,
+      );
       this.service.operations.history.length = 0;
       this.pending.set(undefined);
       this.success('Đã khôi phục dữ liệu.');

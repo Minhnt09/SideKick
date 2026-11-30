@@ -280,3 +280,45 @@
  .note-editor textarea { min-height:280px; }
  .note-open time { font-weight:400; }
 }
+@layer components {
+ .planner-wide { display:grid;grid-template-columns:minmax(0,1fr) 448px;gap:24px;align-items:start; }
+ .calendar-pane,.planner-content { min-width:0; }
+ .planner-sidebar { border-left:1px solid var(--divider);padding-left:16px; }
+ .sidebar-tabs { margin:0 0 12px; }
+ .sidebar-date { display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--text-secondary);padding-bottom:12px;border-bottom:1px solid var(--divider); }
+ .planner-sidebar h2 { font-size:16px;line-height:24px;margin:16px 0; }
+ .expense-totals { display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0; }
+ .planner-sidebar .expense-week { grid-template-columns:repeat(7,minmax(0,1fr)); }
+ .planner-sidebar .expense-day { min-width:0;padding:4px; }
+ .planner-sidebar .expense-day h3 { font-size:12px;line-height:16px;overflow-wrap:anywhere; }
+ .planner-sidebar .expense-card { min-width:0; }
+ .planner-sidebar .expense-card .task-open { padding:4px 0; }
+ .planner-sidebar .expense-card .task-open strong { white-space:normal;overflow-wrap:anywhere; }
+ .planner-sidebar .expense-card .task-open span { font-size:12px;overflow-wrap:anywhere; }
+ .planner-sidebar .expense-week .muted { font-size:12px;overflow-wrap:anywhere; }
+ .planner-sidebar .record { flex-wrap:wrap; }
+ .unscheduled-add { display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-bottom:12px; }
+ .unscheduled-add label { flex:1;min-width:160px;margin:0; }
+ .unscheduled-title { text-align:left;white-space:normal;overflow-wrap:anywhere; }
+ .unscheduled-check { min-width:44px; }
+ @media(max-width:1023px) { .planner-layout { display:block; } }
+ @media(min-width:1024px) { .planner-sidebar .expense-summary { max-width:none; } }
+}
+@layer components {
+ .short-task .task-open { gap:4px; }
+ .short-task .task-open strong { flex:1 1 35%;min-width:1ch; }
+ .short-task .task-time { flex:1 1 65%;min-width:0;overflow:hidden;text-overflow:ellipsis; }
+ .expense-month-total { flex-basis:100%; }
+}
+@layer components {
+ .record.unscheduled-row { display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:start; }
+ .unscheduled-row .unscheduled-title { border:0;background:var(--calendar-background);padding:8px 4px; }
+ .unscheduled-row .unscheduled-more { grid-column:2 / -1; }
+ .unscheduled-row .unscheduled-check { padding:0;min-width:44px;width:44px; }
+}
+@layer components {
+ @container (min-width:44px) and (max-width:99px) {
+  .calendar-task.extra-tall-task .move-handle { display:block;bottom:44px;left:0;right:auto; }
+  .calendar-task.extra-tall-task .resize-handle { display:block;bottom:0;right:0; }
+ }
+}

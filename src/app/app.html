@@ -35,22 +35,12 @@
       <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
     </div>
   </header>
-  <nav class="secondary-navigation" aria-label="Các phần">
-    <button
-      type="button"
-      [attr.aria-pressed]="state.screen() === 'Chưa xếp lịch'"
-      (click)="state.changeScreen('Chưa xếp lịch')"
-    >
-      Chưa xếp lịch
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="state.screen() === 'Chi tiêu'"
-      (click)="state.changeScreen('Chi tiêu')"
-    >
-      Chi tiêu
-    </button>
-  </nav>
+  @if (!state.inPlanner() && state.calendar.wide()) {
+    <nav class="secondary-navigation" aria-label="Các phần">
+      <button type="button" (click)="state.changeScreen('Chi tiêu')">Chi tiêu</button>
+      <button type="button" (click)="state.changeScreen('Chưa xếp lịch')">Chưa xếp lịch</button>
+    </nav>
+  }
   <section class="date-line">
     <span class="date-number" [class.sunday]="state.isSunday()">{{
       state.selectedDate().slice(8)
@@ -62,11 +52,64 @@
       (valueChange)="state.selectedDate.set($event)"
     />
   </section>
-  <router-outlet />
+  <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
+    @if (state.inPlanner() && (state.calendar.wide() || state.screen() === 'Việc có lịch')) {
+      <section class="calendar-pane" aria-label="Lịch và việc">
+        <app-calendar
+          [tasks]="state.service.data().tasks"
+          (edit)="state.showDetails($event)"
+          (toggle)="state.toggle($event)"
+          (create)="state.createAt($event)"
+          (showDay)="state.showDay($event)"
+          (reschedule)="state.moveTask($event)"
+          (adjust)="state.open($event)"
+        />
+        @if (state.screen() === 'Việc có lịch') {
+          <button type="button" (click)="state.open(undefined, 'Việc có lịch')">+ Thêm việc</button>
+        }
+        <app-record-list context="Việc có lịch" />
+      </section>
+    }
+    <section
+      class="planner-content"
+      [class.planner-sidebar]="state.inPlanner() && state.calendar.wide()"
+      [attr.aria-label]="state.inPlanner() && state.calendar.wide() ? 'Vùng phụ lịch' : null"
+    >
+      @if (state.inPlanner() && state.calendar.wide()) {
+        <nav class="sidebar-tabs" aria-label="Tab vùng phụ">
+          <button
+            type="button"
+            [attr.aria-pressed]="state.sidebarTab() === 'Chi tiêu'"
+            (click)="state.changeScreen('Chi tiêu')"
+          >
+            Chi tiêu
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="state.sidebarTab() === 'Chưa xếp lịch'"
+            (click)="state.changeScreen('Chưa xếp lịch')"
+          >
+            Chưa xếp lịch
+          </button>
+        </nav>
+        <div class="sidebar-date">
+          <p>Ngày chọn {{ state.formattedDate(state.selectedDate()) }}</p>
+          <p>Tháng {{ state.selectedDate().slice(5, 7) }}/{{ state.selectedDate().slice(0, 4) }}</p>
+        </div>
+      }
+      <router-outlet />
+    </section>
+  </div>
+  <app-task-details />
+  @if (state.screen() !== 'Note') {
+    @defer (when state.editing()) {
+      <app-record-form />
+    }
+  }
   @if (state.error()) {
     <div
       class="error"
-      [class.editor-feedback]="state.editing() && state.screen() === 'Việc có lịch'"
+      [class.editor-feedback]="state.editing() && state.formScreen() === 'Việc có lịch'"
       role="alert"
     >
       <strong>⚠ Lỗi: {{ state.error() }}</strong>
@@ -95,7 +138,13 @@
     </div>
   }
   @if (state.leaveFor() || state.noteAction()) {
-    <section class="form-panel leave-dialog" role="dialog" aria-label="Thay đổi chưa lưu" appAutofocus tabindex="-1">
+    <section
+      class="form-panel leave-dialog"
+      role="dialog"
+      aria-label="Thay đổi chưa lưu"
+      appAutofocus
+      tabindex="-1"
+    >
       <h2>Lưu thay đổi trước khi rời form?</h2>
       <div class="actions">
         <button (click)="state.saveAndLeave()" [disabled]="state.busy()">Lưu</button>

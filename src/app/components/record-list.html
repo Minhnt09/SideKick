@@ -1,71 +1,113 @@
 <div
-  [class.daily-tasks]="state.screen() === 'Việc có lịch'"
-  [attr.role]="state.screen() === 'Việc có lịch' ? 'region' : null"
-  [attr.aria-label]="state.screen() === 'Việc có lịch' ? 'Việc trong ngày' : null"
+  [class.daily-tasks]="screen() === 'Việc có lịch'"
+  [attr.role]="screen() === 'Việc có lịch' ? 'region' : null"
+  [attr.aria-label]="screen() === 'Việc có lịch' ? 'Việc trong ngày' : null"
   tabindex="-1"
 >
-  @if (state.screen() === 'Việc có lịch') {
+  @if (screen() === 'Việc có lịch') {
     <h2>Việc trong ngày</h2>
   }
-  <section aria-label="Danh sách">
-    @for (row of state.rows(); track row.id) {
-      @if (!('status' in row) || row.status !== 'done' || state.screen() === 'Việc có lịch') {
-        <article class="record">
-          @if (state.screen() === 'Việc có lịch' && 'status' in row) {
+  <section [attr.aria-label]="listLabel()">
+    @for (row of rows(); track row.id) {
+      @if (!('status' in row) || row.status !== 'done' || screen() === 'Việc có lịch') {
+        <article class="record" [class.unscheduled-row]="screen() === 'Chưa xếp lịch'">
+          @if (screen() === 'Chưa xếp lịch' && 'status' in row) {
             <button
               type="button"
-              class="day-task-row"
-              [class.completed-row]="row.status === 'done'"
-              (click)="state.showDetails(row)"
+              class="unscheduled-check"
+              aria-label="Tích xong"
+              [attr.aria-pressed]="row.status === 'done'"
+              (click)="state.toggle(row)"
             >
-              <strong>{{ row.title }}</strong><span
-                >{{ state.time(row.start ?? 0) }}–{{ state.time(row.end ?? 0) }}</span
-              ><span>{{ row.status === 'done' ? '✓ Đã xong' : 'Đang làm' }}</span>
+              <span aria-hidden="true">☐</span>
             </button>
-          } @else {
-            <div>
-              <strong>{{ 'text' in row ? row.text : row.title }}</strong>
-              @if ('amount' in row) {
-                <p>{{ state.money(row.amount) }}</p>
-              }
-              @if ('start' in row && row.start !== undefined && row.end !== undefined) {
-                <p>{{ state.time(row.start) }}–{{ state.time(row.end) }}</p>
-              }
-              @if ('body' in row) {
-                <p class="note-body">{{ row.body }}</p>
-              }
+            <button type="button" class="unscheduled-title" (click)="state.showDetails(row)">
+              <strong>{{ row.title }}</strong>
+            </button>
+            <button type="button" (click)="state.open(row); state.scheduled = true">
+              Xếp lịch
+            </button>
+            <div class="actions unscheduled-more">
+              <button type="button" (click)="state.open(row)">Sửa</button
+              ><button type="button" (click)="state.remove(row)">Xóa</button>
             </div>
-          }
-          <div class="actions">
-            <button (click)="state.open(row)">Sửa</button>
-            @if ('status' in row) {
-              <button (click)="state.toggle(row)">
-                {{ row.status === 'done' ? 'Bỏ tích' : 'Tích xong' }}
+          } @else {
+            @if (screen() === 'Việc có lịch' && 'status' in row) {
+              <button
+                type="button"
+                class="day-task-row"
+                [class.completed-row]="row.status === 'done'"
+                (click)="state.showDetails(row)"
+              >
+                <strong>{{ row.title }}</strong><span
+                  >{{ state.time(row.start ?? 0) }}–{{ state.time(row.end ?? 0) }}</span
+                ><span>{{ row.status === 'done' ? '✓ Đã xong' : 'Đang làm' }}</span>
               </button>
-              @if (row.date) {
-                <button (click)="state.unschedule(row)">Bỏ xếp lịch</button>
-              } @else {
-                <button (click)="state.open(row); state.scheduled = true">Xếp lịch</button>
-              }
+            } @else {
+              <div>
+                @if (screen() === 'Chưa xếp lịch' && 'status' in row) {
+                  <button type="button" class="unscheduled-title" (click)="state.showDetails(row)">
+                    <strong>{{ row.title }}</strong>
+                  </button>
+                } @else {
+                  <strong>{{ 'text' in row ? row.text : row.title }}</strong>
+                }
+                @if ('amount' in row) {
+                  <p>{{ state.money(row.amount) }}</p>
+                }
+                @if ('start' in row && row.start !== undefined && row.end !== undefined) {
+                  <p>{{ state.time(row.start) }}–{{ state.time(row.end) }}</p>
+                }
+                @if ('body' in row) {
+                  <p class="note-body">{{ row.body }}</p>
+                }
+              </div>
             }
-            <button (click)="state.remove(row)">Xóa</button>
-          </div>
+            @if (screen() !== 'Việc có lịch' || state.screen() === 'Việc có lịch') {
+              <div class="actions">
+                <button (click)="state.open(row)">Sửa</button>
+                @if ('status' in row) {
+                  <button
+                    class="unscheduled-check"
+                    [attr.aria-label]="row.status === 'done' ? 'Bỏ tích' : 'Tích xong'"
+                    [attr.aria-pressed]="row.status === 'done'"
+                    (click)="state.toggle(row)"
+                  >
+                    <span aria-hidden="true">{{ row.status === 'done' ? '☑' : '☐' }}</span>
+                    {{ row.status === 'done' ? 'Bỏ tích' : 'Tích xong' }}
+                  </button>
+                  @if (row.date) {
+                    <button (click)="state.unschedule(row)">Bỏ xếp lịch</button>
+                  } @else {
+                    <button (click)="state.open(row); state.scheduled = true">Xếp lịch</button>
+                  }
+                }
+                <button (click)="state.remove(row)">Xóa</button>
+              </div>
+            }
+          }
         </article>
       }
     } @empty {
       <p class="muted">Thêm mục đầu tiên để bắt đầu.</p>
     }
-    @if (state.screen() === 'Chưa xếp lịch') {
+    @if (screen() === 'Chưa xếp lịch') {
       <details>
         <summary>Đã xong</summary>
-        @for (row of state.rows(); track row.id) {
+        @for (row of rows(); track row.id) {
           @if ('status' in row && row.status === 'done') {
             <article class="record">
               <span
                 >✓ <s>{{ row.title }}</s></span
               >
               <div class="actions">
-                <button (click)="state.toggle(row)">Bỏ tích</button
+                <button
+                  class="unscheduled-check"
+                  [attr.aria-label]="row.status === 'done' ? 'Bỏ tích' : 'Tích xong'"
+                  [attr.aria-pressed]="row.status === 'done'"
+                  (click)="state.toggle(row)"
+                >
+                  Bỏ tích</button
                 ><button (click)="state.open(row)">Sửa</button
                 ><button (click)="state.remove(row)">Xóa</button>
               </div>
