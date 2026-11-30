@@ -1,22 +1,22 @@
 @if (state.editing()) {
   <form
     class="form-panel"
-    [class.calendar-editor]="state.screen() === 'Việc có lịch'"
-    (keydown.escape)="state.screen() === 'Note' ? state.closeNote() : state.cancel()"
+    [class.calendar-editor]="state.formScreen() === 'Việc có lịch'"
+    (keydown.escape)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
     (ngSubmit)="state.save()"
     novalidate
   >
     <h2>
       {{ state.id ? 'Sửa' : 'Thêm' }}
       {{
-        state.screen() === 'Note' ? 'ghi chú' : state.screen() === 'Chi tiêu' ? 'khoản chi' : 'việc'
+        state.formScreen() === 'Note' ? 'ghi chú' : state.formScreen() === 'Chi tiêu' ? 'khoản chi' : 'việc'
       }}
     </h2>
     <label
-      >{{ state.screen() === 'Chi tiêu' ? 'Nội dung' : 'Tên'
+      >{{ state.formScreen() === 'Chi tiêu' ? 'Nội dung' : 'Tên'
       }}<input appAutofocus name="title" [(ngModel)]="state.title" maxlength="120"
     /></label>
-    @if (state.screen() === 'Việc có lịch' || state.screen() === 'Chưa xếp lịch') {
+    @if (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch') {
       <label class="checkbox"
         ><input type="checkbox" name="scheduled" [(ngModel)]="state.scheduled" /> Xếp lịch</label
       >
@@ -40,7 +40,7 @@
         </select></label
       >
     }
-    @if (state.screen() === 'Chi tiêu') {
+    @if (state.formScreen() === 'Chi tiêu') {
       <div class="fields">
         <app-date-field label="Ngày" [(value)]="state.date" />
         <label
@@ -62,19 +62,20 @@
       >
     } @else {
       <label
-        >{{ state.screen() === 'Note' ? 'Nội dung' : 'Mô tả'
+        >{{ state.formScreen() === 'Note' ? 'Nội dung' : 'Mô tả'
         }}<textarea
           name="body"
           [(ngModel)]="state.body"
-          [attr.maxlength]="state.screen() === 'Note' ? 50000 : 2000"
+          [attr.maxlength]="state.formScreen() === 'Note' ? 50000 : 2000"
           rows="5"
         ></textarea>
       </label>
     }
     <div class="actions">
-      @if (state.screen() === 'Note') { <button type="button" (click)="state.closeNote()">Quay lại danh sách</button> }
+      @if (state.formScreen() === 'Chi tiêu' && state.id) { <button type="button" [disabled]="state.busy()" (click)="state.removeEditingExpense()">Xóa</button> }
+      @if (state.formScreen() === 'Note') { <button type="button" (click)="state.closeNote()">Quay lại danh sách</button> }
       <button type="submit" [disabled]="state.busy()">Lưu thay đổi</button
-      ><button type="button" (click)="state.screen() === 'Note' ? state.closeNote() : state.cancel()">Bỏ thay đổi</button>
+      ><button type="button" (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()">Bỏ thay đổi</button>
     </div>
   </form>
 }

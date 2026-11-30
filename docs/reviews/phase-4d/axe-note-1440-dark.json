@@ -1,0 +1,22 @@
+[
+  {
+    "screen": "expenses",
+    "violations": []
+  },
+  {
+    "screen": "notes-empty",
+    "violations": []
+  },
+  {
+    "screen": "notes-list",
+    "violations": []
+  },
+  {
+    "screen": "notes-editor",
+    "violations": []
+  },
+  {
+    "screen": "notes-confirm",
+    "violations": []
+  }
+]

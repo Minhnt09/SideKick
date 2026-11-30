@@ -30,12 +30,20 @@ for (const width of [390, 1180])
       const original = await grid.evaluate((el) => el.scrollTop);
       const body = await page.locator('.task-open').boundingBox();
       if (!body) throw new Error('Không có khối cảm ứng');
-      await touch(cdp, page, body.x + body.width / 2, body.y + 70, -48);
+      expect(
+        await page.evaluate(
+          ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.task-open'),
+          { x: body.x + body.width / 2, y: body.y + 48 },
+        ),
+      ).toBe(true);
+      await touch(cdp, page, body.x + body.width / 2, body.y + 48, -48);
       await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBeGreaterThan(original + 10);
       await expect(page.locator('.task-time')).toHaveText('07:00–10:00');
       await grid.evaluate((el) => (el.scrollTop = 288));
       const handle = await page.locator('.move-handle').boundingBox();
       if (!handle) throw new Error('Không có tay cầm');
+      expect(handle.width).toBe(44);
+      expect(handle.height).toBe(44);
       const before = await grid.evaluate((el) => el.scrollTop);
       await touch(cdp, page, handle.x + 20, handle.y + 20, 24);
       await expect(page.locator('.task-time')).toHaveText('07:30–10:30');
@@ -44,6 +52,8 @@ for (const width of [390, 1180])
       await expect(page.locator('.task-time')).toHaveText('07:00–10:00');
       const resize = await page.locator('.resize-handle').boundingBox();
       if (!resize) throw new Error('Không có mép dưới');
+      expect(resize.width).toBe(44);
+      expect(resize.height).toBe(44);
       await touch(cdp, page, resize.x + 20, resize.y + 20, -12);
       await expect(page.locator('.task-time')).toHaveText('07:00–09:45');
     },

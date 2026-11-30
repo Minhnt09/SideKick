@@ -1,6 +1,6 @@
-# Đối chiếu MVP · phase-4c
+# Đối chiếu MVP · phase-4d
 
-Nhánh `build/all-phases`. Đã đọc 01 §2/§6–§8, 02 §9/§11, 03 §14 và 56 ca 04. Lượt cuối đạt lint, **111 test lõi**, **3 test Angular**, build **456,65 kB** (truyền ước lượng **124,82 kB**), **81 E2E** (65 Chromium, 16 WebKit), exit 0. Axe **82 lượt**, 0 vi phạm; log không có cảnh báo NG0956. Commit chứa bản này gắn tag `phase-4c`, không merge/push.
+Nhánh `build/all-phases`. Đã đọc 01 §2/§6–§8, 02 §2/§8/§9/§11, 03 §14 và 56 ca 04. Lượt cuối đạt lint, **111 test lõi**, **3 test Angular**, build **466,55 kB** (truyền ước lượng **126,55 kB**), **94 E2E** (78 Chromium, 16 WebKit), exit 0. Axe **106 lượt**, 0 vi phạm; log không có cảnh báo NG0956. Commit chứa bản này gắn tag `phase-4d`, không merge/push.
 
 ## 01 §6 · Tất cả mục Bản đầu
 
@@ -13,7 +13,7 @@ Nhánh `build/all-phases`. Đã đọc 01 §2/§6–§8, 02 §9/§11, 03 §14 v�
 | Note riêng: tạo/sửa/tìm/xóa/Hoàn tác | Đã làm | `manual.spec.ts`, `phase-4c.spec.ts`; đầy đủ hai bố cục, tìm không dấu/HOA, preview/time, nháp/rời form/lỗi giữ nháp, menu xóa, trạng thái trống |
 | JSON xuất/khôi phục, bản sao trước thay thế | Đã làm | `backup.spec.ts`, `data.test.ts`, `clock-data.test.ts`; đủ việc có/chưa lịch, chi tiêu, Note; xác nhận đã khởi tạo tải xuống, không khẳng định file đã được lưu vào đĩa |
 
-Không còn tính năng ở cột Bản đầu của 01 §6 bị đánh dấu chưa làm. Điều này không khẳng định mọi chi tiết bố cục của toàn bộ đặc tả đã hoàn thiện; phần còn lại ghi riêng bên dưới.
+Không còn tính năng ở cột Bản đầu của 01 §6 bị đánh dấu chưa làm. Sidebar và thêm nhanh từng còn thiếu cũng đã hoàn thiện ở phase-4d; phần bản sau và giới hạn kiểm chứng ghi riêng bên dưới.
 
 ## 01 §7 · Bốn tiêu chí nghiệm thu
 
@@ -41,17 +41,30 @@ Không còn tính năng ở cột Bản đầu của 01 §6 bị đánh dấu ch
 
 Chi tiết trước/sau và tự nhận xét ảnh: [phase-4c/README.md](../phase-4c/README.md).
 
+## 02 §2/§8/§9 · Sidebar hoàn thiện phase-4d
+
+| Mục | Trước | Hiện tại / kiểm tra |
+|---|---|---|
+| Vị trí cạnh lịch từ 1024px | Màn riêng toàn chiều rộng | Đã làm: lịch luôn bên trái, sidebar 448px bên phải; test vị trí 1024/1440 |
+| Hai tab trong cột và đầu cột | Nút thanh phụ, thiếu đầu cột | Đã làm: Chi tiêu/Chưa xếp lịch có aria-pressed và hình thái chọn; Ngày chọn dd/MM/yyyy, Tháng MM/YYYY theo ngày/tuần |
+| Chi tiêu đủ 7 ô ngày/kéo đổi ngày | Đã có ở màn riêng | Đã làm trong sidebar, kể cả ngày trống; ca kéo khoản chi/Hoàn tác cũ đạt trên bố cục mới |
+| Tổng ngày cạnh + Thêm khoản chi; bảng 7 nhóm dưới 7 ô | Còn ở màn riêng | Đã làm, tháng theo ngày chọn, giữ tổng ngày/tháng; form sửa có Xóa/Hoàn tác |
+| Chưa lịch thêm nhanh/ô tích/tên mở chi tiết/Xếp lịch | Thiếu thêm nhanh và ô tích riêng | Đã làm, ô tích 44px độc lập, thêm nhanh có Hoàn tác, nhóm Đã xong cuối danh sách mặc định thu gọn |
+| Hẹp giữ tab riêng thanh dưới | Đã làm | Giữ nguyên; không ghép lịch tuần/sidebar ở 390/768 |
+| Qua 1024 giữ ngày/tuần/tab/bản nháp | Đã có test bố cục cũ | Đã kiểm lại ca cũ trên bố cục mới; thêm nháp Chi tiêu và ô thêm nhanh/tên/mô tả/màu Chưa lịch qua 768/1024/390/1440, chưa Lưu chưa tạo |
+| Form lịch trong khi mở Chi tiêu ghi đúng bảng | Trước đây hai màn tách biệt | Đã làm: formScreen tách khỏi route; e2e kiểm tra chỉ tạo việc, danh sách ngày vẫn mở, form khoản chi xóa/Hoàn tác đúng bảng |
+
+[Ảnh, trước/sau và tự nhận xét](../phase-4d/README.md); test `tests/e2e/phase-4d.spec.ts`. Chưa có mục Bản đầu bị để lại vì sidebar.
+
 ## Phần còn lại và lý do
 
 | Mục | Trạng thái | Lý do / giới hạn |
 |---|---|---|
-| 02 §2 sidebar Chi tiêu/Chưa xếp lịch sát lịch tuần | Chưa đúng phác bố cục | App vẫn dùng màn riêng. Đây là “vùng phụ” trong checklist cũ, khác với danh sách trái Note nay đã xong. Lượt này hoàn thiện tab Chi tiêu và Note theo yêu cầu, không tự viết lại shell/sidebar |
-| Thêm nhanh tại chỗ Chưa xếp lịch | Chưa đúng toàn bộ chi tiết giao diện | Hiện có nút mở form, đầy đủ CRUD/xếp lịch; không thay ô nhập riêng trong lượt tổng nhóm/Note |
 | 03 §14 giai đoạn 5: tháng/3 ngày/lặp/biểu đồ/kéo từ Chưa xếp lịch | Chưa | Cột Bản sau, không thuộc MVP hoặc phase-4c |
 | 03 §14 giai đoạn 6: đồng bộ/LLM/PWA/nhắc việc | Chưa | Cột Bản sau. Nếu cần dùng nhiều thiết bị, ưu tiên đồng bộ trước LLM theo 01 §8 |
 | Dùng thiết bị thật/trình đọc màn hình thật | Chưa kiểm chứng | Có Playwright mouse/touch/keyboard và axe; chưa suy rộng thành kết quả thiết bị thật |
 
-Giai đoạn 1–4 đã có các chức năng và bốn tình huống dùng thật của 03 §14; Note/bảng tổng nhóm hoàn thiện trong phase-4c. Các sai khác bố cục nêu trên còn giữ công khai, không sửa đặc tả để khớp implementation. Dữ liệu vẫn chỉ thuộc từng trình duyệt/origin/thiết bị, có giải thích và sao lưu, chưa tự đồng bộ (01 §8).
+Giai đoạn 1–4 đã có các chức năng và bốn tình huống dùng thật của 03 §14; Note/bảng tổng nhóm hoàn thiện trong phase-4c. Sidebar/ô thêm nhanh hoàn thiện ở phase-4d; không sửa đặc tả để khớp implementation. Dữ liệu vẫn chỉ thuộc từng trình duyệt/origin/thiết bị, có giải thích và sao lưu, chưa tự đồng bộ (01 §8).
 
 ## Tracking, Nhập nhanh và kiểm tra cuối
 
@@ -59,10 +72,10 @@ Giai đoạn 1–4 đã có các chức năng và bốn tình huống dùng th�
 - NG0956 trước đây còn do identity của 7 chuỗi ngày bị đổi hết khi chuyển tuần; sửa sang slot có id. E2E giữ cùng node/focus và scrollTop khi tích bằng Enter, kiểm tra Hoàn tác/đổi dữ liệu/tuần và console không có NG0956. Log toàn bộ cuối cũng không có cảnh báo này.
 - Nhập nhanh vẫn đủ 56 ca. Giới hạn 500, test 5.000 ký tự đo 100 lần; clock tiêm, không `new Date()`/`Date.now()` ở core; regex lint không tắt rule. Test HTML nguyên chữ, emoji, không dấu/HOA/khoảng trắng/số nhóm nghìn giữ nguyên.
 - Grep `innerHTML|bypassSecurityTrust` trong src: 0; không có ngoại lệ. ESLint giữ core không import Angular.
-- Năm lệnh cuối: [checks-final.log](../phase-4c/checks-final.log). 111 lõi, 3 Angular, build 456,65 kB (budget 500 không đổi), 81 E2E, exit 0. Các test cũ không xóa/skip/nới kỳ vọng; CRUD Note chỉ mở menu mới trước Xóa.
+- Năm lệnh cuối: [checks-final.log](../phase-4d/checks-final.log). 111 lõi, 3 Angular, build 466,55 kB (budget 500 không đổi), 94 E2E, exit 0. Các test cũ không xóa/skip/nới kỳ vọng; CRUD Note chỉ mở menu mới trước Xóa.
 
 ## Accessibility và ảnh
 
-Axe toàn trang không loại rule/DOM: 52 lượt bộ app cũ + 30 lượt phase-4c mới = **82**, không vi phạm ở cả mức critical/serious/moderate/minor. Review mới gồm 390/768/1440 × sáng/tối × Chi tiêu/Note trống/danh sách/editor/xác nhận. JSON `axe-app-*` và `axe-*` trong [phase-4c](../phase-4c/) lưu đủ kết quả. 30 ảnh màn đã sửa cùng thư mục, README ghi nhận xét và điều chỉnh gạch chân/vùng soạn.
+Axe toàn trang không loại rule/DOM: 52 lượt bộ app + 30 lượt Note/tổng nhóm + 24 lượt sidebar = **106**, không vi phạm ở critical/serious/moderate/minor. Review sidebar 390/768/1024/1440 × sáng/tối × Chi tiêu/Chưa xếp lịch/form xếp lịch. JSON `axe-app-*`, `axe-note-*`, `axe-*` và 24 ảnh mới trong [phase-4d](../phase-4d/). README ghi tự nhận xét, sửa tên khối ngắn, tay cầm cột hẹp và các điểm chạm thật.
 
-Giữ token, tương phản, focus, reduced motion; không thêm mã màu component, gradient hoặc hiệu ứng trang trí. Không sửa đặc tả 01–05. Tiến trình và lựa chọn ở PROGRESS.md/DECISIONS.md; kết quả phase-4b trước đây vẫn giữ trong lịch sử Git và log giai đoạn đó.
+Giữ token, tương phản, focus, reduced motion; không thêm mã màu component, gradient hoặc hiệu ứng trang trí. Không sửa đặc tả 01–05. Tiến trình và lựa chọn ở PROGRESS.md/DECISIONS.md; ảnh/JSON các giai đoạn cũ được giữ nguyên để đối chiếu lịch sử.

@@ -1,6 +1,6 @@
 # Tiến độ triển khai
 
-Nhánh build/all-phases từ main tại 5a36a68. Giai đoạn 4 đã có tag phase-4. Phase-4c đã hoàn tất; đủ năm lệnh và axe đạt, tag phase-4c. Xem kết quả cuối.
+Nhánh build/all-phases từ main tại 5a36a68. Giai đoạn 4 đã có tag phase-4. Phase-4d đã hoàn tất; đủ năm lệnh và axe đạt, tag phase-4d. Xem kết quả cuối.
 
 | Mục | Trạng thái | Commit |
 |---|---|---|
@@ -18,7 +18,8 @@ Nhánh build/all-phases từ main tại 5a36a68. Giai đoạn 4 đã có tag pha
 | 3 | Đạt năm lệnh, 51 E2E | tag phase-3 |
 | 4 | Đạt năm lệnh, 97 lõi, 3 Angular, 64 E2E | tag phase-4 |
 | 4b | Đạt năm lệnh, 109 lõi, 3 Angular, 70 E2E | tag phase-4b |
-| 4c | Đạt năm lệnh, 111 lõi, 3 Angular, 81 E2E; 82 axe không vi phạm | Commit chứa mục này, tag phase-4c |
+| 4c | Đạt năm lệnh, 111 lõi, 3 Angular, 81 E2E; 82 axe không vi phạm | tag phase-4c |
+| 4d | Đạt năm lệnh, 111 lõi, 3 Angular, 94 E2E; 106 axe không vi phạm | Commit chứa mục này, tag phase-4d |
 
 ## Bảo quản phần giai đoạn 2
 
@@ -246,3 +247,32 @@ Note hoàn thiện từng mục 02 §11: hai vùng rộng, editor toàn màn hì
 CHECKLIST.md cập nhật toàn bộ cột Bản đầu 01 §6 thành Đã làm kèm test, bốn tiêu chí vẫn đạt; liệt kê từng mục Note trước/sau. “Vùng phụ” cũ nói đến sidebar của 02 §2 cạnh lịch tuần; hiện vẫn là màn riêng, cùng ô thêm tại chỗ Chưa xếp lịch còn ghi rõ chưa đúng chi tiết. Không tự viết lại shell/sidebar trong lượt bảng nhóm/Note, không giấu phần này dưới trạng thái Note. Giai đoạn 5–6 ngoài bản đầu chưa làm. Không sửa đặc tả 01–05. Giả định ở DECISIONS.md.
 
 Commit chứa mục này gắn tag phase-4c trên build/all-phases. Không merge/push; dừng sau phase-4c.
+
+## Phase-4d · Đang thực hiện
+
+Đọc PROGRESS, CHECKLIST, 02 §2/§8/§9 và 05. Lệch trước sửa: nút trên thanh phụ mở các màn riêng, không có cột/tab/đầu cột cạnh lịch; thiếu thêm nhanh và ô tích ở danh sách chưa lịch. Kế hoạch trước code tại docs/reviews/phase-4d/PLAN.md. Không sửa đặc tả, merge hoặc push.
+
+Đã đưa lịch và sidebar vào shell dùng chung từ 1024; hẹp giữ route/tab dưới. sidebarTab, ngày/tuần/nháp ở service; formScreen tách khỏi route để lịch và sidebar ghi đúng bảng, một form dùng chung không nhân đôi DOM. Chi tiêu có đầu cột, tổng ngày cạnh nút thêm, 7 đích ngày và bảng tháng; Chưa xếp lịch có ô thêm nhanh, ô tích, tên mở chi tiết, Xếp lịch, nhóm Đã xong. Thêm Xóa ở form sửa khoản chi đúng 02 §9.
+
+Build đầu 509,99 kB do FormsModule bị kéo eager bởi ô thêm nhanh; đổi ô này sang form/input thường, giữ form đầy đủ lazy, build sau 463,77 kB. Không tăng budget. Lượt mục tiêu đầu 23/24 đạt, còn khối 1 phút khi cột hẹp làm tên co về 0; chia phần tên/giờ có min-width và ellipsis, vẫn full aria/chi tiết. Lượt mục tiêu hai 18/18 đạt (ca cũ qua 1024, sidebar và axe 8 cấu hình). Đang bổ sung giữ danh sách ngày hoạt động khi tab Chi tiêu mở và test ghi đúng loại bản ghi; tự soát ảnh rồi chạy toàn bộ.
+
+### Lượt đầy đủ đầu và sửa hồi quy
+
+Lint/111 lõi/3 Angular/build 465,73 kB đạt; E2E 90/93. Còn: ảnh kéo ở 1024 dùng tâm thân khối nay bị ô tích 44px phủ; tay cầm bị ngưỡng container 100px ẩn ở lịch tuần 1180; lối Chi tiêu từ Note bị bỏ cùng thanh phụ của planner. Khôi phục thanh phụ chỉ ngoài planner (Note/Sao lưu), hai tab planner vẫn trong sidebar. Với cột 44–99 px và khối đủ cao 132 px, hai tay cầm 44px xếp dọc không chồng nhau; khối không đủ chỗ vẫn có form thay thế.
+
+Test drag-review dùng điểm lộ thực sự của thân khối (tránh ô tích) và thêm assert elementFromPoint; test cảm ứng dùng phần thân nằm giữa ô tích và tay cầm, thêm kiểm tra đích chạm và 44×44. Giữ mọi kỳ vọng preview/opacity/reduced motion/không ghi, cuộn bằng thân, kéo không cuộn, resize/undo; không giảm test hoặc tăng timeout. Đang kiểm tra riêng ba ca trước chạy lại toàn bộ.
+
+### Kiểm tra riêng sau sửa
+
+6/6 ca mục tiêu đạt: ảnh drag tám cấu hình, cảm ứng 390/1180 giữ cuộn/giờ/undo/resize, auto-scroll và route/nháp. Thêm ca giữ cả ô thêm nhanh lẫn tên/mô tả/màu của form Chưa xếp lịch qua 768/1024/390/1440, kiểm tra chưa ghi tự động. Chạy lại đủ năm lệnh trên mã cuối. Chưa commit/tag.
+
+
+### Hoàn tất phase-4d
+
+Lượt docs/reviews/phase-4d/checks-final.log: cả chuỗi năm lệnh exit 0. Lint đạt; 111 test lõi, 3 Angular; build **466,55 kB**, truyền ước lượng **126,55 kB**, dưới 500 kB và không nâng budget; E2E **94/94** (78 Chromium, 16 WebKit). Axe **106 audit, 0 vi phạm** toàn bộ các mức; không disable/exclude rule. Không có warning NG0956. Ca cũ giữ nháp qua 1024, ngày/tuần, keyboard/focus/scroll, dữ liệu và Hoàn tác đều đạt. Không xóa/skip/nới kiểm tra; các điểm kéo chọn đúng thân thật có thêm assert hit-test và 44×44.
+
+Sidebar đúng vị trí/tabs/đầu cột từ 1024. Chi tiêu có tổng ngày cạnh nút thêm, 7 ô đủ đích kéo, bảng nhóm tháng bên dưới, form sửa có Xóa. Chưa lịch thêm nhanh/ô tích/tên mở chi tiết/Xếp lịch, nhóm Đã xong thu gọn; giữ nguyên tab riêng dưới 1024. FormScreen và nháp singleton bảo vệ đúng bảng và giữ nội dung khi đổi bố cục, sidebarTab nhớ lựa chọn, lịch và danh sách ngày vẫn hoạt động khi mở phần phụ.
+
+Đã chụp và xem 24 ảnh 390/768/1024/1440 × sáng/tối cho Chi tiêu/Chưa lịch/form; 1024/1440 theo yêu cầu, thêm cỡ hẹp theo 05. Kế hoạch, ảnh, tự nhận xét, JSON axe và log ở docs/reviews/phase-4d/. Sao chép kết quả audit app/Note mới vào thư mục đó, phục hồi các ảnh/JSON giai đoạn cũ bị test chụp lại. CHECKLIST.md xác nhận toàn bộ Bản đầu 01 §6 và sidebar/thêm nhanh đã làm; chỉ còn bản sau 03 §14 giai đoạn 5–6 và kiểm chứng thiết bị thật. Không sửa đặc tả 01–05, không thêm tính năng ngoài phạm vi.
+
+Khi kiểm tra Git cuối lượt, workspace ở main b1f761c (v0.1.0, merge commit có từ 09:36 trước lần build phase-4d đầu). Cây main và build/all-phases tại phase-4c giống hệt nhau (`git diff --quiet` đạt); đã chuyển các thay đổi còn chưa commit sang build/all-phases. Không thực hiện merge/push hoặc sửa tag v0.1.0. Các kiểm tra trên cùng cây mã vẫn có hiệu lực. Main giữ nguyên b1f761c. Commit chứa mục này gắn tag phase-4d trên build/all-phases; dừng sau phase-4d.

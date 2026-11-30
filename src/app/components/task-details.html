@@ -1,0 +1,50 @@
+@if (state.detail(); as task) {
+  <section
+    class="task-details"
+    appAutofocus
+    role="dialog"
+    aria-label="Chi tiết việc"
+    tabindex="-1"
+    (keydown.escape)="state.detailId.set(undefined)"
+  >
+    <div class="actions">
+      <h2>{{ task.title }}</h2>
+      <button type="button" (click)="state.detailId.set(undefined)">Đóng chi tiết</button>
+    </div>
+    @if (task.date) {
+      <p>
+        {{ state.formattedDate(task.date ?? state.selectedDate()) }}
+        {{ state.time(task.start ?? 0) }}–{{ state.time(task.end ?? 0) }}
+      </p>
+    } @else {
+      <p>Chưa xếp lịch</p>
+    }
+    <p>{{ task.status === 'done' ? 'Đã xong' : 'Đang làm' }}</p>
+    @if (task.description) {
+      <p class="note-body">{{ task.description }}</p>
+    }
+    <div class="actions">
+      <button type="button" (click)="state.detailEdit(task)">Sửa</button>
+      <button type="button" (click)="state.detailEdit(task)">Đổi lịch</button>
+      @if (task.date) {
+        <button
+          type="button"
+          [disabled]="state.busy()"
+          (click)="state.detailAction('unschedule', task)"
+        >
+          Bỏ xếp lịch
+        </button>
+      } @else {
+        <button type="button" (click)="state.detailEdit(task); state.scheduled = true">
+          Xếp lịch
+        </button>
+      }
+      <button type="button" [disabled]="state.busy()" (click)="state.detailAction('delete', task)">
+        Xóa
+      </button>
+      <button type="button" [disabled]="state.busy()" (click)="state.detailAction('toggle', task)">
+        {{ task.status === 'done' ? 'Bỏ tích' : 'Tích xong' }}
+      </button>
+    </div>
+  </section>
+}

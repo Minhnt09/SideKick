@@ -1,0 +1,245 @@
+Found '/home/vt-admin/Documents/Sidekick/lich-ai/.nvmrc' with version <24.22.3>
+Now using node v24.22.3 (npm v11.19.1)
+
+> lich-ai@0.0.0 lint
+> eslint .
+
+
+> lich-ai@0.0.0 test:core
+> vitest run --config vitest.core.config.ts
+
+
+ RUN  v5.1.2 /home/vt-admin/Documents/Sidekick/lich-ai
+
+
+ Test Files  14 passed (14)
+      Tests  111 passed (111)
+   Start at  09:44:47
+   Duration  901ms (tests 32%, transform 23%, setup 23%, import 19%, worker 2%)
+
+
+> lich-ai@0.0.0 test
+> ng test --watch=false
+
+❯ Building...
+✔ Building...
+Application bundle generation complete. [2.193 seconds] - 2026-11-30T02:44:51.411Z
+
+
+ RUN  v5.1.2 /home/vt-admin/Documents/Sidekick/lich-ai
+
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  09:44:51
+   Duration  1.17s (environment 51%, setup 19%, transform 13%, tests 11%, import 6%, worker 1%)
+
+
+> lich-ai@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-JLU5FOMI.js    | main          | 439.04 kB |               120.60 kB
+styles-6RJ7YP47.css | styles        |  26.69 kB |                 5.70 kB
+
+                    | Initial total | 465.73 kB |               126.30 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-CpDc1HCh.js   | -             |  51.36 kB |                11.35 kB
+chunk-FP9qkt0G.js   | expenses      |   5.56 kB |                 2.06 kB
+chunk-BGYlsQB1.js   | notes         |   3.23 kB |                 1.34 kB
+chunk-CsdedMzL.js   | backup        |   2.00 kB |               946 bytes
+chunk-8j6_1_cQ.js   | backup        |   1.11 kB |               543 bytes
+chunk-Cf2-xnoE.js   | record-form   |  93 bytes |                93 bytes
+
+Application bundle generation complete. [2.846 seconds] - 2026-11-30T02:44:56.075Z
+
+Output location: /home/vt-admin/Documents/Sidekick/lich-ai/dist/lich-ai
+
+
+> lich-ai@0.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:387799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:387799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 93 tests using 2 workers
+
+(node:387924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:387923) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/e2e/appearance.spec.ts:3:1 › Chủ nhật tối dùng riêng màu số ngày lớn và token số nhỏ (752ms)
+  ✓   2 [chromium] › tests/e2e/app.spec.ts:2:1 › hai trang trong cùng browser context mở app (1.0s)
+  ✓   3 [chromium] › tests/e2e/appearance.spec.ts:12:3 › nút thường trung tính, Hoàn tác nổi bật và điều hướng có hình thái light (658ms)
+  ✓   5 [chromium] › tests/e2e/appearance.spec.ts:12:3 › nút thường trung tính, Hoàn tác nổi bật và điều hướng có hình thái dark (625ms)
+  ✓   6 [chromium] › tests/e2e/backup.spec.ts:2:1 › xuất và khôi phục đủ ba bảng trên trình duyệt trống (2.2s)
+  ✓   7 [chromium] › tests/e2e/calendar-2a.spec.ts:22:1 › quy tắc chọn ngày, đổi tuần, Hôm nay và giữ tuần khi mở Note (692ms)
+  ✓   8 [chromium] › tests/e2e/calendar-2a.spec.ts:39:1 › lưới đủ 24 giờ, 48px mỗi giờ và cuộn ban đầu đúng 06:00 (409ms)
+  ✓   9 [chromium] › tests/e2e/calendar-2a.spec.ts:53:1 › khối ngắn 20px, ô tích từ 44px, đã xong và mở sửa bằng bàn phím (1.2s)
+  ✓  10 [chromium] › tests/e2e/calendar-2a.spec.ts:83:1 › giữ tuần, ngày và toàn bộ bản nháp khi vượt 1024 theo cả hai hướng (657ms)
+  ✓  11 [chromium] › tests/e2e/calendar-2a.spec.ts:106:1 › khối cập nhật trực tiếp từ Dexie giữa hai trang cùng context (1.9s)
+  ✓  12 [chromium] › tests/e2e/calendar-2a.spec.ts:114:1 › khối ngắn giữ cả tên và giờ, ô tích hiển thị gọn vẫn có vùng chạm 44px (824ms)
+  ✓   4 [chromium] › tests/e2e/axe.spec.ts:6:5 › axe 390 light tất cả màn hình/form/thông báo (9.4s)
+  ✓  13 [chromium] › tests/e2e/calendar-2a.spec.ts:131:1 › ô trống mở bản nháp chưa ghi dữ liệu và cuối ngày vẫn mở sửa được (820ms)
+  ✓  15 [chromium] › tests/e2e/calendar-2b-review.spec.ts:2:1 › ảnh 2b nhiều việc trùng giờ ở tám cấu hình (2.3s)
+  ✓  16 [chromium] › tests/e2e/calendar-2b.spec.ts:14:1 › ô trống mở form điền sẵn, focus tên, lỗi giữ bản nháp và chỉ ghi sau lưu (1.9s)
+  ✓  17 [chromium] › tests/e2e/calendar-2b.spec.ts:38:1 › chi tiết việc ngắn có đủ hành động, tích xong, đổi lịch, bỏ lịch và xóa đều hoàn tác (1.4s)
+  ✓  18 [chromium] › tests/e2e/calendar-2b.spec.ts:70:1 › bốn việc trùng có ba cột desktop, hai cột mobile; nhãn mở đủ danh sách (1.2s)
+  ✓  19 [chromium] › tests/e2e/calendar-2b.spec.ts:91:1 › bàn phím mở ô trống, đổi lịch bằng form, giữ bản nháp qua mốc 1024 (648ms)
+  ✓  20 [chromium] › tests/e2e/calendar-2b.spec.ts:118:1 › tiến độ tuần không tính chưa lịch, tuần khác và không chúc mừng tuần trống (1.1s)
+  ✓  14 [chromium] › tests/e2e/axe.spec.ts:6:5 › axe 390 dark tất cả màn hình/form/thông báo (9.6s)
+  ✓  21 [chromium] › tests/e2e/calendar-2b.spec.ts:138:1 › danh sách ngày xếp theo giờ, bàn phím mở chi tiết; ngày trống vẫn có lời mời (1.1s)
+  ✓  23 [chromium] › tests/e2e/calendar-review.spec.ts:3:1 › ảnh lịch 2a ở 390, 768, 1024 và 1440 sáng/tối (3.0s)
+  ✓  24 [chromium] › tests/e2e/calendar.spec.ts:2:1 › 768 là một ngày và 1024 là bảy ngày, giữ form (504ms)
+  ✘  25 [chromium] › tests/e2e/drag-review.spec.ts:2:1 › ảnh đang kéo ở tám cấu hình, reduced motion và không tràn ngang (6.4s)
+(node:389967) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  26 [chromium] › tests/e2e/drag-review.spec.ts:52:1 › ảnh Chi tiêu và các đích thả ở tám cấu hình (2.1s)
+  ✓  27 [chromium] › tests/e2e/drag-touch.spec.ts:16:3 › cảm ứng 390: thân khối cuộn, tay cầm kéo không cuộn (1.9s)
+  ✘  28 [chromium] › tests/e2e/drag-touch.spec.ts:16:3 › cảm ứng 1180: thân khối cuộn, tay cầm kéo không cuộn (1.1s)
+  ✓  22 [chromium] › tests/e2e/axe.spec.ts:6:5 › axe 1440 light tất cả màn hình/form/thông báo (16.6s)
+(node:390404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  30 [chromium] › tests/e2e/drag.spec.ts:26:1 › chuột đổi giờ bước 15 và ngày; chỉ thả mới ghi, có Hoàn tác (9.1s)
+  ✓  31 [chromium] › tests/e2e/drag.spec.ts:46:1 › kéo mép dưới đổi độ dài, thả ngoài và Escape trả về dữ liệu cũ (1.2s)
+  ✓  32 [chromium] › tests/e2e/drag.spec.ts:64:1 › lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày và độ dài (854ms)
+  ✓  33 [chromium] › tests/e2e/drag.spec.ts:79:1 › kéo bám biên 00:00 và 24:00, không vượt ngày (1.2s)
+  ✓  34 [chromium] › tests/e2e/drag.spec.ts:101:1 › khoản chi có đủ bảy đích ngày, kéo đổi ngày và Hoàn tác (895ms)
+  ✓  29 [chromium] › tests/e2e/axe.spec.ts:6:5 › axe 1440 dark tất cả màn hình/form/thông báo (15.4s)
+  ✓  36 [chromium] › tests/e2e/mvp-hardening.spec.ts:2:1 › 500 ký tự có mô tả; paste 5.000 bị từ chối có lỗi, giữ nháp và chưa ghi (370ms)
+  ✓  37 [chromium] › tests/e2e/mvp-hardening.spec.ts:25:1 › HTML và emoji hiển thị nguyên chữ, không tạo phần tử HTML (385ms)
+  ✓  38 [chromium] › tests/e2e/phase-4-preparation.spec.ts:2:1 › tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả chưa ghi (9.8s)
+  ✓  35 [chromium] › tests/e2e/manual.spec.ts:3:1 › việc chưa lịch, xếp và bỏ lịch, hoàn thành (15.3s)
+  ✓  40 [chromium] › tests/e2e/manual.spec.ts:29:1 › sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn tác (1.3s)
+  ✓  41 [chromium] › tests/e2e/manual.spec.ts:63:3 › thông báo lỗi bền và thành công tự tắt light (598ms)
+  ✓  42 [chromium] › tests/e2e/manual.spec.ts:63:3 › thông báo lỗi bền và thành công tự tắt dark (610ms)
+  ✓  43 [chromium] › tests/e2e/manual.spec.ts:85:1 › đổi kích thước giữ bản nháp và chặn Hoàn tác xung đột giữa hai tab (875ms)
+  ✓  44 [chromium] › tests/e2e/manual.spec.ts:102:1 › Hoàn tác sau tạo sửa tích bỏ lịch và xóa (1.1s)
+  ✓  45 [chromium] › tests/e2e/manual.spec.ts:123:1 › khoản chi và Note có Hoàn tác sau mỗi lần ghi (1.4s)
+  ✓  46 [chromium] › tests/e2e/manual.spec.ts:143:1 › ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai (366ms)
+  ✓  47 [chromium] › tests/e2e/manual.spec.ts:152:1 › bộ chọn ngày cập nhật form và lưu ngày đúng (632ms)
+  ✓  48 [chromium] › tests/e2e/phase-4c-review.spec.ts:6:5 › review phase-4c 390 light (2.8s)
+  ✓  49 [chromium] › tests/e2e/phase-4c-review.spec.ts:6:5 › review phase-4c 390 dark (2.8s)
+  ✓  50 [chromium] › tests/e2e/phase-4c-review.spec.ts:6:5 › review phase-4c 768 light (2.8s)
+  ✓  51 [chromium] › tests/e2e/phase-4c-review.spec.ts:6:5 › review phase-4c 768 dark (2.9s)
+  ✓  52 [chromium] › tests/e2e/phase-4c-review.spec.ts:6:5 › review phase-4c 1440 light (3.8s)
+  ✓  53 [chromium] › tests/e2e/phase-4c-review.spec.ts:6:5 › review phase-4c 1440 dark (3.8s)
+  ✘  39 [chromium] › tests/e2e/phase-4-preparation.spec.ts:44:1 › route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiếp và quay lại (30.0s)
+  ✓  54 [chromium] › tests/e2e/phase-4c.spec.ts:16:1 › bảng 7 nhóm đúng tháng/ngày, đổi tuần; sửa tiền/nhóm/ngày/xóa/Hoàn tác cập nhật (1.2s)
+(node:392851) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  55 [chromium] › tests/e2e/phase-4c.spec.ts:63:1 › tracking ổn định: tích bằng bàn phím giữ focus, node và scroll; đổi dữ liệu/tuần không NG0956 (866ms)
+  ✓  57 [chromium] › tests/e2e/phase-4c.spec.ts:96:3 › Note đủ luồng ở 390 (1.6s)
+  ✓  56 [chromium] › tests/e2e/phase-4d-review.spec.ts:6:5 › sidebar review 390 light (2.7s)
+  ✓  58 [chromium] › tests/e2e/phase-4c.spec.ts:96:3 › Note đủ luồng ở 1440 (1.6s)
+  ✓  60 [chromium] › tests/e2e/phase-4c.spec.ts:155:1 › Note đổi ghi chú/rời trang có ba lựa chọn; lỗi IndexedDB giữ nháp rồi thử lại (1.3s)
+  ✓  59 [chromium] › tests/e2e/phase-4d-review.spec.ts:6:5 › sidebar review 390 dark (2.4s)
+  ✓  61 [chromium] › tests/e2e/phase-4d.spec.ts:3:3 › sidebar đúng vị trí, hai tab, đầu cột và thêm nhanh/Hoàn tác 1024 (932ms)
+  ✓  63 [chromium] › tests/e2e/phase-4d.spec.ts:3:3 › sidebar đúng vị trí, hai tab, đầu cột và thêm nhanh/Hoàn tác 1440 (930ms)
+  ✓  64 [chromium] › tests/e2e/phase-4d.spec.ts:45:1 › breakpoint giữ tab, ngày/tuần và tất cả nháp khoản chi; lịch luôn hiện trên bố cục rộng (733ms)
+  ✓  62 [chromium] › tests/e2e/phase-4d-review.spec.ts:6:5 › sidebar review 768 light (2.6s)
+  ✓  65 [chromium] › tests/e2e/phase-4d.spec.ts:82:1 › thêm việc từ lưới khi đang ở Chi tiêu ghi đúng bảng; danh sách ngày và xóa trong form khoản chi (909ms)
+  ✓  66 [chromium] › tests/e2e/phase-4d-review.spec.ts:6:5 › sidebar review 768 dark (2.5s)
+  ✓  67 [chromium] › tests/e2e/quick-review.spec.ts:2:1 › ảnh Nhập nhanh hỏi lại, lỗi gợi ý và thành công ở tám cấu hình (3.4s)
+  ✓  69 [chromium] › tests/e2e/quick.spec.ts:6:1 › câu rõ lưu ngay, có ngày giờ và Hoàn tác; Note ẩn nhập nhanh (618ms)
+  ✓  70 [chromium] › tests/e2e/quick.spec.ts:23:1 › hỏi ý định bằng nút, hỏi giờ giữ câu và chưa ghi; gợi ý chỉ điền (736ms)
+  ✓  71 [chromium] › tests/e2e/quick.spec.ts:50:1 › nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và một Hoàn tác đảo cả nhóm (666ms)
+  ✓  72 [chromium] › tests/e2e/quick.spec.ts:83:1 › trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 1024 (638ms)
+  ✓  73 [chromium] › tests/e2e/quick.spec.ts:109:1 › lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thực hiện lại (525ms)
+  ✓  68 [chromium] › tests/e2e/phase-4d-review.spec.ts:6:5 › sidebar review 1024 light (5.5s)
+  ✓  74 [chromium] › tests/e2e/review.spec.ts:2:1 › ảnh duyệt form giai đoạn 1 ở sáu cấu hình (5.3s)
+  ✓  75 [chromium] › tests/e2e/phase-4d-review.spec.ts:6:5 › sidebar review 1024 dark (5.2s)
+(node:394202) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  77 [webkit-data] › tests/e2e/app.spec.ts:2:1 › hai trang trong cùng browser context mở app (2.4s)
+  ✓  76 [chromium] › tests/e2e/phase-4d-review.spec.ts:6:5 › sidebar review 1440 light (5.6s)
+  ✓  78 [webkit-data] › tests/e2e/backup.spec.ts:2:1 › xuất và khôi phục đủ ba bảng trên trình duyệt trống (3.1s)
+  ✓  80 [webkit-data] › tests/e2e/manual.spec.ts:3:1 › việc chưa lịch, xếp và bỏ lịch, hoàn thành (2.5s)
+  ✓  81 [webkit-data] › tests/e2e/manual.spec.ts:29:1 › sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn tác (1.9s)
+  ✓  79 [chromium] › tests/e2e/phase-4d-review.spec.ts:6:5 › sidebar review 1440 dark (5.8s)
+  ✓  82 [webkit-data] › tests/e2e/manual.spec.ts:63:3 › thông báo lỗi bền và thành công tự tắt light (1.3s)
+(node:395123) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  83 [webkit-data] › tests/e2e/manual.spec.ts:63:3 › thông báo lỗi bền và thành công tự tắt dark (1.2s)
+  ✓  84 [webkit-data] › tests/e2e/quick.spec.ts:6:1 › câu rõ lưu ngay, có ngày giờ và Hoàn tác; Note ẩn nhập nhanh (1.2s)
+  ✓  86 [webkit-data] › tests/e2e/quick.spec.ts:23:1 › hỏi ý định bằng nút, hỏi giờ giữ câu và chưa ghi; gợi ý chỉ điền (1.2s)
+  ✓  85 [webkit-data] › tests/e2e/manual.spec.ts:85:1 › đổi kích thước giữ bản nháp và chặn Hoàn tác xung đột giữa hai tab (2.0s)
+  ✓  87 [webkit-data] › tests/e2e/quick.spec.ts:50:1 › nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và một Hoàn tác đảo cả nhóm (1.1s)
+  ✓  88 [webkit-data] › tests/e2e/manual.spec.ts:102:1 › Hoàn tác sau tạo sửa tích bỏ lịch và xóa (1.7s)
+  ✓  89 [webkit-data] › tests/e2e/quick.spec.ts:83:1 › trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 1024 (1.0s)
+  ✓  91 [webkit-data] › tests/e2e/quick.spec.ts:109:1 › lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thực hiện lại (1.0s)
+  ✓  90 [webkit-data] › tests/e2e/manual.spec.ts:123:1 › khoản chi và Note có Hoàn tác sau mỗi lần ghi (2.0s)
+  ✓  92 [webkit-data] › tests/e2e/manual.spec.ts:143:1 › ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai (761ms)
+  ✓  93 [webkit-data] › tests/e2e/manual.spec.ts:152:1 › bộ chọn ngày cập nhật form và lưu ngày đúng (1.0s)
+
+
+  1) [chromium] › tests/e2e/drag-review.spec.ts:2:1 › ảnh đang kéo ở tám cấu hình, reduced motion và không tràn ngang 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.drag-preview')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.drag-preview') with timeout 5000ms
+      - waiting for locator('.drag-preview')
+
+
+      30 |       await page.mouse.down();
+      31 |       await page.mouse.move(box.x + box.width / 2, box.y + 36, { steps: 8 });
+    > 32 |       await expect(page.locator('.drag-preview')).toBeVisible();
+         |                                                   ^
+      33 |       await expect(page.locator('.drop-target')).toHaveCount(1);
+      34 |       await expect(page.locator('.drag-origin')).toHaveCSS('opacity', '0.5');
+      35 |       await expect(page.locator('.drag-preview')).toHaveCSS('transition-duration', '0s');
+        at /home/vt-admin/Documents/Sidekick/lich-ai/tests/e2e/drag-review.spec.ts:32:51
+
+    Error Context: test-results/drag-review-ảnh-đang-kéo-ở-f6be9--motion-và-không-tràn-ngang-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/drag-touch.spec.ts:16:3 › cảm ứng 1180: thân khối cuộn, tay cầm kéo không cuộn 
+
+    Error: Không có tay cầm
+
+      36 |       await grid.evaluate((el) => (el.scrollTop = 288));
+      37 |       const handle = await page.locator('.move-handle').boundingBox();
+    > 38 |       if (!handle) throw new Error('Không có tay cầm');
+         |                          ^
+      39 |       const before = await grid.evaluate((el) => el.scrollTop);
+      40 |       await touch(cdp, page, handle.x + 20, handle.y + 20, 24);
+      41 |       await expect(page.locator('.task-time')).toHaveText('07:30–10:30');
+        at /home/vt-admin/Documents/Sidekick/lich-ai/tests/e2e/drag-touch.spec.ts:38:26
+
+    Error Context: test-results/drag-touch-cảm-ứng-1180-th-58a76-cuộn-tay-cầm-kéo-không-cuộn-chromium/error-context.md
+
+  3) [chromium] › tests/e2e/phase-4-preparation.spec.ts:44:1 › route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiếp và quay lại 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Chi tiêu', exact: true })
+
+
+      49 |   await page.getByRole('button', { name: '+ Ghi chú' }).click();
+      50 |   await page.getByLabel('Tên', { exact: true }).fill('Nháp route');
+    > 51 |   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+         |                                                                     ^
+      52 |   const dialog = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
+      53 |   await expect(dialog).toBeVisible();
+      54 |   await dialog.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+        at /home/vt-admin/Documents/Sidekick/lich-ai/tests/e2e/phase-4-preparation.spec.ts:51:69
+
+    Error Context: test-results/phase-4-preparation-route--10b12-sử-mở-trực-tiếp-và-quay-lại-chromium/error-context.md
+
+  3 failed
+    [chromium] › tests/e2e/drag-review.spec.ts:2:1 › ảnh đang kéo ở tám cấu hình, reduced motion và không tràn ngang 
+    [chromium] › tests/e2e/drag-touch.spec.ts:16:3 › cảm ứng 1180: thân khối cuộn, tay cầm kéo không cuộn 
+    [chromium] › tests/e2e/phase-4-preparation.spec.ts:44:1 › route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiếp và quay lại 
+  90 passed (2.3m)
