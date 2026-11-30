@@ -24,7 +24,7 @@ test('quy tắc chọn ngày, đổi tuần, Hôm nay và giữ tuần khi mở 
   await expect(page.locator('.week-range')).toHaveText('23/11–29/11/2026');
   await page.getByRole('button', { name: 'Tuần trước', exact: true }).click();
   await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('16/11/2026');
-  await page.getByRole('button', { name: 'Chọn ngày 18/11/2026', exact: true }).click();
+  await page.getByRole('button', { name: 'Chọn ngày 18/11/2026' }).click();
   await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('18/11/2026');
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
@@ -68,7 +68,7 @@ test('khối ngắn 20px, ô tích từ 44px, đã xong và mở sửa bằng b�
   await expect(completed).toHaveClass(/completed/);
   await expect(completed.locator('strong')).toHaveCSS('text-decoration-line', 'line-through');
   await expect(completed).toContainText('✓');
-  const opener = tiny.getByRole('button', { name: 'Việc một phút', exact: true });
+  const opener = tiny.getByRole('button', { name: 'Việc một phút 06:00–06:01', exact: true });
   await page.keyboard.press('Tab');
   await opener.focus();
   await expect(opener).toHaveCSS('outline-style', 'solid');
@@ -83,7 +83,7 @@ test('khối ngắn 20px, ô tích từ 44px, đã xong và mở sửa bằng b�
 test('giữ tuần, ngày và toàn bộ bản nháp khi vượt 1024 theo cả hai hướng', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.getByRole('button', { name: 'Tuần trước', exact: true }).click();
-  await page.getByRole('button', { name: 'Chọn ngày 18/11/2026', exact: true }).click();
+  await page.getByRole('button', { name: 'Chọn ngày 18/11/2026' }).click();
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Bản nháp');
   await page.getByLabel('Mô tả', { exact: true }).fill('Nội dung chưa lưu');
@@ -142,7 +142,7 @@ test('ô trống mở bản nháp chưa ghi dữ liệu và cuối ngày vẫn m
     .evaluate((element) => (element.scrollTop = element.scrollHeight));
   const task = page.locator('.calendar-task').filter({ hasText: 'Phút cuối ngày' });
   await expect(task).toHaveCSS('height', '20px');
-  await task.getByRole('button', { name: 'Phút cuối ngày', exact: true }).click();
+  await task.getByRole('button', { name: 'Phút cuối ngày 23:59–24:00', exact: true }).click();
   await page
     .getByRole('dialog', { name: 'Chi tiết việc' })
     .getByRole('button', { name: 'Sửa', exact: true })

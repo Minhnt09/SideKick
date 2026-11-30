@@ -6,12 +6,12 @@
     (ngSubmit)="state.save()"
     novalidate
   >
-    <h3>
+    <h2>
       {{ state.id ? 'Sửa' : 'Thêm' }}
       {{
         state.screen() === 'Note' ? 'ghi chú' : state.screen() === 'Chi tiêu' ? 'khoản chi' : 'việc'
       }}
-    </h3>
+    </h2>
     <label
       >{{ state.screen() === 'Chi tiêu' ? 'Nội dung' : 'Tên'
       }}<input appAutofocus name="title" [(ngModel)]="state.title" maxlength="120"

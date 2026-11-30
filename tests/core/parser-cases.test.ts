@@ -1,3 +1,4 @@
+import { fixedClock } from './test-clock';
 import { expect, test } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseCommand, type ParseResult } from '../../src/core/parser/rule-parser';
@@ -15,7 +16,12 @@ type Expected = {
   categories?: string[];
   texts?: string[];
 };
-type Case = { id: number; input: string; expected: Expected; today?: string };
+type Case = {
+  id: number;
+  input: string;
+  expected: Expected;
+  today?: string;
+};
 const ready = (date: string, start: number, end: number, title?: string): Expected => ({
   kind: 'ready',
   date,
@@ -129,7 +135,7 @@ const business = (rows: Awaited<ReturnType<typeof snapshot>>) =>
 for (const c of cases)
   test('ca ' + c.id + ': ' + c.input, async () => {
     const db = new Database('parser-' + crypto.randomUUID()),
-      ops = new Operations(db);
+      ops = new Operations(db, fixedClock);
     try {
       const titles =
         c.id === 31

@@ -43,6 +43,8 @@ test('sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn 
   await page.getByLabel('Tên', { exact: true }).fill('Họp nhóm');
   await page.getByLabel('Nội dung', { exact: true }).fill('Đọc báo cáo');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Đọc báo cáo', { exact: true })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByLabel('Tìm ghi chú').fill('doc bao');
@@ -142,7 +144,7 @@ test('ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai', async 
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('31/02/2026');
   await expect(page.getByRole('alert')).toContainText('Ngày không tồn tại');
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('28/11/2026');
-  await page.getByRole('button', { name: 'Mở bộ chọn lịch', exact:true }).click();
+  await page.getByRole('button', { name: 'Chọn ngày, mở bộ chọn lịch', exact:true }).click();
   await expect(page.getByRole('group', {name:'Bộ chọn Ngày đang chọn'})).toBeVisible();
 });
 test('bộ chọn ngày cập nhật form và lưu ngày đúng', async ({page}) => {
@@ -153,7 +155,7 @@ test('bộ chọn ngày cập nhật form và lưu ngày đúng', async ({page})
   await page.getByRole('button',{name:'Lưu thay đổi'}).click();
   await expect(page.locator('form.form-panel')).toBeVisible();
   const form = page.locator('form.form-panel');
-  await form.getByRole('button',{name:'Mở bộ chọn lịch'}).click();
+  await form.getByRole('button',{name:'Chọn ngày, mở bộ chọn lịch'}).click();
   const picker=form.getByRole('group',{name:'Bộ chọn Ngày',exact:true});
   await picker.getByRole('button',{name:'15',exact:true}).click();
   await expect(form.getByLabel('Ngày',{exact:true})).toHaveValue(/15\/\d{2}\/\d{4}/);

@@ -90,8 +90,12 @@ test('kéo bám biên 00:00 và 24:00, không vượt ngày', async ({ page }) =
   await page.getByLabel('Giờ bắt đầu').fill('23:00');
   await page.getByLabel('Giờ kết thúc').fill('23:30');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
+  await expect(page.locator('.task-time')).toHaveText('23:00–23:30');
   await page.locator('.calendar-scroll').evaluate((el) => (el.scrollTop = el.scrollHeight));
-  await drag(page, '.task-open', 0, 24);
+  await drag(page, '.task-open', 0, 24, false);
+  await expect(page.locator('.drag-preview')).toContainText('23:30–24:00');
+  await page.mouse.up();
   await expect(page.locator('.task-time')).toHaveText('23:30–24:00');
 });
 test('khoản chi có đủ bảy đích ngày, kéo đổi ngày và Hoàn tác', async ({ page }) => {

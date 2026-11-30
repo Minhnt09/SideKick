@@ -1,9 +1,11 @@
 import type { Change } from '../operations/operations';
 import type { Task, Expense } from '../db/schemas';
-import { normalize, formatTime } from '../lib/time';
-import { parseDate, formatDate, shiftDate } from '../lib/date';
+import { normalize, formatTime, today as clockDay, type Clock } from '../lib/time';
+import { parseDate, formatDate, shiftDate, dayOfWeek } from '../lib/date';
+export const MAX_COMMAND_LENGTH = 500;
 export type ParseContext = {
-  today: string;
+  today?: string;
+  clock?: Clock;
   tasks: Task[];
   intent?: 'task' | 'expense';
   taskId?: string;
@@ -28,10 +30,12 @@ function fail(kind: 'error' | 'clarify', code: string, message: string): never {
   throw new ParseIssue(kind, code, message);
 }
 function clean(text: string): string {
-  return text
-    .replace(/^[\s,;:]+|[\s,;:]+$/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  let first = 0,
+    last = text.length;
+  const edge = (char: string) => char.trim() === '' || ',;:'.includes(char);
+  while (first < last && edge(text[first])) first++;
+  while (last > first && edge(text[last - 1])) last--;
+  return text.slice(first, last).replace(/\s+/g, ' ');
 }
 function remove(text: string, index: number, length: number): string {
   return clean(text.slice(0, index) + ' ' + text.slice(index + length));
@@ -87,7 +91,7 @@ function datePart(text: string, today: string): { text: string; date: string; ex
         : /\d/.test(token)
           ? Number(token.slice(-1)) - 1
           : weekdays[token.slice(4)];
-    const current = new Date(today + 'T12:00:00Z').getUTCDay();
+    const current = dayOfWeek(today);
     offset = (target - current + 7) % 7;
   }
   return {
@@ -98,8 +102,8 @@ function datePart(text: string, today: string): { text: string; date: string; ex
 }
 const timePattern =
   /\b(?:(sang|trua|chieu|toi|dem)\s+)?(\d{1,2})(?:h(?:(\d{1,2})|\s+(ruoi))?|:(\d{2}))(?:\s+(sang|trua|chieu|toi|dem))?\b/;
-type Clock = { text: string; hour: number; minute: number; period?: string };
-function clock(text: string): Clock | undefined {
+type ParsedTime = { text: string; hour: number; minute: number; period?: string };
+function clock(text: string): ParsedTime | undefined {
   const match = timePattern.exec(normalize(text));
   if (!match) return;
   return {
@@ -109,7 +113,7 @@ function clock(text: string): Clock | undefined {
     period: match[1] ?? match[6],
   };
 }
-function minutes(value: Clock, end = false, inherited?: string): number {
+function minutes(value: ParsedTime, end = false, inherited?: string): number {
   const { hour, minute } = value,
     period = value.period ?? (hour < 13 ? inherited : undefined);
   if (minute > 59) fail('error', 'MINUTE', 'Phút phải từ 00 đến 59. Sửa lại giờ.');
@@ -179,7 +183,7 @@ function splitExpenses(text: string): string[] {
   return protectedText.split(',').flatMap((part) => {
     let rest = part;
     const results: string[] = [];
-    const separators = Array.from(normalize(part).matchAll(/\s+va\s+/g));
+    const separators = Array.from(normalize(part).matchAll(/ va /g));
     let consumed = 0;
     for (const separator of separators) {
       const left = part.slice(consumed, separator.index).replaceAll('\u0001', ',');
@@ -244,7 +248,7 @@ function expenses(text: string, today: string): ParseResult {
   };
 }
 function task(text: string, today: string): ParseResult {
-  const separator = /\s+den\s+/.exec(normalize(text));
+  const separator = / den /.exec(normalize(text));
   const first = separator ? text.slice(0, separator.index) : text;
   const last = separator ? text.slice(separator.index + separator[0].length) : undefined;
   const dated = datePart(lead(first), today),
@@ -308,16 +312,21 @@ function task(text: string, today: string): ParseResult {
 }
 export function parseCommand(input: string, context: ParseContext): ParseResult {
   try {
-    let text = input.normalize('NFC').trim();
+    if (input.length > MAX_COMMAND_LENGTH)
+      fail('error', 'INPUT', 'Tối đa 500 ký tự. Rút ngắn câu rồi thử lại.');
+    const today = context.clock ? clockDay(context.clock) : context.today;
+    if (!today) fail('error', 'DATE', 'Thiếu ngày từ đồng hồ được truyền vào.');
+    let text = input.normalize('NFC').trim().replace(/\s+/g, ' ');
     const normalized = normalize(text);
-    if (!text || text.length > 2000) fail('error', 'INPUT', 'Nhập câu từ 1 đến 2.000 ký tự.');
+    if (!text || text.length > MAX_COMMAND_LENGTH)
+      fail('error', 'INPUT', 'Nhập câu từ 1 đến 500 ký tự.');
     if (/\btuan (nay|sau|truoc)\b/.test(normalized))
       fail(
         'clarify',
         'DATE_EXPLICIT',
         'Nhập ngày cụ thể theo dd/MM hoặc dd/MM/yyyy thay cho tuần này/sau/trước.',
       );
-    const done = /^danh dau xong\s+(.+)$/.exec(normalized);
+    const done = /^danh dau xong (.+)$/.exec(normalized);
     if (done) {
       const candidates = context.tasks.filter(
         (row) => normalize(row.title.trim()) === done[1].trim(),
@@ -354,9 +363,9 @@ export function parseCommand(input: string, context: ParseContext): ParseResult 
     if (context.intent === 'expense') {
       const time = clock(text);
       if (time) text = time.text;
-      return expenses(text, context.today);
+      return expenses(text, today);
     }
-    if (hasTime) return task(text, context.today);
+    if (hasTime) return task(text, today);
     if (/^them viec\s+/.test(normalized)) {
       const title = name(lead(text));
       return {
@@ -367,7 +376,7 @@ export function parseCommand(input: string, context: ParseContext): ParseResult 
         summary: 'Đã thêm việc “' + title + '”, Chưa xếp lịch.',
       };
     }
-    if (hasMoney) return expenses(text, context.today);
+    if (hasMoney) return expenses(text, today);
     fail('error', 'UNKNOWN', 'Chưa hiểu câu này. Chọn một câu gợi ý rồi sửa nội dung.');
   } catch (error: unknown) {
     const result: Failure =

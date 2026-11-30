@@ -1,3 +1,4 @@
+import { ClockService } from './clock.service';
 import { Injectable, computed, effect, signal, DestroyRef, inject } from '@angular/core';
 import { formatDate, shiftDate, weekStart } from '../../core/lib/date';
 import { dateSchema } from '../../core/db/schemas';
@@ -5,7 +6,7 @@ import { today } from '../../core/lib/time';
 
 @Injectable({ providedIn: 'root' })
 export class CalendarState {
-  readonly today = today();
+  readonly today = today(inject(ClockService).now);
   readonly wide = signal(window.innerWidth >= 1024);
   readonly selectedDate = signal(this.today);
   readonly week = signal(weekStart(this.today));

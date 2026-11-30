@@ -1,3 +1,4 @@
+import type { Clock } from '../lib/time';
 import { strictObject, literal, array, iso, refine, type infer as Infer } from 'zod/mini';
 import type { Database } from '../db/database';
 import { taskSchema, expenseSchema, noteSchema } from '../db/schemas';
@@ -19,11 +20,11 @@ export const backupSchema = strictObject({
   ),
 );
 export type Backup = Infer<typeof backupSchema>;
-export async function exportBackup(db: Database): Promise<Backup> {
+export async function exportBackup(db: Database, clock: Clock): Promise<Backup> {
   const data = await snapshot(db);
   return {
     version: 1,
-    exportedAt: new Date().toISOString(),
+    exportedAt: clock().toISOString(),
     tasks: data.tasks,
     expenses: data.expenses,
     notes: data.notes,
@@ -33,12 +34,13 @@ export async function restoreBackup(
   db: Database,
   input: unknown,
   download: (data: Backup) => Promise<void>,
+  clock: Clock,
 ): Promise<void> {
   const replacement = backupSchema.parse(input);
   const before = await snapshot(db);
   await download({
     version: 1,
-    exportedAt: new Date().toISOString(),
+    exportedAt: clock().toISOString(),
     tasks: before.tasks,
     expenses: before.expenses,
     notes: before.notes,

@@ -95,9 +95,6 @@ export class Workspace {
   }
   showDetails(task: Task): void {
     this.detailId.set(task.id);
-    setTimeout(() =>
-      document.querySelector<HTMLElement>('.task-details')?.focus({ preventScroll: true }),
-    );
   }
   showDay(date: string): void {
     this.selectedDate.set(date);
@@ -476,7 +473,7 @@ export class Workspace {
   async export(): Promise<void> {
     await this.perform(async () => {
       const { exportBackup } = await import('../core/backup/backup');
-      await this.download(await exportBackup(this.service.db));
+      await this.download(await exportBackup(this.service.db,this.service.clock.now));
       this.success('Đã xuất bản sao.');
     });
   }
@@ -496,7 +493,7 @@ export class Workspace {
     if (!pending) return;
     await this.perform(async () => {
       const { restoreBackup } = await import('../core/backup/backup');
-      await restoreBackup(this.service.db, pending, (data) => this.download(data));
+      await restoreBackup(this.service.db, pending, (data) => this.download(data),this.service.clock.now);
       this.service.operations.history.length = 0;
       this.pending.set(undefined);
       this.success('Đã khôi phục dữ liệu.');

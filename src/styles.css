@@ -227,7 +227,7 @@
  .mobile-tabs { display:none; }
  @media(max-width:1023px){
   .shell { padding-bottom:160px; }
-  .main-navigation button:not([aria-label="Sao lưu"]),.secondary-navigation { display:none; }
+  .main-navigation button:not([aria-label="Cài đặt, Sao lưu"]),.secondary-navigation { display:none; }
   .mobile-tabs { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;padding:4px 8px;background:var(--surface-background);border-top:1px solid var(--control-border);gap:4px; }
   .mobile-tabs button { padding:8px 4px; }
   .quick-toggle { position:fixed;right:16px;bottom:68px;z-index:25; }
@@ -241,4 +241,9 @@
 @layer components {
  .calendar-editor,.task-details { z-index:50; }
  .editor-feedback { z-index:60; }
+}
+
+@layer components {
+ .form-panel>h2 { font-size:16px;line-height:24px;margin:0; }
+ .quick-limit { color:var(--text-secondary);font-size:12px;line-height:16px;margin-top:4px; }
 }

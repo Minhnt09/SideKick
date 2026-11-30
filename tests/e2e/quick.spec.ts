@@ -30,6 +30,8 @@ test('hỏi ý định bằng nút, hỏi giờ giữ câu và chưa ghi; gợi 
   await panel.getByRole('button', { name: 'Thêm việc', exact: true }).click();
   await expect(page.locator('.task-time')).toHaveText('07:00–08:00');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.calendar-task')).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Thực hiện', exact: true })).toBeEnabled();
   await input.fill('sáng 11h họp đến 1h');
   await input.press('Enter');
   await expect(input).toHaveValue('sáng 11h họp đến 1h');

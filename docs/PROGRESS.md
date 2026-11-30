@@ -1,6 +1,6 @@
 # Tiến độ triển khai
 
-Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại: hoàn tất giai đoạn 4, dừng tại tag phase-4. Bước 0, 2a và 2b đã hoàn tất.
+Nhánh build/all-phases từ main tại 5a36a68. Giai đoạn 4 đã có tag phase-4. Phase-4b đã hoàn tất sau yêu cầu tiếp tục; đủ năm lệnh đạt, tag phase-4b. Xem kết quả cuối.
 
 | Mục | Trạng thái | Commit |
 |---|---|---|
@@ -17,6 +17,7 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại:
 | 2b | Đạt năm lệnh, 42 E2E | tag phase-2b |
 | 3 | Đạt năm lệnh, 51 E2E | tag phase-3 |
 | 4 | Đạt năm lệnh, 97 lõi, 3 Angular, 64 E2E | tag phase-4 |
+| 4b | Đạt năm lệnh, 109 lõi, 3 Angular, 70 E2E | Commit chứa mục này, tag phase-4b |
 
 ## Bảo quản phần giai đoạn 2
 
@@ -175,3 +176,47 @@ Parser thuần core không Angular/LLM/mạng, đúng 56 ca kể cả ca chọn 
 Đã lưu 24 ảnh (390/768/1024/1440 × sáng/tối × hỏi/lỗi/thành công), duyệt và sửa theo 05 §5. Kế hoạch, ảnh, nhận xét, giới hạn thiết bị thật và lệnh chạy lại ở docs/reviews/phase-4/README.md. Những ảnh giai đoạn cũ do test chụp lại được phục hồi về bản đã commit để giữ lịch sử.
 
 Không sửa đặc tả 01–05. Giả định/lựa chọn trong DECISIONS.md. Commit chứa mục này gắn tag phase-4 trên build/all-phases; không merge hoặc push. Dừng tại giai đoạn 4. Các phần giao diện giai đoạn 2 còn lại không được tự đánh dấu xong hoặc triển khai thêm trong lượt này.
+
+## Giai đoạn 4b · Đang củng cố và kiểm toán MVP
+
+Đọc lại PROGRESS, 01 §6–§8 và 03 §14. Không làm tính năng mới hoặc phần còn lại của giai đoạn 2, không merge/push. Kế hoạch tại docs/reviews/mvp/PLAN.md; đối chiếu từng mục tại CHECKLIST.md. Bốn tiêu chí 01 §7 có test, nhưng bảng tổng theo nhóm, bố cục Note/vùng phụ giai đoạn 2 còn thiếu; không đánh dấu toàn bộ MVP hoàn thiện. Giai đoạn 5–6 là bản sau.
+
+Đã thêm giới hạn Nhập nhanh 500, thông báo/bộ đếm, paste quá dài giữ nháp; test 5.000 ký tự đo 100 lần, không dấu/HOA/khoảng trắng/1.500.000/HTML/emoji. Clock bắt buộc cho operations/backup và được tiêm vào parser, tính lịch thuần; test nửa đêm/cuối tháng/năm/năm nhuận. ESLint cấm Date ngầm ở core và hai quy tắc regex; sửa mẫu đánh dấu xong có khả năng chạy siêu tuyến tính. Grep HTML sink trong src bằng 0. Không sửa đặc tả 01–05.
+
+Axe ban đầu phát hiện label-content-name-mismatch ở Cài đặt, bộ chọn ngày, ngày lịch và khối việc; heading form bỏ bậc. Sửa tên truy cập chứa chữ hiện ra, heading h2 giữ kiểu chữ cũ. Lượt đầu sửa còn thiếu khoảng trắng DOM giữa các span, bổ sung khoảng trắng thật. Lượt mục tiêu sau đó 4/4 test axe đạt: 52 trạng thái, không còn vi phạm ở mọi mức. Không tắt rule hoặc loại DOM. README gốc đã bổ sung hướng dẫn và ảnh.
+
+Lượt năm lệnh đầu: lint, 109 lõi, 3 Angular, build 453,61 kB đạt; E2E 67/70. Còn locator Phút cuối ngày chưa cập nhật giờ trong aria-label, test Note reload trước khi save hoàn thành, và kéo biên 24:00. Đang sửa/kiểm tra riêng; chưa commit hoặc đặt tag phase-4b. Giữ nguyên kỳ vọng giờ/dữ liệu, không bỏ test hoặc tăng timeout cũ.
+
+### Sửa ba điểm tích hợp
+
+Locator cuối ngày đã có tên và giờ đầy đủ. Hai ca còn lại bắt đầu reload/kéo ngay sau click Lưu trước khi thao tác bất đồng bộ hoàn tất; thêm kỳ vọng form đóng và nội dung/giờ đã lưu, cùng preview đúng trước thả. Kiểm tra riêng ba ca đạt 3/3; chạy lại ca kéo không có instrumentation cũng đạt 1/1. Không thêm chờ theo thời gian hoặc giảm kỳ vọng. Đang chạy lại đủ năm lệnh trên mã cuối.
+
+### Lượt đầy đủ hai
+
+Lint, 109 lõi, 3 Angular, build đạt; E2E 69/70. Ca hỏi ý định ở Chromium gửi câu tiếp theo trong khi Hoàn tác vẫn busy nên submit không chạy; thêm kỳ vọng khối đã bị Hoàn tác và nút Thực hiện đã bật trước gửi tiếp. Giữ toàn bộ kỳ vọng hỏi giờ/không ghi/gợi ý/chỉ điền. Ca mục tiêu chạy cả Chromium và WebKit đạt 2/2. Chạy lại đủ năm lệnh; nếu lượt sửa tiếp thất bại sẽ dừng và ghi rõ, không commit mã chưa đạt.
+
+
+### DỪNG theo quy tắc ba lượt · Chưa hoàn tất phase-4b
+
+Lượt đầy đủ thứ ba `docs/reviews/mvp/checks-attempt-3.log`: lint đạt, 109 test lõi đạt, 3 test Angular đạt, build 453,61 kB (ước lượng truyền 123,97 kB, budget vẫn 500 kB), E2E **69/70**, mã thoát 1. Những ca lỗi đã sửa ở hai lượt trước đều đạt trong lượt này. Ca lỗi mới: `tests/e2e/calendar-2b.spec.ts:138`, “danh sách ngày xếp theo giờ, bàn phím mở chi tiết; ngày trống vẫn có lời mời”, dòng 155: sau Escape, kỳ vọng 0 dialog Chi tiết việc nhưng còn 1. Chưa xác định vì sao Escape không đóng trong lượt này; không kết luận là flake hoặc lỗi sản phẩm khi chưa có bằng chứng. Không sửa hoặc chạy lượt thứ tư sau ngưỡng.
+
+Tóm tắt những gì đã thử: (1) sửa label/heading và khoảng trắng DOM, axe mục tiêu 4/4 đạt; lượt đầy đủ 67/70, (2) cập nhật locator và chờ save hoàn tất trước reload/kéo, các ca mục tiêu đạt; lượt đầy đủ 69/70, (3) chờ undo hoàn tất trước gửi câu tiếp, mục tiêu Chromium/WebKit 2/2 đạt; lượt đầy đủ cuối 69/70 nhưng còn lỗi Escape nêu trên. Không xóa/skip/nới test; không commit mã chưa qua đủ năm lệnh.
+
+Kết quả axe riêng vẫn 52 audit/52 ảnh, không có vi phạm; kiểm tra axe không thay thế test bàn phím thất bại. Câu 5.000 ký tự đo 100 lần: max 0,092586 ms, trung bình 0,010761 ms (file parser-performance.json). Grep HTML sink 0/45 file src, đồng hồ ngầm 0/12 file core. Bốn tiêu chí 01 §7 có test đạt trong lượt cuối; các thiếu sót giao diện giai đoạn 2 và lỗi Escape ghi tại CHECKLIST.md. README và tài liệu/ảnh đang ở cây làm việc.
+
+Các ảnh giai đoạn cũ bị E2E chụp lại được phục hồi về bản đã commit; giữ ảnh MVP mới. Nhánh vẫn build/all-phases, HEAD f49902e (phase-4), main không đổi; không merge/push, **không có tag phase-4b**. Khi được yêu cầu tiếp tục, bắt đầu bằng điều tra ca Escape; không làm lại phần củng cố đã có.
+
+### Tiếp tục theo yêu cầu mới · Sửa focus Chi tiết việc
+
+Người dùng yêu cầu tiếp tục sau lần dừng. Đọc lại phần dở, không làm lại các mục đã đạt. showDetails dùng setTimeout truy vấn .task-details, không gắn thời điểm render nên có thể bỏ lỡ phần tử; Escape chỉ xử lý khi sự kiện ở trong dialog. Bỏ timer, áp dụng Autofocus/afterNextRender hiện có trên dialog, kiểu HTMLElement. Test thêm kỳ vọng focus trước Escape, vẫn giữ kiểm tra đóng dialog và ngày trống. Ca mục tiêu đạt 1/1. Đang chạy đủ năm lệnh trên mã mới; chưa commit/tag.
+
+
+### Hoàn tất phase-4b sau yêu cầu tiếp tục
+
+Lượt `docs/reviews/mvp/checks-final.log` chạy đủ năm lệnh trong session riêng và kết thúc **exit 0**: lint đạt; test:core **109**; Angular **3**; build **453,75 kB**, truyền ước lượng **123,93 kB**, budget vẫn 500 kB; E2E **70** (54 Chromium, 16 WebKit). Ca focus/Escape và các ca từng lỗi đều đạt, không giảm kỳ vọng, không thêm skip/only/any/ts-ignore/eslint-disable.
+
+Axe: 13 trạng thái × 2 chiều rộng × 2 chế độ = **52 audit, 52 ảnh**, 0 vi phạm trong bốn JSON. Grep innerHTML/bypassSecurityTrust ở src bằng 0; new Date/Date.now trong core bằng 0. Câu 5.000 ký tự bị chặn trước parse, 100 lần đo max **0,017153 ms**, trung bình **0,008499 ms**, lưu parser-performance.json. Thêm clock và test lịch cố định/các biên; regex audit bật, không vô hiệu quy tắc.
+
+CHECKLIST.md đối chiếu từng mục 01 §6/§7/§8, 03 §14. Bốn tiêu chí nghiệm thu đạt; bảng tổng chi theo nhóm, bố cục Note/vùng phụ còn thiếu/làm chưa tốt, chưa thử trình đọc màn hình/iPad thật. Log dev server còn NG0956 về dựng lại danh sách 7 phần tử do track identity; ghi rõ tại checklist, không coi là đã tối ưu. Không thêm tính năng hoặc triển khai giai đoạn 5–6. Không sửa đặc tả 01–05; các quyết định bổ sung ở DECISIONS.md. README gốc có giới thiệu, ảnh, cách chạy/test, cấu trúc/ràng buộc core và sao lưu.
+
+Ảnh/JSON/checklist/log tại docs/reviews/mvp/. Phục hồi ảnh các giai đoạn cũ do E2E chụp lại để giữ lịch sử; giữ toàn bộ ảnh review MVP mới. Commit chứa mục này gắn tag phase-4b trên build/all-phases; không merge/push. Dừng sau phase-4b.

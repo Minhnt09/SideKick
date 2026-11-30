@@ -9,8 +9,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { Workspace } from '../workspace';
-import { parseCommand, type ParseResult } from '../../core/parser/rule-parser';
-import { today, formatTime } from '../../core/lib/time';
+import { parseCommand, MAX_COMMAND_LENGTH, type ParseResult } from '../../core/parser/rule-parser';
+import { formatTime } from '../../core/lib/time';
 import { formatDate } from '../../core/lib/date';
 @Component({ selector: 'app-quick-entry', templateUrl: './quick-entry.html' })
 export class QuickEntry {
@@ -59,7 +59,31 @@ export class QuickEntry {
     });
     inject(DestroyRef).onDestroy(() => this.state.noticeInset.set(16));
   }
+  readonly maxLength = MAX_COMMAND_LENGTH;
+  private tooLong(): void {
+    this.result.set({
+      kind: 'error',
+      code: 'INPUT',
+      message: 'Tối đa 500 ký tự. Rút ngắn câu rồi thử lại.',
+      suggestions: [],
+    });
+  }
+  paste(event: ClipboardEvent): void {
+    const field = this.input()?.nativeElement;
+    const text = event.clipboardData?.getData('text') ?? '';
+    const selected = (field?.selectionEnd ?? 0) - (field?.selectionStart ?? 0);
+    if (this.state.quickText().length - selected + text.length > this.maxLength) {
+      event.preventDefault();
+      this.tooLong();
+    }
+  }
   change(value: string): void {
+    if (value.length > this.maxLength) {
+      this.tooLong();
+      const field = this.input()?.nativeElement;
+      if (field) field.value = this.state.quickText();
+      return;
+    }
     this.state.quickText.set(value);
     this.result.set(undefined);
   }
@@ -73,7 +97,7 @@ export class QuickEntry {
   async submit(intent?: 'task' | 'expense', taskId?: string): Promise<void> {
     if (this.state.busy()) return;
     const result = parseCommand(this.state.quickText(), {
-      today: today(),
+      clock: this.state.service.clock.now,
       tasks: this.state.service.data().tasks,
       intent,
       taskId,

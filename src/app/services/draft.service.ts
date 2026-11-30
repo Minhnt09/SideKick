@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { ClockService } from './clock.service';
+import { Injectable, signal, inject } from '@angular/core';
 import { type Task, type Expense } from '../../core/db/schemas';
 import { today } from '../../core/lib/time';
 export type Draft = {
@@ -18,7 +19,7 @@ export class DraftService {
   readonly value = signal<Draft>({
     title: '',
     body: '',
-    date: today(),
+    date: today(inject(ClockService).now),
     start: '09:00',
     end: '10:00',
     color: 'blue',

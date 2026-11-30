@@ -41,7 +41,7 @@ test('chi tiết việc ngắn có đủ hành động, tích xong, đổi lịc
   await createTask(page, 'Việc một phút', '07:00', '07:01');
   await page
     .locator('.calendar-task')
-    .getByRole('button', { name: 'Việc một phút', exact: true })
+    .getByRole('button', { name: 'Việc một phút 07:00–07:01', exact: true })
     .click();
   const detail = page.getByRole('dialog', { name: 'Chi tiết việc' });
   for (const name of ['Sửa', 'Đổi lịch', 'Bỏ xếp lịch', 'Xóa', 'Tích xong'])
@@ -151,10 +151,11 @@ test('danh sách ngày xếp theo giờ, bàn phím mở chi tiết; ngày trố
   await page.keyboard.press('Enter');
   const detail = page.getByRole('dialog', { name: 'Chi tiết việc' });
   await expect(detail.getByRole('heading')).toHaveText('Việc sớm');
+  await expect(detail).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(detail).toHaveCount(0);
   await page.setViewportSize({ width: 768, height: 1024 });
-  await page.getByRole('button', { name: 'Chọn ngày 28/11/2026', exact: true }).click();
+  await page.getByRole('button', { name: 'Chọn ngày 28/11/2026' }).click();
   await expect(page.locator('.calendar-empty')).toContainText('Nhấp vào ô trống');
   await expect(page.getByText('Đã xong 0/2', { exact: true })).toBeVisible();
 });

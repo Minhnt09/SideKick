@@ -15,10 +15,10 @@
         [class.today]="day === state.today"
         [attr.aria-pressed]="day === state.selectedDate()"
         [attr.aria-current]="day === state.today ? 'date' : null"
-        [attr.aria-label]="'Chọn ngày ' + date(day)"
+        [attr.aria-label]="weekday(day) + ' ' + day.slice(8) + ', Chọn ngày ' + date(day)"
         (click)="state.select(day)"
       >
-        <span class="weekday">{{ weekday(day) }}</span>
+        <span class="weekday">{{ weekday(day) }}</span>{{ ' ' }}
         <time [attr.datetime]="day" [class.sunday]="isSunday(day)">{{ day.slice(8) }}</time>
       </button>
     }
@@ -85,10 +85,18 @@
               <button
                 type="button"
                 class="task-open"
-                [attr.aria-label]="task.title"
+                [attr.aria-label]="
+                  (task.status === 'done' ? '✓ ' : '') +
+                  task.title +
+                  ' ' +
+                  time(task.start ?? 0) +
+                  '–' +
+                  time(task.end ?? 0)
+                "
                 (click)="edit.emit(task)"
               >
-                <strong>{{ task.status === 'done' ? '✓ ' : '' }}{{ task.title }}</strong>
+                <strong>{{ task.status === 'done' ? '✓ ' : '' }}{{ task.title }}</strong
+                >{{ ' ' }}
                 <span class="task-time"
                   ><span>{{ time(task.start ?? 0) }}</span
                   ><span class="time-separator">–</span><span>{{ time(task.end ?? 0) }}</span></span

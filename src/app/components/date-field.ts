@@ -1,4 +1,5 @@
-import { Component, computed, model, signal, input } from '@angular/core';
+import { ClockService } from '../services/clock.service';
+import { Component, computed, model, signal, input, inject } from '@angular/core';
 import { formatDate, parseDate, shiftDate } from '../../core/lib/date';
 import { today } from '../../core/lib/time';
 @Component({
@@ -18,7 +19,7 @@ import { today } from '../../core/lib/time';
         type="button"
         (click)="opened.set(!opened())"
         [attr.aria-expanded]="opened()"
-        [attr.aria-label]="'Mở bộ chọn lịch'"
+        [attr.aria-label]="'Chọn ngày, mở bộ chọn lịch'"
       >
         Chọn ngày
       </button>
@@ -52,7 +53,7 @@ export class DateField {
       : formatDate(this.value()),
   );
   readonly opened = signal(false);
-  readonly month = signal(today().slice(0, 7));
+  readonly month = signal(today(inject(ClockService).now).slice(0, 7));
   readonly format = formatDate;
   readonly days = computed(() => {
     const first = this.month() + '-01';

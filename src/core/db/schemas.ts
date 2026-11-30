@@ -1,3 +1,4 @@
+import { isISODate } from '../lib/date';
 import {
   string,
   int,
@@ -18,8 +19,7 @@ import {
 export const dateSchema = string().check(
   regex(/^\d{4}-\d{2}-\d{2}$/),
   refine((value) => {
-    const date = new Date(value + 'T00:00:00Z');
-    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    return isISODate(value);
   }, 'Ngày không tồn tại.'),
 );
 const metadata = {
