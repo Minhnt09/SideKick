@@ -309,3 +309,9 @@ Tạo nhánh từ main ce103d9. Spec riêng f065d94 chỉ cập nhật 02 §12/�
 Lượt đầy đủ tmp/v022-full-3.log exit 0: lint đạt, 111 core, 5 Angular, build 476,52 kB (truyền 128,80 kB, dưới 500 kB), 112 E2E gồm axe/PWA đạt. Test tương phản đổi bộ chọn khối CSS theo cấu trúc mới, giữ ngưỡng; giảm worker xuống 1 do một timeout khi RAM/swap đầy, không nới timeout/kỳ vọng. Capture riêng 3/3 đạt bằng CAPTURE_REVIEW=1. Đã xem bốn ảnh 390/1440 × sáng/tối, nhận xét tại docs/reviews/v0.2.2/REVIEW.md.
 
 Commit triển khai chứa mục này; merge --no-ff vào main, tag v0.2.2. Không push. Kết quả Git cuối đối chiếu bằng git status/git log/git rev-parse.
+
+## Bỏ Tự động, chỉ giữ Sáng/Tối
+
+Theo yêu cầu mới, bỏ nút và chế độ Tự động; lần đầu/giá trị auto cũ chọn theo thiết bị rồi lưu Sáng/Tối, không theo dõi thiết bị sau đó. Giữ lưu có try/catch, first-paint, meta/manifest/icon và bàn phím. Cập nhật README, 02, DECISIONS và test tương ứng. Không dời tag v0.2.2 hoặc push.
+
+Đủ năm lệnh đạt (tmp/theme-two-full.log): 111 core, 5 Angular, build 476,38 kB (128,78 kB truyền), 112 E2E gồm axe/PWA. CAPTURE_REVIEW=1 chụp 4 ảnh và kiểm tra riêng 3/3 đạt; đã xem ảnh tại docs/reviews/theme-two-options/.

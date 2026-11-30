@@ -33,7 +33,6 @@
       <button type="button" aria-label="Tuần sau" (click)="state.calendar.changeWeek(7)">›</button>
       <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
       <div class="theme-picker" role="group" aria-label="Giao diện">
-        <button type="button" [attr.aria-pressed]="theme() === 'auto'" (click)="selectTheme('auto')">Tự động</button>
         <button type="button" [attr.aria-pressed]="theme() === 'light'" (click)="selectTheme('light')">Sáng</button>
         <button type="button" [attr.aria-pressed]="theme() === 'dark'" (click)="selectTheme('dark')">Tối</button>
       </div>

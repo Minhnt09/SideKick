@@ -29,7 +29,7 @@ test('production: manifest/token/icon, headers/CSP và route con không 404', as
   await expect(page.getByRole('heading', { name: 'Note', exact: true })).toBeVisible();
   await controlled(page);
   for (const theme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme: theme });
+    await page.getByRole('button', { name: theme === 'dark' ? 'Tối' : 'Sáng', exact: true }).click();
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
       'href',
       '/manifest-' + theme + '.webmanifest',

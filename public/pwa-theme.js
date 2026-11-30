@@ -1,14 +1,15 @@
 // Blocking same-origin script: resolve the preference before the first paint.
 (() => {
   const scheme = matchMedia('(prefers-color-scheme: dark)');
-  const valid = (value) => ['auto', 'light', 'dark'].includes(value);
-  let preference = 'auto';
+  const valid = (value) => ['light', 'dark'].includes(value);
+  let preference = scheme.matches ? 'dark' : 'light';
   try {
     const stored = localStorage.getItem('sidekick-theme');
     if (valid(stored)) preference = stored;
-  } catch { /* Storage may be unavailable; use the device preference. */ }
+    localStorage.setItem('sidekick-theme', preference);
+  } catch { /* Keep this session's initial light/dark choice. */ }
   function applyTheme() {
-    const theme = preference === 'auto' ? (scheme.matches ? 'dark' : 'light') : preference;
+    const theme = preference;
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.themePreference = preference;
     const manifest = document.querySelector('link[rel="manifest"]');
@@ -27,6 +28,5 @@
     applyTheme();
   });
   document.addEventListener('DOMContentLoaded', applyTheme, { once: true });
-  scheme.addEventListener('change', applyTheme);
   applyTheme();
 })();

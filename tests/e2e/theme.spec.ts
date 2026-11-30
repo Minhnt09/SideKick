@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { reviewPath } from './review-output';
 
 for (const width of [390, 1440]) {
-  test('giao diện lưu lựa chọn, bàn phím và tự động ' + width, async ({ page }) => {
+  test('giao diện lưu lựa chọn, bàn phím và chỉ hai lựa chọn ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: 'dark' });
     const cspErrors: string[] = [];
@@ -12,7 +12,7 @@ for (const width of [390, 1440]) {
     await page.goto('/');
     const root = page.locator('html');
     const auto = page.getByRole('button', { name: 'Tự động', exact: true });
-    await expect(auto).toHaveAttribute('aria-pressed', 'true');
+    await expect(auto).toHaveCount(0);
     await expect(root).toHaveAttribute('data-theme', 'dark');
     for (const [label, value] of [['Sáng', 'light'], ['Tối', 'dark']] as const) {
       const button = page.getByRole('button', { name: label, exact: true });
@@ -28,15 +28,12 @@ for (const width of [390, 1440]) {
       await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', background);
       await page.emulateMedia({ colorScheme: value === 'light' ? 'dark' : 'light' });
       await expect(root).toHaveAttribute('data-theme', value);
-      await page.screenshot({ path: reviewPath('v0.2.2/' + width + '-' + value + '.png'), fullPage: false });
+      await page.screenshot({ path: reviewPath('theme-two-options/' + width + '-' + value + '.png'), fullPage: false });
     }
-    await auto.click();
     await page.emulateMedia({ colorScheme: 'light' });
-    await expect(root).toHaveAttribute('data-theme', 'light');
-    await page.emulateMedia({ colorScheme: 'dark' });
     await expect(root).toHaveAttribute('data-theme', 'dark');
     await page.reload();
-    await expect(auto).toHaveAttribute('aria-pressed', 'true');
+    await expect(auto).toHaveCount(0);
     await expect(root).toHaveAttribute('data-theme', 'dark');
     expect(cspErrors).toEqual([]);
   });
@@ -61,7 +58,8 @@ test('giao diện áp dụng trước khi app chạy và storage lỗi không ch
     Storage.prototype.setItem = () => { throw new DOMException('blocked', 'SecurityError'); };
   });
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Tự động', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Tự động', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Sáng', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Tối', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });

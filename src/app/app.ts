@@ -25,8 +25,8 @@ import { Workspace } from './workspace';
   templateUrl: './app.html',
 })
 export class App {
-  readonly theme = signal(document.documentElement.dataset['themePreference'] ?? 'auto');
-  selectTheme(value: 'auto' | 'light' | 'dark') {
+  readonly theme = signal(document.documentElement.dataset['themePreference'] ?? 'light');
+  selectTheme(value: 'light' | 'dark') {
     this.theme.set(value);
     window.dispatchEvent(new CustomEvent('sidekick-theme', { detail: value }));
   }

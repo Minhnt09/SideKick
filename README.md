@@ -4,7 +4,7 @@ Lịch cá nhân tiếng Việt, chi tiêu VND và Note, có Nhập nhanh theo m
 
 Bản triển khai: **(để trống — chưa triển khai)**.
 
-Chọn **Tự động / Sáng / Tối** cạnh **Hôm nay** để đổi giao diện. Mặc định theo thiết bị; lựa chọn được giữ trên trình duyệt này, không đưa vào file sao lưu.
+Chọn **Sáng / Tối** cạnh **Hôm nay** để đổi giao diện. Lần đầu chọn màu theo thiết bị, sau đó chỉ đổi khi bấm nút; lựa chọn được giữ trên trình duyệt này, không đưa vào file sao lưu.
 
 ## Hình ảnh
 

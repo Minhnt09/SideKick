@@ -156,3 +156,7 @@ Chụp trạng thái kéo bằng ảnh viewport, không dùng fullPage: thao tá
 - Meta theme-color, manifest và Apple icon theo màu đang hiển thị. Lựa chọn không thay đổi dữ liệu hoặc bản nháp form.
 - Test tương phản đọc khối selector data-theme="dark" thay vì tách @media cũ; giữ nguyên toàn bộ màu kỳ vọng và ngưỡng 3:1/4,5:1. Axe ép Sáng/Tối trong khi màu thiết bị đối nghịch để kiểm tra cơ chế ghi đè thật.
 - Giảm Playwright workers từ 2 xuống 1 vì lượt kiểm tra ghi nhận RAM gần đầy (6,9/7,1 GB), swap đầy và một ca cũ hết 30 giây. Không tăng timeout, không bỏ hoặc sửa kỳ vọng test; chạy lại toàn bộ tuần tự.
+
+## Chỉ giữ Sáng và Tối
+
+Theo yêu cầu mới, bỏ hoàn toàn lựa chọn Tự động. Lần đầu (hoặc giá trị auto cũ/sai) chọn Sáng/Tối theo thiết bị và lưu ngay; từ đó chỉ đổi bằng nút, không nghe thay đổi màu thiết bị. Khi storage lỗi vẫn dùng lựa chọn trong phiên. Giữ apply trước vẽ, meta/manifest/icon và vùng chạm/bàn phím. Test chế độ tự động cũ được thay bằng kiểm tra không còn nút Tự động và không tự đổi màu; giữ kiểm tra lưu/reload/CSP/first-paint/axe/PWA.
