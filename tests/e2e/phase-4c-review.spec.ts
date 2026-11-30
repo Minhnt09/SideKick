@@ -1,3 +1,4 @@
+import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -13,7 +14,7 @@ for (const width of [390, 768, 1440])
         screen: string;
         violations: Awaited<ReturnType<AxeBuilder['analyze']>>['violations'];
       }[] = [];
-      const directory = 'docs/reviews/phase-4c';
+      const directory = reviewPath('phase-4c');
       await mkdir(directory, { recursive: true });
       async function capture(screen: string) {
         await page.evaluate(() => document.fonts.ready);

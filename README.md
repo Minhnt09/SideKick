@@ -38,7 +38,21 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright tự khởi chạy webServer cổng 43177. Chromium chạy giao diện; project `webkit-data` kiểm tra các luồng dữ liệu trên WebKit. Kiểm tra hai tab dùng hai trang trong cùng browser context; kiểm tra khôi phục dùng context trống riêng. Axe audit ở 390/1440, sáng/tối. Kết quả ảnh và JSON ở [docs/reviews/mvp/](docs/reviews/mvp/); E2E cũng chụp lại ảnh các giai đoạn trước.
+Playwright tự khởi chạy webServer cổng 43177. Chromium chạy giao diện; project `webkit-data` kiểm tra các luồng dữ liệu trên WebKit. Kiểm tra hai tab dùng hai trang trong cùng browser context; kiểm tra khôi phục dùng context trống riêng. Axe audit ở 390/1440, sáng/tối. Mặc định, ảnh và JSON axe ghi trong thư mục riêng của từng test dưới `test-results/` (Git bỏ qua), không ghi đè ảnh duyệt đã lưu.
+
+Để chủ động chụp lại ảnh duyệt và cập nhật JSON axe trong `docs/reviews/`:
+
+```sh
+CAPTURE_REVIEW=1 npm run test:e2e
+```
+
+Hoặc chỉ chụp lại sidebar:
+
+```sh
+CAPTURE_REVIEW=1 npx playwright test tests/e2e/phase-4d-review.spec.ts --project=chromium
+```
+
+Chỉ giá trị `CAPTURE_REVIEW=1` bật ghi vào tài liệu. Chế độ này cố ý tạo thay đổi Git ở ảnh/JSON; xem lại trước khi commit. Chạy kiểm tra thường bằng `npm run test:e2e` để giữ cây làm việc sạch.
 
 Vitest Angular chỉ chạy test trong `src/`; `vitest.core.config.ts` chạy độc lập `tests/core/`. Không dùng `.skip`, `.only` hoặc nới ngưỡng để vượt kiểm tra.
 

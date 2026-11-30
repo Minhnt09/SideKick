@@ -1,3 +1,4 @@
+import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 test('ảnh Nhập nhanh hỏi lại, lỗi gợi ý và thành công ở tám cấu hình', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-27T16:00:00+07:00') });
@@ -45,7 +46,7 @@ test('ảnh Nhập nhanh hỏi lại, lỗi gợi ý và thành công ở tám c
           true,
         );
         await page.screenshot({
-          path: 'docs/reviews/phase-4/' + width + '-' + colorScheme + '-' + state + '.png',
+          path: reviewPath('phase-4/' + width + '-' + colorScheme + '-' + state + '.png'),
           fullPage: false,
         });
         if (state === 'success') {

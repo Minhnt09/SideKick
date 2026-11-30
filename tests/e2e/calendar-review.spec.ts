@@ -1,3 +1,4 @@
+import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 
 test('ảnh lịch 2a ở 390, 768, 1024 và 1440 sáng/tối', async ({ page }) => {
@@ -49,7 +50,7 @@ test('ảnh lịch 2a ở 390, 768, 1024 và 1440 sáng/tối', async ({ page })
         true,
       );
       await page.screenshot({
-        path: 'docs/reviews/phase-2a/' + width + '-' + colorScheme + '.png',
+        path: reviewPath('phase-2a/' + width + '-' + colorScheme + '.png'),
         fullPage: true,
       });
     }

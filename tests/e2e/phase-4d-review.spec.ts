@@ -1,3 +1,4 @@
+import { reviewPath } from './review-output';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -15,7 +16,7 @@ for (const width of [390, 768, 1024, 1440])
       await page.getByLabel('Giờ kết thúc').fill('09:00');
       await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
-      const directory = 'docs/reviews/phase-4d';
+      const directory = reviewPath('phase-4d');
       await mkdir(directory, { recursive: true });
       const reports: {
         screen: string;

@@ -1,3 +1,4 @@
+import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 test('ảnh đang kéo ở tám cấu hình, reduced motion và không tràn ngang', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-23T12:00:00+07:00') });
@@ -43,7 +44,7 @@ test('ảnh đang kéo ở tám cấu hình, reduced motion và không tràn nga
         true,
       );
       await page.screenshot({
-        path: 'docs/reviews/phase-3/' + width + '-' + colorScheme + '.png',
+        path: reviewPath('phase-3/' + width + '-' + colorScheme + '.png'),
         fullPage: false,
       });
       await expect(page.locator('.drag-preview')).toBeVisible();
@@ -95,7 +96,7 @@ test('ảnh Chi tiêu và các đích thả ở tám cấu hình', async ({ page
         true,
       );
       await page.screenshot({
-        path: 'docs/reviews/phase-3/expenses-' + width + '-' + colorScheme + '.png',
+        path: reviewPath('phase-3/expenses-' + width + '-' + colorScheme + '.png'),
         fullPage: false,
       });
       if (width >= 1024) {

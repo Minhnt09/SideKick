@@ -1,3 +1,4 @@
+import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -20,7 +21,7 @@ for (const width of [390, 1440])
           const result = await new AxeBuilder({ page }).analyze();
           reports.push({ screen, violations: result.violations });
           await page.screenshot({
-            path: 'docs/reviews/mvp/' + width + '-' + colorScheme + '-' + screen + '.png',
+            path: reviewPath('mvp/' + width + '-' + colorScheme + '-' + screen + '.png'),
             fullPage: false,
           });
         }
@@ -67,9 +68,9 @@ for (const width of [390, 1440])
         await saveTitle('Tên', 'Ghi chú học tập');
         await page.getByRole('button', { name: 'Cài đặt, Sao lưu', exact: true }).click();
         await audit('backup');
-        await mkdir('docs/reviews/mvp', { recursive: true });
+        await mkdir(reviewPath('mvp'), { recursive: true });
         await writeFile(
-          'docs/reviews/mvp/axe-' + width + '-' + colorScheme + '.json',
+          reviewPath('mvp/axe-' + width + '-' + colorScheme + '.json'),
           JSON.stringify(reports, null, 2) + '\n',
         );
         const severe = reports.flatMap((report) =>

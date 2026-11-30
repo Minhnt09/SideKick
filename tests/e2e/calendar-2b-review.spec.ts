@@ -1,3 +1,4 @@
+import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 test('ảnh 2b nhiều việc trùng giờ ở tám cấu hình', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-29T12:00:00+07:00') });
@@ -37,7 +38,7 @@ test('ảnh 2b nhiều việc trùng giờ ở tám cấu hình', async ({ page 
         true,
       );
       await page.screenshot({
-        path: 'docs/reviews/phase-2b/' + width + '-' + colorScheme + '.png',
+        path: reviewPath('phase-2b/' + width + '-' + colorScheme + '.png'),
         fullPage: true,
       });
     }
