@@ -1,3 +1,5 @@
+import { shiftDate } from './date';
+
 export function parseTime(value: string, end = false): number {
   if (end && value === '24:00') return 1440;
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new Error('Nhập giờ HH:mm hợp lệ.');
@@ -23,4 +25,17 @@ export function today(clock: Clock): string {
     String(date.getMonth() + 1).padStart(2, '0'),
     String(date.getDate()).padStart(2, '0'),
   ].join('-');
+}
+export function watchLocalDay(clock: Clock, update: (day: string) => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const refresh = () => {
+    clearTimeout(timer);
+    const now = clock();
+    const day = today(() => now);
+    const midnight = Date.parse(shiftDate(day, 1) + 'T00:00:00');
+    timer = setTimeout(refresh, midnight - now.getTime());
+    update(day);
+  };
+  refresh();
+  return { refresh, stop: () => clearTimeout(timer) };
 }

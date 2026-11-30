@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@angular/service-worker/config/schema.json",
   "index": "/index.html",
-  "appData": { "release": "0.2.0" },
+  "appData": { "release": "0.2.3" },
   "assetGroups": [
     {
       "name": "app-shell",

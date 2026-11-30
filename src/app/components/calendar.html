@@ -13,9 +13,9 @@
         type="button"
         class="day-heading"
         [class.selected]="day === state.selectedDate()"
-        [class.today]="day === state.today"
+        [class.today]="day === state.today()"
         [attr.aria-pressed]="day === state.selectedDate()"
-        [attr.aria-current]="day === state.today ? 'date' : null"
+        [attr.aria-current]="day === state.today() ? 'date' : null"
         [attr.aria-label]="weekday(day) + ' ' + day.slice(8) + ', Chọn ngày ' + date(day)"
         (click)="state.select(day)"
       >
