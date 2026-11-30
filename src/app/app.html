@@ -94,13 +94,13 @@
       }
     </div>
   }
-  @if (state.leaveFor()) {
-    <section class="form-panel" role="dialog" aria-label="Thay đổi chưa lưu">
-      <h3>Lưu thay đổi trước khi rời form?</h3>
+  @if (state.leaveFor() || state.noteAction()) {
+    <section class="form-panel leave-dialog" role="dialog" aria-label="Thay đổi chưa lưu" appAutofocus tabindex="-1">
+      <h2>Lưu thay đổi trước khi rời form?</h2>
       <div class="actions">
         <button (click)="state.saveAndLeave()" [disabled]="state.busy()">Lưu</button>
         <button (click)="state.discardAndLeave()">Bỏ thay đổi</button>
-        <button (click)="state.leaveFor.set(undefined)">Tiếp tục sửa</button>
+        <button (click)="state.continueEditing()">Tiếp tục sửa</button>
       </div>
     </section>
   }

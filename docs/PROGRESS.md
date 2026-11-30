@@ -1,6 +1,6 @@
 # Tiến độ triển khai
 
-Nhánh build/all-phases từ main tại 5a36a68. Giai đoạn 4 đã có tag phase-4. Phase-4b đã hoàn tất sau yêu cầu tiếp tục; đủ năm lệnh đạt, tag phase-4b. Xem kết quả cuối.
+Nhánh build/all-phases từ main tại 5a36a68. Giai đoạn 4 đã có tag phase-4. Phase-4c đã hoàn tất; đủ năm lệnh và axe đạt, tag phase-4c. Xem kết quả cuối.
 
 | Mục | Trạng thái | Commit |
 |---|---|---|
@@ -17,7 +17,8 @@ Nhánh build/all-phases từ main tại 5a36a68. Giai đoạn 4 đã có tag pha
 | 2b | Đạt năm lệnh, 42 E2E | tag phase-2b |
 | 3 | Đạt năm lệnh, 51 E2E | tag phase-3 |
 | 4 | Đạt năm lệnh, 97 lõi, 3 Angular, 64 E2E | tag phase-4 |
-| 4b | Đạt năm lệnh, 109 lõi, 3 Angular, 70 E2E | Commit chứa mục này, tag phase-4b |
+| 4b | Đạt năm lệnh, 109 lõi, 3 Angular, 70 E2E | tag phase-4b |
+| 4c | Đạt năm lệnh, 111 lõi, 3 Angular, 81 E2E; 82 axe không vi phạm | Commit chứa mục này, tag phase-4c |
 
 ## Bảo quản phần giai đoạn 2
 
@@ -220,3 +221,28 @@ Axe: 13 trạng thái × 2 chiều rộng × 2 chế độ = **52 audit, 52 ản
 CHECKLIST.md đối chiếu từng mục 01 §6/§7/§8, 03 §14. Bốn tiêu chí nghiệm thu đạt; bảng tổng chi theo nhóm, bố cục Note/vùng phụ còn thiếu/làm chưa tốt, chưa thử trình đọc màn hình/iPad thật. Log dev server còn NG0956 về dựng lại danh sách 7 phần tử do track identity; ghi rõ tại checklist, không coi là đã tối ưu. Không thêm tính năng hoặc triển khai giai đoạn 5–6. Không sửa đặc tả 01–05; các quyết định bổ sung ở DECISIONS.md. README gốc có giới thiệu, ảnh, cách chạy/test, cấu trúc/ràng buộc core và sao lưu.
 
 Ảnh/JSON/checklist/log tại docs/reviews/mvp/. Phục hồi ảnh các giai đoạn cũ do E2E chụp lại để giữ lịch sử; giữ toàn bộ ảnh review MVP mới. Commit chứa mục này gắn tag phase-4b trên build/all-phases; không merge/push. Dừng sau phase-4b.
+
+## Phase-4c · Đang thực hiện
+
+Đã đọc PROGRESS, CHECKLIST MVP, 01 §2/§6, 02 §9/§11, toàn bộ 56 ca 04 và 05. Kế hoạch trước code: docs/reviews/phase-4c/PLAN.md. Không merge/push hoặc mở rộng bản sau. Đang hoàn thiện bảng tổng 7 nhóm theo tháng của ngày chọn (core thuần và test giao dịch/Hoàn tác), tracking và Note đúng hai bố cục. Note còn thiếu được liệt kê trước triển khai trong PLAN; dùng form/operations/nháp chung, giữ Lưu thay đổi theo 05.
+
+Core mới: 111 test đạt, lint/build lượt đầu đạt 456,12 kB. Lượt E2E mục tiêu đầu chỉ ra nhãn select Nhóm chưa có tên độc lập; ngày Note dùng định dạng short năm hai chữ số; NG0956 khi đổi toàn bộ tuần vì track identity trên chuỗi ngày. Sửa aria-label Nhóm, ngày dd/MM/yyyy, các ô tuần dùng khóa thứ trong tuần từ calendar.slots (đối tượng có id), lane dùng day, task/row dùng id. Không tắt cảnh báo. Test lỗi lưu Note tiêm ở IDBObjectStore.put vì Dexie đã giữ transaction sau các lần ghi trước; giữ kỳ vọng lỗi/nháp/retry. Đã dừng lượt mục tiêu đã thất bại để sửa, đang chạy lượt mục tiêu hai, chưa commit.
+
+### Kiểm tra mục tiêu và review
+
+Lượt mục tiêu hai: 10/11 đạt, ca vị trí bảng sau resize đọc bounding box trước khi Angular đổi bố cục. Thêm kỳ vọng 7 ô tuần đã biến mất trước đo vị trí (không giảm so sánh hoặc nới timeout). Lượt ba 5/5 ca chức năng mới đạt; 6/6 ca review/axe đã đạt ở lượt hai. Bỏ gạch chân toàn preview/thời gian ghi chú được chọn, tăng textarea để editor không còn giống ô form ngắn mặc định. Đang chạy toàn bộ năm lệnh trên mã cuối; chưa commit/tag.
+
+
+### Hoàn tất phase-4c
+
+Lượt đầy đủ đầu trên mã cuối chạy trong session riêng và kết thúc exit 0. Lint đạt; test:core 111 đạt (giữ đủ 56 ca 04 và toàn bộ hardening); Angular 3 đạt; build **456,65 kB**, truyền ước lượng **124,82 kB**, budget vẫn 500 kB; E2E **81/81** (65 Chromium, 16 WebKit). Axe toàn trang **82 audit, 0 vi phạm**, không tắt rule hoặc loại DOM. Log cuối không có cảnh báo NG0956; tên test vẫn chứa chuỗi này để kiểm tra.
+
+Tổng 7 nhóm/tháng và ngày dùng core expenseSummary; test tuần qua hai tháng, tháng trống, sửa tiền/nhóm/đổi ngày/xóa/undo trả số cũ. E2E kiểm tra vị trí bảng hai bố cục, đổi tuần đổi tháng. Tracking toàn bộ @for đã audit: id bản ghi, category, slot thứ trong tuần; không *ngFor hoặc object identity. E2E tích bằng Enter giữ node/focus/scrollTop, Hoàn tác và đổi tuần không warning.
+
+Note hoàn thiện từng mục 02 §11: hai vùng rộng, editor toàn màn hình gọn, danh sách/tìm không dấu/HOA, preview/thời gian/thứ tự, nháp chung, ba lựa chọn khi chuyển ghi chú/rời editor/màn, lỗi ghi giữ nháp và retry, menu xóa/Hoàn tác, hai trạng thái trống, ẩn Nhập nhanh, quay Lịch giữ ngày/tuần. Giữ tên Lưu thay đổi theo 05; không thêm rich text hoặc tính năng bản sau. Test CRUD cũ chỉ thêm mở menu trước Xóa, không xóa hoặc nới kỳ vọng.
+
+Đã chụp 30 ảnh ở 390/768/1440 × sáng/tối (Chi tiêu, Note trống/danh sách/editor/xác nhận), xem và chỉnh gạch chân thừa trên preview/time, tăng vùng soạn. Kế hoạch, nhận xét, tracking, ảnh, JSON axe và log ở docs/reviews/phase-4c/. Các ảnh/JSON của giai đoạn cũ bị test chụp lại đã phục hồi, giữ bản mới trong phase-4c và 52 kết quả axe app sao chép ở axe-app-*.json.
+
+CHECKLIST.md cập nhật toàn bộ cột Bản đầu 01 §6 thành Đã làm kèm test, bốn tiêu chí vẫn đạt; liệt kê từng mục Note trước/sau. “Vùng phụ” cũ nói đến sidebar của 02 §2 cạnh lịch tuần; hiện vẫn là màn riêng, cùng ô thêm tại chỗ Chưa xếp lịch còn ghi rõ chưa đúng chi tiết. Không tự viết lại shell/sidebar trong lượt bảng nhóm/Note, không giấu phần này dưới trạng thái Note. Giai đoạn 5–6 ngoài bản đầu chưa làm. Không sửa đặc tả 01–05. Giả định ở DECISIONS.md.
+
+Commit chứa mục này gắn tag phase-4c trên build/all-phases. Không merge/push; dừng sau phase-4c.

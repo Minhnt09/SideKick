@@ -9,6 +9,7 @@ import {
   type TableName,
   type Task,
   type Expense,
+  type Note,
   colors,
   categories,
 } from '../core/db/schemas';
@@ -16,6 +17,7 @@ import { type UndoEntry } from '../core/operations/operations';
 import { type Backup } from '../core/backup/backup';
 import { formatTime, parseTime } from '../core/lib/time';
 import { formatDate } from '../core/lib/date';
+import { expenseSummary } from '../core/lib/expense-summary';
 import { searchNotes } from '../core/db/queries';
 
 type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
@@ -146,18 +148,20 @@ export class Workspace {
       : tasks;
   });
   readonly query = signal('');
-  readonly dayTotal = computed(() =>
-    this.service
-      .data()
-      .expenses.filter((row) => row.date === this.selectedDate())
-      .reduce((sum, row) => sum + row.amount, 0),
-  );
-  readonly monthTotal = computed(() =>
-    this.service
-      .data()
-      .expenses.filter((row) => row.date.startsWith(this.selectedDate().slice(0, 7)))
-      .reduce((sum, row) => sum + row.amount, 0),
-  );
+  readonly expenseTotals = computed(() => expenseSummary(this.service.data().expenses, this.selectedDate()));
+  readonly dayTotal = computed(() => this.expenseTotals().day);
+  readonly monthTotal = computed(() => this.expenseTotals().month);
+  readonly noteAction = signal<(() => void) | undefined>(undefined);
+  hasChanges(): boolean { return this.editing() && this.formState() !== this.original; }
+  requestNote(row?: Note): void {
+    const action = () => this.open(row);
+    if (this.hasChanges()) this.noteAction.set(action); else action();
+  }
+  closeNote(): void {
+    const action = () => this.editing.set(false);
+    if (this.hasChanges()) this.noteAction.set(action); else action();
+  }
+  continueEditing(): void { this.leaveFor.set(undefined); this.noteAction.set(undefined); }
   readonly draft = inject(DraftService);
   get id(): Draft['id'] {
     return this.draft.value().id;
@@ -267,9 +271,12 @@ export class Workspace {
   }
   discardAndLeave(): void {
     const screen = this.leaveFor();
+    const action = this.noteAction();
+    this.noteAction.set(undefined);
     this.leaveFor.set(undefined);
     this.editing.set(false);
-    if (screen) void this.router.navigateByUrl(this.paths[screen]);
+    if (action) action();
+    else if (screen) void this.router.navigateByUrl(this.paths[screen]);
   }
   async saveAndLeave(): Promise<void> {
     await this.save();
@@ -423,6 +430,7 @@ export class Workspace {
       const entry = await this.service.operations.applyBatch([
         { table: this.table(), id: row.id, remove: true },
       ]);
+      if (this.screen() === 'Note') this.editing.set(false);
       this.success('Đã xóa.', entry);
     });
   }

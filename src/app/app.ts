@@ -1,11 +1,12 @@
 import { QuickEntry } from './components/quick-entry';
+import { Autofocus } from './components/autofocus';
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DateField } from './components/date-field';
 import { Workspace } from './workspace';
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, DateField, QuickEntry],
+  imports: [Autofocus, RouterOutlet, DateField, QuickEntry],
   templateUrl: './app.html',
 })
 export class App {

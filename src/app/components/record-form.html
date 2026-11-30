@@ -2,7 +2,7 @@
   <form
     class="form-panel"
     [class.calendar-editor]="state.screen() === 'Việc có lịch'"
-    (keydown.escape)="state.cancel()"
+    (keydown.escape)="state.screen() === 'Note' ? state.closeNote() : state.cancel()"
     (ngSubmit)="state.save()"
     novalidate
   >
@@ -54,7 +54,7 @@
         /></label>
       </div>
       <label
-        >Nhóm<select name="category" [(ngModel)]="state.category">
+        >Nhóm<select aria-label="Nhóm" name="category" [(ngModel)]="state.category">
           @for (value of state.categories; track value; let i = $index) {
             <option [value]="value">{{ state.categoryLabels[i] }}</option>
           }
@@ -72,8 +72,9 @@
       </label>
     }
     <div class="actions">
+      @if (state.screen() === 'Note') { <button type="button" (click)="state.closeNote()">Quay lại danh sách</button> }
       <button type="submit" [disabled]="state.busy()">Lưu thay đổi</button
-      ><button type="button" (click)="state.cancel()">Bỏ thay đổi</button>
+      ><button type="button" (click)="state.screen() === 'Note' ? state.closeNote() : state.cancel()">Bỏ thay đổi</button>
     </div>
   </form>
 }

@@ -1,6 +1,6 @@
 import { ClockService } from './clock.service';
 import { Injectable, computed, effect, signal, DestroyRef, inject } from '@angular/core';
-import { formatDate, shiftDate, weekStart } from '../../core/lib/date';
+import { formatDate, shiftDate, weekStart, dayOfWeek } from '../../core/lib/date';
 import { dateSchema } from '../../core/db/schemas';
 import { today } from '../../core/lib/time';
 
@@ -13,6 +13,7 @@ export class CalendarState {
   readonly days = computed(() =>
     Array.from({ length: 7 }, (_, index) => shiftDate(this.week(), index)),
   );
+  readonly slots = computed(() => this.days().map(date => ({ id: dayOfWeek(date), date })));
   readonly range = computed(() => {
     const first = formatDate(this.week());
     const last = formatDate(this.days()[6]);

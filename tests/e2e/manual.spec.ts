@@ -53,6 +53,7 @@ test('sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn 
   await page.getByLabel('Nội dung', { exact: true }).fill('Đọc báo cáo đã cập nhật');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Đọc báo cáo đã cập nhật', { exact: true })).toBeVisible();
+  await page.locator('.note-menu summary').click();
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Họp nhóm', { exact: true })).toBeVisible();
@@ -132,6 +133,7 @@ test('khoản chi và Note có Hoàn tác sau mỗi lần ghi', async ({ page })
     await page.getByRole('button',{name:'Lưu thay đổi'}).click();
     await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
     await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Mục kiểm tra',{exact:true})).toBeVisible();
+    if (screen === 'Note') await page.locator('.note-menu summary').click();
     await page.getByRole('button',{name:'Xóa',exact:true}).click();
     await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
     await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Mục kiểm tra',{exact:true})).toBeVisible();

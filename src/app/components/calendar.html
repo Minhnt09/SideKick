@@ -7,7 +7,8 @@
   </div>
   <div class="calendar-days">
     <span class="calendar-gutter" aria-hidden="true"></span>
-    @for (day of state.days(); track $index) {
+    @for (slot of state.slots(); track slot.id) {
+      @let day = slot.date;
       <button
         type="button"
         class="day-heading"
@@ -38,7 +39,7 @@
           >
         }
       </div>
-      @for (lane of placed(); track $index) {
+      @for (lane of placed(); track lane.day) {
         <div
           class="calendar-lane"
           (click)="blank($event, lane.day)"

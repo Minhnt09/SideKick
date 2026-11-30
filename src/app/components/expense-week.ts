@@ -7,7 +7,8 @@ import type { Expense } from '../../core/db/schemas';
   selector: 'app-expense-week',
   imports: [PointerDrag],
   template: `<section aria-label="Chi tiêu trong tuần" class="expense-week">
-      @for (day of calendar.days(); track day) {
+      @for (slot of calendar.slots(); track slot.id) {
+        @let day = slot.date;
         <div
           class="expense-day"
           [attr.data-expense-date]="day"
