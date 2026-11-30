@@ -405,11 +405,7 @@ export class Workspace {
       ]);
       this.editing.set(false);
       this.success('Đã lưu thay đổi.', entry);
-      try {
-        await navigator.storage?.persist?.();
-      } catch {
-        /* Trình duyệt vẫn cho phép sử dụng lưu trữ cục bộ. */
-      }
+
     });
   }
   async addUnscheduled(): Promise<void> {
@@ -555,6 +551,7 @@ export class Workspace {
         (data) => this.download(data),
         this.service.clock.now,
       );
+      void this.service.storage.afterWrite();
       this.service.operations.history.length = 0;
       this.pending.set(undefined);
       this.success('Đã khôi phục dữ liệu.');

@@ -2,6 +2,8 @@
 
 Nhánh build/all-phases từ main tại 5a36a68. Giai đoạn 4 đã có tag phase-4. Phase-4d đã hoàn tất; đủ năm lệnh và axe đạt, tag phase-4d. Xem kết quả cuối.
 
+Release v0.2: PWA/Vercel đã kiểm thử production; xem mục release/v0.2 ở cuối và docs/reviews/v0.2/.
+
 | Mục | Trạng thái | Commit |
 |---|---|---|
 | 0a | Đạt năm lệnh | e07355d |
@@ -276,3 +278,20 @@ Sidebar đúng vị trí/tabs/đầu cột từ 1024. Chi tiêu có tổng ngày
 Đã chụp và xem 24 ảnh 390/768/1024/1440 × sáng/tối cho Chi tiêu/Chưa lịch/form; 1024/1440 theo yêu cầu, thêm cỡ hẹp theo 05. Kế hoạch, ảnh, tự nhận xét, JSON axe và log ở docs/reviews/phase-4d/. Sao chép kết quả audit app/Note mới vào thư mục đó, phục hồi các ảnh/JSON giai đoạn cũ bị test chụp lại. CHECKLIST.md xác nhận toàn bộ Bản đầu 01 §6 và sidebar/thêm nhanh đã làm; chỉ còn bản sau 03 §14 giai đoạn 5–6 và kiểm chứng thiết bị thật. Không sửa đặc tả 01–05, không thêm tính năng ngoài phạm vi.
 
 Khi kiểm tra Git cuối lượt, workspace ở main b1f761c (v0.1.0, merge commit có từ 09:36 trước lần build phase-4d đầu). Cây main và build/all-phases tại phase-4c giống hệt nhau (`git diff --quiet` đạt); đã chuyển các thay đổi còn chưa commit sang build/all-phases. Không thực hiện merge/push hoặc sửa tag v0.1.0. Các kiểm tra trên cùng cây mã vẫn có hiệu lực. Main giữ nguyên b1f761c. Commit chứa mục này gắn tag phase-4d trên build/all-phases; dừng sau phase-4d.
+
+
+## release/v0.2 · PWA và sẵn sàng Vercel
+
+Tạo release/v0.2 từ main 3fbb812. Commit spec riêng d0bcc1e chỉ sửa 01 §6 (PWA vào Bản đầu) và thêm một dòng 03 §14; không sửa mục khác trong đặc tả. Kế hoạch trước code, ảnh và nhận xét tại docs/reviews/v0.2/.
+
+Đã làm vercel.json (SPA rewrite, no-cache index/ngsw/manifest, nosniff/referrer/CSP script self không unsafe-eval), output thật dist/lich-ai/browser, engines Node 24.x. Angular service-worker 22.3.0 chỉ đăng ký production, prefetch toàn bộ vỏ/chunk/phông/icon, không dataGroups và không IndexedDB worker/migration. Manifest sáng/tối và icon bloc CN/số 7 đỏ sinh từ tokens.css; PNG 192/512 và maskable, Apple 180. Theme script ngoài cùng nguồn; không thêm inline script hay phông bên ngoài.
+
+Có bản mới báo banner/nút Tải lại, không auto reload hoặc activateUpdate giữa chừng. Dirty form/Quick/ô thêm nhanh/import/busy chặn reload; banner đo vị trí toast để không che Hoàn tác, kể cả editor Note toàn màn hình. StorageService đọc persisted, chỉ hỏi persist sau write thành công đầu trong phiên nếu chưa giữ bền, adapter Angular bọc operations/undo và restore sau transaction; không lặp mỗi save. Cài đặt giải thích cục bộ/không đồng bộ, trạng thái giữ bền và Safari/Sao lưu.
+
+Bộ E2E chuyển toàn bộ sang production static server theo headers, project PWA dùng worker thật và index/hash v2, không mock SwUpdate. Ca cũ auto-scroll trông vào dev load chậm để toast biến mất: đổi dùng clock đúng 5s rồi resume trước rAF; ca lỗi Quick dùng native put thay transaction bị Dexie cache. Giữ mọi kỳ vọng, kiểm tra riêng 3/3 đạt trên Chromium/WebKit. JSDOM thiếu storage: fixture định nghĩa/restores descriptor; 5 Angular đạt. Không skip/nới test.
+
+Lượt đầy đủ tmp/v02-full-2.log (bản sao CHECKS.log): exit 0; lint đạt, **111 core**, **5 Angular**, build **475,65 kB** (ước lượng truyền **128,67 kB**, budget tối đa **500 kB** đã chặn bằng maximumError), **105 E2E** gồm 82 Chromium/16 WebKit/7 production-pwa. Axe **114 trạng thái, 0 vi phạm**, trong đó 8 trạng thái PWA/Cài đặt mới. Lighthouse 13.6.0 lần cuối **99 hiệu năng, 100 trợ năng, 100 best practices**; kiểm PWA tương đương bằng manifest/icon/worker/offline/update vì CLI không có category PWA. Offline mở lại đủ việc có lịch/chưa lịch/chi tiêu/Note, phông cached; update thật giữ dữ liệu và bản nháp.
+
+Đã chạy CAPTURE_REVIEW=1 cho release-review/pwa (11/11 đạt), chụp ảnh lịch sáng/tối, sidebar, Quick, điện thoại, Cài đặt/cập nhật, nhúng README. Review ghi sửa banner/editor/Hoàn tác và giới hạn OS/thiết bị vật lý. README có cài iPhone/Android, Vercel root/output, lệnh test, sao lưu/khôi phục/kiến trúc và link deployment để trống. Không deploy/push, không thay tag v0.1.0.
+
+Commit triển khai chứa mục này; sau đó chạy lại đủ năm lệnh từ cây sạch để xác nhận default output không làm bẩn Git, rồi merge main bằng --no-ff và tag v0.2.0. Kết quả cuối phải được đối chiếu Git thực tế; không chạy tính năng giai đoạn 5/6 khác.

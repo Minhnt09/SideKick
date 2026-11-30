@@ -4,13 +4,17 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
   context,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.clock.setFixedTime(new Date('2026-11-23T12:00:00+07:00'));
+  await page.clock.install({ time: new Date('2026-11-23T12:00:00+07:00') });
   await page.goto('/');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Cuộn sát mép');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('Đã lưu');
+  await page.clock.runFor(5000);
+  await page.clock.resume();
   const second = await context.newPage();
   await second.goto('/');
   await second.getByLabel('Ngày đang chọn').fill('23/11/2026');

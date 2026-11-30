@@ -1,4 +1,11 @@
 <main class="shell">
+  @if (pwa.ready()) {
+    <section class="update-notice" aria-label="Cập nhật ứng dụng" [style.bottom.px]="updateBottom()">
+      <p role="status">Có bản mới</p>
+      <button type="button" (click)="pwa.reload(reloadBlocked())" [disabled]="reloadBlocked()">Tải lại</button>
+      @if (reloadBlocked()) { <p>Lưu hoặc bỏ thay đổi đang nhập trước khi tải lại.</p> }
+    </section>
+  }
   <header class="app-header">
     <h1>Lịch AI</h1>
     <nav aria-label="Điều hướng chính" class="main-navigation">

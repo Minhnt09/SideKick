@@ -1,0 +1,39 @@
+{
+  "id": "/",
+  "name": "Lịch AI",
+  "short_name": "Lịch AI",
+  "description": "Lịch cá nhân, chi tiêu và ghi chú tiếng Việt",
+  "lang": "vi",
+  "dir": "ltr",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/",
+  "theme_color": "#f5f6f7",
+  "background_color": "#f5f6f7",
+  "icons": [
+    {
+      "src": "/icons/light-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/light-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/light-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/light-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

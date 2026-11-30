@@ -1,3 +1,7 @@
+# Bổ sung v0.2 · PWA
+
+PWA đã được đưa vào Bản đầu 01 §6: cài màn hình chính/vỏ offline, manifest/icon/theme, service worker production, cập nhật giữ nháp và trạng thái lưu trữ đã làm. [Review v0.2](../v0.2/README.md), 111 lõi/5 Angular/105 E2E, build 475,65 kB; worker không can thiệp IndexedDB. Chưa deploy hoặc thử cài trên điện thoại vật lý. Phần dưới giữ kết quả nền phase-4d để đối chiếu.
+
 # Đối chiếu MVP · phase-4d
 
 Nhánh `build/all-phases`. Đã đọc 01 §2/§6–§8, 02 §2/§8/§9/§11, 03 §14 và 56 ca 04. Lượt cuối đạt lint, **111 test lõi**, **3 test Angular**, build **466,55 kB** (truyền ước lượng **126,55 kB**), **94 E2E** (78 Chromium, 16 WebKit), exit 0. Axe **106 lượt**, 0 vi phạm; log không có cảnh báo NG0956. Commit chứa bản này gắn tag `phase-4d`, không merge/push.
@@ -61,7 +65,7 @@ Chi tiết trước/sau và tự nhận xét ảnh: [phase-4c/README.md](../phas
 | Mục | Trạng thái | Lý do / giới hạn |
 |---|---|---|
 | 03 §14 giai đoạn 5: tháng/3 ngày/lặp/biểu đồ/kéo từ Chưa xếp lịch | Chưa | Cột Bản sau, không thuộc MVP hoặc phase-4c |
-| 03 §14 giai đoạn 6: đồng bộ/LLM/PWA/nhắc việc | Chưa | Cột Bản sau. Nếu cần dùng nhiều thiết bị, ưu tiên đồng bộ trước LLM theo 01 §8 |
+| 03 §14 giai đoạn 6: đồng bộ/LLM/nhắc việc | Chưa | Cột Bản sau. Nếu cần dùng nhiều thiết bị, ưu tiên đồng bộ trước LLM theo 01 §8 |
 | Dùng thiết bị thật/trình đọc màn hình thật | Chưa kiểm chứng | Có Playwright mouse/touch/keyboard và axe; chưa suy rộng thành kết quả thiết bị thật |
 
 Giai đoạn 1–4 đã có các chức năng và bốn tình huống dùng thật của 03 §14; Note/bảng tổng nhóm hoàn thiện trong phase-4c. Sidebar/ô thêm nhanh hoàn thiện ở phase-4d; không sửa đặc tả để khớp implementation. Dữ liệu vẫn chỉ thuộc từng trình duyệt/origin/thiết bị, có giải thích và sao lưu, chưa tự đồng bộ (01 §8).

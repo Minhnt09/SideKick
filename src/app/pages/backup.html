@@ -1,5 +1,7 @@
 <h2>Sao lưu</h2>
-<p>Dữ liệu lưu theo trình duyệt và thiết bị này. Hãy sao lưu định kỳ.</p>
+<p>Dữ liệu chỉ nằm trên trình duyệt và thiết bị này. Cài app không đồng bộ dữ liệu. Hãy Sao lưu định kỳ.</p>
+<p aria-live="polite" aria-label="Trạng thái lưu trữ">{{ state.service.storage.persistent() ? 'Đã được trình duyệt giữ bền' : 'Chưa được trình duyệt giữ bền' }}</p>
+<p class="muted">Safari có thể dọn dữ liệu nếu bạn không cài app và không dùng trong thời gian dài. Cài app vẫn cần Sao lưu.</p>
 <p class="muted">Trình duyệt khởi tạo tải xuống nhưng không xác nhận file đã lưu.</p>
 <div class="actions">
   <button (click)="state.export()" [disabled]="state.busy()">Xuất JSON</button>
