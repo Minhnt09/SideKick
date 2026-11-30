@@ -133,7 +133,7 @@ test('ô trống mở bản nháp chưa ghi dữ liệu và cuối ngày vẫn m
     .locator('.calendar-lane:visible')
     .last()
     .click({ position: { x: 40, y: 310 } });
-  await expect(page.locator('form')).toHaveCount(1);
+  await expect(page.locator('form.form-panel')).toHaveCount(1);
   await expect(page.locator('.calendar-task')).toHaveCount(0);
   await page.getByRole('button', { name: 'Bỏ thay đổi', exact: true }).click();
   await createTask(page, 'Phút cuối ngày', '23:59', '24:00');

@@ -1,0 +1,8 @@
+<h2>Note</h2>
+<label
+  >Tìm ghi chú<input
+    type="search"
+    [ngModel]="state.query()"
+    (ngModelChange)="state.query.set($event)" /></label
+><button type="button" (click)="state.open()">+ Ghi chú</button
+><app-record-form /><app-record-list />

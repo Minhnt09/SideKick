@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả chưa ghi', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.setFixedTime(new Date('2026-11-23T12:00:00+07:00'));
+  await page.goto('/');
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Cuộn sát mép');
+  await page.getByLabel('Giờ bắt đầu').fill('07:00');
+  await page.getByLabel('Giờ kết thúc').fill('09:00');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  const second = await context.newPage();
+  await second.goto('/');
+  await second.getByLabel('Ngày đang chọn').fill('23/11/2026');
+  await page.bringToFront();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const grid = page.locator('.calendar-scroll');
+  const rect = await grid.boundingBox(),
+    task = await page.locator('.task-open').boundingBox();
+  if (!rect || !task) throw new Error('Không có lưới');
+  await page.mouse.move(task.x + task.width / 2, task.y + 12);
+  await page.mouse.down();
+  const panel = await page.locator('.quick-panel').boundingBox();
+  const lower = Math.min(rect.y + rect.height, panel?.y ?? 900) - 10;
+  await page.mouse.move(task.x + task.width / 2, lower, { steps: 10 });
+  await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBeGreaterThan(288);
+  const bottom = await grid.evaluate((el) => el.scrollTop);
+  expect(bottom).toBeGreaterThan(288);
+  await page.mouse.move(task.x + task.width / 2, rect.y + 10, { steps: 10 });
+  await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBeLessThan(bottom);
+  await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBe(0);
+  await page.mouse.move(task.x + task.width / 2, lower, { steps: 10 });
+  await expect
+    .poll(() => grid.evaluate((el) => el.scrollTop))
+    .toBe(await grid.evaluate((el) => el.scrollHeight - el.clientHeight));
+  await expect(second.locator('.task-time')).toHaveText('07:00–09:00');
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(second.locator('.task-time')).toHaveText('07:00–09:00');
+});
+test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiếp và quay lại', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Ngày đang chọn').fill('28/11/2026');
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await expect(page).toHaveURL(/\/note$/);
+  await page.getByRole('button', { name: '+ Ghi chú' }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Nháp route');
+  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp route');
+  await page.evaluate(() => history.back());
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp route');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  await expect(page).toHaveURL(/\/chi-tieu$/);
+  await expect(page.getByLabel('Ngày đang chọn')).toHaveValue('28/11/2026');
+  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await expect(page).toHaveURL(/\/sao-luu$/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Xuất JSON' })).toBeVisible();
+  await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
+  await expect(page.locator('.calendar')).toBeVisible();
+});

@@ -212,3 +212,33 @@
  .expense-handle { width:44px;height:44px;position:absolute;bottom:0;right:0;touch-action:none;cursor:grab; }
  .expense-day.drop-target { background:var(--drop-background); }
 }
+@layer components {
+ .shell { padding-bottom:180px; }
+ .quick-panel { position:fixed;z-index:30;left:max(24px,calc((100vw - 1392px)/2));right:max(24px,calc((100vw - 1392px)/2));bottom:0;max-height:60dvh;overflow:auto;padding:12px 16px;background:var(--surface-background);border-top:1px solid var(--control-border); }
+ .quick-form { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+ .quick-form label { margin:0;font-weight:600; }
+ .quick-form input { flex:1;min-width:160px; }
+ .quick-panel .error { margin:0 0 8px; }
+ .quick-question { font-weight:600;margin-bottom:8px; }
+ .quick-suggestions { display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px; }
+ .quick-choices { display:grid;max-height:180px;overflow:auto;margin-block:8px; }
+ .quick-task-choice { display:flex;gap:12px;justify-content:space-between;min-height:44px;border:0;border-radius:0;border-bottom:1px solid var(--divider);text-align:left; }
+ .notice { position:fixed;z-index:40;left:max(24px,calc((100vw - 1392px)/2));right:max(24px,calc((100vw - 1392px)/2));margin:0;border:1px solid var(--control-border);flex-wrap:wrap; }
+ .mobile-tabs { display:none; }
+ @media(max-width:1023px){
+  .shell { padding-bottom:160px; }
+  .main-navigation button:not([aria-label="Sao lưu"]),.secondary-navigation { display:none; }
+  .mobile-tabs { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;padding:4px 8px;background:var(--surface-background);border-top:1px solid var(--control-border);gap:4px; }
+  .mobile-tabs button { padding:8px 4px; }
+  .quick-toggle { position:fixed;right:16px;bottom:68px;z-index:25; }
+  .quick-panel { left:0;right:0;bottom:max(56px,var(--keyboard-offset,0px));padding:12px 16px; }
+  .quick-form label { width:100%; }
+  .quick-form input { width:100%;flex-basis:100%; }
+  .notice { left:16px;right:16px; }
+ }
+}
+
+@layer components {
+ .calendar-editor,.task-details { z-index:50; }
+ .editor-feedback { z-index:60; }
+}

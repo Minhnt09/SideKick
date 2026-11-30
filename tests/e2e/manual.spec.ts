@@ -151,8 +151,8 @@ test('bộ chọn ngày cập nhật form và lưu ngày đúng', async ({page})
   await page.getByLabel('Tên',{exact:true}).fill('Ngày chọn từ lịch');
   await page.getByLabel('Ngày',{exact:true}).fill('31/02/2026');
   await page.getByRole('button',{name:'Lưu thay đổi'}).click();
-  await expect(page.locator('form')).toBeVisible();
-  const form = page.locator('form');
+  await expect(page.locator('form.form-panel')).toBeVisible();
+  const form = page.locator('form.form-panel');
   await form.getByRole('button',{name:'Mở bộ chọn lịch'}).click();
   const picker=form.getByRole('group',{name:'Bộ chọn Ngày',exact:true});
   await picker.getByRole('button',{name:'15',exact:true}).click();

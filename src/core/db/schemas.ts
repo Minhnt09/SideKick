@@ -1,37 +1,73 @@
-import { string, number, object, enum as enumeration, iso, type infer as Infer } from 'zod';
+import {
+  string,
+  int,
+  strictObject,
+  optional,
+  minimum,
+  maximum,
+  minLength,
+  maxLength,
+  trim,
+  regex,
+  refine,
+  enum as enumeration,
+  iso,
+  type infer as Infer,
+} from 'zod/mini';
 
-export const dateSchema = string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
-  const date = new Date(value + 'T00:00:00Z');
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}, 'Ngày không tồn tại.');
+export const dateSchema = string().check(
+  regex(/^\d{4}-\d{2}-\d{2}$/),
+  refine((value) => {
+    const date = new Date(value + 'T00:00:00Z');
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }, 'Ngày không tồn tại.'),
+);
 const metadata = {
-  id: string().min(1),
+  id: string().check(minLength(1)),
   createdAt: iso.datetime(),
   updatedAt: iso.datetime(),
-  rev: number().int().positive(),
+  rev: int().check(minimum(1)),
 };
-const title = string().trim().min(1).max(120);
+const title = string().check(trim(), minLength(1), maxLength(120));
 export const colors = ['blue', 'green', 'orange', 'purple', 'cyan', 'slate'] as const;
-export const categories = ['food', 'transport', 'shopping', 'bills', 'fun', 'health', 'other'] as const;
-export const taskSchema = object({
-  ...metadata, title, date: dateSchema.optional(),
-  start: number().int().min(0).max(1439).optional(),
-  end: number().int().min(1).max(1440).optional(),
-  status: enumeration(['todo', 'done']), color: enumeration(colors),
-  description: string().max(2000).optional(),
+export const categories = [
+  'food',
+  'transport',
+  'shopping',
+  'bills',
+  'fun',
+  'health',
+  'other',
+] as const;
+export const taskSchema = strictObject({
+  ...metadata,
+  title,
+  date: optional(dateSchema),
+  start: optional(int().check(minimum(0), maximum(1439))),
+  end: optional(int().check(minimum(1), maximum(1440))),
+  status: enumeration(['todo', 'done']),
+  color: enumeration(colors),
+  description: optional(string().check(maxLength(2000))),
   createdBy: enumeration(['manual', 'quick']),
-}).strict().refine(task => {
-  if (task.date === undefined) return task.start === undefined && task.end === undefined;
-  return task.start !== undefined && task.end !== undefined && task.end > task.start;
-}, 'Chọn đủ ngày, giờ bắt đầu và giờ kết thúc sau giờ bắt đầu.');
-export const expenseSchema = object({
-  ...metadata, date: dateSchema, text: title,
-  amount: number().int().min(1).max(999999999),
-  category: enumeration(categories), createdBy: enumeration(['manual', 'quick']),
-}).strict();
-export const noteSchema = object({
-  ...metadata, title, body: string().max(50000),
-}).strict();
+}).check(
+  refine((task) => {
+    if (task.date === undefined) return task.start === undefined && task.end === undefined;
+    return task.start !== undefined && task.end !== undefined && task.end > task.start;
+  }, 'Chọn đủ ngày, giờ bắt đầu và giờ kết thúc sau giờ bắt đầu.'),
+);
+export const expenseSchema = strictObject({
+  ...metadata,
+  date: dateSchema,
+  text: title,
+  amount: int().check(minimum(1), maximum(999999999)),
+  category: enumeration(categories),
+  createdBy: enumeration(['manual', 'quick']),
+});
+export const noteSchema = strictObject({
+  ...metadata,
+  title,
+  body: string().check(maxLength(50000)),
+});
 export type Task = Infer<typeof taskSchema>;
 export type Expense = Infer<typeof expenseSchema>;
 export type Note = Infer<typeof noteSchema>;

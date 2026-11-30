@@ -1,0 +1,63 @@
+@if (!state.calendar.wide() && !visible()) {
+  <button type="button" class="quick-toggle" (click)="toggle()">Nhập nhanh</button>
+}
+@if (visible()) {
+  <section
+    #panel
+    class="quick-panel"
+    role="region"
+    aria-label="Thanh Nhập nhanh"
+    [style.--keyboard-offset.px]="keyboardOffset()"
+  >
+    @if (result(); as answer) {
+      @if (answer.kind === 'error') {
+        <div role="alert" class="error">
+          <strong>⚠ Lỗi: {{ answer.message }}</strong>
+        </div>
+        <div class="quick-suggestions" aria-label="Câu gợi ý">
+          @for (example of answer.suggestions; track example) {
+            <button type="button" (click)="suggest(example)">{{ example }}</button>
+          }
+        </div>
+      } @else if (answer.kind === 'clarify') {
+        <p class="quick-question" role="status">{{ answer.message }}</p>
+      } @else if (answer.kind === 'intent') {
+        <p class="quick-question">{{ answer.message }}</p>
+        <div class="actions">
+          <button type="button" (click)="submit('task')">Thêm việc</button
+          ><button type="button" (click)="submit('expense')">Ghi chi tiêu</button>
+        </div>
+      } @else if (answer.kind === 'choose-task') {
+        <p>{{ answer.message }}</p>
+        <div class="quick-choices">
+          @for (task of answer.candidates; track task.id) {
+            <button type="button" class="quick-task-choice" (click)="submit(undefined, task.id)">
+              <strong>{{ task.title }}</strong><span>{{
+                task.date
+                  ? date(task.date) + ' ' + time(task.start ?? 0) + '–' + time(task.end ?? 0)
+                  : 'Chưa xếp lịch'
+              }}</span>
+            </button>
+          }
+        </div>
+      }
+    }
+    <form aria-label="Thực hiện lệnh" class="quick-form" (submit)="$event.preventDefault(); submit()">
+      <label for="quick-command">Nhập nhanh</label>
+      <input
+        #command
+        id="quick-command"
+        aria-label="Nhập nhanh"
+        [value]="state.quickText()"
+        (input)="change(command.value)"
+        maxlength="2000"
+        autocomplete="off"
+        placeholder="7h mai đi học hoặc ăn cơm 40k"
+      />
+      <button type="submit" [disabled]="state.busy()">Thực hiện</button>
+      @if (!state.calendar.wide()) {
+        <button type="button" aria-label="Đóng Nhập nhanh" (click)="toggle()">Đóng</button>
+      }
+    </form>
+  </section>
+}

@@ -5,7 +5,7 @@ async function create(page: Page, title = 'Kéo việc', start = '07:00', end = 
   await page.getByLabel('Giờ bắt đầu').fill(start);
   await page.getByLabel('Giờ kết thúc').fill(end);
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
-  await expect(page.locator('form')).toHaveCount(0);
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 async function drag(page: Page, selector: string, dx: number, dy: number, drop = true) {
   const box = await page.locator(selector).boundingBox();

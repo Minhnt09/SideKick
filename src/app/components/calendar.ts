@@ -92,7 +92,7 @@ export class Calendar {
       scroll = this.scroll()?.nativeElement;
     if (!session || !scroll) return;
     const { event, task } = session;
-    const viewport = scroll.getBoundingClientRect();
+    const viewport = this.visibleBounds(scroll);
     const lanes = Array.from(scroll.querySelectorAll<HTMLElement>('.calendar-lane'));
     const lane = lanes.find((node) => {
       const rect = node.getBoundingClientRect();
@@ -117,8 +117,43 @@ export class Calendar {
       ...range,
       left: (event.mode === 'resize' ? origin : target)?.offsetLeft ?? 0,
       width: (event.mode === 'resize' ? origin : target)?.clientWidth ?? 0,
-      valid: !!lane && event.y >= viewport.top && event.y < viewport.bottom,
+      valid:
+        !!lane &&
+        event.y >= Math.max(0, viewport.top) &&
+        event.y < Math.min(window.innerHeight, viewport.bottom),
     });
+  }
+  private visibleBounds(
+    scroll: HTMLElement,
+    clipToGrid = true,
+  ): {
+    top: number;
+    bottom: number;
+    left: number;
+    right: number;
+  } {
+    const rect = scroll.getBoundingClientRect();
+    const overlays = Array.from(
+      document.querySelectorAll<HTMLElement>('.quick-panel,.notice,.mobile-tabs,.quick-toggle'),
+    )
+      .map((node) => node.getBoundingClientRect())
+      .filter(
+        (box) =>
+          box.height > 0 &&
+          box.left < rect.right &&
+          box.right > rect.left &&
+          box.top > Math.max(0, rect.top),
+      );
+    return {
+      left: rect.left,
+      right: rect.right,
+      top: Math.max(0, rect.top),
+      bottom: Math.min(
+        window.innerHeight,
+        clipToGrid ? rect.bottom : window.innerHeight,
+        ...overlays.map((box) => box.top),
+      ),
+    };
   }
   private autoScroll(): void {
     if (this.frame !== undefined) return;
@@ -127,16 +162,21 @@ export class Calendar {
       const session = this.session,
         scroll = this.scroll()?.nativeElement;
       if (!session || !scroll) return;
-      const rect = scroll.getBoundingClientRect(),
+      const rect = this.visibleBounds(scroll),
         event = session.event;
       if (
         event.x < rect.left ||
         event.x >= rect.right ||
-        event.y < rect.top ||
-        event.y >= rect.bottom
+        event.y < Math.max(0, rect.top) ||
+        event.y >= Math.min(window.innerHeight, rect.bottom)
       )
         return;
-      const direction = event.y < rect.top + 24 ? -1 : event.y > rect.bottom - 24 ? 1 : 0;
+      const direction =
+        event.y < Math.max(0, rect.top) + 24
+          ? -1
+          : event.y > Math.min(window.innerHeight, rect.bottom) - 24
+            ? 1
+            : 0;
       if (direction) {
         scroll.scrollTop += direction * 6;
         this.preview();
@@ -201,11 +241,55 @@ export class Calendar {
     );
     this.create.emit({ date: day, start });
   }
+  private fitCleanup?: () => void;
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.stopDrag());
+    inject(DestroyRef).onDestroy(() => {
+      this.stopDrag();
+      this.fitCleanup?.();
+    });
     afterNextRender(() => {
       const element = this.scroll()?.nativeElement;
-      if (element) element.scrollTop = 6 * HOUR_HEIGHT;
+      if (!element) return;
+      const observed = new Set<HTMLElement>();
+      const resize =
+        typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => fit());
+      const fit = () => {
+        const bounds = this.visibleBounds(element, false);
+        const height = Math.min(
+          window.innerWidth <= 660 ? 432 : 480,
+          Math.max(96, bounds.bottom - bounds.top),
+        );
+        const value = height + 'px';
+        if (element.style.maxHeight !== value) element.style.maxHeight = value;
+        const nodes = new Set(
+          document.querySelectorAll<HTMLElement>('.quick-panel,.notice,.mobile-tabs,.quick-toggle'),
+        );
+        for (const node of observed)
+          if (!nodes.has(node)) {
+            resize?.unobserve(node);
+            observed.delete(node);
+          }
+        for (const node of nodes)
+          if (!observed.has(node)) {
+            resize?.observe(node);
+            observed.add(node);
+          }
+      };
+      const mutation = new MutationObserver(() => fit());
+      mutation.observe(document.querySelector('.shell') ?? document.body, {
+        childList: true,
+        subtree: true,
+      });
+      window.addEventListener('resize', fit);
+      window.addEventListener('scroll', fit);
+      fit();
+      element.scrollTop = 6 * HOUR_HEIGHT;
+      this.fitCleanup = () => {
+        mutation.disconnect();
+        resize?.disconnect();
+        window.removeEventListener('resize', fit);
+        window.removeEventListener('scroll', fit);
+      };
     });
   }
   isSunday(date: string): boolean {

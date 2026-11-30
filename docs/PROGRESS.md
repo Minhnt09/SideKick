@@ -1,6 +1,6 @@
 # Tiến độ triển khai
 
-Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại: đã hoàn tất giai đoạn 3, dừng tại tag phase-3. Bước 0, 2a và 2b đã hoàn tất.
+Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại: hoàn tất giai đoạn 4, dừng tại tag phase-4. Bước 0, 2a và 2b đã hoàn tất.
 
 | Mục | Trạng thái | Commit |
 |---|---|---|
@@ -16,6 +16,7 @@ Nhánh build/all-phases từ main tại 5a36a68. Phạm vi lượt hiện tại:
 | 2a | Đạt năm lệnh, 35 E2E | 3756a7e, tag phase-2a |
 | 2b | Đạt năm lệnh, 42 E2E | tag phase-2b |
 | 3 | Đạt năm lệnh, 51 E2E | tag phase-3 |
+| 4 | Đạt năm lệnh, 97 lõi, 3 Angular, 64 E2E | tag phase-4 |
 
 ## Bảo quản phần giai đoạn 2
 
@@ -124,3 +125,53 @@ So với trước giai đoạn 3, gói tăng 451,02 → 464,20 kB, còn 35,80 kB
 Đã làm kéo việc đổi giờ/ngày ở lịch tuần, lịch ngày đổi giờ; resize, bước 15, kẹp biên, preview/đích thả, cuộn sát mép, hủy ngoài/cancel/Escape/resize, form thay thế bằng bàn phím, rev chống ghi đè và Hoàn tác khi thả. Theo 03 §14 có thêm kéo khoản chi giữa bảy ngày ở bố cục rộng; nhỏ hơn 1024 px dùng form. Các quyết định và thử CDK thật ghi trong DECISIONS.md và thư mục experiment.
 
 Commit chứa mục này gắn tag phase-3 trên build/all-phases. Không merge hoặc push. Dừng ở giai đoạn 3; chưa làm Nhập nhanh, thống kê hoặc phần giao diện giai đoạn 2 còn lại. Ảnh các giai đoạn cũ bị test chụp lại đã phục hồi về bản đã commit để giữ lịch sử duyệt ảnh.
+
+## Giai đoạn 4 · Đang thực hiện
+
+Đã đọc 03 §14/§6/§8, toàn bộ 56 ca của 04, 02 §2/§10 và 05. Giai đoạn 4 đúng là Nhập nhanh. Kế hoạch trước code ở docs/reviews/phase-4/PLAN.md.
+
+### Chuẩn bị
+
+Build trước: 464,20 kB. Chỉ tách route mà form còn eager: 477,12 kB; bổ sung hoãn tải form khi mở giảm còn 432,15 kB. Note, Chi tiêu, Sao lưu dùng loadComponent; logic ngày/tuần/nháp/Hoàn tác ở service chung. Kiểm tra không có date-fns. Zod Mini giữ nguyên mọi ràng buộc và test dữ liệu. Không nâng budget.
+
+Auto-scroll đã có nhưng thiếu test. Lượt đầu 52/53 E2E cũ + chuẩn bị đạt, còn test đổi từ mép dưới lên trên dùng clock.runFor và gặp rAF/cử chỉ bị giữ. Bổ sung giới hạn theo phần lưới thực sự nhìn thấy và dùng setFixedTime với frame thật cho phép thử cuộn; giữ mọi kỳ vọng tăng/giảm/cả hai giới hạn/chưa ghi. Lượt kiểm tra riêng sau sửa đạt cả auto-scroll và route. Bàn phím đã có đường thay thế; giữ test Enter mở form, sửa ngày/giờ và độ dài, focus và nháp qua 1024.
+
+### Parser và UI
+
+Đã viết 56 test độc lập trước parser, cùng test thứ 57 đối chiếu từng câu và ID với 04. Chạy stub đỏ xác nhận 56 ca thất bại trước implementation. Lượt parser đầu 56/57 đạt, còn ca 36: regex không nhận tiền trước dấu phẩy. Sửa đúng ranh giới token, lượt sau 57/57 đạt, gồm gửi lại và undo nguyên nhóm.
+
+Build strict phát hiện kiểu RegExpMatchArray làm index có thể undefined; đổi về RegExpExecArray đúng với matchAll, không dùng any/cast né kiểm tra. Lượt E2E đầu UI còn label region trùng label ô nhập; đổi tên region thành Thanh Nhập nhanh, giữ label input. Sau sửa 4/4 ca UI đạt. Bổ sung thử lỗi ghi IndexedDB giữ câu và retry, guard nháp cả nút và history.back, cùng bộ ảnh 24 trạng thái.
+
+Đang chạy toàn bộ năm lệnh trước commit. Chưa đặt tag phase-4 trong lúc chưa có kết quả đầy đủ.
+
+### Kiểm tra tích hợp lượt đầu
+
+Lint, 92 test lõi (gồm 56 ca + đối chiếu danh mục), 3 test Angular và build 449,97 kB đạt. E2E phát hiện thanh Nhập nhanh z-index cao che nút Lưu của form nổi, cùng các locator form chung nay gặp cả form Nhập nhanh. Dừng lượt đã thất bại để sửa: form nổi/chi tiết lên trên thanh, lỗi form trên cùng; các test nhập tay dùng đúng `form.form-panel` thay `form`, giữ nguyên mọi kỳ vọng nội dung/trạng thái/số lượng. Form Nhập nhanh vẫn là form HTML thật, có tên truy cập và test Enter riêng. Không xóa/skip hoặc nới test.
+
+Bật thêm quick.spec.ts trong project WebKit dữ liệu để kiểm tra luồng ghi mới trên cả hai engine; CDP touch vẫn chỉ ở Chromium. Chạy lại cả năm lệnh sau sửa.
+
+### Lượt tích hợp hai và sửa điểm còn lại
+
+Lượt hai: 92 lõi, 3 Angular, build 450,07 kB đạt; 61/64 E2E đạt. Còn kéo sát 24:00 bị thanh cố định che và ca tiêm lỗi lưu trên cả Chromium/WebKit. Sửa chiều cao vùng cuộn theo phần viewport còn lại, vẫn 48 px/giờ và đủ 00:00–24:00. Tiêm lỗi IndexedDB dùng cờ một lần vì Dexie có thể giữ hàm transaction đã chụp; phục hồi prototype đơn thuần không phục hồi hàm cache. Không đổi kỳ vọng lỗi/không ghi/retry/Hoàn tác. Sau sửa 11/11 ca mục tiêu đạt, gồm biên 24:00 và retry.
+
+Bổ sung 5 test biên parser ngoài 56 ca: số âm, nhiều giờ thiếu “đến”, nhóm từ đầy đủ/đồng hạng, CN/năm hiện tại và giới hạn tên/câu. Sửa không bỏ dấu âm để thành chi dương, không giấu giờ thứ hai trong tên. Test đồng hạng dùng Grab/giày cùng độ dài; xăng/thuốc không ngang nhau nên không dùng làm fixture đồng hạng. Tổng lõi hiện 97 đạt.
+
+Ảnh đã có 24 cấu hình/trạng thái. Duyệt ảnh phát hiện thông báo Hoàn tác trước đó còn trong ảnh hỏi/lỗi do fixture chưa chờ giao dịch undo hoàn tất; chờ xác nhận thật rồi tiến 5 giây và kiểm tra đã ẩn. Không đổi timer sản phẩm hoặc làm yếu ca kiểm thử. Chạy lại năm lệnh trên mã cuối trước commit/tag.
+
+
+### Xác nhận tiến trình kiểm tra cuối
+
+Lượt tmp/phase-4-full-final.log: lint, 97 lõi, 3 Angular, build 451,20 kB và 64 E2E đều báo đạt. Session tổng kết thúc mã 143 khi dọn webServer nên chưa commit. Đang chạy lại cùng mã trong session riêng (tmp/phase-4-verified.log) để xác nhận cả chuỗi mã 0. Không đổi test hoặc ngưỡng vì mã thoát tiến trình.
+
+
+### Hoàn tất giai đoạn 4
+
+Lượt xác nhận tmp/phase-4-verified.log chạy trong session riêng kết thúc mã 0 cho cả chuỗi năm lệnh. Lint đạt; test:core 97 đạt (56 ca 04 độc lập + 1 đối chiếu danh mục + 5 biên parser + 35 ca cũ); test Angular 3 đạt; build 451,20 kB, ước lượng truyền 123,33 kB; E2E 64 đạt gồm 48 Chromium và 16 WebKit. Không có ba lượt sửa thất bại liên tiếp cho một điểm mà vẫn tiếp tục; các điểm được kiểm tra riêng đạt trước lượt đầy đủ cuối. Không xóa/skip, nới ngưỡng hoặc dùng any/ts-ignore/eslint-disable.
+
+Gói trước 464,20 kB, sau chuẩn bị tối ưu 432,15 kB, hoàn thiện Nhập nhanh 451,20 kB: cuối cùng giảm 13,00 kB so với trước, còn 48,80 kB dưới 500 kB. Không tăng budget hoặc ẩn lịch chính vào chunk tải ngay. Không có date-fns. Bảng chunk tại docs/reviews/phase-4/BUNDLE.md.
+
+Parser thuần core không Angular/LLM/mạng, đúng 56 ca kể cả ca chọn ý định, hỏi giờ, đa khoản và trùng tên. UI có thanh desktop, nút/tab mobile, ẩn tại Note, giữ câu/nháp, chọn bằng nút và gợi ý chỉ điền; lưu thành công có một Hoàn tác cho cả nhóm. Kiểm tra lỗi IndexedDB, retry, auto-scroll hai mép/giới hạn, bàn phím, giữ nháp qua 1024 và route/back đều đạt.
+
+Đã lưu 24 ảnh (390/768/1024/1440 × sáng/tối × hỏi/lỗi/thành công), duyệt và sửa theo 05 §5. Kế hoạch, ảnh, nhận xét, giới hạn thiết bị thật và lệnh chạy lại ở docs/reviews/phase-4/README.md. Những ảnh giai đoạn cũ do test chụp lại được phục hồi về bản đã commit để giữ lịch sử.
+
+Không sửa đặc tả 01–05. Giả định/lựa chọn trong DECISIONS.md. Commit chứa mục này gắn tag phase-4 trên build/all-phases; không merge hoặc push. Dừng tại giai đoạn 4. Các phần giao diện giai đoạn 2 còn lại không được tự đánh dấu xong hoặc triển khai thêm trong lượt này.

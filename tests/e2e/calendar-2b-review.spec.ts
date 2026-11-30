@@ -18,7 +18,7 @@ test('ảnh 2b nhiều việc trùng giờ ở tám cấu hình', async ({ page 
     await page.getByLabel('Giờ kết thúc').fill(end);
     await page.getByLabel('Màu', { exact: true }).selectOption(color);
     await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-    await expect(page.locator('form')).toHaveCount(0);
+    await expect(page.locator('form.form-panel')).toHaveCount(0);
   }
   await page.clock.runFor(5000);
   await expect(page.getByRole('status')).toHaveCount(0);

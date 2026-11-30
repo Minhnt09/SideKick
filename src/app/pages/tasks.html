@@ -1,0 +1,57 @@
+@if (state.screen() === 'Việc có lịch') {
+  <app-calendar
+    [tasks]="state.service.data().tasks"
+    (edit)="state.showDetails($event)"
+    (toggle)="state.toggle($event)"
+    (create)="state.createAt($event)"
+    (showDay)="state.showDay($event)"
+    (reschedule)="state.moveTask($event)"
+    (adjust)="state.open($event)"
+  />
+} @else {
+  <h2>{{ state.screen() }}</h2>
+}
+@if (state.detail(); as task) {
+  <section
+    class="task-details"
+    role="dialog"
+    aria-label="Chi tiết việc"
+    tabindex="-1"
+    (keydown.escape)="state.detailId.set(undefined)"
+  >
+    <div class="actions">
+      <h2>{{ task.title }}</h2>
+      <button type="button" (click)="state.detailId.set(undefined)">Đóng chi tiết</button>
+    </div>
+    <p>
+      {{ state.formattedDate(task.date ?? state.selectedDate()) }}
+      {{ state.time(task.start ?? 0) }}–{{ state.time(task.end ?? 0) }}
+    </p>
+    <p>{{ task.status === 'done' ? 'Đã xong' : 'Đang làm' }}</p>
+    @if (task.description) {
+      <p class="note-body">{{ task.description }}</p>
+    }
+    <div class="actions">
+      <button type="button" (click)="state.detailEdit(task)">Sửa</button>
+      <button type="button" (click)="state.detailEdit(task)">Đổi lịch</button>
+      <button
+        type="button"
+        [disabled]="state.busy()"
+        (click)="state.detailAction('unschedule', task)"
+      >
+        Bỏ xếp lịch
+      </button>
+      <button type="button" [disabled]="state.busy()" (click)="state.detailAction('delete', task)">
+        Xóa
+      </button>
+      <button type="button" [disabled]="state.busy()" (click)="state.detailAction('toggle', task)">
+        {{ task.status === 'done' ? 'Bỏ tích' : 'Tích xong' }}
+      </button>
+    </div>
+  </section>
+}
+<button type="button" (click)="state.open()">+ Thêm việc</button>
+@defer (when state.editing()) {
+  <app-record-form />
+}
+<app-record-list />

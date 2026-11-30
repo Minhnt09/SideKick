@@ -24,7 +24,7 @@ for (const width of [390, 1180])
       await page.getByLabel('Giờ bắt đầu').fill('07:00');
       await page.getByLabel('Giờ kết thúc').fill('10:00');
       await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
-      await expect(page.locator('form')).toHaveCount(0);
+      await expect(page.locator('form.form-panel')).toHaveCount(0);
       const cdp = await context.newCDPSession(page),
         grid = page.locator('.calendar-scroll');
       const original = await grid.evaluate((el) => el.scrollTop);

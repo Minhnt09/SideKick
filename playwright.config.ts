@@ -8,7 +8,7 @@ export default defineConfig({
     { name: 'chromium', use: { browserName: 'chromium', channel: 'chrome' } },
     {
       name: 'webkit-data',
-      testMatch: ['app.spec.ts', 'manual.spec.ts', 'backup.spec.ts'],
+      testMatch: ['app.spec.ts', 'manual.spec.ts', 'backup.spec.ts', 'quick.spec.ts'],
       use: { browserName: 'webkit' },
     },
   ],
