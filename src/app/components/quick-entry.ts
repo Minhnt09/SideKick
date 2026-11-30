@@ -97,7 +97,7 @@ export class QuickEntry {
   async submit(intent?: 'task' | 'expense', taskId?: string): Promise<void> {
     if (this.state.busy()) return;
     const result = parseCommand(this.state.quickText(), {
-      clock: this.state.service.clock.now,
+      today: this.state.calendar.today(),
       tasks: this.state.service.data().tasks,
       intent,
       taskId,

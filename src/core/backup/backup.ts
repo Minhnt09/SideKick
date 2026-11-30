@@ -20,6 +20,11 @@ export const backupSchema = strictObject({
   ),
 );
 export type Backup = Infer<typeof backupSchema>;
+
+export async function readBackup(file: Pick<File, 'size' | 'text'>): Promise<Backup> {
+  if (file.size > 10_000_000) throw new Error('Tệp sao lưu vượt quá giới hạn 10 MB.');
+  return backupSchema.parse(JSON.parse(await file.text()));
+}
 export async function exportBackup(db: Database, clock: Clock): Promise<Backup> {
   const data = await snapshot(db);
   return {

@@ -1,4 +1,5 @@
 import type { Clock } from '../lib/time';
+import { createId } from '../lib/id';
 import type { Database } from '../db/database';
 import { validate, type TableName, type RecordValue } from '../db/schemas';
 
@@ -28,7 +29,7 @@ export class Operations {
         const images: Image[] = [];
         for (const change of changes) {
           const table = this.db.records(change.table);
-          const id = change.id ?? crypto.randomUUID();
+          const id = change.id ?? createId();
           const before = await table.get(id);
           if (change.expectedRev !== undefined && before?.rev !== change.expectedRev)
             throw new Error('Bản ghi đã thay đổi trong lúc kéo. Thử lại từ vị trí mới.');
@@ -52,7 +53,7 @@ export class Operations {
           }
           images.push({ table: change.table, id, before, after });
         }
-        return { id: crypto.randomUUID(), images, dataRev: await this.db.advance() };
+        return { id: createId(), images, dataRev: await this.db.advance() };
       },
     );
     this.history.unshift(entry);

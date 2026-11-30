@@ -15,7 +15,7 @@ import {
 } from '../core/db/schemas';
 import { type UndoEntry } from '../core/operations/operations';
 import { type Backup } from '../core/backup/backup';
-import { formatTime, parseTime } from '../core/lib/time';
+import { formatTime, parseTime, today } from '../core/lib/time';
 import { formatDate } from '../core/lib/date';
 import { expenseSummary } from '../core/lib/expense-summary';
 import { searchNotes } from '../core/db/queries';
@@ -514,7 +514,8 @@ export class Workspace {
     try {
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'lich-ai-' + Date.now() + '.json';
+      const day = today(() => new Date(data.exportedAt));
+      link.download = 'sidekick-sao-luu-' + day + '.json';
       document.body.append(link);
       link.click();
       link.remove();
@@ -535,8 +536,8 @@ export class Workspace {
     this.pending.set(undefined);
     if (!file) return;
     await this.perform(async () => {
-      const { backupSchema } = await import('../core/backup/backup');
-      this.pending.set(backupSchema.parse(JSON.parse(await file.text())));
+      const { readBackup } = await import('../core/backup/backup');
+      this.pending.set(await readBackup(file));
     });
     input.value = '';
   }

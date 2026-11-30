@@ -1,8 +1,8 @@
-# SideKick · v0.2.2
+# SideKick · v0.2.3
 
 Lịch cá nhân tiếng Việt, chi tiêu VND và Note, có Nhập nhanh theo mẫu câu. Cài vào màn hình chính, mở offline sau lần tải đầu. Dữ liệu nằm trong IndexedDB của trình duyệt/thiết bị, không tự đồng bộ. [Checklist](docs/reviews/mvp/CHECKLIST.md) và [tiến độ](docs/PROGRESS.md) ghi rõ phạm vi và giới hạn.
 
-Bản triển khai: **(để trống — chưa triển khai)**.
+Bản triển khai tại [sidekick-theta-eight.vercel.app](https://sidekick-theta-eight.vercel.app).
 
 Chọn **Sáng / Tối** cạnh **Hôm nay** để đổi giao diện. Lần đầu chọn màu theo thiết bị, sau đó chỉ đổi khi bấm nút; lựa chọn được giữ trên trình duyệt này, không đưa vào file sao lưu.
 
@@ -72,9 +72,9 @@ PWA được kiểm tương đương bằng các ca production nêu trên; Light
 
 ## Vercel
 
-Trong dự án Vercel, đặt **Root Directory = `lich-ai`** nếu repo chứa thư mục này; nếu repo gốc đã là app thì dùng root hiện tại. Framework Angular, Node **24.x**, build `npm run build`, Output Directory **`dist/lich-ai/browser`**. `vercel.json` chứa các giá trị build/output và rewrite mọi route về `/index.html` khi không có file tĩnh tương ứng, nên reload `/note`, `/chi-tieu` không 404.
+Trên Vercel, dùng thư mục gốc của repo làm Root Directory. Framework Angular, Node **24.x**, build `npm run build`, Output Directory **`dist/lich-ai/browser`**. `vercel.json` chứa các giá trị build/output và rewrite mọi route về `/index.html` khi không có file tĩnh tương ứng, nên reload `/note`, `/chi-tieu` không 404.
 
-Worker/manifest/index có `Cache-Control: no-cache`; CSP chỉ cho script/phông/worker cùng nguồn, không `unsafe-eval` hoặc inline script. `style-src-attr` cho inline style để lưới Angular đổi vị trí/kích thước; style sheet vẫn cùng nguồn. Dùng HTTPS của Vercel cho cài PWA/service worker; localhost được dùng khi kiểm thử. Chưa tạo deployment hoặc push từ workspace này.
+Worker/manifest/index có `Cache-Control: no-cache`; CSP chỉ cho script/phông/worker cùng nguồn, không `unsafe-eval` hoặc inline script. `style-src-attr` cho inline style để lưới Angular đổi vị trí/kích thước; style sheet vẫn cùng nguồn. Dùng HTTPS của Vercel cho cài PWA/service worker; localhost được dùng khi kiểm thử.
 
 ## Cài PWA và cập nhật
 
@@ -89,7 +89,7 @@ Manifest sáng/tối và icon lịch bloc (số 7 Chủ nhật đỏ) sinh trự
 
 Mở **Sao lưu** ở cuối trang để xem trạng thái **đã/chưa được trình duyệt giữ bền**, rồi **Xuất JSON** và giữ file ngoài trình duyệt. App gọi `navigator.storage.persist()` sau lần ghi thành công đầu tiên trong phiên nếu chưa được giữ bền; không lặp yêu cầu sau mỗi thao tác. Safari có thể dọn dữ liệu khi không cài app và ít dùng lâu ngày; giữ bền hoặc cài app vẫn không thay thế bản sao lưu. [Chính sách lưu trữ WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/).
 
-Khôi phục: **Chọn bản sao**, xem số lượng, rồi **Thay thế toàn bộ**. App kiểm phiên bản/kiểu, khởi tạo tải bản sao hiện tại trước khi thay thế; không khẳng định trình duyệt đã ghi file vào đĩa. Nếu dữ liệu đổi trong lúc xác nhận, khôi phục bị hủy và yêu cầu thử lại. JSON gồm việc có/chưa lịch, khoản chi và Note; không chứa `dataRev`/`lastRestoreRev`. Xóa dữ liệu trang có thể mất dữ liệu; không có máy chủ đồng bộ.
+Tên bản sao có dạng `sidekick-sao-luu-YYYY-MM-DD.json` theo ngày địa phương. Để khôi phục, bấm **Chọn bản sao**, xem số lượng, rồi bấm **Thay thế toàn bộ**. Giới hạn mỗi tệp là 10 MB. Các tệp `lich-ai-*.json` cũ vẫn dùng được. App kiểm phiên bản/kiểu, khởi tạo tải bản sao hiện tại trước khi thay thế; không khẳng định trình duyệt đã ghi file vào đĩa. Nếu dữ liệu đổi trong lúc xác nhận, khôi phục bị hủy và yêu cầu thử lại. JSON gồm việc có/chưa lịch, khoản chi và Note; không chứa `dataRev`/`lastRestoreRev`. Xóa dữ liệu trang có thể mất dữ liệu; không có máy chủ đồng bộ.
 
 ## Kiến trúc và đặc tả
 

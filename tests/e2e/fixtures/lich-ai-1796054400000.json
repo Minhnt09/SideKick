@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "exportedAt": "2026-11-30T18:40:00.000Z",
+  "tasks": [],
+  "expenses": [],
+  "notes": [
+    {
+      "id": "legacy-note",
+      "title": "Ghi chú từ bản sao cũ",
+      "body": "Nội dung được lưu từ phiên bản trước.",
+      "createdAt": "2026-11-30T18:30:00.000Z",
+      "updatedAt": "2026-11-30T18:30:00.000Z",
+      "rev": 1
+    }
+  ]
+}
