@@ -1,14 +1,32 @@
-// Read theme colors from the loaded CSS; manifests/icons are generated from the same tokens.
-const scheme = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() {
-  const theme = scheme.matches ? 'dark' : 'light';
-  const manifest = document.querySelector('link[rel="manifest"]');
-  if (manifest) manifest.href = '/manifest-' + theme + '.webmanifest';
-  let meta = document.querySelector('meta[name="theme-color"]');
-  if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); }
-  meta.content = getComputedStyle(document.documentElement).getPropertyValue('--calendar-background').trim();
-  const icon = document.querySelector('link[rel="apple-touch-icon"]');
-  if (icon) icon.href = '/icons/' + theme + '-180.png';
-}
-applyTheme();
-scheme.addEventListener('change', applyTheme);
+// Blocking same-origin script: resolve the preference before the first paint.
+(() => {
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  const valid = (value) => ['auto', 'light', 'dark'].includes(value);
+  let preference = 'auto';
+  try {
+    const stored = localStorage.getItem('sidekick-theme');
+    if (valid(stored)) preference = stored;
+  } catch { /* Storage may be unavailable; use the device preference. */ }
+  function applyTheme() {
+    const theme = preference === 'auto' ? (scheme.matches ? 'dark' : 'light') : preference;
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.themePreference = preference;
+    const manifest = document.querySelector('link[rel="manifest"]');
+    if (manifest) manifest.href = '/manifest-' + theme + '.webmanifest';
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); }
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--calendar-background').trim();
+    if (color) meta.content = color;
+    const icon = document.querySelector('link[rel="apple-touch-icon"]');
+    if (icon) icon.href = '/icons/' + theme + '-180.png';
+  }
+  window.addEventListener('sidekick-theme', (event) => {
+    if (!valid(event.detail)) return;
+    preference = event.detail;
+    try { localStorage.setItem('sidekick-theme', preference); } catch { /* Keep this session's choice. */ }
+    applyTheme();
+  });
+  document.addEventListener('DOMContentLoaded', applyTheme, { once: true });
+  scheme.addEventListener('change', applyTheme);
+  applyTheme();
+})();

@@ -25,6 +25,11 @@ import { Workspace } from './workspace';
   templateUrl: './app.html',
 })
 export class App {
+  readonly theme = signal(document.documentElement.dataset['themePreference'] ?? 'auto');
+  selectTheme(value: 'auto' | 'light' | 'dark') {
+    this.theme.set(value);
+    window.dispatchEvent(new CustomEvent('sidekick-theme', { detail: value }));
+  }
   readonly state = inject(Workspace);
   readonly pwa = inject(PwaService);
   readonly updateBottom = signal(16);

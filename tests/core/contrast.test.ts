@@ -13,7 +13,7 @@ function contrast(foreground: string, background: string): number {
   return (Math.max(a,b) + 0.05) / (Math.min(a,b) + 0.05);
 }
 test('hai token Chủ nhật tối đạt ngưỡng số lớn và nhỏ trên ba nền', () => {
-  const css = readFileSync('src/styles/tokens.css', 'utf8').split('@media')[1];
+  const css = readFileSync('src/styles/tokens.css', 'utf8').split(':root[data-theme="dark"]')[1];
   const token = (name: string) => {
     const result = new RegExp('--' + name + ': #([a-f0-9]{6});').exec(css);
     if (!result) throw new Error('Thiếu token ' + name);

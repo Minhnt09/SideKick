@@ -148,3 +148,11 @@ Chụp trạng thái kéo bằng ảnh viewport, không dùng fullPage: thao tá
 - Đổi tên hiển thị, tiêu đề trình duyệt, tên PWA/Apple và đặc tả hiện hành thành SideKick. Giữ nguyên id PWA, origin, tên DB và đường dẫn dự án để không tạo app/vùng dữ liệu mới hoặc mất dữ liệu đã có.
 - Bỏ nút Cài đặt ở thanh chính, không còn biểu tượng bánh răng. Vì màn cũ chủ yếu là sao lưu dữ liệu cục bộ, giữ chức năng xuất/khôi phục dưới liên kết Sao lưu riêng ở cuối trang, không giữ mục Cài đặt hoặc thay thế bằng nút mới trên thanh chính. Không xóa dữ liệu/Hoàn tác/PWA.
 - Ca review 30 ảnh giữ cùng timeout/kỳ vọng: sau chuyển màn, bỏ focus điều khiển vừa bấm và đưa trang về đầu trước chụp để footer không kéo vị trí cuộn theo thao tác screenshot full-page. Kiểm tra riêng đạt 30 ảnh trong 6,9 giây; không nới timeout, bỏ hoặc giảm ảnh/test.
+
+## v0.2.2 · lựa chọn giao diện
+
+- Ba nút chữ trong nhóm Giao diện cạnh Hôm nay, aria-pressed và gạch chân biểu thị lựa chọn. localStorage `sidekick-theme` chỉ chứa auto/light/dark; rỗng, sai hoặc không đọc được dùng auto. Không đưa vào JSON sao lưu. Khi không ghi được storage vẫn áp dụng trong phiên.
+- Script pwa-theme.js đồng bộ đặt data-theme theo màu thực tế (kể cả auto), trong head trước app-root/stylesheet để chọn màu trước lần vẽ đầu; đọc lại token ở DOMContentLoaded khi stylesheet đã tải. data-theme-preference giữ lựa chọn. Auto nghe matchMedia; màu token giữ nguyên, selector dark dựa trên thuộc tính thay vì media query. Không lặp bảng màu. CSP script-src self cho phép file ngoài, không thêm inline/unsafe-eval.
+- Meta theme-color, manifest và Apple icon theo màu đang hiển thị. Lựa chọn không thay đổi dữ liệu hoặc bản nháp form.
+- Test tương phản đọc khối selector data-theme="dark" thay vì tách @media cũ; giữ nguyên toàn bộ màu kỳ vọng và ngưỡng 3:1/4,5:1. Axe ép Sáng/Tối trong khi màu thiết bị đối nghịch để kiểm tra cơ chế ghi đè thật.
+- Giảm Playwright workers từ 2 xuống 1 vì lượt kiểm tra ghi nhận RAM gần đầy (6,9/7,1 GB), swap đầy và một ca cũ hết 30 giây. Không tăng timeout, không bỏ hoặc sửa kỳ vọng test; chạy lại toàn bộ tuần tự.

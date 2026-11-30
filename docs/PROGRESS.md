@@ -301,3 +301,11 @@ Commit triển khai chứa mục này; sau đó chạy lại đủ năm lệnh t
 Theo yêu cầu mới: đổi tên hiển thị/trình duyệt/PWA thành SideKick, bỏ Cài đặt khỏi thanh chính. Giữ Sao lưu qua liên kết cuối trang và giữ nguyên định danh DB/PWA để bảo toàn dữ liệu. Đồng bộ đặc tả, README, manifest và test; chụp lại ảnh README bằng CAPTURE_REVIEW=1. Quyết định và sửa ổn định vị trí cuộn khi chụp review ghi ở DECISIONS.md.
 
 Kiểm tra đầy đủ tmp/sidekick-full-final.log: lint đạt, 111 test lõi, 5 test Angular, build 475,87 kB (128,63 kB truyền), 109 E2E đạt gồm Chromium/WebKit/PWA và axe. Không push hoặc dời tag phát hành.
+
+## release/v0.2.2 · chọn giao diện
+
+Tạo nhánh từ main ce103d9. Spec riêng f065d94 chỉ cập nhật 02 §12/§14. Thêm Tự động/Sáng/Tối cạnh Hôm nay, nút chữ 44px, aria-pressed/gạch chân; lưu localStorage có try/catch, không đưa vào JSON. Script ngoài trong head áp dụng data-theme trước app/stylesheet, theo CSP self, đồng bộ meta/manifest/icon; Auto nghe thay đổi thiết bị. Token giữ nguyên giá trị. README và DECISIONS cập nhật.
+
+Lượt đầy đủ tmp/v022-full-3.log exit 0: lint đạt, 111 core, 5 Angular, build 476,52 kB (truyền 128,80 kB, dưới 500 kB), 112 E2E gồm axe/PWA đạt. Test tương phản đổi bộ chọn khối CSS theo cấu trúc mới, giữ ngưỡng; giảm worker xuống 1 do một timeout khi RAM/swap đầy, không nới timeout/kỳ vọng. Capture riêng 3/3 đạt bằng CAPTURE_REVIEW=1. Đã xem bốn ảnh 390/1440 × sáng/tối, nhận xét tại docs/reviews/v0.2.2/REVIEW.md.
+
+Commit triển khai chứa mục này; merge --no-ff vào main, tag v0.2.2. Không push. Kết quả Git cuối đối chiếu bằng git status/git log/git rev-parse.
