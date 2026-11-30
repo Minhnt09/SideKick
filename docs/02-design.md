@@ -179,7 +179,7 @@ Dùng bảng token trong [định hướng thiết kế](05-design-direction.md#
 | Nút | 6 px |
 | Form và hộp thoại | 12 px |
 
-Dùng bước khoảng cách 4 px. Cách 4 px cho chữ đi cùng biểu tượng, 8–12 px giữa các mục liên quan, 16 px cho đệm form, 24–32 px giữa các nhóm hoặc vùng. Giữ vùng chạm tối thiểu 44 px cho nút và mục thao tác. Chế độ sáng/tối theo thiết bị.
+Dùng bước khoảng cách 4 px. Cách 4 px cho chữ đi cùng biểu tượng, 8–12 px giữa các mục liên quan, 16 px cho đệm form, 24–32 px giữa các nhóm hoặc vùng. Giữ vùng chạm tối thiểu 44 px cho nút và mục thao tác. Chế độ sáng/tối mặc định theo thiết bị; người dùng có thể chọn Tự động, Sáng hoặc Tối bằng nút chữ cạnh Hôm nay.
 
 Thử Be Vietnam Pro cho cả chữ và số. Kiểm tra dấu tiếng Việt ở cỡ 12 px và chiều cao dòng của số ngày lớn. Giữ thanh điều hướng, nút, form và thông báo trung tính. Dùng [bảng màu khối việc](05-design-direction.md#6-bảng-màu-khối-việc) và [bảng màu trạng thái](05-design-direction.md#7-màu-của-trạng-thái-giao-diện) cho hôm nay, ngày đang chọn, focus và vùng thả. Dùng **Mực chính** cho vòng focus. Dùng **Mực phụ** cho viền ô nhập, nút có viền và ô tích, với tương phản ít nhất 3:1. Token **Đường kẻ** chỉ dùng để ngăn vùng.
 
@@ -198,7 +198,7 @@ Thử Be Vietnam Pro cho cả chữ và số. Kiểm tra dấu tiếng Việt �
 - Tương phản đạt mức dễ đọc ở cả hai giao diện.
 - Trạng thái xong luôn có ✓ và gạch ngang, không chỉ dựa vào màu.
 - Dùng được bằng bàn phím: Tab, Enter, mở form để đổi giờ thay cho kéo.
-- Nút và mục thao tác dùng vùng chạm tối thiểu 44px. Với khối lịch ngắn, bổ sung danh sách việc của ngày với hàng đủ cao để mở chi tiết. Theo chế độ sáng/tối của thiết bị.
+- Nút và mục thao tác dùng vùng chạm tối thiểu 44px. Với khối lịch ngắn, bổ sung danh sách việc của ngày với hàng đủ cao để mở chi tiết. Mặc định theo chế độ sáng/tối của thiết bị; người dùng có thể chọn giao diện. Nút chọn có tên truy cập, vùng chạm tối thiểu 44px, dùng được bằng bàn phím và trạng thái được đánh dấu bằng hình thái.
 
 ## 15. Giọng văn
 
