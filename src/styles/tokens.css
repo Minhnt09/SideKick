@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --calendar-background: #f5f6f7;
   --surface-background: #ffffff;
   --text-primary: #1c252d;
@@ -41,8 +42,8 @@
   --task-done-text: var(--text-secondary);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
+    color-scheme: dark;
     --calendar-background: #1b2026;
     --surface-background: #232a31;
     --text-primary: #f0f3f5;
@@ -71,7 +72,6 @@
     --task-slate-background: #30343d;
     --task-slate-text: #e2e7ee;
     --task-slate-border: #a7afbc;
-  }
 }
 
 @theme {

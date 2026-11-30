@@ -1,8 +1,10 @@
-# SideKick · v0.2
+# SideKick · v0.2.2
 
 Lịch cá nhân tiếng Việt, chi tiêu VND và Note, có Nhập nhanh theo mẫu câu. Cài vào màn hình chính, mở offline sau lần tải đầu. Dữ liệu nằm trong IndexedDB của trình duyệt/thiết bị, không tự đồng bộ. [Checklist](docs/reviews/mvp/CHECKLIST.md) và [tiến độ](docs/PROGRESS.md) ghi rõ phạm vi và giới hạn.
 
 Bản triển khai: **(để trống — chưa triển khai)**.
+
+Chọn **Tự động / Sáng / Tối** cạnh **Hôm nay** để đổi giao diện. Mặc định theo thiết bị; lựa chọn được giữ trên trình duyệt này, không đưa vào file sao lưu.
 
 ## Hình ảnh
 

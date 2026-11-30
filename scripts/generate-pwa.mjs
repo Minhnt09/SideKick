@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 const css = await readFile('src/styles/tokens.css', 'utf8');
-const blocks = [css.slice(0, css.indexOf('@media')), css.slice(css.indexOf('@media'))];
+const blocks = [css.slice(0, css.indexOf(':root[data-theme=')), css.slice(css.indexOf(':root[data-theme='))];
 await mkdir('public/icons', { recursive: true });
 for (const [index, theme] of ['light', 'dark'].entries()) {
   const token = (name) => {
