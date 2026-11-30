@@ -3,6 +3,20 @@ test('hai trang trong cùng browser context mở app', async ({ context, page })
   const second = await context.newPage();
   await page.goto('/');
   await second.goto('/');
-  await expect(page.getByRole('heading', { name: 'Lịch AI', exact: true })).toBeVisible();
-  await expect(second.getByRole('heading', { name: 'Lịch AI', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
+  await expect(second.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
 });
+
+for (const width of [390, 1440])
+  test('SideKick không còn Cài đặt ở thanh chính ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(page).toHaveTitle('SideKick');
+    await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Cài đặt/ })).toHaveCount(0);
+    await expect(
+      page.locator('.main-navigation').getByRole('button', { name: 'Sao lưu', exact: true }),
+    ).toHaveCount(0);
+    await page.locator('.app-footer').getByRole('button', { name: 'Sao lưu', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Sao lưu', exact: true })).toBeVisible();
+  });

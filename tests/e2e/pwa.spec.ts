@@ -37,7 +37,7 @@ test('production: manifest/token/icon, headers/CSP và route con không 404', as
     const response = await request.get('/manifest-' + theme + '.webmanifest');
     const data = await response.json();
     expect(data).toMatchObject({
-      name: 'Lịch AI',
+      name: 'SideKick',
       lang: 'vi',
       display: 'standalone',
       start_url: '/',
@@ -170,7 +170,7 @@ for (const width of [390, 1440])
       await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
         'Giữ qua cập nhật',
       );
-      await page.getByRole('button', { name: 'Cài đặt, Sao lưu', exact: true }).click();
+      await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
       await expect(page.getByLabel('Trạng thái lưu trữ')).toContainText(/giữ bền/);
       const settingsAxe = await new AxeBuilder({ page }).analyze();
       await page.screenshot({
@@ -187,7 +187,7 @@ for (const width of [390, 1440])
         ),
       ).toEqual([]);
     });
-test('persist sau lần ghi đầu, không hỏi lại khi bị từ chối; Cài đặt báo đúng', async ({
+test('persist sau lần ghi đầu, không hỏi lại khi bị từ chối; Sao lưu báo đúng', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -216,6 +216,6 @@ test('persist sau lần ghi đầu, không hỏi lại khi bị từ chối; Cà
     page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
   ).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, 'persistCalls'))).toBe(1);
-  await page.getByRole('button', { name: 'Cài đặt, Sao lưu', exact: true }).click();
+  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   await expect(page.getByLabel('Trạng thái lưu trữ')).toHaveText('Chưa được trình duyệt giữ bền');
 });

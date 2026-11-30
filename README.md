@@ -1,4 +1,4 @@
-# Lịch AI · v0.2
+# SideKick · v0.2
 
 Lịch cá nhân tiếng Việt, chi tiêu VND và Note, có Nhập nhanh theo mẫu câu. Cài vào màn hình chính, mở offline sau lần tải đầu. Dữ liệu nằm trong IndexedDB của trình duyệt/thiết bị, không tự đồng bộ. [Checklist](docs/reviews/mvp/CHECKLIST.md) và [tiến độ](docs/PROGRESS.md) ghi rõ phạm vi và giới hạn.
 
@@ -85,7 +85,7 @@ Manifest sáng/tối và icon lịch bloc (số 7 Chủ nhật đỏ) sinh trự
 
 ## Sao lưu, khôi phục và lưu trữ
 
-Mở **Cài đặt** để xem trạng thái **đã/chưa được trình duyệt giữ bền**, rồi **Xuất JSON** và giữ file ngoài trình duyệt. App gọi `navigator.storage.persist()` sau lần ghi thành công đầu tiên trong phiên nếu chưa được giữ bền; không lặp yêu cầu sau mỗi thao tác. Safari có thể dọn dữ liệu khi không cài app và ít dùng lâu ngày; giữ bền hoặc cài app vẫn không thay thế bản sao lưu. [Chính sách lưu trữ WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/).
+Mở **Sao lưu** ở cuối trang để xem trạng thái **đã/chưa được trình duyệt giữ bền**, rồi **Xuất JSON** và giữ file ngoài trình duyệt. App gọi `navigator.storage.persist()` sau lần ghi thành công đầu tiên trong phiên nếu chưa được giữ bền; không lặp yêu cầu sau mỗi thao tác. Safari có thể dọn dữ liệu khi không cài app và ít dùng lâu ngày; giữ bền hoặc cài app vẫn không thay thế bản sao lưu. [Chính sách lưu trữ WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/).
 
 Khôi phục: **Chọn bản sao**, xem số lượng, rồi **Thay thế toàn bộ**. App kiểm phiên bản/kiểu, khởi tạo tải bản sao hiện tại trước khi thay thế; không khẳng định trình duyệt đã ghi file vào đĩa. Nếu dữ liệu đổi trong lúc xác nhận, khôi phục bị hủy và yêu cầu thử lại. JSON gồm việc có/chưa lịch, khoản chi và Note; không chứa `dataRev`/`lastRestoreRev`. Xóa dữ liệu trang có thể mất dữ liệu; không có máy chủ đồng bộ.
 

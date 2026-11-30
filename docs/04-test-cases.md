@@ -1,4 +1,4 @@
-# Lịch AI — Ca kiểm thử Nhập nhanh
+# SideKick — Ca kiểm thử Nhập nhanh
 
 Dùng đồng hồ giả lập 16:00 ngày 27/11/2026 theo giờ thiết bị, trừ ca có đồng hồ khác. Ngày dạng số thiếu năm dùng năm hiện tại. Việc có giờ và khoản chi dùng hôm nay nếu câu thiếu ngày. Việc chưa xếp lịch thiếu cả ngày, giờ bắt đầu và giờ kết thúc. Khi hỏi lại hoặc báo lỗi, kiểm tra cơ sở dữ liệu chưa đổi. Với lệnh rõ, kiểm tra thông báo có ngày cụ thể nếu bản ghi có ngày và có nút Hoàn tác. Lệnh gồm nhiều khoản phải lưu và hoàn tác cả nhóm.
 

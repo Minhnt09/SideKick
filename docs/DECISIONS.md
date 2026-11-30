@@ -142,3 +142,9 @@ Chụp trạng thái kéo bằng ảnh viewport, không dùng fullPage: thao tá
 - JSDOM không có navigator.storage, unit test định nghĩa descriptor có kiểm soát và phục hồi sau ca; không bỏ kiểm tra. Lighthouse hiện bỏ category PWA: đo performance/accessibility/best-practices, kết hợp manifest/SW/offline/update/axe làm kiểm tra PWA tương đương. Kết quả localhost không chứng minh cài trên thiết bị vật lý.
 - Production chạy nhanh hơn dev: ca auto-scroll cũ trông vào thời gian mở tab thứ hai để toast đã tự tắt, nay dùng clock install/runFor đúng 5 giây sau xác nhận lưu, resume trước cử chỉ để rAF tiếp tục chạy. Giữ kỳ vọng thông báo tắt, cuộn hai mép/giới hạn, chưa thả chưa ghi. Ca lỗi ghi Quick dùng native IDBObjectStore.put một lần thay prototype transaction bị Dexie giữ sau khởi tạo; cùng fixture đã dùng cho Note, giữ kiểm tra lỗi/không ghi/retry/Hoàn tác trên hai engine.
 - package.json ghim engines.node 24.x cùng .nvmrc để Vercel chọn runtime build đúng; outputPath trong angular.json và outputDirectory trong vercel.json cùng nhánh dist/lich-ai/browser, không dùng SSR hoặc máy chủ DB.
+
+## Đổi tên SideKick và bỏ Cài đặt
+
+- Đổi tên hiển thị, tiêu đề trình duyệt, tên PWA/Apple và đặc tả hiện hành thành SideKick. Giữ nguyên id PWA, origin, tên DB và đường dẫn dự án để không tạo app/vùng dữ liệu mới hoặc mất dữ liệu đã có.
+- Bỏ nút Cài đặt ở thanh chính, không còn biểu tượng bánh răng. Vì màn cũ chủ yếu là sao lưu dữ liệu cục bộ, giữ chức năng xuất/khôi phục dưới liên kết Sao lưu riêng ở cuối trang, không giữ mục Cài đặt hoặc thay thế bằng nút mới trên thanh chính. Không xóa dữ liệu/Hoàn tác/PWA.
+- Ca review 30 ảnh giữ cùng timeout/kỳ vọng: sau chuyển màn, bỏ focus điều khiển vừa bấm và đưa trang về đầu trước chụp để footer không kéo vị trí cuộn theo thao tác screenshot full-page. Kiểm tra riêng đạt 30 ảnh trong 6,9 giây; không nới timeout, bỏ hoặc giảm ảnh/test.

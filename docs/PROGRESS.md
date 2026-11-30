@@ -295,3 +295,9 @@ Lượt đầy đủ tmp/v02-full-2.log (bản sao CHECKS.log): exit 0; lint đ�
 Đã chạy CAPTURE_REVIEW=1 cho release-review/pwa (11/11 đạt), chụp ảnh lịch sáng/tối, sidebar, Quick, điện thoại, Cài đặt/cập nhật, nhúng README. Review ghi sửa banner/editor/Hoàn tác và giới hạn OS/thiết bị vật lý. README có cài iPhone/Android, Vercel root/output, lệnh test, sao lưu/khôi phục/kiến trúc và link deployment để trống. Không deploy/push, không thay tag v0.1.0.
 
 Commit triển khai chứa mục này; sau đó chạy lại đủ năm lệnh từ cây sạch để xác nhận default output không làm bẩn Git, rồi merge main bằng --no-ff và tag v0.2.0. Kết quả cuối phải được đối chiếu Git thực tế; không chạy tính năng giai đoạn 5/6 khác.
+
+## SideKick · bỏ mục Cài đặt
+
+Theo yêu cầu mới: đổi tên hiển thị/trình duyệt/PWA thành SideKick, bỏ Cài đặt khỏi thanh chính. Giữ Sao lưu qua liên kết cuối trang và giữ nguyên định danh DB/PWA để bảo toàn dữ liệu. Đồng bộ đặc tả, README, manifest và test; chụp lại ảnh README bằng CAPTURE_REVIEW=1. Quyết định và sửa ổn định vị trí cuộn khi chụp review ghi ở DECISIONS.md.
+
+Kiểm tra đầy đủ tmp/sidekick-full-final.log: lint đạt, 111 test lõi, 5 test Angular, build 475,87 kB (128,63 kB truyền), 109 E2E đạt gồm Chromium/WebKit/PWA và axe. Không push hoặc dời tag phát hành.

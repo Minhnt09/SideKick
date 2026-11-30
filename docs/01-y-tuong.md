@@ -1,10 +1,10 @@
-# Lịch AI — Ý tưởng (bản chốt MVP)
+# SideKick — Ý tưởng (bản chốt MVP)
 
 > Một cuốn lịch cá nhân kéo thả trực quan, kèm sổ chi tiêu, trang Note và một ô nhập nhanh để thêm việc hay ghi chi tiêu bằng một câu tiếng Việt.
 
 ## 1. Ý tưởng là gì?
 
-Lịch AI giống một cuốn lịch giấy treo tường nhưng thông minh hơn. Bạn thấy cả tuần của mình trải ra: việc nào ở ngày nào, giờ nào. Muốn dời buổi họp sang chiều, bạn kéo nó sang chỗ mới. Muốn buổi học dài thêm, bạn kéo mép dưới xuống.
+SideKick giống một cuốn lịch giấy treo tường nhưng thông minh hơn. Bạn thấy cả tuần của mình trải ra: việc nào ở ngày nào, giờ nào. Muốn dời buổi họp sang chiều, bạn kéo nó sang chỗ mới. Muốn buổi học dài thêm, bạn kéo mép dưới xuống.
 
 Bên cạnh là sổ chi tiêu: mỗi ngày một ô để ghi hôm nay tiêu gì, bao nhiêu. Ghi nhầm ngày thì kéo khoản đó sang đúng ngày.
 

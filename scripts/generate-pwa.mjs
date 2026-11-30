@@ -26,8 +26,8 @@ for (const [index, theme] of ['light', 'dark'].entries()) {
   }
   const manifest = {
     id: '/',
-    name: 'Lịch AI',
-    short_name: 'Lịch AI',
+    name: 'SideKick',
+    short_name: 'SideKick',
     description: 'Lịch cá nhân, chi tiêu và ghi chú tiếng Việt',
     lang: 'vi',
     dir: 'ltr',

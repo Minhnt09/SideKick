@@ -65,7 +65,7 @@ test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiế
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await expect(page).toHaveURL(/\/chi-tieu$/);
   await expect(page.getByLabel('Ngày đang chọn')).toHaveValue('28/11/2026');
-  await page.getByRole('button', { name: 'Cài đặt, Sao lưu', exact: true }).click();
+  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/sao-luu$/);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Xuất JSON' })).toBeVisible();

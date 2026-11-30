@@ -1,4 +1,4 @@
-# Lịch AI — Thiết kế giao diện (Design)
+# SideKick — Thiết kế giao diện (Design)
 
 Khớp với [01-y-tuong.md](01-y-tuong.md) và [03-ky-thuat.md](03-ky-thuat.md).
 
@@ -21,7 +21,7 @@ Khi thay đổi kích thước cửa sổ hoặc xoay thiết bị làm giao di�
 **Lịch tuần ở bố cục rộng**
 ```
 ┌────────────────────────────────────────────────────────────┐
-│ Lịch AI  [Lịch] [Note]   ‹ 23/11–29/11 ›   [Hôm nay] [⚙] │
+│ SideKick  [Lịch] [Note]   ‹ 23/11–29/11 ›   [Hôm nay]  │
 ├──────────────────────────────────────────┬─────────────────┤
 │ Tiến độ tuần đang xem: 3/8 xong          │                 │
 │ T2  T3  T4  T5  T6  T7  CN               │ [Chi tiêu][Chưa xếp lịch]
@@ -37,7 +37,7 @@ Khi thay đổi kích thước cửa sổ hoặc xoay thiết bị làm giao di�
 **Lịch một ngày ở bố cục gọn**
 ```
 ┌─────────────────────┐
-│ Lịch AI  3/8 xong  ⚙│
+│ SideKick  3/8 xong│
 │ ‹ 23/11–29/11 › Hôm nay │
 │ T2 T3 T4 T5 T6 [T7] CN │  ← thanh chọn ngày trong tuần
 │ ┌─────────────────┐ │
@@ -52,6 +52,8 @@ Nút **Nhập nhanh** mở thanh nhập lệnh phía trên bàn phím. Thông b�
 
 **Ngày đang chọn:** khi mở hoặc chuyển tuần, chọn hôm nay nếu hôm nay thuộc tuần đang xem, nếu không chọn thứ Hai của tuần đó. Trong lịch tuần, bấm tiêu đề cột để chọn ngày. Trong lịch một ngày, ngày được chọn là ngày hiện trên lưới. Nút **Hôm nay** đưa lịch về tuần hiện tại và chọn hôm nay.
 
+Liên kết **Sao lưu** nằm ở cuối trang. Thanh chính không có mục Cài đặt hoặc biểu tượng bánh răng.
+
 ## 3. Màn hình
 
 | Màn hình | Giai đoạn |
@@ -60,7 +62,7 @@ Nút **Nhập nhanh** mở thanh nhập lệnh phía trên bàn phím. Thông b�
 | Chưa xếp lịch | Bản đầu |
 | Sổ chi tiêu (thêm, sửa, xóa, nhóm có sẵn) | Bản đầu |
 | Note: danh sách, tìm kiếm và trình soạn thảo văn bản | Bản đầu |
-| Cài đặt: sao lưu, khôi phục, giải thích dữ liệu lưu cục bộ | Bản đầu |
+| Sao lưu: xuất, khôi phục, giải thích dữ liệu lưu cục bộ | Bản đầu |
 | Lịch tháng, chế độ 3 ngày, thống kê chi tiêu | Bản sau |
 
 ## 4. Thời gian hiển thị
@@ -210,4 +212,4 @@ Ngắn, thân thiện. Ví dụ: "Đã tạo "Đi học" thứ Bảy 28/11, 07:0
 4. **Hoàn thành:** tích (hoặc trong chi tiết) → gạch ngang → cập nhật tiến độ nếu việc đã được xếp lịch trong tuần đang xem.
 5. **Ghi chi tiêu:** nhập → sửa nếu nhầm ngày hoặc số tiền.
 6. **Ghi chú:** Note → + Ghi chú → nhập tiêu đề và nội dung → Lưu → tìm lại theo từ khóa.
-7. **Sao lưu:** xuất JSON từ Cài đặt. Khi khôi phục, xem bốn số (việc có lịch, việc chưa xếp lịch, khoản chi, ghi chú) và xác nhận thay thế. App khởi tạo tải bản sao dữ liệu hiện tại rồi kiểm tra dữ liệu vẫn khớp trước khi thay thế. Nếu không khởi tạo được tải xuống, app dừng và báo lỗi. Nếu dữ liệu đã đổi, app hủy khôi phục và báo thử lại.
+7. **Sao lưu:** xuất JSON từ mục Sao lưu ở cuối trang. Khi khôi phục, xem bốn số (việc có lịch, việc chưa xếp lịch, khoản chi, ghi chú) và xác nhận thay thế. App khởi tạo tải bản sao dữ liệu hiện tại rồi kiểm tra dữ liệu vẫn khớp trước khi thay thế. Nếu không khởi tạo được tải xuống, app dừng và báo lỗi. Nếu dữ liệu đã đổi, app hủy khôi phục và báo thử lại.

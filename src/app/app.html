@@ -7,7 +7,7 @@
     </section>
   }
   <header class="app-header">
-    <h1>Lịch AI</h1>
+    <h1>SideKick</h1>
     <nav aria-label="Điều hướng chính" class="main-navigation">
       <button
         type="button"
@@ -23,14 +23,6 @@
         (click)="state.changeScreen('Note')"
       >
         Note
-      </button>
-      <button
-        type="button"
-        aria-label="Cài đặt, Sao lưu"
-        [attr.aria-pressed]="state.screen() === 'Sao lưu'"
-        (click)="state.changeScreen('Sao lưu')"
-      >
-        Cài đặt
       </button>
     </nav>
     <div class="week-controls">
@@ -163,6 +155,9 @@
   @if (state.screen() !== 'Note') {
     <app-quick-entry />
   }
+  <footer class="app-footer">
+    <button type="button" class="backup-link" aria-label="Sao lưu" [attr.aria-pressed]="state.screen() === 'Sao lưu'" (click)="state.changeScreen('Sao lưu')">Sao lưu</button>
+  </footer>
   <nav class="mobile-tabs" aria-label="Điều hướng nhanh">
     <button
       type="button"

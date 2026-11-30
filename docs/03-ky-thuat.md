@@ -1,4 +1,4 @@
-# Lịch AI — Tài liệu kỹ thuật
+# SideKick — Tài liệu kỹ thuật
 
 Khớp với [01-y-tuong.md](01-y-tuong.md) và [02-design.md](02-design.md). Nguyên tắc: làm đủ để chạy tốt, không over-engineering; bản đầu **không cần backend**.
 
@@ -31,7 +31,7 @@ Khớp với [01-y-tuong.md](01-y-tuong.md) và [02-design.md](02-design.md). Ng
 ## 3. Kiến trúc bản đầu
 
 ```
-UI Angular (Lịch, Chưa xếp lịch, Chi tiêu, Note, Nhập nhanh, Cài đặt)
+UI Angular (Lịch, Chưa xếp lịch, Chi tiêu, Note, Nhập nhanh, Sao lưu)
         │ gọi
         ▼
    Service Angular
@@ -208,7 +208,7 @@ Bảng tổng theo nhóm cộng các khoản theo nhóm đang lưu trong tháng 
   3. Bản đầu chỉ **thay thế toàn bộ**: yêu cầu xác nhận rõ trước khi ghi đè.
   4. Sau khi xác nhận, đọc ba bảng và `dataRev` trong cùng một transaction đọc. Tạo file từ dữ liệu vừa đọc và tự động khởi tạo tải xuống. Nếu không tạo được file hoặc không khởi tạo được tải xuống, dừng khôi phục.
   5. Mở **một transaction ghi** trên ba bảng và `settings`. So sánh `dataRev` hiện tại với giá trị đã đọc ở bước 4. Nếu khác, hủy khôi phục trước khi thay thế và báo người dùng thử lại. Nếu khớp, thay toàn bộ ba bảng, tăng `dataRev` và đặt `lastRestoreRev` bằng `dataRev` mới trong cùng transaction. Nếu ghi lỗi, dữ liệu hiện có và các giá trị phiên bản giữ nguyên. Các phiên bản trong `settings` là dữ liệu cục bộ và nằm ngoài file JSON.
-- Trình duyệt cho phép app khởi tạo tải xuống nhưng không xác nhận file đã được người dùng lưu. Trong Cài đặt có dòng giải thích: dữ liệu lưu theo trình duyệt và thiết bị này, nên cần sao lưu định kỳ. Sau lần lưu đầu, gọi `navigator.storage.persist()` nếu có. Nếu trình duyệt từ chối hoặc API lỗi, vẫn cho sử dụng và giữ hướng dẫn sao lưu.
+- Trình duyệt cho phép app khởi tạo tải xuống nhưng không xác nhận file đã được người dùng lưu. Trong mục Sao lưu có dòng giải thích: dữ liệu lưu theo trình duyệt và thiết bị này, nên cần sao lưu định kỳ. Sau lần lưu đầu, gọi `navigator.storage.persist()` nếu có. Nếu trình duyệt từ chối hoặc API lỗi, vẫn cho sử dụng và giữ hướng dẫn sao lưu.
 
 ## 10. Bản sau: LLM và đồng bộ
 

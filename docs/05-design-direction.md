@@ -1,4 +1,4 @@
-# Lịch AI — Định hướng thiết kế
+# SideKick — Định hướng thiết kế
 
 ## 1. Hướng thị giác
 

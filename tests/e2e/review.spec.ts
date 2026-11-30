@@ -13,7 +13,7 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
       for (const screen of ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu']) {
         await page
           .getByRole('button', {
-            name: screen === 'Sao lưu' ? 'Cài đặt, Sao lưu' : screen,
+            name: screen,
             exact: true,
           })
           .click();
@@ -29,6 +29,10 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
             })
             .click();
         }
+        await page.evaluate(() => {
+          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+          window.scrollTo(0, 0);
+        });
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
