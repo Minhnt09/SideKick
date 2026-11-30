@@ -295,6 +295,8 @@ Thứ tự: làm nhập tay, lưu dữ liệu và lõi Hoàn tác trước. Ti�
 | 5. Mở rộng | Lịch tháng, 3 ngày, việc lặp, biểu đồ, kéo từ Chưa xếp lịch vào lịch |
 | 6. Sau đó | Đồng bộ (nếu cần dùng thật nhiều thiết bị), LLM với xem trước, PWA, nhắc việc |
 
+PWA bản đầu dùng Angular service worker chỉ ở production: cài màn hình chính, cache vỏ app/phông để mở offline; không can thiệp IndexedDB, có thông báo cập nhật và giữ bản nháp trước khi tải lại (PWA ở giai đoạn 6 được đưa lên bản đầu).
+
 **Bản đầu coi là xong** (giai đoạn 1–4) khi qua bốn tình huống dùng thật:
 1. Tạo việc chưa có giờ, sửa tên, xếp rồi bỏ xếp lịch, đánh dấu xong và tìm lại trong nhóm Đã xong.
 2. Sửa một khoản chi ghi nhầm ngày.

@@ -5,16 +5,33 @@ export default defineConfig({
   workers: 2,
   use: { baseURL: 'http://127.0.0.1:43177' },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium', channel: 'chrome' } },
+    {
+      name: 'chromium',
+      testIgnore: 'pwa.spec.ts',
+      use: { browserName: 'chromium', channel: 'chrome' },
+    },
     {
       name: 'webkit-data',
       testMatch: ['app.spec.ts', 'manual.spec.ts', 'backup.spec.ts', 'quick.spec.ts'],
       use: { browserName: 'webkit' },
     },
+    {
+      name: 'production-pwa',
+      testMatch: 'pwa.spec.ts',
+      use: { browserName: 'chromium', channel: 'chrome', baseURL: 'http://127.0.0.1:43178' },
+    },
   ],
-  webServer: {
-    command: 'npm start -- --host 127.0.0.1 --port 43177',
-    url: 'http://127.0.0.1:43177',
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: 'node scripts/serve-production.mjs',
+      url: 'http://127.0.0.1:43177',
+      reuseExistingServer: false,
+    },
+    {
+      command: 'node scripts/serve-production.mjs 43178',
+      env: { PWA_TEST_UPDATES: '1' },
+      url: 'http://127.0.0.1:43178',
+      reuseExistingServer: false,
+    },
+  ],
 });

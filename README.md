@@ -1,13 +1,20 @@
-# Lịch AI
+# Lịch AI · v0.2
 
-Lịch cá nhân bằng tiếng Việt: xem ngày/tuần, lên lịch và tích xong việc, giữ việc chưa xếp lịch, ghi chi tiêu VND, viết Note và nhập nhanh theo mẫu câu. Angular standalone + signals, Dexie/IndexedDB lưu ngay trong trình duyệt; bộ phân tích theo quy tắc, không dùng LLM.
+Lịch cá nhân tiếng Việt, chi tiêu VND và Note, có Nhập nhanh theo mẫu câu. Cài vào màn hình chính, mở offline sau lần tải đầu. Dữ liệu nằm trong IndexedDB của trình duyệt/thiết bị, không tự đồng bộ. [Checklist](docs/reviews/mvp/CHECKLIST.md) và [tiến độ](docs/PROGRESS.md) ghi rõ phạm vi và giới hạn.
 
-![Lịch tuần, chế độ sáng](docs/reviews/mvp/1440-light-calendar-week.png)
-![Lịch ngày, chế độ tối](docs/reviews/mvp/390-dark-calendar-day.png)
+Bản triển khai: **(để trống — chưa triển khai)**.
 
-Bốn tình huống nghiệm thu đã có kiểm thử. Bảng tổng chi theo nhóm và Note hoàn thiện ở phase-4c; sidebar cạnh lịch tuần và ô thêm nhanh Chưa xếp lịch hoàn thiện ở phase-4d. Xem [checklist MVP](docs/reviews/mvp/CHECKLIST.md) và [tiến độ](docs/PROGRESS.md), không coi mọi phần đặc tả đã hoàn tất.
+## Hình ảnh
 
-## Chạy tại máy
+Ảnh lấy từ bản production bằng `CAPTURE_REVIEW=1`, không phải mockup.
+
+![Lịch tuần sáng](docs/reviews/v0.2/1440-light-calendar.png)
+![Lịch tuần tối](docs/reviews/v0.2/1440-dark-calendar.png)
+![Sidebar Chi tiêu](docs/reviews/v0.2/light-sidebar.png)
+![Nhập nhanh hỏi ý định](docs/reviews/v0.2/1440-light-quick.png)
+![Lịch trên điện thoại](docs/reviews/v0.2/390-light-calendar.png)
+
+## Chạy và kiểm tra
 
 Node 24 theo `.nvmrc`, npm theo `package.json`:
 
@@ -17,18 +24,16 @@ npm ci
 npm start
 ```
 
-Mở http://localhost:4200. `npm run build` tạo bản sản xuất trong `dist/lich-ai/`. Không cần máy chủ dữ liệu hay API key. Dữ liệu chỉ thuộc trình duyệt, origin và thiết bị hiện tại; không tự sang máy khác.
-
-## Kiểm tra
-
-Cài Chrome và WebKit cho Playwright (thư viện hệ thống có thể cần quyền quản trị):
+Dev server http://localhost:4200 **không đăng ký service worker**. Kiểm tra PWA bằng bản production:
 
 ```sh
-npx playwright install chrome
-npx playwright install --with-deps webkit
+npm run build
+npm run preview
 ```
 
-Chạy đủ năm lệnh theo thứ tự:
+Mở http://127.0.0.1:43177. Đầu ra thật: **`dist/lich-ai/browser`** (`angular.json`: outputPath `dist/lich-ai`, builder application tạo nhánh `browser`). Không có SSR. Lần đầu cần mạng; service worker tải vỏ app, mọi chunk/phông/icon để các màn mở offline. Worker không truy cập hay thay đổi IndexedDB.
+
+Năm lệnh kiểm tra:
 
 ```sh
 npm run lint
@@ -38,43 +43,67 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright tự khởi chạy webServer cổng 43177. Chromium chạy giao diện; project `webkit-data` kiểm tra các luồng dữ liệu trên WebKit. Kiểm tra hai tab dùng hai trang trong cùng browser context; kiểm tra khôi phục dùng context trống riêng. Axe audit ở 390/1440, sáng/tối. Mặc định, ảnh và JSON axe ghi trong thư mục riêng của từng test dưới `test-results/` (Git bỏ qua), không ghi đè ảnh duyệt đã lưu.
+`test:e2e` tự build production, chạy static server có rewrite/header giống cấu hình Vercel. Chromium kiểm UI/axe; WebKit kiểm dữ liệu; project `production-pwa` kiểm worker thật, offline, manifest/icon/CSP và cập nhật có dữ liệu/nháp. Cổng 43178 chỉ phục vụ thử cập nhật, endpoint thử chỉ bật trong server test và không được deploy. Hai tab dữ liệu dùng hai trang trong cùng browser context; khôi phục thử trong context trống riêng. Vitest Angular chạy `src/`; `vitest.core.config.ts` chạy `tests/core/` độc lập.
 
-Để chủ động chụp lại ảnh duyệt và cập nhật JSON axe trong `docs/reviews/`:
+Cài browser khi cần:
+
+```sh
+npx playwright install chrome
+npx playwright install --with-deps webkit
+```
+
+Ảnh/JSON mặc định ghi vào thư mục riêng từng test dưới `test-results/` (Git bỏ qua), không làm bẩn tài liệu. Chỉ `CAPTURE_REVIEW=1` mới ghi vào `docs/reviews/`:
 
 ```sh
 CAPTURE_REVIEW=1 npm run test:e2e
+# Chỉ chụp ảnh phát hành và màn PWA:
+CAPTURE_REVIEW=1 npx playwright test tests/e2e/release-review.spec.ts tests/e2e/pwa.spec.ts --project=chromium --project=production-pwa
 ```
 
-Hoặc chỉ chụp lại sidebar:
+Chạy Lighthouse khi preview đang mở (Chrome đã cài):
 
 ```sh
-CAPTURE_REVIEW=1 npx playwright test tests/e2e/phase-4d-review.spec.ts --project=chromium
+CHROME_PATH=/usr/bin/google-chrome npx lighthouse http://127.0.0.1:43177 --only-categories=performance,accessibility,best-practices --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=tmp/lighthouse.json --quiet
 ```
 
-Chỉ giá trị `CAPTURE_REVIEW=1` bật ghi vào tài liệu. Chế độ này cố ý tạo thay đổi Git ở ảnh/JSON; xem lại trước khi commit. Chạy kiểm tra thường bằng `npm run test:e2e` để giữ cây làm việc sạch.
+PWA được kiểm tương đương bằng các ca production nêu trên; Lighthouse hiện không còn category PWA. Kết quả đo localhost và nhận xét tại [review v0.2](docs/reviews/v0.2/README.md), không thay thế thử iPhone/Android thật.
 
-Vitest Angular chỉ chạy test trong `src/`; `vitest.core.config.ts` chạy độc lập `tests/core/`. Không dùng `.skip`, `.only` hoặc nới ngưỡng để vượt kiểm tra.
+## Vercel
 
-## Cấu trúc và quy tắc
+Trong dự án Vercel, đặt **Root Directory = `lich-ai`** nếu repo chứa thư mục này; nếu repo gốc đã là app thì dùng root hiện tại. Framework Angular, Node **24.x**, build `npm run build`, Output Directory **`dist/lich-ai/browser`**. `vercel.json` chứa các giá trị build/output và rewrite mọi route về `/index.html` khi không có file tĩnh tương ứng, nên reload `/note`, `/chi-tieu` không 404.
+
+Worker/manifest/index có `Cache-Control: no-cache`; CSP chỉ cho script/phông/worker cùng nguồn, không `unsafe-eval` hoặc inline script. `style-src-attr` cho inline style để lưới Angular đổi vị trí/kích thước; style sheet vẫn cùng nguồn. Dùng HTTPS của Vercel cho cài PWA/service worker; localhost được dùng khi kiểm thử. Chưa tạo deployment hoặc push từ workspace này.
+
+## Cài PWA và cập nhật
+
+- **iPhone:** mở URL HTTPS bằng Safari, Chia sẻ → **Thêm vào Màn hình chính**; bật **Mở như ứng dụng web** nếu máy có tùy chọn này, rồi Thêm. [Hướng dẫn Apple](https://support.apple.com/en-az/guide/iphone/iphea86e5236/26/ios/26).
+- **Android:** mở bằng Chrome, menu ⋮ → **Cài đặt ứng dụng** hoặc **Thêm vào màn hình chính**, làm theo hộp xác nhận. [Hướng dẫn Chrome](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en).
+- Mở online một lần và đợi vỏ app tải xong trước khi dùng offline. Cài app không đồng bộ/chuyển dữ liệu giữa thiết bị. Sao lưu trước khi đổi trình duyệt/origin hoặc cài; nếu app đã cài chưa có dữ liệu, khôi phục JSON trong app đó.
+- Khi có phiên bản sẵn sàng, app báo **Có bản mới** và nút **Tải lại**. Không tự reload. Nút bị khóa khi còn nháp form/Nhập nhanh/ô thêm nhanh hoặc đang ghi/đang chọn bản khôi phục; lưu hoặc chủ động bỏ nháp rồi bấm Tải lại. Reload nhận trọn phiên bản, không kích hoạt riêng JS mới giữa màn đang dùng. [Cơ chế Angular](https://angular.dev/ecosystem/service-workers/communications).
+
+Manifest sáng/tối và icon lịch bloc (số 7 Chủ nhật đỏ) sinh trực tiếp từ `src/styles/tokens.css`. Theo chuẩn, mỗi manifest chỉ có một cặp màu: app chọn manifest theo chế độ khi mở; sau cài, cách OS cập nhật màu launch screen/icon phụ thuộc trình duyệt. Giao diện và theme-color trong app luôn theo thiết bị.
+
+## Sao lưu, khôi phục và lưu trữ
+
+Mở **Cài đặt** để xem trạng thái **đã/chưa được trình duyệt giữ bền**, rồi **Xuất JSON** và giữ file ngoài trình duyệt. App gọi `navigator.storage.persist()` sau lần ghi thành công đầu tiên trong phiên nếu chưa được giữ bền; không lặp yêu cầu sau mỗi thao tác. Safari có thể dọn dữ liệu khi không cài app và ít dùng lâu ngày; giữ bền hoặc cài app vẫn không thay thế bản sao lưu. [Chính sách lưu trữ WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/).
+
+Khôi phục: **Chọn bản sao**, xem số lượng, rồi **Thay thế toàn bộ**. App kiểm phiên bản/kiểu, khởi tạo tải bản sao hiện tại trước khi thay thế; không khẳng định trình duyệt đã ghi file vào đĩa. Nếu dữ liệu đổi trong lúc xác nhận, khôi phục bị hủy và yêu cầu thử lại. JSON gồm việc có/chưa lịch, khoản chi và Note; không chứa `dataRev`/`lastRestoreRev`. Xóa dữ liệu trang có thể mất dữ liệu; không có máy chủ đồng bộ.
+
+## Kiến trúc và đặc tả
 
 ```text
-src/core/              db, schema, truy vấn, operations/Hoàn tác, backup, parser, lib
-src/app/services/      bọc lõi, signals, liveQuery → from → toSignal, clock
-src/app/components/    lịch, kéo bằng Pointer Events, form, Nhập nhanh
-src/app/pages/         các màn; Note/Chi tiêu/Sao lưu tải khi mở
-src/styles/tokens.css  nguồn màu duy nhất, sáng/tối theo prefers-color-scheme
-tests/core/           test lõi không Angular
-tests/e2e/            Playwright, accessibility, ảnh duyệt
-docs/                 đặc tả, quyết định, tiến độ và review
+src/core/               Dexie, Zod, truy vấn, operations, backup, parser và lib
+src/app/services/       bọc lõi, signals, liveQuery → from → toSignal; clock/PWA/lưu trữ
+src/app/components/     lịch, Pointer Events, form và Nhập nhanh
+src/app/pages/          các màn, Note/Chi tiêu/Sao lưu tải khi mở
+src/styles/tokens.css   nguồn màu duy nhất, sáng/tối theo prefers-color-scheme
+public/                 manifest/icon, giấy phép phông và script theme
+scripts/                sinh tài sản PWA, static server kiểm production
+tests/core/            Vitest lõi độc lập Angular
+tests/e2e/             Playwright/axe, dữ liệu đa tab và PWA thật
+docs/                  đặc tả, quyết định, tiến độ và review
 ```
 
-`src/core/**` không được import `@angular/*`, không đọc đồng hồ hệ thống ngầm; service truyền clock vào. ESLint kiểm tra ranh giới này và regex parser. Màu component đọc token; dùng Be Vietnam Pro Latin/Vietnamese 400/600/700 với [giấy phép SIL OFL](public/licenses/be-vietnam-pro-OFL.txt). Không dùng HTML từ nội dung người nhập. Mọi thao tác kéo có đường thay thế bằng form/bàn phím.
+`src/core/**` không import `@angular/*`, không đọc đồng hồ ngầm; caller tiêm clock. Hoàn tác dùng ảnh trước/sau và `rev`, `dataRev`/`lastRestoreRev` được kiểm/tăng trong cùng giao dịch; lỗi rollback toàn nhóm, thay đổi cũ bị chặn sau khôi phục. Lịch sử Hoàn tác thuộc tab hiện tại. Parser theo mẫu thuần core, không LLM; 56 ca đặc tả cùng ca biên. Mọi thao tác kéo có form/bàn phím thay thế. Không dùng HTML do người nhập, không bỏ/skip/nới test để qua kiểm tra.
 
-Đặc tả: [01 Ý tưởng](docs/01-y-tuong.md), [02 Thiết kế](docs/02-design.md), [03 Kỹ thuật](docs/03-ky-thuat.md), [04 Ca kiểm thử](docs/04-test-cases.md), [05 Định hướng thiết kế](docs/05-design-direction.md). Lựa chọn triển khai: [DECISIONS.md](docs/DECISIONS.md). Bản xem màu trong `docs/preview/` không thuộc đặc tả sản phẩm.
-
-## Sao lưu dữ liệu
-
-Mở **Cài đặt**, chọn **Xuất JSON** và giữ file tải xuống. File gồm việc có lịch/chưa lịch, khoản chi và Note; không xuất bộ đếm nội bộ `dataRev`/`lastRestoreRev`.
-
-Để khôi phục: **Chọn bản sao**, kiểm tra số lượng xem trước, rồi **Thay thế toàn bộ**. App kiểm tra phiên bản/kiểu dữ liệu và khởi tạo tải bản sao dữ liệu hiện tại trước khi thay thế. Trình duyệt không xác nhận file đã được lưu vào đĩa. Nếu dữ liệu đổi trong lúc xác nhận, khôi phục bị hủy và yêu cầu thử lại; Hoàn tác cũ bị chặn sau khôi phục. Hoàn tác chỉ thuộc tab hiện tại. Xóa dữ liệu trang có thể mất IndexedDB, nên giữ bản sao JSON bên ngoài trình duyệt.
+Một phông Be Vietnam Pro Latin/Vietnamese 400/600/700, tự host cùng [giấy phép SIL OFL](public/licenses/be-vietnam-pro-OFL.txt). Đặc tả: [01](docs/01-y-tuong.md), [02](docs/02-design.md), [03](docs/03-ky-thuat.md), [04](docs/04-test-cases.md), [05](docs/05-design-direction.md). Lựa chọn triển khai ở [DECISIONS](docs/DECISIONS.md). `docs/preview/` chỉ là bản duyệt màu cũ.

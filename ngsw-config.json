@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "appData": { "release": "0.2.0" },
+  "assetGroups": [
+    {
+      "name": "app-shell",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": { "files": ["/index.html", "/*.js", "/*.css", "/*.webmanifest", "/icons/**", "/media/**"] }
+    }
+  ],
+  "dataGroups": []
+}

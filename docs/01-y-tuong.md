@@ -58,7 +58,7 @@ Sinh viên, người đi làm, và ai có nhiều việc rải rác trong tuần
 | Thêm, sửa, xóa khoản chi; 7 nhóm có sẵn; tổng ngày và tháng | Biểu đồ, ngân sách, thu nhập, nhóm tùy chỉnh |
 | Nhập nhanh theo mẫu câu, hỏi lại khi mơ hồ, Hoàn tác | LLM, hỏi đáp thống kê |
 | Trang Note riêng: tạo, sửa, tìm, xóa và hoàn tác | Ghim, thẻ, ảnh đính kèm, liên kết ghi chú với việc |
-| Sao lưu và khôi phục bằng file JSON, tải bản sao dữ liệu hiện tại trước khi thay thế | PWA, đồng bộ nhiều thiết bị (xem mục 8) |
+| Sao lưu và khôi phục bằng file JSON, tải bản sao dữ liệu hiện tại trước khi thay thế; PWA cài vào màn hình chính, chạy offline phần vỏ app | Đồng bộ nhiều thiết bị (xem mục 8) |
 
 ## 7. Tiêu chí hoàn thành bản đầu
 

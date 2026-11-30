@@ -322,3 +322,9 @@
   .calendar-task.extra-tall-task .resize-handle { display:block;bottom:0;right:0; }
  }
 }
+@layer components {
+ .update-notice { display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border:1px solid var(--control-border);background:var(--surface-background);border-radius:12px; }
+}
+@layer components {
+ .update-notice { position:fixed;z-index:80;right:16px;width:min(480px,calc(100% - 32px));max-height:40dvh;overflow:auto;margin:0; }
+}

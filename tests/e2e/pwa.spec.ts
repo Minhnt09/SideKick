@@ -1,0 +1,221 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { writeFile, mkdir } from 'node:fs/promises';
+import { reviewPath } from './review-output';
+test.beforeEach(async ({ request }) => {
+  await request.post('/__test/version', { data: { version: 1 } });
+});
+async function controlled(page: Page) {
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await expect
+    .poll(() => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? ''), {
+      timeout: 30000,
+    })
+    .toContain('/ngsw-worker.js');
+}
+async function save(page: Page) {
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
+}
+test('production: manifest/token/icon, headers/CSP và route con không 404', async ({
+  page,
+  request,
+}) => {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await page.goto('/note');
+  await expect(page.getByRole('heading', { name: 'Note', exact: true })).toBeVisible();
+  await controlled(page);
+  for (const theme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      '/manifest-' + theme + '.webmanifest',
+    );
+    const response = await request.get('/manifest-' + theme + '.webmanifest');
+    const data = await response.json();
+    expect(data).toMatchObject({
+      name: 'Lịch AI',
+      lang: 'vi',
+      display: 'standalone',
+      start_url: '/',
+      scope: '/',
+    });
+    const background = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--calendar-background').trim(),
+    );
+    expect(data.theme_color).toBe(background);
+    expect(data.background_color).toBe(background);
+    for (const size of [192, 512])
+      for (const purpose of ['any', 'maskable']) {
+        const icon = data.icons.find(
+          (i: { sizes: string; purpose: string }) =>
+            i.sizes === `${size}x${size}` && i.purpose === purpose,
+        );
+        expect(icon).toBeTruthy();
+        const bytes = await (await request.get(icon.src)).body();
+        expect(bytes.readUInt32BE(16)).toBe(size);
+        expect(bytes.readUInt32BE(20)).toBe(size);
+      }
+  }
+  for (const path of ['/index.html', '/ngsw-worker.js', '/ngsw.json', '/manifest.webmanifest']) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('no-cache');
+    expect(response.headers()['x-content-type-options']).toBe('nosniff');
+    expect(response.headers()['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(response.headers()['content-security-policy']).toContain("script-src 'self'");
+    expect(response.headers()['content-security-policy']).not.toContain('unsafe-eval');
+  }
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Note', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông có cache', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Việc offline');
+  await save(page);
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
+  await input.fill('Thêm việc Chưa lịch offline');
+  await input.press('Enter');
+  await expect(input).toHaveValue('');
+  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('Chi offline');
+  await save(page);
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: '+ Ghi chú' }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Note offline');
+  await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung giữ trong IndexedDB');
+  await save(page);
+  await controlled(page);
+  const cached = await page.evaluate(async () => {
+    const keys = await caches.keys();
+    const urls: string[] = [];
+    for (const key of keys)
+      for (const request of await (await caches.open(key)).keys()) urls.push(request.url);
+    return urls;
+  });
+  expect(cached.some((url) => url.endsWith('.woff2'))).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('.note-row')).toContainText('Note offline');
+  await page.goto('/chi-tieu');
+  await expect(page.locator('.expense-card')).toContainText('Chi offline');
+  await page.goto('/chua-xep-lich');
+  await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
+    'Chưa lịch offline',
+  );
+  await page.goto('/');
+  await expect(page.locator('.calendar-task')).toContainText('Việc offline');
+  await context.setOffline(false);
+});
+for (const width of [390, 1440])
+  for (const colorScheme of ['light', 'dark'] as const)
+    test(`update thật giữ dữ liệu/nháp, axe ${width} ${colorScheme}`, async ({ page, request }) => {
+      test.setTimeout(90000);
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto('/');
+      await controlled(page);
+      await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+      await page.getByLabel('Tên việc mới').fill('Giữ qua cập nhật');
+      await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
+      await expect(page.getByLabel('Tên việc mới')).toHaveValue('');
+      await page.getByRole('button', { name: 'Note', exact: true }).click();
+      await page.getByRole('button', { name: '+ Ghi chú' }).click();
+      await page.getByLabel('Tên', { exact: true }).fill('Nháp an toàn');
+      await page.getByLabel('Nội dung', { exact: true }).fill('Không mất khi có bản mới');
+      let navigations = 0;
+      page.on('framenavigated', (frame) => {
+        if (frame === page.mainFrame()) navigations++;
+      });
+      await request.post('/__test/version', { data: { version: 2 } });
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      const notice = page.getByRole('region', { name: 'Cập nhật ứng dụng' });
+      await expect(notice).toContainText('Có bản mới', { timeout: 60000 });
+      await expect(notice.getByRole('button', { name: 'Tải lại' })).toBeDisabled();
+      const reloadBox = await notice.getByRole('button', { name: 'Tải lại' }).boundingBox();
+      if (!reloadBox) throw new Error('Thiếu nút cập nhật');
+      expect(
+        await page.evaluate(
+          ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.update-notice'),
+          { x: reloadBox.x + reloadBox.width / 2, y: reloadBox.y + reloadBox.height / 2 },
+        ),
+      ).toBe(true);
+      await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp an toàn');
+      await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue(
+        'Không mất khi có bản mới',
+      );
+      expect(navigations).toBe(0);
+      const directory = reviewPath('v0.2');
+      await mkdir(directory, { recursive: true });
+      const draftAxe = await new AxeBuilder({ page }).analyze();
+      await page.screenshot({
+        path: `${directory}/${width}-${colorScheme}-update-draft.png`,
+        fullPage: true,
+      });
+      await save(page);
+      await expect(notice.getByRole('button', { name: 'Tải lại' })).toBeEnabled();
+      await notice.getByRole('button', { name: 'Tải lại' }).click();
+      await expect(page.locator('meta[name="e2e-release"]')).toHaveAttribute('content', '2');
+      await expect(page.locator('.note-row')).toContainText('Nháp an toàn');
+      await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+      await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
+        'Giữ qua cập nhật',
+      );
+      await page.getByRole('button', { name: 'Cài đặt, Sao lưu', exact: true }).click();
+      await expect(page.getByLabel('Trạng thái lưu trữ')).toContainText(/giữ bền/);
+      const settingsAxe = await new AxeBuilder({ page }).analyze();
+      await page.screenshot({
+        path: `${directory}/${width}-${colorScheme}-settings.png`,
+        fullPage: true,
+      });
+      await writeFile(
+        `${directory}/axe-${width}-${colorScheme}.json`,
+        JSON.stringify({ draft: draftAxe.violations, settings: settingsAxe.violations }, null, 2),
+      );
+      expect(
+        [...draftAxe.violations, ...settingsAxe.violations].filter(
+          (v) => v.impact === 'critical' || v.impact === 'serious',
+        ),
+      ).toEqual([]);
+    });
+test('persist sau lần ghi đầu, không hỏi lại khi bị từ chối; Cài đặt báo đúng', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Reflect.set(window, 'persistCalls', 0);
+    Object.defineProperty(navigator.storage, 'persisted', {
+      configurable: true,
+      value: async () => false,
+    });
+    Object.defineProperty(navigator.storage, 'persist', {
+      configurable: true,
+      value: async () => {
+        Reflect.set(window, 'persistCalls', Number(Reflect.get(window, 'persistCalls')) + 1);
+        return false;
+      },
+    });
+  });
+  await page.goto('/');
+  expect(await page.evaluate(() => Reflect.get(window, 'persistCalls'))).toBe(0);
+  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByLabel('Tên việc mới').fill('Giữ bền');
+  await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
+  await expect(page.getByLabel('Tên việc mới')).toHaveValue('');
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'persistCalls'))).toBe(1);
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(
+    page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
+  ).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, 'persistCalls'))).toBe(1);
+  await page.getByRole('button', { name: 'Cài đặt, Sao lưu', exact: true }).click();
+  await expect(page.getByLabel('Trạng thái lưu trữ')).toHaveText('Chưa được trình duyệt giữ bền');
+});

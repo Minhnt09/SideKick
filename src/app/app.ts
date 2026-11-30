@@ -1,3 +1,5 @@
+import { PwaService } from './services/pwa.service';
+import { computed, signal, afterEveryRender, DestroyRef } from '@angular/core';
 import { Calendar } from './components/calendar';
 import { RecordList } from './components/record-list';
 import { RecordForm } from './components/record-form';
@@ -24,4 +26,27 @@ import { Workspace } from './workspace';
 })
 export class App {
   readonly state = inject(Workspace);
+  readonly pwa = inject(PwaService);
+  readonly updateBottom = signal(16);
+  constructor() {
+    const measure = () => {
+      if (!this.pwa.ready()) return;
+      const notice = document.querySelector<HTMLElement>('.notice');
+      const base = this.state.screen() === 'Note' ? 16 : this.state.noticeInset() + 16;
+      this.updateBottom.set(
+        notice ? window.innerHeight - notice.getBoundingClientRect().top + 12 : base,
+      );
+    };
+    afterEveryRender({ read: measure });
+    window.addEventListener('resize', measure);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('resize', measure));
+  }
+  readonly reloadBlocked = computed(
+    () =>
+      this.state.busy() ||
+      this.state.hasChanges() ||
+      !!this.state.quickText().trim() ||
+      !!this.state.quickUnscheduled().trim() ||
+      !!this.state.pending(),
+  );
 }

@@ -108,22 +108,21 @@ test('trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 10
 
 test('lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thực hiện lại', async ({ page }) => {
   await page.evaluate(() => {
-    const original = IDBDatabase.prototype.transaction;
+    const original = IDBObjectStore.prototype.put;
     let failed = false;
-    IDBDatabase.prototype.transaction = function (
-      names: string | string[],
-      mode?: IDBTransactionMode,
-      options?: IDBTransactionOptions,
-    ): IDBTransaction {
-      if (mode === 'readwrite' && !failed) {
+    IDBObjectStore.prototype.put = function (
+      value: unknown,
+      key?: IDBValidKey,
+    ): IDBRequest<IDBValidKey> {
+      if (!failed) {
         failed = true;
-        IDBDatabase.prototype.transaction = original;
+        IDBObjectStore.prototype.put = original;
         throw new DOMException(
           'Hết dung lượng. Giải phóng dung lượng rồi thử lại.',
           'QuotaExceededError',
         );
       }
-      return original.call(this, names, mode, options);
+      return original.call(this, value, key);
     };
   });
   const input = page.getByLabel('Nhập nhanh', { exact: true });
