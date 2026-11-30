@@ -160,7 +160,8 @@ Dùng bảng token trong [định hướng thiết kế](05-design-direction.md#
 | Mực chính | Chữ chính, số ngày và viền focus | `#1C252D` | `#F0F3F5` |
 | Mực phụ | Chữ phụ và viền ô nhập, nút, ô tích | `#51606C` | `#AEB9C3` |
 | Đường kẻ | Chỉ ngăn các vùng, hàng hoặc cột | `#D2D8DE` | `#434E59` |
-| Đỏ Chủ nhật | Số ngày Chủ nhật, kể cả khi là ngày đang chọn | `#A12835` | `#FF9AA1` |
+| Đỏ Chủ nhật nhỏ | Số ngày dưới ngưỡng chữ lớn | `#A12835` | `#FF9AA1` |
+| Đỏ Chủ nhật lớn | Số ngày bloc lớn, độ đậm 700 | `#A12835` | `#FF6B76` |
 
 | Vai trò chữ | Cỡ chữ / chiều cao dòng | Độ đậm |
 |---|---|---|

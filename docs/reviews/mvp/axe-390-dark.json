@@ -1,0 +1,54 @@
+[
+  {
+    "screen": "form-task",
+    "violations": []
+  },
+  {
+    "screen": "notice-success",
+    "violations": []
+  },
+  {
+    "screen": "calendar-day",
+    "violations": []
+  },
+  {
+    "screen": "calendar-done",
+    "violations": []
+  },
+  {
+    "screen": "task-details",
+    "violations": []
+  },
+  {
+    "screen": "notice-error",
+    "violations": []
+  },
+  {
+    "screen": "unscheduled",
+    "violations": []
+  },
+  {
+    "screen": "form-unscheduled",
+    "violations": []
+  },
+  {
+    "screen": "expenses",
+    "violations": []
+  },
+  {
+    "screen": "form-expense",
+    "violations": []
+  },
+  {
+    "screen": "notes",
+    "violations": []
+  },
+  {
+    "screen": "form-note",
+    "violations": []
+  },
+  {
+    "screen": "backup",
+    "violations": []
+  }
+]

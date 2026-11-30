@@ -1,0 +1,153 @@
+Found '/home/vt-admin/Documents/Sidekick/lich-ai/.nvmrc' with version <24.22.3>
+Now using node v24.22.3 (npm v11.19.1)
+
+> lich-ai@0.0.0 lint
+> eslint .
+
+
+> lich-ai@0.0.0 test:core
+> vitest run --config vitest.core.config.ts
+
+
+ RUN  v5.1.2 /home/vt-admin/Documents/Sidekick/lich-ai
+
+
+ Test Files  13 passed (13)
+      Tests  109 passed (109)
+   Start at  09:13:19
+   Duration  854ms (tests 35%, setup 25%, transform 19%, import 18%, worker 3%)
+
+
+> lich-ai@0.0.0 test
+> ng test --watch=false
+
+❯ Building...
+✔ Building...
+Application bundle generation complete. [2.187 seconds] - 2026-11-30T02:13:22.966Z
+
+
+ RUN  v5.1.2 /home/vt-admin/Documents/Sidekick/lich-ai
+
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  09:13:23
+   Duration  1.14s (environment 56%, setup 19%, transform 13%, tests 6%, import 5%, worker 1%)
+
+
+> lich-ai@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-7WYL7TDQ.js    | main          | 430.91 kB |               118.86 kB
+styles-NQK6MQ2U.css | styles        |  22.84 kB |                 5.06 kB
+
+                    | Initial total | 453.75 kB |               123.93 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-rWaj3qHn.js   | -             |  50.53 kB |                11.18 kB
+chunk-LwrIveVT.js   | expenses      |   4.13 kB |                 1.67 kB
+chunk-Bn13URj9.js   | backup        |   2.00 kB |               949 bytes
+chunk-BZgyBhd_.js   | backup        |   1.11 kB |               540 bytes
+chunk-HGlAOcGe.js   | notes         | 868 bytes |               868 bytes
+chunk-DKbLUOah.js   | record-form   |  93 bytes |                93 bytes
+
+Application bundle generation complete. [2.946 seconds] - 2026-11-30T02:13:27.750Z
+
+Output location: /home/vt-admin/Documents/Sidekick/lich-ai/dist/lich-ai
+
+
+> lich-ai@0.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:272807) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:272807) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 70 tests using 2 workers
+
+(node:273261) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:273262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [chromium] › tests/e2e/appearance.spec.ts:3:1 › Chủ nhật tối dùng riêng màu số ngày lớn và token số nhỏ (724ms)
+  ✓   1 [chromium] › tests/e2e/app.spec.ts:2:1 › hai trang trong cùng browser context mở app (1.1s)
+  ✓   3 [chromium] › tests/e2e/appearance.spec.ts:12:3 › nút thường trung tính, Hoàn tác nổi bật và điều hướng có hình thái light (815ms)
+  ✓   5 [chromium] › tests/e2e/appearance.spec.ts:12:3 › nút thường trung tính, Hoàn tác nổi bật và điều hướng có hình thái dark (614ms)
+  ✓   6 [chromium] › tests/e2e/backup.spec.ts:2:1 › xuất và khôi phục đủ ba bảng trên trình duyệt trống (10.5s)
+  ✓   7 [chromium] › tests/e2e/calendar-2a.spec.ts:22:1 › quy tắc chọn ngày, đổi tuần, Hôm nay và giữ tuần khi mở Note (1.1s)
+  ✓   8 [chromium] › tests/e2e/calendar-2a.spec.ts:39:1 › lưới đủ 24 giờ, 48px mỗi giờ và cuộn ban đầu đúng 06:00 (457ms)
+  ✓   9 [chromium] › tests/e2e/calendar-2a.spec.ts:53:1 › khối ngắn 20px, ô tích từ 44px, đã xong và mở sửa bằng bàn phím (1.2s)
+  ✓  10 [chromium] › tests/e2e/calendar-2a.spec.ts:83:1 › giữ tuần, ngày và toàn bộ bản nháp khi vượt 1024 theo cả hai hướng (704ms)
+  ✓  11 [chromium] › tests/e2e/calendar-2a.spec.ts:106:1 › khối cập nhật trực tiếp từ Dexie giữa hai trang cùng context (951ms)
+  ✓  12 [chromium] › tests/e2e/calendar-2a.spec.ts:114:1 › khối ngắn giữ cả tên và giờ, ô tích hiển thị gọn vẫn có vùng chạm 44px (845ms)
+  ✓   4 [chromium] › tests/e2e/axe.spec.ts:6:5 › axe 390 light tất cả màn hình/form/thông báo (17.4s)
+  ✓  13 [chromium] › tests/e2e/calendar-2a.spec.ts:131:1 › ô trống mở bản nháp chưa ghi dữ liệu và cuối ngày vẫn mở sửa được (837ms)
+  ✓  15 [chromium] › tests/e2e/calendar-2b-review.spec.ts:2:1 › ảnh 2b nhiều việc trùng giờ ở tám cấu hình (2.3s)
+  ✓  16 [chromium] › tests/e2e/calendar-2b.spec.ts:14:1 › ô trống mở form điền sẵn, focus tên, lỗi giữ bản nháp và chỉ ghi sau lưu (2.9s)
+  ✓  17 [chromium] › tests/e2e/calendar-2b.spec.ts:38:1 › chi tiết việc ngắn có đủ hành động, tích xong, đổi lịch, bỏ lịch và xóa đều hoàn tác (1.4s)
+  ✓  18 [chromium] › tests/e2e/calendar-2b.spec.ts:70:1 › bốn việc trùng có ba cột desktop, hai cột mobile; nhãn mở đủ danh sách (1.0s)
+  ✓  19 [chromium] › tests/e2e/calendar-2b.spec.ts:91:1 › bàn phím mở ô trống, đổi lịch bằng form, giữ bản nháp qua mốc 1024 (566ms)
+  ✓  14 [chromium] › tests/e2e/axe.spec.ts:6:5 › axe 390 dark tất cả màn hình/form/thông báo (8.7s)
+  ✓  20 [chromium] › tests/e2e/calendar-2b.spec.ts:118:1 › tiến độ tuần không tính chưa lịch, tuần khác và không chúc mừng tuần trống (998ms)
+  ✓  22 [chromium] › tests/e2e/calendar-2b.spec.ts:138:1 › danh sách ngày xếp theo giờ, bàn phím mở chi tiết; ngày trống vẫn có lời mời (834ms)
+  ✓  23 [chromium] › tests/e2e/calendar-review.spec.ts:3:1 › ảnh lịch 2a ở 390, 768, 1024 và 1440 sáng/tối (2.6s)
+  ✓  24 [chromium] › tests/e2e/calendar.spec.ts:2:1 › 768 là một ngày và 1024 là bảy ngày, giữ form (430ms)
+  ✓  25 [chromium] › tests/e2e/drag-review.spec.ts:2:1 › ảnh đang kéo ở tám cấu hình, reduced motion và không tràn ngang (2.4s)
+  ✓  26 [chromium] › tests/e2e/drag-review.spec.ts:52:1 › ảnh Chi tiêu và các đích thả ở tám cấu hình (1.7s)
+  ✓  27 [chromium] › tests/e2e/drag-touch.spec.ts:16:3 › cảm ứng 390: thân khối cuộn, tay cầm kéo không cuộn (1.9s)
+  ✓  21 [chromium] › tests/e2e/axe.spec.ts:6:5 › axe 1440 light tất cả màn hình/form/thông báo (12.3s)
+  ✓  28 [chromium] › tests/e2e/drag-touch.spec.ts:16:3 › cảm ứng 1180: thân khối cuộn, tay cầm kéo không cuộn (2.0s)
+  ✓  30 [chromium] › tests/e2e/drag.spec.ts:26:1 › chuột đổi giờ bước 15 và ngày; chỉ thả mới ghi, có Hoàn tác (8.9s)
+  ✓  31 [chromium] › tests/e2e/drag.spec.ts:46:1 › kéo mép dưới đổi độ dài, thả ngoài và Escape trả về dữ liệu cũ (1.1s)
+  ✓  32 [chromium] › tests/e2e/drag.spec.ts:64:1 › lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày và độ dài (768ms)
+  ✓  29 [chromium] › tests/e2e/axe.spec.ts:6:5 › axe 1440 dark tất cả màn hình/form/thông báo (11.7s)
+  ✓  33 [chromium] › tests/e2e/drag.spec.ts:79:1 › kéo bám biên 00:00 và 24:00, không vượt ngày (1.2s)
+  ✓  35 [chromium] › tests/e2e/drag.spec.ts:101:1 › khoản chi có đủ bảy đích ngày, kéo đổi ngày và Hoàn tác (804ms)
+  ✓  36 [chromium] › tests/e2e/mvp-hardening.spec.ts:2:1 › 500 ký tự có mô tả; paste 5.000 bị từ chối có lỗi, giữ nháp và chưa ghi (362ms)
+  ✓  37 [chromium] › tests/e2e/mvp-hardening.spec.ts:25:1 › HTML và emoji hiển thị nguyên chữ, không tạo phần tử HTML (388ms)
+  ✓  38 [chromium] › tests/e2e/phase-4-preparation.spec.ts:2:1 › tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả chưa ghi (9.8s)
+  ✓  39 [chromium] › tests/e2e/phase-4-preparation.spec.ts:44:1 › route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiếp và quay lại (912ms)
+  ✓  34 [chromium] › tests/e2e/manual.spec.ts:3:1 › việc chưa lịch, xếp và bỏ lịch, hoàn thành (13.3s)
+[WebServer] 9:14:38 AM [vite] (client) [console.warn] NG0956: The configured tracking expression (track by identity) caused re-creation of the entire collection of size 7. This is an expensive operation requiring destruction and subsequent creation of DOM nodes, directives, components etc. Please review the "track expression" and make sure that it uniquely identifies items in a collection. Find more at https://v22.angular.dev/errors/NG0956
+  ✓  41 [chromium] › tests/e2e/manual.spec.ts:29:1 › sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn tác (1.2s)
+  ✓  42 [chromium] › tests/e2e/manual.spec.ts:62:3 › thông báo lỗi bền và thành công tự tắt light (607ms)
+  ✓  43 [chromium] › tests/e2e/manual.spec.ts:62:3 › thông báo lỗi bền và thành công tự tắt dark (622ms)
+  ✓  40 [chromium] › tests/e2e/quick-review.spec.ts:2:1 › ảnh Nhập nhanh hỏi lại, lỗi gợi ý và thành công ở tám cấu hình (3.2s)
+  ✓  44 [chromium] › tests/e2e/manual.spec.ts:84:1 › đổi kích thước giữ bản nháp và chặn Hoàn tác xung đột giữa hai tab (965ms)
+  ✓  45 [chromium] › tests/e2e/quick.spec.ts:6:1 › câu rõ lưu ngay, có ngày giờ và Hoàn tác; Note ẩn nhập nhanh (707ms)
+  ✓  47 [chromium] › tests/e2e/quick.spec.ts:23:1 › hỏi ý định bằng nút, hỏi giờ giữ câu và chưa ghi; gợi ý chỉ điền (683ms)
+  ✓  46 [chromium] › tests/e2e/manual.spec.ts:101:1 › Hoàn tác sau tạo sửa tích bỏ lịch và xóa (1.1s)
+  ✓  48 [chromium] › tests/e2e/quick.spec.ts:50:1 › nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và một Hoàn tác đảo cả nhóm (645ms)
+  ✓  50 [chromium] › tests/e2e/quick.spec.ts:83:1 › trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 1024 (591ms)
+  ✓  49 [chromium] › tests/e2e/manual.spec.ts:122:1 › khoản chi và Note có Hoàn tác sau mỗi lần ghi (1.3s)
+  ✓  51 [chromium] › tests/e2e/quick.spec.ts:109:1 › lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thực hiện lại (529ms)
+  ✓  52 [chromium] › tests/e2e/manual.spec.ts:141:1 › ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai (428ms)
+  ✓  54 [chromium] › tests/e2e/manual.spec.ts:150:1 › bộ chọn ngày cập nhật form và lưu ngày đúng (702ms)
+(node:282621) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  55 [webkit-data] › tests/e2e/app.spec.ts:2:1 › hai trang trong cùng browser context mở app (2.0s)
+  ✓  53 [chromium] › tests/e2e/review.spec.ts:2:1 › ảnh duyệt form giai đoạn 1 ở sáu cấu hình (5.5s)
+(node:283322) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  56 [webkit-data] › tests/e2e/backup.spec.ts:2:1 › xuất và khôi phục đủ ba bảng trên trình duyệt trống (2.7s)
+  ✓  58 [webkit-data] › tests/e2e/quick.spec.ts:6:1 › câu rõ lưu ngay, có ngày giờ và Hoàn tác; Note ẩn nhập nhanh (1.0s)
+  ✓  57 [webkit-data] › tests/e2e/manual.spec.ts:3:1 › việc chưa lịch, xếp và bỏ lịch, hoàn thành (2.2s)
+  ✓  59 [webkit-data] › tests/e2e/quick.spec.ts:23:1 › hỏi ý định bằng nút, hỏi giờ giữ câu và chưa ghi; gợi ý chỉ điền (1.1s)
+  ✓  61 [webkit-data] › tests/e2e/quick.spec.ts:50:1 › nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và một Hoàn tác đảo cả nhóm (1.1s)
+[WebServer] 9:14:53 AM [vite] (client) [console.warn] NG0956: The configured tracking expression (track by identity) caused re-creation of the entire collection of size 7. This is an expensive operation requiring destruction and subsequent creation of DOM nodes, directives, components etc. Please review the "track expression" and make sure that it uniquely identifies items in a collection. Find more at https://v22.angular.dev/errors/NG0956
+  ✓  60 [webkit-data] › tests/e2e/manual.spec.ts:29:1 › sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn tác (1.9s)
+  ✓  62 [webkit-data] › tests/e2e/quick.spec.ts:83:1 › trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 1024 (996ms)
+  ✓  64 [webkit-data] › tests/e2e/quick.spec.ts:109:1 › lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thực hiện lại (893ms)
+  ✓  63 [webkit-data] › tests/e2e/manual.spec.ts:62:3 › thông báo lỗi bền và thành công tự tắt light (1.2s)
+  ✓  65 [webkit-data] › tests/e2e/manual.spec.ts:62:3 › thông báo lỗi bền và thành công tự tắt dark (1.1s)
+  ✓  66 [webkit-data] › tests/e2e/manual.spec.ts:84:1 › đổi kích thước giữ bản nháp và chặn Hoàn tác xung đột giữa hai tab (2.0s)
+  ✓  67 [webkit-data] › tests/e2e/manual.spec.ts:101:1 › Hoàn tác sau tạo sửa tích bỏ lịch và xóa (1.5s)
+  ✓  68 [webkit-data] › tests/e2e/manual.spec.ts:122:1 › khoản chi và Note có Hoàn tác sau mỗi lần ghi (1.5s)
+  ✓  69 [webkit-data] › tests/e2e/manual.spec.ts:141:1 › ngày nhập dd/MM/yyyy có bộ chọn và từ chối ngày sai (746ms)
+  ✓  70 [webkit-data] › tests/e2e/manual.spec.ts:150:1 › bộ chọn ngày cập nhật form và lưu ngày đúng (1.1s)
+
+  70 passed (1.6m)

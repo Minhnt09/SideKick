@@ -6,7 +6,7 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/');
       for (const screen of ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu']) {
-        await page.getByRole('button', { name: screen, exact: true }).click();
+        await page.getByRole('button', { name: screen==='Sao lưu'?'Cài đặt, Sao lưu':screen, exact: true }).click();
         if (screen !== 'Sao lưu') {
           await page.getByRole('button', { name: screen === 'Note' ? '+ Ghi chú' : screen === 'Chi tiêu' ? '+ Thêm khoản chi' : '+ Thêm việc' }).click();
         }

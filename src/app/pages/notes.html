@@ -1,0 +1,54 @@
+<h2>Note</h2>
+<div class="notes-layout" [class.note-editing]="state.editing()">
+  <section class="notes-sidebar" aria-label="Danh sách ghi chú">
+    <label
+      >Tìm ghi chú<input
+        type="search"
+        [ngModel]="state.query()"
+        (ngModelChange)="state.query.set($event)"
+    /></label>
+    <button type="button" (click)="state.requestNote()">+ Ghi chú</button>
+    <section aria-label="Danh sách">
+      @for (note of notes(); track note.id) {
+        <article
+          class="record note-row"
+          [class.note-selected]="state.editing() && state.id === note.id"
+        >
+          <button
+            class="note-open"
+            type="button"
+            (click)="state.requestNote(note)"
+            [attr.aria-pressed]="state.editing() && state.id === note.id"
+          >
+            <strong>{{ note.title }}</strong>
+            <span class="note-preview">{{ note.body.slice(0, 160) }}</span>
+            <time [attr.datetime]="note.updatedAt">Cập nhật {{ updated(note.updatedAt) }}</time>
+          </button>
+          <div class="actions">
+            <button type="button" (click)="state.requestNote(note)">Sửa</button>
+            <details class="note-menu">
+              <summary>Tùy chọn ghi chú</summary>
+              <button type="button" [disabled]="state.busy()" (click)="state.remove(note)">
+                Xóa
+              </button>
+            </details>
+          </div>
+        </article>
+      } @empty {
+        @if (state.query()) {
+          <p>Không tìm thấy ghi chú</p>
+          <button type="button" (click)="state.query.set('')">Xóa từ khóa</button>
+        } @else {
+          <p>Chưa có ghi chú</p>
+          <p>Bấm + Ghi chú để ghi lại điều cần nhớ.</p>
+        }
+      }
+    </section>
+  </section>
+  <section class="note-editor" aria-label="Trình soạn ghi chú">
+    <app-record-form />
+    @if (!state.editing()) {
+      <p>Chọn ghi chú để sửa hoặc bấm + Ghi chú để bắt đầu.</p>
+    }
+  </section>
+</div>

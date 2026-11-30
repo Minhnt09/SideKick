@@ -4,7 +4,8 @@
   --text-primary: #1c252d;
   --text-secondary: #51606c;
   --divider: #d2d8de;
-  --sunday-text: #a12835;
+  --sunday-small-text: #a12835;
+  --sunday-large-text: var(--sunday-small-text);
   --selected-date-background: #e2e8ed;
   --drop-background: #ebeef1;
 
@@ -47,7 +48,8 @@
     --text-primary: #f0f3f5;
     --text-secondary: #aeb9c3;
     --divider: #434e59;
-    --sunday-text: #ff9aa1;
+    --sunday-small-text: #ff9aa1;
+    --sunday-large-text: #ff6b76;
     --selected-date-background: #353f49;
     --drop-background: #2a323a;
 
@@ -82,7 +84,8 @@
   --color-ink: var(--text-primary);
   --color-muted: var(--text-secondary);
   --color-divider: var(--divider);
-  --color-sunday: var(--sunday-text);
+  --color-sunday: var(--sunday-small-text);
+  --color-sunday-large: var(--sunday-large-text);
   --color-selected-date: var(--selected-date-background);
   --color-today-underline: var(--today-underline);
   --color-focus-ring: var(--focus-ring);

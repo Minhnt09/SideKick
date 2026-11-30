@@ -1,0 +1,80 @@
+@if (state.editing()) {
+  <form
+    class="form-panel"
+    [class.calendar-editor]="state.screen() === 'Việc có lịch'"
+    (keydown.escape)="state.screen() === 'Note' ? state.closeNote() : state.cancel()"
+    (ngSubmit)="state.save()"
+    novalidate
+  >
+    <h2>
+      {{ state.id ? 'Sửa' : 'Thêm' }}
+      {{
+        state.screen() === 'Note' ? 'ghi chú' : state.screen() === 'Chi tiêu' ? 'khoản chi' : 'việc'
+      }}
+    </h2>
+    <label
+      >{{ state.screen() === 'Chi tiêu' ? 'Nội dung' : 'Tên'
+      }}<input appAutofocus name="title" [(ngModel)]="state.title" maxlength="120"
+    /></label>
+    @if (state.screen() === 'Việc có lịch' || state.screen() === 'Chưa xếp lịch') {
+      <label class="checkbox"
+        ><input type="checkbox" name="scheduled" [(ngModel)]="state.scheduled" /> Xếp lịch</label
+      >
+      @if (state.scheduled) {
+        <div class="fields">
+          <app-date-field label="Ngày" [(value)]="state.date" />
+          <label
+            >Giờ bắt đầu<input name="start" [(ngModel)]="state.start" placeholder="HH:mm"
+          /></label>
+          <label
+            >Giờ kết thúc<input name="end" [(ngModel)]="state.end" placeholder="HH:mm"
+          /></label>
+        </div>
+        <p class="muted">Việc qua nửa đêm cần tạo hai việc riêng, đến 24:00 và từ 00:00 hôm sau.</p>
+      }
+      <label
+        >Màu<select aria-label="Màu" name="color" [(ngModel)]="state.color">
+          @for (value of state.colors; track value; let i = $index) {
+            <option [value]="value">{{ state.colorLabels[i] }}</option>
+          }
+        </select></label
+      >
+    }
+    @if (state.screen() === 'Chi tiêu') {
+      <div class="fields">
+        <app-date-field label="Ngày" [(value)]="state.date" />
+        <label
+          >Số tiền VND<input
+            type="number"
+            name="amount"
+            [(ngModel)]="state.amount"
+            min="1"
+            max="999999999"
+            step="1"
+        /></label>
+      </div>
+      <label
+        >Nhóm<select aria-label="Nhóm" name="category" [(ngModel)]="state.category">
+          @for (value of state.categories; track value; let i = $index) {
+            <option [value]="value">{{ state.categoryLabels[i] }}</option>
+          }
+        </select></label
+      >
+    } @else {
+      <label
+        >{{ state.screen() === 'Note' ? 'Nội dung' : 'Mô tả'
+        }}<textarea
+          name="body"
+          [(ngModel)]="state.body"
+          [attr.maxlength]="state.screen() === 'Note' ? 50000 : 2000"
+          rows="5"
+        ></textarea>
+      </label>
+    }
+    <div class="actions">
+      @if (state.screen() === 'Note') { <button type="button" (click)="state.closeNote()">Quay lại danh sách</button> }
+      <button type="submit" [disabled]="state.busy()">Lưu thay đổi</button
+      ><button type="button" (click)="state.screen() === 'Note' ? state.closeNote() : state.cancel()">Bỏ thay đổi</button>
+    </div>
+  </form>
+}

@@ -1,0 +1,18 @@
+<h2>Chi tiêu</h2>
+@if (state.calendar.wide()) {
+  <app-expense-week
+    [expenses]="state.service.data().expenses"
+    (edit)="state.open($event)"
+    (reschedule)="state.moveExpense($event)"
+  />
+  <app-expense-summary />
+}
+<p>
+  Ngày đang chọn: {{ state.money(state.dayTotal()) }}. Tháng
+  {{ state.selectedDate().slice(5, 7) }}/{{ state.selectedDate().slice(0, 4) }}:
+  {{ state.money(state.monthTotal()) }}
+</p>
+<button type="button" (click)="state.open()">+ Thêm khoản chi</button
+><app-record-form /><app-record-list />
+
+@if (!state.calendar.wide()) { <app-expense-summary /> }

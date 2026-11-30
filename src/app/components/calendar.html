@@ -1,0 +1,178 @@
+<section class="calendar" aria-label="Lịch kế hoạch">
+  <div class="calendar-progress">
+    <p>Đã xong {{ progress().done }}/{{ progress().total }}</p>
+    @if (progress().complete) {
+      <p>Đã xong mọi việc trong tuần này</p>
+    }
+  </div>
+  <div class="calendar-days">
+    <span class="calendar-gutter" aria-hidden="true"></span>
+    @for (slot of state.slots(); track slot.id) {
+      @let day = slot.date;
+      <button
+        type="button"
+        class="day-heading"
+        [class.selected]="day === state.selectedDate()"
+        [class.today]="day === state.today"
+        [attr.aria-pressed]="day === state.selectedDate()"
+        [attr.aria-current]="day === state.today ? 'date' : null"
+        [attr.aria-label]="weekday(day) + ' ' + day.slice(8) + ', Chọn ngày ' + date(day)"
+        (click)="state.select(day)"
+      >
+        <span class="weekday">{{ weekday(day) }}</span>{{ ' ' }}
+        <time [attr.datetime]="day" [class.sunday]="isSunday(day)">{{ day.slice(8) }}</time>
+      </button>
+    }
+  </div>
+  <div class="day-list-control">
+    <button type="button" (click)="selectDay(state.selectedDate())">Xem danh sách việc</button>
+  </div>
+  @if (empty()) {
+    <p class="calendar-empty">Nhấp vào ô trống để thêm việc.</p>
+  }
+  <div class="calendar-scroll" #scroll tabindex="0" aria-label="Lưới giờ từ 00:00 đến 24:00">
+    <div class="calendar-grid" [style.height.px]="dayHeight">
+      <div class="calendar-gutter hours" aria-hidden="true">
+        @for (hour of hours; track hour) {
+          <span class="calendar-hour" [style.top.px]="hour * hourHeight"
+            >{{ hour.toString().padStart(2, '0') }}:00</span
+          >
+        }
+      </div>
+      @for (lane of placed(); track lane.day) {
+        <div
+          class="calendar-lane"
+          (click)="blank($event, lane.day)"
+          [class.day-hidden]="lane.day !== state.selectedDate()"
+          [class.drop-target]="dragging()?.valid && dragging()?.date === lane.day"
+          [attr.data-date]="lane.day"
+        >
+          @for (hour of hours; track hour) {
+            @if (hour < 24) {
+              <button
+                type="button"
+                class="hour-line"
+                [attr.aria-label]="'Thêm việc ' + date(lane.day) + ' lúc ' + time(hour * 60)"
+                (click)="$event.stopPropagation(); blank($event, lane.day)"
+                (keydown.enter)="
+                  $event.preventDefault();
+                  $event.stopPropagation();
+                  create.emit({ date: lane.day, start: hour * 60 })
+                "
+                (keydown.space)="
+                  $event.preventDefault();
+                  $event.stopPropagation();
+                  create.emit({ date: lane.day, start: hour * 60 })
+                "
+              ></button>
+            }
+          }
+          @for (task of lane.tasks; track task.id) {
+            <div
+              class="calendar-task"
+              appPointerDrag
+              (gesture)="gesture($event, task)"
+              [class.drag-origin]="dragging()?.id === task.id"
+              [attr.data-color]="task.color"
+              [class.completed]="task.status === 'done'"
+              [class.short-task]="task.height < 36"
+              [class.tall-task]="task.height >= 88"
+              [class.stacked-time]="state.wide() && task.columns > 1 && task.height >= 64"
+              [style.top.px]="task.top"
+              [style.height.px]="task.height"
+              [style.left.%]="(task.column * 100) / task.columns"
+              [style.width.%]="100 / task.columns"
+            >
+              <button
+                type="button"
+                class="task-open"
+                [attr.aria-label]="
+                  (task.status === 'done' ? '✓ ' : '') +
+                  task.title +
+                  ' ' +
+                  time(task.start ?? 0) +
+                  '–' +
+                  time(task.end ?? 0)
+                "
+                (click)="edit.emit(task)"
+              >
+                <strong>{{ task.status === 'done' ? '✓ ' : '' }}{{ task.title }}</strong
+                >{{ ' ' }}
+                <span class="task-time"
+                  ><span>{{ time(task.start ?? 0) }}</span
+                  ><span class="time-separator">–</span><span>{{ time(task.end ?? 0) }}</span></span
+                >
+              </button>
+              <button
+                type="button"
+                class="resize-handle"
+                data-drag-mode="resize"
+                [attr.aria-label]="'Đổi độ dài ' + task.title"
+                (click)="adjust.emit(task)"
+              >
+                ↕
+              </button>
+              <button
+                type="button"
+                class="move-handle"
+                data-drag-mode="move"
+                [attr.aria-label]="'Đổi lịch ' + task.title"
+                (click)="adjust.emit(task)"
+              >
+                ⠿
+              </button>
+              @if (task.height >= 44) {
+                <button
+                  type="button"
+                  class="task-check"
+                  [attr.aria-label]="
+                    (task.status === 'done' ? 'Bỏ tích ' : 'Tích xong ') + task.title
+                  "
+                  (click)="toggle.emit(task)"
+                >
+                  <span aria-hidden="true">{{ task.status === 'done' ? '✓' : '' }}</span>
+                </button>
+              }
+            </div>
+          }
+          @for (group of lane.groups; track group.id) {
+            <button
+              class="overlap-label"
+              type="button"
+              [style.top.px]="group.top"
+              (click)="selectDay(lane.day)"
+            >
+              +{{ group.hidden }} việc
+            </button>
+          }
+        </div>
+      }
+      @if (dragging(); as preview) {
+        <div
+          class="calendar-task drag-preview"
+          [attr.data-color]="preview.color"
+          [class.invalid-drop]="!preview.valid"
+          [style.top.px]="pixels(preview.start)"
+          [style.left.px]="preview.left"
+          [style.width.px]="preview.width"
+          [style.height.px]="
+            pixels(preview.end - preview.start) < 20 ? 20 : pixels(preview.end - preview.start)
+          "
+        >
+          <strong>{{ preview.title }}</strong><span
+            >{{ time(preview.start) }}–{{ time(preview.end) }}</span
+          >
+        </div>
+      }
+    </div>
+  </div>
+  @if (dragging(); as preview) {
+    <p class="drag-feedback" role="status">
+      {{ preview.valid ? 'Thả để lưu' : 'Thả ngoài lưới sẽ hủy' }}: {{ date(preview.date) }},
+      {{ time(preview.start) }}–{{ time(preview.end) }}
+    </p>
+  }
+  @if (dragMessage()) {
+    <p class="drag-feedback" role="status">{{ dragMessage() }}</p>
+  }
+</section>

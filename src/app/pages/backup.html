@@ -1,0 +1,25 @@
+<h2>Sao lưu</h2>
+<p>Dữ liệu lưu theo trình duyệt và thiết bị này. Hãy sao lưu định kỳ.</p>
+<p class="muted">Trình duyệt khởi tạo tải xuống nhưng không xác nhận file đã lưu.</p>
+<div class="actions">
+  <button (click)="state.export()" [disabled]="state.busy()">Xuất JSON</button>
+  <label class="upload"
+    >Chọn bản sao<input
+      aria-label="Chọn bản sao"
+      type="file"
+      accept=".json,application/json"
+      (change)="state.readFile($event)"
+  /></label>
+</div>
+@if (state.pending(); as backup) {
+  <section class="form-panel">
+    <h3>Xác nhận thay thế toàn bộ dữ liệu</h3>
+    <p>Việc có lịch: {{ state.scheduledCount() }}</p>
+    <p>Việc chưa xếp lịch: {{ backup.tasks.length - state.scheduledCount() }}</p>
+    <p>Khoản chi: {{ backup.expenses.length }}</p>
+    <p>Ghi chú: {{ backup.notes.length }}</p>
+    <p>App tải bản sao dữ liệu hiện tại trước khi thay thế.</p>
+    <button (click)="state.restore()" [disabled]="state.busy()">Thay thế toàn bộ</button>
+    <button (click)="state.pending.set(undefined)">Hủy khôi phục</button>
+  </section>
+}

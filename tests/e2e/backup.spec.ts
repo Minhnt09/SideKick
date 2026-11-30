@@ -16,7 +16,7 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await page.getByRole('button', { name: '+ Ghi chú' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Ghi chép');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
-  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await page.getByRole('button', { name: 'Cài đặt, Sao lưu', exact: true }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Xuất JSON' }).click();
   const file = await (await downloading).path();
@@ -24,7 +24,7 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   const context = await browser.newContext();
   const empty = await context.newPage();
   await empty.goto('/');
-  await empty.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await empty.getByRole('button', { name: 'Cài đặt, Sao lưu', exact: true }).click();
   await empty.getByLabel('Chọn bản sao').setInputFiles(file);
   await expect(empty.getByText('Việc có lịch: 1')).toBeVisible();
   await expect(empty.getByText('Việc chưa xếp lịch: 1')).toBeVisible();
@@ -36,7 +36,7 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await expect(empty.getByRole('status')).toContainText('Đã khôi phục');
   for (const [screen, text] of [['Việc có lịch', 'Có lịch'], ['Chưa xếp lịch', 'Chưa có lịch'], ['Chi tiêu', 'Tiền điện'], ['Note', 'Ghi chép']]) {
     await empty.getByRole('button', { name: screen, exact: true }).click();
-    await expect(empty.getByText(text, { exact: true })).toBeVisible();
+    await expect(empty.getByRole('region', {name:'Danh sách',exact:true}).getByText(text, { exact: true })).toBeVisible();
   }
   await context.close();
 });
