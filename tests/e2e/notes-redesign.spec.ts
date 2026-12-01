@@ -1,0 +1,124 @@
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+async function note(page: Page, title: string, body: string) {
+  await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill(title);
+  await page.getByLabel('Nội dung', { exact: true }).fill(body);
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.locator('form.note-composer')).toHaveCount(0);
+}
+async function choose(page: Page, titles: string[]) {
+  await page.getByRole('button', { name: 'Chọn', exact: true }).click();
+  for (const title of titles) await page.getByRole('checkbox', { name: 'Chọn ghi chú ' + title, exact: true }).check();
+}
+async function confirmDelete(page: Page, count: number) {
+  await page.getByRole('button', { name: `Xóa ${count} ghi chú`, exact: true }).click();
+  await page.getByRole('dialog', { name: `Xóa ${count} ghi chú?` }).getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
+}
+
+test('soạn bên trái, danh sách bên phải, tìm không dấu và sắp xếp', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/note');
+  await expect(page.getByLabel('Ngày đang chọn')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Tuần trước', exact: true })).toHaveCount(0);
+  const editor = (await page.locator('.note-editor').boundingBox())!;
+  const list = (await page.locator('.notes-sidebar').boundingBox())!;
+  expect(list.x).toBeGreaterThan(editor.x + editor.width);
+  expect(editor.width).toBeGreaterThan(list.width);
+  await note(page, 'Ý tưởng ứng dụng', 'Ghi lại ý tưởng học tiếng Anh');
+  await note(page, 'Bảo hành', 'Thông tin máy tính và số hóa đơn');
+  await page.getByLabel('Tìm ghi chú').fill('Y TUONG HOC');
+  await expect(page.locator('.note-row strong')).toHaveText(['Ý tưởng ứng dụng']);
+  await page.getByLabel('Tìm ghi chú').fill('khongtimthay');
+  await expect(page.getByRole('heading', { name: 'Không tìm thấy ghi chú' })).toBeVisible();
+  await page.getByRole('button', { name: 'Xóa từ khóa' }).click();
+  await page.getByLabel('Sắp xếp ghi chú').selectOption('title');
+  await expect(page.locator('.note-row strong')).toHaveText(['Bảo hành', 'Ý tưởng ứng dụng']);
+  await page.reload();
+  await expect(page.locator('.note-row')).toHaveCount(2);
+});
+
+test('chọn xóa nhiều ghi chú, hủy xác nhận và hoàn tác cả nhóm; giữ bản nháp khác', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/note');
+  await note(page, 'A', 'Ghi chú A');
+  await note(page, 'B', 'Ghi chú B');
+  await note(page, 'C', 'Ghi chú C');
+  await page.locator('.note-open').filter({ hasText: 'Ghi chú C' }).click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('C đang viết');
+  await choose(page, ['A', 'B']);
+  await page.getByRole('button', { name: 'Xóa 2 ghi chú', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Xóa 2 ghi chú?' }).getByRole('button', { name: 'Hủy' }).click();
+  await expect(page.locator('.note-row')).toHaveCount(3);
+  await confirmDelete(page, 2);
+  await expect(page.locator('.note-row')).toHaveCount(1);
+  await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('C đang viết');
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.note-row')).toHaveCount(3);
+  await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('C đang viết');
+});
+
+test('xóa ghi chú đang sửa hỏi giữ bản nháp; chọn tất cả chỉ áp dụng kết quả tìm kiếm', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/note');
+  await note(page, 'Ý tưởng', 'Giữ lại');
+  await note(page, 'Thông tin', 'Không xóa');
+  await page.locator('.note-open').filter({ hasText: 'Ý tưởng' }).click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('Chưa lưu');
+  await page.getByLabel('Tìm ghi chú').fill('y tuong');
+  await page.getByRole('button', { name: 'Chọn', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Chọn tất cả kết quả' }).check();
+  await confirmDelete(page, 1);
+  const guard = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
+  await guard.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+  await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Chưa lưu');
+  await confirmDelete(page, 1);
+  await guard.getByRole('button', { name: 'Bỏ thay đổi' }).click();
+  await expect(page.locator('.note-row')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Xóa từ khóa' }).click();
+  await expect(page.locator('.note-row strong')).toHaveText(['Thông tin']);
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.note-row')).toHaveCount(2);
+});
+
+test('lưu bản nháp trước khi xóa rồi hoàn tác khôi phục nội dung mới', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/note');
+  await note(page, 'Ghi chú cần sửa', 'Nội dung cũ');
+  await page.locator('.note-open').click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung mới cần giữ');
+  await choose(page, ['Ghi chú cần sửa']);
+  await confirmDelete(page, 1);
+  await page.getByRole('dialog', { name: 'Thay đổi chưa lưu' }).getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.locator('.note-row')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.note-row')).toHaveCount(1);
+  await page.locator('.note-open').click();
+  await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Nội dung mới cần giữ');
+});
+
+for (const width of [390, 1440]) {
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`mẫu ghi chú, bản nháp và trợ năng ${width}px ${scheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto('/note');
+      const emptyAudit = await new AxeBuilder({ page }).analyze();
+      expect(emptyAudit.violations.filter(item => ['serious', 'critical'].includes(item.impact ?? ''))).toEqual([]);
+      if (width === 1440) await page.getByRole('button', { name: 'Ý tưởng', exact: true }).click();
+      else await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+      if (width === 1440) await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue(/Bước tiếp theo/);
+      await page.getByLabel('Tên', { exact: true }).fill('Ý tưởng mới');
+      await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung đang viết');
+      await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+      await page.getByRole('dialog', { name: 'Thay đổi chưa lưu' }).getByRole('button', { name: 'Tiếp tục sửa' }).click();
+      await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Nội dung đang viết');
+      const editAudit = await new AxeBuilder({ page }).analyze();
+      expect(editAudit.violations.filter(item => ['serious', 'critical'].includes(item.impact ?? ''))).toEqual([]);
+      await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+      await expect(page.locator('.note-row strong')).toHaveText(['Ý tưởng mới']);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+  }
+}

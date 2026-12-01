@@ -48,6 +48,7 @@
         </button>
       </nav>
       <div class="week-controls">
+        @if (state.screen() !== 'Note') {
         <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
           ‹
         </button>
@@ -56,6 +57,7 @@
           ›
         </button>
         <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
+        }
         <div class="theme-picker" role="group" aria-label="Giao diện">
           <button
             type="button"
@@ -74,12 +76,13 @@
         </div>
       </div>
     </header>
-    @if (!state.inPlanner() && state.calendar.wide()) {
+    @if (!state.inPlanner() && state.screen() !== 'Note' && state.calendar.wide()) {
       <nav class="secondary-navigation" aria-label="Các phần">
         <button type="button" (click)="state.changeScreen('Chi tiêu')">Chi tiêu</button>
         <button type="button" (click)="state.changeScreen('Chưa xếp lịch')">Chưa xếp lịch</button>
       </nav>
     }
+    @if (state.screen() !== 'Note') {
     <section class="date-line">
       <span class="date-number" [class.sunday]="state.isSunday()">{{
         state.selectedDate().slice(8)
@@ -91,6 +94,7 @@
         (valueChange)="state.selectedDate.set($event)"
       />
     </section>
+    }
     <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
       @if (state.inPlanner() && (state.calendar.wide() || state.screen() === 'Việc có lịch')) {
         <section class="calendar-pane" aria-label="Lịch và việc">

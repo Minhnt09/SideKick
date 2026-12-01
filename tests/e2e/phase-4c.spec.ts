@@ -124,7 +124,7 @@ for (const width of [390, 1440])
     } else {
       const left = await page.locator('.notes-sidebar').boundingBox(),
         right = await page.locator('.note-editor').boundingBox();
-      expect(left && right && right.x >= left.x + left.width).toBeTruthy();
+      expect(left && right && left.x >= right.x + right.width).toBeTruthy();
     }
     await page.getByLabel('Nội dung', { exact: true }).fill('Bản nháp mới');
     await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
@@ -145,6 +145,7 @@ for (const width of [390, 1440])
     const row = page.locator('.note-row').filter({ hasText: 'Họp nhóm' });
     await row.locator('summary').click();
     await row.getByRole('button', { name: 'Xóa', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Xóa 1 ghi chú?' }).getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
     await expect(page.locator('.note-row')).toHaveCount(1);
     await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
     await expect(page.locator('.note-row')).toHaveCount(2);

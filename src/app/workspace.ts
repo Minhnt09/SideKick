@@ -350,8 +350,15 @@ export class Workspace {
   hasChanges(): boolean {
     return this.editing() && this.formState() !== this.original;
   }
-  requestNote(row?: Note): void {
-    const action = () => this.open(row);
+  requestNote(row?: Note, template?: { title: string; body: string }): void {
+    const action = () => {
+      if (!this.requireAccount(action, { kind: 'form', screen: 'Note', date: this.selectedDate() })) return;
+      this.open(row, 'Note');
+      if (template) {
+        this.title = template.title;
+        this.body = template.body;
+      }
+    };
     if (this.hasChanges()) this.noteAction.set(action);
     else action();
   }
@@ -703,6 +710,16 @@ export class Workspace {
       ]);
       if (this.id === row.id || 'body' in row) this.editing.set(false);
       this.success('Đã xóa.', entry);
+    });
+  }
+  async removeNotes(rows: Note[]): Promise<void> {
+    if (!rows.length) return;
+    await this.perform(async () => {
+      const entry = await this.service.operations.applyBatch(rows.map(row => ({
+        table: 'notes' as const, id: row.id, remove: true, expectedRev: row.rev,
+      })));
+      if (this.formScreen() === 'Note' && rows.some(row => row.id === this.id)) this.editing.set(false);
+      this.success('Đã xóa ' + rows.length + ' ghi chú.', entry);
     });
   }
   async toggle(row: RecordValue): Promise<void> {
