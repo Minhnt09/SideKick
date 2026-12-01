@@ -3,6 +3,7 @@ import type { Database, Command } from '../db/database';
 import { tables } from '../sync/transport';
 import { createId } from '../lib/id';
 import type { RecordValue, TableName } from '../db/schemas';
+import { assertCommandFits } from '../sync/commands';
 export type ImportConflict = {
   table: TableName;
   id: string;
@@ -83,6 +84,7 @@ export async function commitImport(
       if (!images.length) return;
       if (images.length > 2000)
         throw new Error('Mỗi lần nhập tối đa 2.000 bản ghi thay đổi. Chia nhỏ bản sao để nhập.');
+      if (db.accountId) assertCommandFits(images);
       for (const image of images) if (image.after) await db.records(image.table).put(image.after);
       const sequence = await db.advance();
       if (db.accountId) await db.outbox.add({ id: createId(), sequence, images, state: 'pending' });

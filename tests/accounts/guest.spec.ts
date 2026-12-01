@@ -68,7 +68,7 @@ for (const width of [1280, 390]) {
         ['/chua-xep-lich', 'Thêm nhanh việc chưa xếp lịch'],
       ] as const) {
         await page.goto(path);
-        const trigger = page.getByRole('button', { name, exact: true });
+        const trigger = page.getByRole('button', { name, exact: true }).first();
         await trigger.click();
         await cancel(page);
         await expect(trigger).toBeFocused();

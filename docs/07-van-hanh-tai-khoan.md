@@ -268,3 +268,13 @@ Tài khoản thử lượt email/signup đã được dọn đúng ID, giữ fix
 ## Trạng thái mới nhất · đăng ký dùng ngay · 01/12/2026
 
 Theo yêu cầu chủ dự án, bỏ xác minh email bắt buộc: đăng ký trả phiên ngay, tự đóng hộp thoại và tiếp tục thao tác. Cấu hình Production `mailer_autoconfirm=true`, mật khẩu tối thiểu 8 ký tự; frontend `emailConfirmationRequired=false`. Email được tự đánh dấu xác nhận, không phải xác thực quyền sở hữu hộp thư. Quên mật khẩu vẫn qua email; SMTP, rate limit, project và dữ liệu cũ giữ nguyên. Các đoạn yêu cầu xác minh ở trên là lịch sử hoặc hướng dẫn môi trường khác. Chi tiết và kiểm tra ở [báo cáo đăng ký dùng ngay](reviews/instant-signup-20261201.md).
+
+## Cập nhật đồng bộ và dung lượng · 01/12/2026
+
+Migration `202612010004_sync_capacity.sql` giữ RPC cũ và thay receipt chứa nội dung bằng SHA-256 của JSONB, ID lệnh và kết quả. Payload cũ được chuyển sang hash trong transaction; không xóa receipt/tombstone tùy tiện vì cần nhận diện retry offline. Việc bỏ payload khỏi hàng hiện hành không cam kết xóa ngay nội dung trong WAL hoặc các bản sao đã có. Sự kiện kỹ thuật trên 30 ngày của chính tài khoản được dọn khi tài khoản báo sự kiện mới; không tạo lịch backup hay tài nguyên mới.
+
+Frontend kiểm tra tối đa 2.000 thay đổi và 9 MB UTF-8 của dữ liệu lệnh trước khi nhập vào tài khoản, chừa phần dư dưới giới hạn JSONB 10 MB ở server. File đầu vào vẫn tối đa 10 MB, nhưng file hợp lệ có thể cần chia nhỏ để thành lệnh đồng bộ hợp lệ. Nhập bị từ chối sẽ không thay đổi dữ liệu/hàng đợi. Xử lý xung đột chia nhóm theo cả số lượng và byte; nếu một nhóm mất phản hồi, gửi lại đúng ID để chống ghi trùng. Hàng đợi cũ chỉ được tự chia sau khi server xác nhận `invalid_batch`, không tự đổi ID vì mất mạng.
+
+`account_sync_state()` trả cursor tài khoản và trạng thái chỉ đọc. Poll không thay đổi sẽ không tải lại toàn bộ nội dung; lần mở app đầu tiên hoặc khi có thay đổi vẫn lấy snapshot nhất quán đầy đủ. Cursor tăng trong cùng transaction với `apply_command`, không tăng khi retry receipt. Mọi sửa dữ liệu quản trị trực tiếp ngoài RPC phải đồng thời tăng `private.account_state.cursor` của đúng tài khoản. Snapshot đầy đủ và receipt dạng gọn vẫn tăng theo lượng dữ liệu/lệnh; tiếp tục theo dõi dung lượng, chưa triển khai đồng bộ delta/phân trang toàn bộ.
+
+Kiểm thử bổ sung chạy bằng `npm run test:database-sync`, chỉ chấp nhận local 127.0.0.1. Bao gồm hai lỗi đã tái hiện, lệnh cũ đã commit nhưng mất phản hồi, cập nhật cùng bản ghi sau lệnh cũ, cursor/RLS, retention và chuyển receipt cũ trên database local riêng.

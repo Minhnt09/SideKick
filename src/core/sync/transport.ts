@@ -4,11 +4,13 @@ import type { Command } from '../db/database';
 export const tables: TableName[] = ['tasks', 'expenses', 'notes'];
 export type RemoteSnapshot = Record<TableName, RecordValue[]> & {
   readOnly: boolean;
+  cursor?: string;
   versions?: { table: TableName; id: string; rev: number }[];
 };
 export interface Transport {
   send(command: Command): Promise<void>;
   pull(): Promise<RemoteSnapshot>;
+  probe?(): Promise<{ cursor: string; readOnly: boolean }>;
 }
 const fields: Record<string, string> = {
   createdAt: 'created_at',
@@ -36,7 +38,9 @@ export function decode(table: TableName, row: Record<string, unknown>): RecordVa
   return validate(table, data);
 }
 export class SyncError extends Error {
-  constructor(readonly code: 'conflict' | 'auth' | 'readonly' | 'network' | 'rate' | 'invalid') {
+  constructor(
+    readonly code: 'conflict' | 'auth' | 'readonly' | 'network' | 'rate' | 'invalid' | 'batch',
+  ) {
     super(code);
   }
 }

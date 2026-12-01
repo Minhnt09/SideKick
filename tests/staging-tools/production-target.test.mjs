@@ -60,7 +60,7 @@ test('production package uses isolated config and exact CSP without changing che
         .value.includes("connect-src 'self' https://abcdefghijklmnopqrst.supabase.co;"),
     );
     assert.equal(result.databaseOrDeploymentChanged, false);
-    assert.equal(result.migrations.length, 3);
+    assert.equal(result.migrations.length, 4);
     assert.deepEqual(
       await Promise.all(
         ['public/account-config.json', 'vercel.json'].map((p) => readFile(p, 'utf8')),

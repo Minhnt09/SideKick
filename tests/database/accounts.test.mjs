@@ -74,6 +74,7 @@ test('Supabase API: ownership, atomic batches, revisions, receipts, constraints 
         denied(await anonymous.from(table).insert({ ...row(table), user_id: a.user.id }));
       }
       denied(await anonymous.rpc('account_snapshot'));
+      denied(await anonymous.rpc('account_sync_state'));
       denied(await send(anonymous, [change('notes', row('notes'))]));
     });
     for (const table of ['tasks', 'expenses', 'notes']) {
@@ -254,6 +255,7 @@ test('Supabase API: ownership, atomic batches, revisions, receipts, constraints 
     await t.test('account deletion cascades all three tables and rejects old JWT', async () => {
       ok(await b.client.rpc('delete_my_account'));
       denied(await b.client.rpc('account_snapshot'));
+      denied(await b.client.rpc('account_sync_state'));
       denied(await send(b.client, [change('notes', row('notes', 'after-delete'))]));
       for (const table of ['tasks', 'expenses', 'notes'])
         assert.equal(ok(await admin.from(table).select('*').eq('user_id', b.user.id)).length, 0);

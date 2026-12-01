@@ -2,26 +2,28 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Command } from '../../core/db/database';
 import {
   tables,
-  encode,
   decode,
   SyncError,
   type Transport,
   type RemoteSnapshot,
 } from '../../core/sync/transport';
+import { commandChanges } from '../../core/sync/commands';
 function failure(error: { code?: string; status?: number; message?: string }): never {
   const code = error.code;
   throw new SyncError(
-    code === '40001'
-      ? 'conflict'
-      : code === '28000' || error.status === 401 || code?.startsWith('PGRST30')
-        ? 'auth'
-        : code === '55000'
-          ? 'readonly'
-          : code === '54000'
-            ? 'rate'
-            : code
-              ? 'invalid'
-              : 'network',
+    code === '22023' && error.message === 'invalid_batch'
+      ? 'batch'
+      : code === '40001'
+        ? 'conflict'
+        : code === '28000' || error.status === 401 || code?.startsWith('PGRST30')
+          ? 'auth'
+          : code === '55000'
+            ? 'readonly'
+            : code === '54000'
+              ? 'rate'
+              : code
+                ? 'invalid'
+                : 'network',
   );
 }
 export class AccountTransport implements Transport {
@@ -54,12 +56,7 @@ export class AccountTransport implements Transport {
     const { error } = await this.client
       .rpc('apply_command', {
         command_id: command.id,
-        changes: command.images.map((i) => ({
-          table: i.table,
-          id: i.id,
-          expectedRev: i.before?.rev ?? 0,
-          after: i.after ? encode(i.after) : null,
-        })),
+        changes: commandChanges(command.images),
       })
       .setHeader('Authorization', authorization);
     if (error) failure(error);
@@ -76,9 +73,18 @@ export class AccountTransport implements Transport {
       notes: [],
       readOnly: data.readOnly === true,
       versions: data.versions,
+      cursor: data.cursor,
     };
     for (const table of tables)
       result[table] = data[table].map((r: Record<string, unknown>) => decode(table, r));
     return result;
+  }
+  async probe(): Promise<{ cursor: string; readOnly: boolean }> {
+    const authorization = await this.authorization();
+    const { data, error } = await this.client
+      .rpc('account_sync_state')
+      .setHeader('Authorization', authorization);
+    if (error) failure(error);
+    return { cursor: data.cursor, readOnly: data.readOnly === true };
   }
 }

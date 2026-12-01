@@ -73,7 +73,7 @@ test('public rehearsal: real local confirmation and resend, password recovery on
     await page.getByRole('button', { name: 'Tôi đã xác minh · Đăng nhập', exact: true }).click();
     await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-    await expect(page.getByRole('alert')).toContainText('Đăng nhập thất bại');
+    await expect(page.getByRole('alert')).toContainText('đang chờ xác minh');
     // Wait for server-side resend cooldown, then exercise the actual UI resend path.
     await expect
       .poll(

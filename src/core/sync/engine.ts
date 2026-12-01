@@ -3,6 +3,7 @@ import { createId } from '../lib/id';
 import { type Database, type Command } from '../db/database';
 import { type RecordValue } from '../db/schemas';
 import { tables, SyncError, type RemoteSnapshot, type Transport } from './transport';
+import { partitionImages } from './commands';
 
 export type SyncStatus =
   'local' | 'syncing' | 'synced' | 'conflict' | 'auth' | 'readonly' | 'error';
@@ -30,22 +31,29 @@ export class SyncEngine {
   private async run(): Promise<void> {
     this.status('syncing');
     try {
+      let sent = false;
       // Order is dataRev, not random UUID. Preserve order across reloads and tabs.
       // A browser-wide lock is acquired by DataService when available.
       while (!this.stopped) {
         const next = await this.db.outbox.orderBy('sequence').first();
         if (!next) break;
         if (next.state === 'conflict') {
-          await this.pull();
+          await this.pull(true);
           this.status('conflict');
           return;
         }
         try {
           await this.transport.send(next);
         } catch (error) {
+          if (
+            error instanceof SyncError &&
+            error.code === 'batch' &&
+            (await this.repairBatch(next))
+          )
+            continue;
           if (error instanceof SyncError && error.code === 'conflict') {
             await this.db.outbox.update(next.id, { state: 'conflict' });
-            await this.pull();
+            await this.pull(true);
             this.status('conflict');
             return;
           }
@@ -53,9 +61,10 @@ export class SyncEngine {
         }
         if (this.stopped) return;
         await this.db.outbox.delete(next.id);
+        sent = true;
       }
       if (this.stopped) return;
-      await this.pull();
+      await this.pull(sent);
       if (!this.stopped)
         this.status(
           this.server?.readOnly ? 'readonly' : (await this.db.outbox.count()) ? 'local' : 'synced',
@@ -75,10 +84,40 @@ export class SyncEngine {
       );
     }
   }
-  private async pull(): Promise<void> {
+  private async repairBatch(command: Command): Promise<boolean> {
+    const groups = partitionImages(command.images);
+    if (this.stopped || groups.length < 2) return false;
+    // Only split after the server explicitly rejected invalid_batch. A committed
+    // lost response must first be retried under its original ID for deduplication.
+    await this.db.transaction('rw', this.db.outbox, this.db.settings, async () => {
+      const queue = await this.db.outbox.orderBy('sequence').toArray();
+      if (queue[0]?.id !== command.id) throw new Error('Hàng đợi đã đổi. Thử đồng bộ lại.');
+      await this.db.outbox.delete(command.id);
+      const replacement: Command[] = groups.map((images) => ({
+        id: createId(),
+        sequence: 0,
+        images,
+        state: 'pending',
+      }));
+      for (const entry of [...replacement, ...queue.slice(1)]) {
+        entry.sequence = await this.db.advance();
+        await this.db.outbox.put(entry);
+      }
+    });
+    return true;
+  }
+  private async pull(force = false): Promise<void> {
+    if (!force && this.server?.cursor !== undefined && this.transport.probe) {
+      const state = await this.transport.probe();
+      if (this.stopped) return;
+      if (state.cursor === this.server.cursor) {
+        this.server.readOnly = state.readOnly;
+        this.db.writable = !state.readOnly;
+        return;
+      }
+    }
     const remote = await this.transport.pull();
     if (this.stopped) return;
-    this.server = remote;
     await this.db.transaction(
       'rw',
       [...tables.map((t) => this.db.records(t)), this.db.outbox, this.db.settings],
@@ -109,6 +148,7 @@ export class SyncEngine {
         if (changed) await this.db.advance();
       },
     );
+    this.server = remote;
     this.db.writable = !remote.readOnly;
   }
   /** Resolve ALL pending groups together, including dependent edits. Call only after explicit UI choice. */
@@ -163,13 +203,14 @@ export class SyncEngine {
             }
           }
         }
+        const groups = partitionImages(images);
         await this.db.outbox.clear();
         await this.db.undoEntries.clear();
-        if (images.length)
+        for (const group of groups)
           await this.db.outbox.add({
             id: createId(),
-            sequence: (await this.db.revision()) + 1,
-            images,
+            sequence: await this.db.advance(),
+            images: group,
             state: 'pending',
           });
         if (choice === 'server')

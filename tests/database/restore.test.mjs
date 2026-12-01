@@ -40,7 +40,7 @@ test('pg_dump and pg_restore recover Auth, all records, receipts, revisions and 
    insert into public.expenses(user_id,id,created_at,updated_at,rev,date,text,amount,category,created_by) values('${id}','restore-expense','${now}','${now}',1,'2026-11-30','Fixture',123456,'other','manual');
    insert into public.notes(user_id,id,created_at,updated_at,rev,title,body) values('${id}','restore-note','${now}','${now}',7,'Fixture','Nội dung');
    insert into private.versions values('${id}','notes','restore-note',7);
-   insert into private.commands(user_id,id,request,result) values('${id}','${randomUUID()}','[]','{"ok":true}');`,
+   insert into private.commands(user_id,id,request_hash,result) values('${id}','${randomUUID()}',pg_catalog.sha256(convert_to('[]','UTF8')),'{"ok":true}');`,
     );
     execFileSync(
       'pg_dump',
