@@ -1,4 +1,14 @@
-import { Component, inject, signal, effect, viewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  effect,
+  viewChild,
+  ElementRef,
+  computed,
+  DestroyRef,
+  HostListener,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { JsonPipe } from '@angular/common';
 import { DataService } from '../services/data.service';
@@ -7,20 +17,48 @@ import { Workspace } from '../workspace';
   selector: 'app-account',
   imports: [FormsModule, JsonPipe],
   template: `
-    @if (auth.error()) {
-      <p role="alert">{{ auth.error() }}</p>
-    }
     @if (auth.ready() && auth.config()?.enabled) {
       <button
         type="button"
         aria-label="Menu"
+        class="account-menu-toggle"
+        [attr.title]="
+          auth.user() ? 'Đã đăng nhập · ' + auth.user()?.email : 'Menu · Chưa đăng nhập'
+        "
         [attr.aria-expanded]="menu()"
         (click)="menu.set(!menu())"
       >
-        ☰
+        <span aria-hidden="true">☰</span>
+        <span
+          class="account-avatar"
+          [class.signed-in]="!!auth.user()"
+          role="img"
+          [attr.aria-label]="auth.user() ? 'Đã đăng nhập: ' + auth.user()?.email : 'Chưa đăng nhập'"
+        >
+          @if (auth.user()) {
+            {{ initials() }}
+          } @else {
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+            </svg>
+          }
+        </span>
       </button>
       @if (menu()) {
-        <nav aria-label="Menu tài khoản">
+        <nav aria-label="Menu tài khoản" class="account-menu">
+          <div class="account-menu-identity">
+            <strong>{{ auth.user() ? 'Đã đăng nhập' : 'Bạn đang xem với tư cách khách' }}</strong>
+            @if (auth.user()) {
+              <span>{{ auth.user()?.email }}</span>
+            }
+          </div>
           @if (!auth.user()) {
             <button (click)="show('login')">Đăng nhập</button>
             @if (auth.config()?.registration === 'public') {
@@ -33,6 +71,18 @@ import { Workspace } from '../workspace';
         </nav>
       }
       <section class="account-panel" aria-label="Tài khoản">
+        @if (auth.feedback()) {
+          <div class="account-feedback">
+            <p role="status">✓ {{ auth.feedback() }}</p>
+            <button
+              type="button"
+              aria-label="Đóng thông báo tài khoản"
+              (click)="auth.feedback.set('')"
+            >
+              ×
+            </button>
+          </div>
+        }
         @if (!auth.user()) {
           <dialog
             #dialog
@@ -40,57 +90,118 @@ import { Workspace } from '../workspace';
             (cancel)="$event.preventDefault(); close()"
           >
             <button type="button" (click)="close()" aria-label="Đóng tài khoản">Đóng</button>
-            <h2>
-              {{ state.accountMode() === 'signup' ? 'Đăng ký SideKick' : 'Đăng nhập SideKick' }}
-            </h2>
-            @if (auth.confirmation()) {
-              <button (click)="run('confirm')" [disabled]="busy()">Xác nhận liên kết email</button>
-            }
-            @if (auth.googleAvailable()) {
-              <button (click)="run('google')" [disabled]="busy()">Tiếp tục với Google</button>
-            }
-            <form
-              (ngSubmit)="run(state.accountMode() === 'signup' ? 'signup' : 'login')"
-              aria-label="Đăng nhập bằng email"
-            >
-              <label
-                >Email
-                <input
-                  name="email"
-                  type="email"
-                  autocomplete="username"
-                  [(ngModel)]="email"
-                  required
-              /></label>
-              <label
-                >Mật khẩu
-                <input
-                  name="password"
-                  type="password"
-                  autocomplete="current-password"
-                  [(ngModel)]="password"
-                  minlength="8"
-                  required
-              /></label>
-              <button [disabled]="busy()">
-                {{ state.accountMode() === 'signup' ? 'Tạo tài khoản' : 'Đăng nhập' }}
-              </button>
-            </form>
-            @if (auth.config()?.registration === 'public') {
-              <button
-                (click)="
-                  state.accountMode.set(state.accountMode() === 'signup' ? 'login' : 'signup')
-                "
-                [disabled]="busy()"
+            @if (sent()) {
+              <section
+                class="account-result"
+                #result
+                tabindex="-1"
+                aria-label="Hướng dẫn kiểm tra email"
               >
-                {{ state.accountMode() === 'signup' ? 'Đăng nhập bằng email' : 'Đăng ký' }}
-              </button>
-              <button (click)="run('resend')" [disabled]="busy()">Gửi lại email xác minh</button>
+                <span class="account-result-icon" aria-hidden="true">✉</span>
+                <h2>
+                  {{
+                    sent() === 'signup' ? 'Kiểm tra email để xác minh' : 'Kiểm tra email khôi phục'
+                  }}
+                </h2>
+                <p class="account-email">{{ email }}</p>
+                <p>
+                  {{
+                    sent() === 'signup'
+                      ? 'Mở email SideKick và bấm xác minh để hoàn tất đăng ký.'
+                      : 'Nếu địa chỉ hợp lệ, mở email SideKick để đặt mật khẩu mới.'
+                  }}
+                </p>
+                <p class="muted">Chưa thấy thư? Kiểm tra mục Spam hoặc Thư rác.</p>
+                @if (sent() === 'signup') {
+                  <button
+                    type="button"
+                    (click)="run('resend')"
+                    [disabled]="busy() || cooldown() > 0"
+                  >
+                    {{
+                      cooldown() > 0
+                        ? 'Gửi lại sau ' + cooldown() + ' giây'
+                        : 'Gửi lại email xác minh'
+                    }}
+                  </button>
+                }
+                <button type="button" (click)="emailLogin()">
+                  {{ sent() === 'signup' ? 'Tôi đã xác minh · Đăng nhập' : 'Quay lại đăng nhập' }}
+                </button>
+                <button type="button" (click)="sent.set(null)">Dùng email khác</button>
+              </section>
+            } @else {
+              <h2>
+                {{ state.accountMode() === 'signup' ? 'Đăng ký SideKick' : 'Đăng nhập SideKick' }}
+              </h2>
+              @if (auth.confirmation()) {
+                <button (click)="run('confirm')" [disabled]="busy()">
+                  Xác nhận liên kết email
+                </button>
+              }
+              @if (auth.googleAvailable()) {
+                <button (click)="run('google')" [disabled]="busy()">Tiếp tục với Google</button>
+              }
+              <form
+                (ngSubmit)="run(state.accountMode() === 'signup' ? 'signup' : 'login')"
+                aria-label="Đăng nhập bằng email"
+              >
+                <label
+                  >Email
+                  <input
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    [(ngModel)]="email"
+                    required
+                /></label>
+                <label
+                  >Mật khẩu
+                  <input
+                    name="password"
+                    [type]="passwordVisible() ? 'text' : 'password'"
+                    [autocomplete]="
+                      state.accountMode() === 'signup' ? 'new-password' : 'current-password'
+                    "
+                    [(ngModel)]="password"
+                    minlength="8"
+                    required
+                /></label>
+                <button
+                  type="button"
+                  class="password-visibility"
+                  [attr.aria-pressed]="passwordVisible()"
+                  (click)="passwordVisible.set(!passwordVisible())"
+                >
+                  {{ passwordVisible() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu' }}
+                </button>
+                <button [disabled]="busy()">
+                  {{
+                    busy() && (activeAction() === 'login' || activeAction() === 'signup')
+                      ? 'Đang xử lý…'
+                      : state.accountMode() === 'signup'
+                        ? 'Tạo tài khoản'
+                        : 'Đăng nhập'
+                  }}
+                </button>
+              </form>
+              @if (auth.config()?.registration === 'public') {
+                <button (click)="switchMode()" [disabled]="busy()">
+                  {{ state.accountMode() === 'signup' ? 'Đăng nhập bằng email' : 'Đăng ký' }}
+                </button>
+                <button (click)="run('resend')" [disabled]="busy() || cooldown() > 0">
+                  {{
+                    cooldown() > 0
+                      ? 'Gửi lại sau ' + cooldown() + ' giây'
+                      : 'Gửi lại email xác minh'
+                  }}
+                </button>
+              }
+              <button (click)="run('reset')" [disabled]="busy()">Quên mật khẩu</button>
+              <p>
+                Dữ liệu tài khoản chỉ mở sau khi đăng nhập. Dữ liệu cục bộ cũ vẫn nằm trên thiết bị.
+              </p>
             }
-            <button (click)="run('reset')" [disabled]="busy()">Quên mật khẩu</button>
-            <p>
-              Dữ liệu tài khoản chỉ mở sau khi đăng nhập. Dữ liệu cục bộ cũ vẫn nằm trên thiết bị.
-            </p>
             @if (message()) {
               <p role="status">{{ message() }}</p>
             }
@@ -99,8 +210,9 @@ import { Workspace } from '../workspace';
             }
           </dialog>
         } @else {
-          <details #details>
+          <details #details class="account-details">
             <summary>Tài khoản {{ auth.user()?.email }}</summary>
+            <button type="button" (click)="closeDetails()">Đóng tài khoản</button>
             <p>Trạng thái: {{ labels[data.status()] }} · {{ data.pendingCount() }} lệnh chờ</p>
             <button (click)="run('sync')" [disabled]="busy()">Thử đồng bộ lại</button>
             <button (click)="run('logout')" [disabled]="busy()">Đăng xuất</button>
@@ -223,10 +335,77 @@ import { Workspace } from '../workspace';
 })
 export class Account {
   readonly data = inject(DataService);
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  readonly sent = signal<'signup' | 'reset' | null>(null);
+  readonly cooldown = signal(0);
+  readonly passwordVisible = signal(false);
+  readonly activeAction = signal('');
+  readonly result = viewChild<ElementRef<HTMLElement>>('result');
+  readonly initials = computed(() => {
+    const user = this.auth.user();
+    const name = user?.user_metadata?.['full_name'] || user?.email?.split('@')[0] || '';
+    const parts = String(name)
+      .trim()
+      .split(/[\s._-]+/)
+      .filter(Boolean);
+    return parts
+      .slice(0, 2)
+      .map((part) => Array.from(part)[0])
+      .join('')
+      .toLocaleUpperCase('vi-VN');
+  });
+  private cooldownTimer?: ReturnType<typeof setInterval>;
+  private startCooldown(): void {
+    clearInterval(this.cooldownTimer);
+    const until = Date.now() + 60000;
+    this.cooldown.set(60);
+    this.cooldownTimer = setInterval(() => {
+      this.cooldown.set(Math.max(0, Math.ceil((until - Date.now()) / 1000)));
+      if (!this.cooldown()) clearInterval(this.cooldownTimer);
+    }, 1000);
+  }
+  emailLogin(): void {
+    this.sent.set(null);
+    this.password = '';
+    this.passwordVisible.set(false);
+    this.message.set('');
+    this.error.set('');
+    this.state.accountMode.set('login');
+  }
+  switchMode(): void {
+    this.state.accountMode.set(this.state.accountMode() === 'signup' ? 'login' : 'signup');
+    this.password = '';
+    this.passwordVisible.set(false);
+    this.message.set('');
+    this.error.set('');
+  }
+  closeDetails(): void {
+    const element = this.details()?.nativeElement;
+    if (element) element.open = false;
+    this.focusMenu();
+  }
+  private focusMenu(): void {
+    this.host.nativeElement.querySelector<HTMLButtonElement>('[aria-label="Menu"]')?.focus();
+  }
+  @HostListener('document:click', ['$event']) outside(event: MouseEvent): void {
+    if (this.menu() && !event.composedPath().includes(this.host.nativeElement))
+      this.menu.set(false);
+  }
+  @HostListener('document:keydown.escape') escapeMenu(): void {
+    if (this.menu()) {
+      this.menu.set(false);
+      this.focusMenu();
+    }
+  }
+
   readonly menu = signal(false);
   readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   readonly details = viewChild<ElementRef<HTMLDetailsElement>>('details');
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearInterval(this.cooldownTimer));
+    effect(() => {
+      this.result()?.nativeElement.focus({ preventScroll: true });
+    });
     effect(() => {
       this.data.scope();
       this.email = '';
@@ -237,6 +416,8 @@ export class Account {
       this.error.set('');
       this.message.set('');
       this.menu.set(false);
+      this.sent.set(null);
+      this.passwordVisible.set(false);
     });
     effect(() => {
       const element = this.dialog()?.nativeElement;
@@ -248,11 +429,17 @@ export class Account {
   }
   show(mode: 'login' | 'signup'): void {
     this.menu.set(false);
+    this.sent.set(null);
+    this.message.set('');
+    this.error.set('');
+    this.auth.feedback.set('');
     this.state.showAccount(mode);
   }
   close(): void {
     this.dialog()?.nativeElement.close();
     this.password = '';
+    this.passwordVisible.set(false);
+    this.sent.set(null);
     this.error.set('');
     this.message.set('');
     this.state.closeAccount();
@@ -288,6 +475,9 @@ export class Account {
   async run(action: string): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
+    this.activeAction.set(action);
+    this.auth.feedback.set('');
+    this.auth.error.set('');
     this.error.set('');
     this.message.set('');
     try {
@@ -299,24 +489,41 @@ export class Account {
         this.state.rememberAccountIntent();
         await this.auth.google();
       }
-      if (action === 'confirm') await this.auth.confirmEmailLink();
-      if (action === 'login') await this.auth.signIn(this.email, this.password);
+      if (action === 'confirm') {
+        await this.auth.confirmEmailLink();
+        this.auth.announce(
+          this.auth.recovery()
+            ? 'Đã xác nhận email. Hãy đặt mật khẩu mới.'
+            : 'Xác minh email thành công. Bạn đã đăng nhập.',
+        );
+      }
+      if (action === 'login') {
+        await this.auth.signIn(this.email, this.password);
+        this.auth.announce('Đăng nhập thành công.');
+      }
       if (action === 'signup') {
         await this.auth.signUp(this.email, this.password);
-        this.message.set('Kiểm tra email để xác minh tài khoản.');
+        if (this.auth.user()) this.auth.announce('Đã tạo tài khoản và đăng nhập.');
+        else {
+          this.sent.set('signup');
+          this.startCooldown();
+          this.message.set('Kiểm tra email để xác minh tài khoản.');
+        }
       }
       if (action === 'reset') {
         await this.auth.reset(this.email);
+        this.sent.set('reset');
         this.message.set('Nếu địa chỉ hợp lệ, email khôi phục sẽ được gửi.');
       }
       if (action === 'resend') {
         await this.auth.resend(this.email);
+        this.startCooldown();
         this.message.set('Kiểm tra hộp thư xác minh.');
       }
       if (action === 'password') {
         await this.auth.password(this.newPassword);
         this.newPassword = '';
-        this.message.set('Đã đổi mật khẩu.');
+        this.auth.announce('Đã đổi mật khẩu thành công.');
       }
       if (action === 'sync') await this.data.sync();
       if (action === 'local' || action === 'server') {
@@ -335,6 +542,7 @@ export class Account {
         this.data.engine?.stop();
         const { error } = await this.auth.client!.auth.signOut({ scope: 'local' });
         if (error) throw new Error('Chưa đăng xuất được. Thử lại.');
+        this.auth.announce('Đã đăng xuất.');
       }
       if (action === 'delete') {
         if (

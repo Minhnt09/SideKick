@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, signal, computed, inject, DestroyRef } from '@angular/core';
 import { Router } from '@angular/router';
 import type { SupabaseClient, User, AuthChangeEvent } from '@supabase/supabase-js';
 export type AccountConfig = {
@@ -16,6 +16,13 @@ export class AuthService {
   private readonly router = inject(Router);
   private async cleanCallback(): Promise<void> {
     await this.router.navigateByUrl(location.pathname, { replaceUrl: true });
+  }
+  readonly feedback = signal('');
+  private feedbackTimer?: ReturnType<typeof setTimeout>;
+  announce(message: string): void {
+    clearTimeout(this.feedbackTimer);
+    this.feedback.set(message);
+    this.feedbackTimer = setTimeout(() => this.feedback.set(''), 10000);
   }
   readonly ready = signal(false);
   readonly user = signal<User | null>(null);
@@ -56,6 +63,7 @@ export class AuthService {
   }
   client?: SupabaseClient;
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.feedbackTimer));
     void this.initialize();
   }
   private async initialize(): Promise<void> {
@@ -160,12 +168,14 @@ export class AuthService {
       password,
       options: { emailRedirectTo: location.origin + '/' },
     });
+    if (error?.status === 429) throw new Error('Bạn thao tác hơi nhanh. Hãy thử lại sau một phút.');
     if (error) throw new Error('Không đăng ký được. Kiểm tra thông tin hoặc thử lại sau.');
   }
   async reset(email: string): Promise<void> {
     const { error } = await this.client!.auth.resetPasswordForEmail(email, {
       redirectTo: location.origin + '/',
     });
+    if (error?.status === 429) throw new Error('Bạn thao tác hơi nhanh. Hãy thử lại sau một phút.');
     if (error) throw new Error('Chưa gửi được email. Hãy thử lại sau.');
   }
   async resend(email: string): Promise<void> {
@@ -174,6 +184,7 @@ export class AuthService {
       email,
       options: { emailRedirectTo: location.origin + '/' },
     });
+    if (error?.status === 429) throw new Error('Bạn thao tác hơi nhanh. Hãy thử lại sau một phút.');
     if (error) throw new Error('Chưa gửi lại được email. Hãy thử lại sau.');
   }
   async password(password: string): Promise<void> {

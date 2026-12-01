@@ -21,6 +21,7 @@ describe('Google authentication policy', () => {
     sessionStorage.clear();
   });
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     sessionStorage.clear();
   });
@@ -51,5 +52,25 @@ describe('Google authentication policy', () => {
     auth.config.set(base);
     await expect(auth.google()).rejects.toThrow('chưa được cấu hình');
     expect(signInWithOAuth).toHaveBeenCalledTimes(1);
+  });
+  it('keeps success feedback through view changes and replaces its expiry safely', () => {
+    vi.useFakeTimers();
+    auth.announce('Đăng nhập thành công.');
+    vi.advanceTimersByTime(9000);
+    expect(auth.feedback()).toBe('Đăng nhập thành công.');
+    auth.announce('Đã đăng xuất.');
+    vi.advanceTimersByTime(2000);
+    expect(auth.feedback()).toBe('Đã đăng xuất.');
+    vi.advanceTimersByTime(8001);
+    expect(auth.feedback()).toBe('');
+  });
+  it('explains signup throttling instead of reporting generic signup failure', async () => {
+    auth.config.set({ ...base, registration: 'public' });
+    auth.client = {
+      auth: { signUp: vi.fn().mockResolvedValue({ error: { status: 429 } }) },
+    } as unknown as SupabaseClient;
+    await expect(auth.signUp('fixture@example.test', 'Fixture-only-123!')).rejects.toThrow(
+      'một phút',
+    );
   });
 });

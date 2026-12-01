@@ -50,6 +50,7 @@ test('public rehearsal: real local confirmation and resend, password recovery on
   context,
   browser,
 }) => {
+  await page.clock.install();
   const email = `public-${randomUUID()}@example.test`,
     password = 'Fixture-New-Account-098!',
     next = 'Fixture-Changed-Password-324!';
@@ -66,7 +67,11 @@ test('public rehearsal: real local confirmation and resend, password recovery on
     const users = await admin.auth.admin.listUsers();
     userId = users.data.users.find((u) => u.email === email)?.id;
     expect(userId).toBeTruthy();
-    await page.getByRole('button', { name: 'Đăng nhập bằng email', exact: true }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Kiểm tra email để xác minh', exact: true }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Tôi đã xác minh · Đăng nhập', exact: true }).click();
+    await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Đăng nhập thất bại');
     // Wait for server-side resend cooldown, then exercise the actual UI resend path.
@@ -77,6 +82,7 @@ test('public rehearsal: real local confirmation and resend, password recovery on
           new Date(users.data.users.find((u) => u.id === userId)!.created_at).getTime(),
       )
       .toBeGreaterThan(2100);
+    await page.clock.fastForward(61000);
     await page.getByRole('button', { name: 'Gửi lại email xác minh', exact: true }).click();
     await expect(page.getByRole('status')).toContainText('Kiểm tra hộp thư');
     const confirmation = await mail(email, 'email');

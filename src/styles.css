@@ -343,3 +343,22 @@ nav[aria-label="Menu tài khoản"] { display: flex; gap: 8px; flex-wrap: wrap; 
 dialog { margin: auto; color: var(--text-primary); background: var(--surface-background); border: 1px solid var(--control-border); border-radius: 16px; padding: 24px; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
 dialog::backdrop { background: rgb(0 0 0 / 45%); }
 dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
+
+@layer components {
+  .account-menu-toggle { display: inline-flex; align-items: center; gap: 8px; }
+  .account-avatar { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--control-border); border-radius: 50%; color: var(--text-secondary); font-size: 11px; line-height: 1; font-weight: 700; flex: none; }
+  .account-avatar svg { width: 19px; height: 19px; }
+  .account-avatar.signed-in { color: var(--text-primary); background: var(--selected-date-background); box-shadow: 0 0 0 2px var(--focus-ring); }
+  .account-menu { padding: 12px; border: 1px solid var(--control-border); border-radius: 12px; background: var(--surface-background); max-width: min(100%, 440px); }
+  .account-menu-identity { display: grid; gap: 4px; flex-basis: 100%; overflow-wrap: anywhere; }
+  .account-menu-identity span { color: var(--text-secondary); font-size: 12px; }
+  .account-details:not([open]) { display: none; }
+  .account-feedback { display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin: 4px 0; border: 1px solid var(--control-border); border-radius: 8px; background: var(--notice-background); }
+  .account-feedback p { flex: 1; }
+  .account-feedback button { border: 0; background: transparent; font-size: 20px; }
+  .account-result { display: grid; gap: 12px; padding-block: 12px; }
+  .account-result h2 { margin: 0; font-size: 22px; }
+  .account-result-icon { font-size: 36px; line-height: 1.2; }
+  .account-email { overflow-wrap: anywhere; font-weight: 600; }
+  .password-visibility { justify-self: start; font-size: 12px; }
+}
