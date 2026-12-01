@@ -12,14 +12,6 @@
       <h3>Nhập ghi chú</h3>
       <button type="button" class="note-create" [disabled]="state.busy()" (click)="newNote()">+ Ghi chú</button>
     </div>
-    <details class="note-template-picker">
-      <summary>Mẫu ghi chú</summary>
-      <div class="note-starters">
-        @for (template of templates; track template.name) {
-          <button type="button" [disabled]="state.busy()" (click)="newNote(template)">{{ template.name }}</button>
-        }
-      </div>
-    </details>
     @if (state.editing()) {
       <form class="form-panel note-composer" (ngSubmit)="flush()" (keydown.escape)="state.closeNote()" novalidate>
         <div class="note-editor-toolbar">

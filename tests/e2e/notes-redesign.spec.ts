@@ -105,18 +105,13 @@ test('lưu bản nháp trước khi xóa rồi hoàn tác khôi phục nội dun
 
 for (const width of [390, 1440]) {
   for (const scheme of ['light', 'dark'] as const) {
-    test(`mẫu ghi chú, bản nháp và trợ năng ${width}px ${scheme}`, async ({ page }) => {
+    test(`ghi chú, bản nháp và trợ năng ${width}px ${scheme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 });
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto('/note');
       const emptyAudit = await new AxeBuilder({ page }).analyze();
       expect(emptyAudit.violations.filter(item => ['serious', 'critical'].includes(item.impact ?? ''))).toEqual([]);
-      if (width === 1440) {
-        await page.locator('.note-template-picker summary').click();
-        await page.getByRole('button', { name: 'Ý tưởng', exact: true }).click();
-      }
-      else await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
-      if (width === 1440) await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue(/Bước tiếp theo/);
+      await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
       await page.getByLabel('Tên', { exact: true }).fill('Ý tưởng mới');
       await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung đang viết');
       await page.getByRole('button', { name: 'Quay lại danh sách' }).click();

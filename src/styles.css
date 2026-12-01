@@ -261,9 +261,7 @@
  .note-editor,.notes-sidebar { min-width:0; border:1px solid var(--divider); border-radius:16px; background:var(--surface-background); }
  .note-editor { min-height:600px; overflow:hidden; }
  .note-input-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 24px 12px; }
- .note-template-picker { margin:0 24px; color:var(--text-secondary); }
- .note-template-picker summary,.note-search-tools summary { font-size:14px; }
- .note-template-picker .note-starters { justify-content:flex-start; margin:0 0 12px; }
+ .note-search-tools summary { font-size:14px; }
  .note-search-tools { margin-top:12px; border-block:1px solid var(--divider); }
  .note-live-status { font-size:12px; color:var(--text-secondary); }
  .notes-sidebar { padding:20px; }
@@ -299,8 +297,6 @@
  .note-blank-icon { display:grid; place-items:center; width:72px; height:72px; border-radius:20px; background:var(--selected-date-background); font-size:40px; line-height:1; }
  .note-blank h3 { font-size:22px; line-height:32px; }
  .note-blank p { line-height:24px; }
- .note-starters { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px; }
- .note-template-hint { font-size:12px; }
  .note-editor .note-composer { padding:24px 28px; margin:0; border-radius:0; }
  .note-editor-toolbar { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:16px; background:var(--surface-background); border-bottom:1px solid var(--divider); }
  .note-title-field,.note-body-field { color:var(--text-secondary); font-size:14px; }

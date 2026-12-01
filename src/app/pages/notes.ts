@@ -39,11 +39,6 @@ export class NotesPage {
   readonly selectedNotes = computed(() => this.notes().filter(note => note.rev > 0 && this.selected().has(note.id)));
   readonly allSelected = computed(() => this.notes().some(note => note.rev > 0) && this.selectedNotes().length === this.notes().filter(note => note.rev > 0).length);
   readonly words = computed(() => this.state.draft.value().body.trim().split(/\s+/).filter(Boolean).length);
-  readonly templates = [
-    { name: 'Ý tưởng', title: '', body: 'Ý tưởng\n\nVì sao đáng làm?\n\nBước tiếp theo\n' },
-    { name: 'Ghi nhớ', title: '', body: 'Thông tin cần nhớ\n\nChi tiết\n\nNguồn / liên kết\n' },
-    { name: 'Danh sách', title: '', body: '☐ Việc đầu tiên\n☐ \n☐ ' },
-  ];
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     afterNextRender(() => {
@@ -87,12 +82,11 @@ export class NotesPage {
     this.pendingSave = this.state.save(true);
     try { await this.pendingSave; } finally { this.pendingSave = undefined; }
   }
-  async newNote(template?: { title: string; body: string }): Promise<void> {
+  async newNote(): Promise<void> {
     await this.flush();
     if (this.state.error()) return;
     this.query('');
-    this.state.requestNote(undefined, template);
-    if (template) this.changed();
+    this.state.requestNote();
   }
   async openNote(note: Note): Promise<void> {
     if (note.id === this.draftPreview()?.id && this.state.editing()) return;
