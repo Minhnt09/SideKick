@@ -1,5 +1,7 @@
 # Nghiệm thu thiết bị thật và phát hành SideKick
 
+> **Trạng thái hiện hành 01/12/2026:** chủ dự án hoãn thử iPhone vì lớp đăng nhập Vercel và yêu cầu tiếp tục chốt bản dùng riêng. Các kịch bản bên dưới được giữ để dùng sau; không phải việc cần chủ dự án thực hiện lúc này. Chưa có bằng chứng iPhone thật. Gói bước tiếp theo: [chuẩn bị phát hành riêng](reviews/staging/private-release-packet.md).
+
 Các bước dưới đây là kịch bản chờ thực hiện, không phải bằng chứng đạt. Dùng Preview mới nhất ghi trong tài liệu 07, đăng nhập Vercel của team nếu được hỏi. Không dùng dữ liệu cá nhân. Tài khoản giả cho điện thoại được cấp riêng, mật khẩu chỉ lưu ở file riêng tư hoặc công cụ quản lý mật khẩu, không ghi vào tài liệu.
 
 ## Đợt iPhone đang chờ bạn thực hiện · 30/11/2026

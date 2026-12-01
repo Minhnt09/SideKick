@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-12-01T03:22:08.951675+00:00",
+  "sourceCommit": "6619e3690d26bf7ae6bae3033cb65edcfe567594",
+  "appSourceSha256": "c375ee93b932e62452859616102d4c00aae606a1ae06652ab790d8d26ce9a007",
+  "archiveSha256Verified": true,
+  "appFilesVerified": 94,
+  "currentImplementationMatchesPreview": true,
+  "migrationHashesVerified": [
+    {
+      "name": "202611300001_accounts.sql",
+      "sha256": "e587d82add4a68eec183fd8c60bbfc4c012bd872b738a50fe707911bf83ca7ba"
+    },
+    {
+      "name": "202611300002_sync_controls.sql",
+      "sha256": "7a977415c6b32ca51f058943c914c56c44252b7baba14f8d0db1d2dcaefa1809"
+    },
+    {
+      "name": "202612010003_oauth_reauthentication.sql",
+      "sha256": "dc66ed7cec49c68de50c6894a212b841ee68ca8748151e1cb5c8ed64f145e24a"
+    }
+  ],
+  "availableProjects": [
+    {
+      "name": "fc-chep-chep",
+      "ref": "gbjtvclrciqgiwvsutto"
+    },
+    {
+      "name": "sidekick-staging",
+      "ref": "fcnosvzmzwtqlufpbelr"
+    }
+  ],
+  "productionProjectConfirmed": false,
+  "physicalIphoneStatus": "deferred by owner: Preview requires Vercel sign-in; no physical device acceptance claimed",
+  "productionWriteApproved": false
+}

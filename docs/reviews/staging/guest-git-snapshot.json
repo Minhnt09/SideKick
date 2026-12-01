@@ -1,0 +1,13 @@
+{
+  "createdAt": "2026-12-01T02:42:40.646Z",
+  "ref": "refs/heads/release/20261201-email-preview",
+  "commit": "6619e3690d26bf7ae6bae3033cb65edcfe567594",
+  "parent": "daa1af41bac7173fa51f12c97ea383ec2d4f3f6c",
+  "currentBranchUnchanged": "main",
+  "indexUnchanged": true,
+  "workspacePreserved": true,
+  "pushed": false,
+  "appSourceSha256": "c375ee93b932e62452859616102d4c00aae606a1ae06652ab790d8d26ce9a007",
+  "scope": "All eligible existing workspace files plus this task; ignored credentials, tmp artifacts and build output excluded",
+  "secretLikeValueScanPassed": true
+}

@@ -63,5 +63,7 @@
     "statusWithoutSession": 302,
     "projectProtectionKept": true
   },
-  "ownerPriority": "Private release via email; Google, hosted restore and real alerts deferred; Production unchanged"
+  "ownerPriority": "Private release via email; Google, hosted restore and real alerts deferred; Production unchanged",
+  "physicalIphoneStatus": "deferred by owner due to Vercel login; not accepted",
+  "nextPacket": "private-release-packet.md"
 }

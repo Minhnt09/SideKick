@@ -8,7 +8,7 @@ Cập nhật ngày 01/12/2026. Đây là thứ tự thực hiện từ bản đ�
 | --- | --- |
 | Vercel Production | Project `sidekick`, team `minh-nt`. [URL chính](https://sidekick-vn.vercel.app) đang phục vụ bản lưu trên trình duyệt |
 | Vercel Preview | Cùng project Vercel. [Preview hiện hành](https://sidekick-7e4zl24k9-minh-nt.vercel.app) yêu cầu quyền Vercel của team. Kiểm tra lại URL trước mỗi lượt |
-| Supabase staging | `sidekick-staging`, ref `fcnosvzmzwtqlufpbelr`. Hai migration 001/002 đã áp dụng, signup đóng và RLS A/B đã đạt |
+| Supabase staging | `sidekick-staging`, ref `fcnosvzmzwtqlufpbelr`. Ba migration 001/002/003 đã áp dụng, signup đóng và RLS A/B đã đạt |
 | Luồng sử dụng | Đăng nhập, nhập JSON v1, khôi phục từ trình duyệt trống, cách ly tài khoản, đồng bộ offline và xung đột đã kiểm chứng với dữ liệu giả trên Preview |
 | Vận hành | Readonly và telemetry đạt trên hosted. Bản sao từ hosted đã khôi phục xuống local. Còn chờ email thật, iPhone thật, khôi phục sang đích hosted và cảnh báo thực nhận |
 | Mã nguồn | Có digest source/gói dựng lại và bằng chứng Preview ở báo cáo 01/12. Supabase production và tài khoản chủ chưa được xác nhận |
@@ -117,3 +117,15 @@ Lưu đầu ra Playwright dưới tmp/playwright và giữ báo cáo bằng ch�
 Theo phản hồi mới của chủ dự án: **ưu tiên chốt mốc dùng riêng qua email và giữ Production hiện tại**. Chủ dự án sẽ thử iPhone và bổ sung ref Supabase production riêng, email chủ, SMTP. **Google OAuth để sau; restore hosted và cảnh báo thực nhận thuộc mốc sau**. Giữ các mục này mở; không để chúng chặn phần chuẩn bị mốc riêng đã được giao.
 
 Mốc 1 còn chờ iPhone thật và đầu vào Production/SMTP để đọc target, dry-run và hoàn thiện gói duyệt lần ghi đầu. Dữ liệu thật chưa được nhập. Mốc 2/3 chưa phát hành; các kịch bản/lời mời/mẫu phản hồi và công cụ giám sát đã chuẩn bị, không gửi thật hoặc cài lịch chưa có đích. Production vẫn ở deployment `dpl_9brqZgqTDkD4iRmtoTNQ8iSQEFX9`, URL `https://sidekick-vn.vercel.app`. Không có xác nhận ghi Production, nhập thật hoặc mở signup được suy ra từ lượt này.
+
+
+## Cập nhật sau phản hồi về Vercel · 01/12/2026
+
+Chủ dự án không thực hiện ca iPhone trên Preview đang yêu cầu đăng nhập Vercel và yêu cầu tiếp tục chốt các bước độc lập. **Hoãn iPhone thật**, không ghi đạt hoặc yêu cầu thử lại trong bước hiện tại. Điều này không cấp quyền thay bảo vệ Vercel, ghi Production hoặc suy rộng kết quả Playwright thành thiết bị thật.
+
+Đã kiểm tra lại archive/source/migration khớp phiên bản đã nghiệm thu và dry-run staging không có migration còn thiếu. [Gói chuẩn bị phát hành riêng](reviews/staging/private-release-packet.md) chốt thứ tự đọc target → backup → artifact production riêng → duyệt lần ghi đầu → smoke test giả → xác nhận nhập thật. Production và alias vẫn ở baseline cũ. Danh sách project được cấp quyền hiện chưa có production SideKick được chủ dự án chọn; còn chờ ref production, email chủ và SMTP/hộp thư thử. Gói này chưa thể được coi là duyệt triển khai Production.
+
+
+## Yêu cầu mới · website có đăng nhập/đăng ký công khai
+
+Chủ dự án yêu cầu đồng bộ với repo/project Vercel cũ và dùng trên URL chính: khách xem giao diện, nhập dữ liệu yêu cầu đăng nhập/đăng ký. Đã xác nhận URL chính không yêu cầu Vercel login và GitHub main đang ở bản cũ `dfb1786`; source tài khoản là hậu duệ nên có thể tích hợp mà không ghi đè lịch sử. Hướng phát hành mới và các đầu vào backend/SMTP nằm trong [gói công khai](reviews/staging/public-release-handoff.md). Không tiếp tục coi ưu tiên “giữ bản riêng” ở các cập nhật trước là yêu cầu cuối cùng. Google vẫn tắt; chưa chọn backend Production hoặc SMTP thì chưa đẩy cấu hình tài khoản lên Production.

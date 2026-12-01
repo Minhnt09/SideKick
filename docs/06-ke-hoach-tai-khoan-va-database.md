@@ -285,3 +285,15 @@ Lint đạt; core 127; Angular 11; database/API 15 (gồm AMR OAuth gần đây,
 Kết quả hosted cuối và mức kiểm chứng từng engine được ghi ở [báo cáo nghiệm thu](reviews/staging/guest-release-acceptance.md). Không dùng các report deployment cũ hoặc test thất bại trung gian làm bằng chứng cho deployment cuối. Bản sao hosted→local mới đạt; SMTP thật, hosted→hosted, lịch giám sát và cảnh báo thực nhận còn mở. Nguồn Auth error/warn đã đọc được và bộ chống gửi lặp đã test bằng fixture; chưa gửi đến đích thật.
 
 Hosted Preview cuối đạt **12/12**, gồm Chromium/WebKit desktop/mobile và hai ca PWA offline/reopen/reconnect. [Report từng engine](reviews/staging/guest-preview-acceptance.json). Signup staging vẫn đóng; không có thao tác Production.
+
+
+## Cập nhật sau phản hồi về Vercel · 01/12/2026
+
+Chủ dự án không thực hiện ca iPhone trên Preview đang yêu cầu đăng nhập Vercel và yêu cầu tiếp tục chốt các bước độc lập. **Hoãn iPhone thật**, không ghi đạt hoặc yêu cầu thử lại trong bước hiện tại. Điều này không cấp quyền thay bảo vệ Vercel, ghi Production hoặc suy rộng kết quả Playwright thành thiết bị thật.
+
+Đã kiểm tra lại archive/source/migration khớp phiên bản đã nghiệm thu và dry-run staging không có migration còn thiếu. [Gói chuẩn bị phát hành riêng](reviews/staging/private-release-packet.md) chốt thứ tự đọc target → backup → artifact production riêng → duyệt lần ghi đầu → smoke test giả → xác nhận nhập thật. Production và alias vẫn ở baseline cũ. Danh sách project được cấp quyền hiện chưa có production SideKick được chủ dự án chọn; còn chờ ref production, email chủ và SMTP/hộp thư thử. Gói này chưa thể được coi là duyệt triển khai Production.
+
+
+## Yêu cầu mới · website có đăng nhập/đăng ký công khai
+
+Chủ dự án yêu cầu đồng bộ với repo/project Vercel cũ và dùng trên URL chính: khách xem giao diện, nhập dữ liệu yêu cầu đăng nhập/đăng ký. Đã xác nhận URL chính không yêu cầu Vercel login và GitHub main đang ở bản cũ `dfb1786`; source tài khoản là hậu duệ nên có thể tích hợp mà không ghi đè lịch sử. Hướng phát hành mới và các đầu vào backend/SMTP nằm trong [gói công khai](reviews/staging/public-release-handoff.md). Không tiếp tục coi ưu tiên “giữ bản riêng” ở các cập nhật trước là yêu cầu cuối cùng. Google vẫn tắt; chưa chọn backend Production hoặc SMTP thì chưa đẩy cấu hình tài khoản lên Production.

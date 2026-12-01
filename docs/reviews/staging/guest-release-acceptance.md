@@ -61,3 +61,8 @@ Production giữ **https://sidekick-vn.vercel.app**, baseline `dpl_9brqZgqTDkD4i
 Bước tiếp theo: chủ dự án thử iPhone theo [tài liệu 08](../../08-nghiem-thu-thiet-bi-va-phat-hanh.md), rồi cung cấp ref production/email chủ/SMTP khi có. Codex sẽ đọc target và ledger trước, chuẩn bị dry-run/cấu hình/backup/rollback cụ thể để duyệt; chưa xin duyệt một gói Production thiếu target. Các phần còn lại phụ thuộc đầu vào hoặc thiết bị của chủ dự án.
 
 [Đối chiếu kiểm thử và cấu hình cuối](guest-validation.json). Đã thu hồi năm grant Preview tạm, xóa cookie/khóa quản trị tạm, giữ bảo vệ Vercel và giữ đúng một fixture iPhone; [bằng chứng dọn quyền](guest-access-cleanup.json).
+
+
+## Quyết định tiếp theo của chủ dự án
+
+Chủ dự án hoãn ca iPhone vì Preview yêu cầu đăng nhập Vercel và yêu cầu tiếp tục chốt phần độc lập. Không nhắc lại yêu cầu thử thiết bị ở bước này. Xem [gói chuẩn bị phát hành riêng](private-release-packet.md): source đã chốt, Production giữ nguyên, còn chờ ref production/email chủ/SMTP để làm dry-run và gói duyệt trên target thật. iPhone vẫn chưa được nghiệm thu.
