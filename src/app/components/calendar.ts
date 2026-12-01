@@ -59,6 +59,7 @@ export class Calendar {
         scrollTop: this.scroll()?.nativeElement.scrollTop ?? 0,
       };
       this.dragMessage.set('');
+      this.hoverSlot.set(undefined);
     }
     if (!this.session) return;
     if (event.phase === 'cancel') {
@@ -229,17 +230,27 @@ export class Calendar {
     this.state.select(day);
     this.showDay.emit(day);
   }
-  blank(event: MouseEvent, day: string): void {
+  readonly hoverSlot = signal<{ date: string; start: number } | undefined>(undefined);
+  private slotAt(event: MouseEvent, day: string): { date: string; start: number } | undefined {
     const target = event.target as HTMLElement;
     if (target.closest('.calendar-task,.overlap-label')) return;
     const lane = target.closest<HTMLElement>('.calendar-lane');
     if (!lane) return;
-    const rect = lane.getBoundingClientRect();
-    const start = Math.min(
-      1439,
-      Math.max(0, Math.floor(((event.clientY - rect.top) / HOUR_HEIGHT) * 60)),
-    );
-    this.create.emit({ date: day, start });
+    return {
+      date: day,
+      start: Math.min(1439, Math.max(0,
+        Math.floor(((event.clientY - lane.getBoundingClientRect().top) / HOUR_HEIGHT) * 60))),
+    };
+  }
+  hover(event: PointerEvent, day: string): void {
+    this.hoverSlot.set(event.pointerType === 'touch' || this.session ? undefined : this.slotAt(event, day));
+  }
+  blank(event: MouseEvent, day: string): void {
+    const slot = this.slotAt(event, day);
+    if (slot) {
+      this.hoverSlot.set(undefined);
+      this.create.emit(slot);
+    }
   }
   private fitCleanup?: () => void;
   constructor() {

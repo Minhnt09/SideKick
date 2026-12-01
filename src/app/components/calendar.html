@@ -30,7 +30,7 @@
   @if (empty()) {
     <p class="calendar-empty">Nhấp vào ô trống để thêm việc.</p>
   }
-  <div class="calendar-scroll" #scroll tabindex="0" aria-label="Lưới giờ từ 00:00 đến 24:00">
+  <div class="calendar-scroll" #scroll tabindex="0" aria-label="Lưới giờ từ 00:00 đến 24:00" (scroll)="hoverSlot.set(undefined)">
     <div class="calendar-grid" [style.height.px]="dayHeight">
       <div class="calendar-gutter hours" aria-hidden="true">
         @for (hour of hours; track hour) {
@@ -43,6 +43,8 @@
         <div
           class="calendar-lane"
           (click)="blank($event, lane.day)"
+          (pointermove)="hover($event, lane.day)"
+          (pointerleave)="hoverSlot.set(undefined)"
           [class.day-hidden]="lane.day !== state.selectedDate()"
           [class.drop-target]="dragging()?.valid && dragging()?.date === lane.day"
           [attr.data-date]="lane.day"
@@ -65,6 +67,13 @@
                   create.emit({ date: lane.day, start: hour * 60 })
                 "
               ></button>
+            }
+          }
+          @if (hoverSlot(); as hover) {
+            @if (hover.date === lane.day && !dragging()) {
+              <div class="calendar-hover-time" [style.top.px]="pixels(hover.start)" aria-hidden="true">
+                <span>{{ time(hover.start) }}</span>
+              </div>
             }
           }
           @for (task of lane.tasks; track task.id) {

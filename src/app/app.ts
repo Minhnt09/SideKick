@@ -1,3 +1,5 @@
+import { ExpensesPage } from './pages/expenses';
+import { Unscheduled } from './components/unscheduled';
 import { Account } from './components/account';
 import { PwaService } from './services/pwa.service';
 import { computed, signal, afterEveryRender, DestroyRef } from '@angular/core';
@@ -15,6 +17,8 @@ import { Workspace } from './workspace';
   selector: 'app-root',
   imports: [
     Account,
+    ExpensesPage,
+    Unscheduled,
     Calendar,
     RecordList,
     RecordForm,

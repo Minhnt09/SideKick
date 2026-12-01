@@ -496,6 +496,11 @@ export class Workspace {
     await this.save();
     if (!this.editing()) this.discardAndLeave();
   }
+  requestForm(screen: Screen): void {
+    const action = () => this.open(undefined, screen);
+    if (this.hasChanges()) this.noteAction.set(action);
+    else action();
+  }
   open(row?: RecordValue, origin: Screen = this.screen()): void {
     if (
       !this.requireAccount(() => this.open(undefined, origin), {

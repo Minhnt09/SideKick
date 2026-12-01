@@ -45,11 +45,11 @@ export class QuickEntry {
           offset = view ? Math.max(0, window.innerHeight - view.height - view.offsetTop) : 0;
         this.keyboardOffset.set(offset);
         this.state.noticeInset.set(
-          panel
+          panel && !this.state.calendar.wide()
             ? panel.getBoundingClientRect().height +
                 (this.state.calendar.wide() ? 0 : Math.max(56, offset)) +
                 8
-            : 128,
+            : this.state.calendar.wide() ? 16 : 128,
         );
       };
       resize();

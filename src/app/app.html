@@ -103,16 +103,42 @@
             (reschedule)="state.moveTask($event)"
             (adjust)="state.open($event)"
           />
-          @if (state.screen() === 'Việc có lịch') {
-            <button type="button" (click)="state.open(undefined, 'Việc có lịch')">
-              + Thêm việc
-            </button>
+          @if (!state.calendar.wide()) {
+            <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
+            <app-record-list context="Việc có lịch" />
+          }
+        </section>
+      }
+      @if (state.inPlanner() && state.calendar.wide()) {
+        <section class="planner-card quick-pane" aria-label="Nhập nhanh và chi tiết việc">
+          @defer (on immediate) { <app-quick-entry /> }
+          <app-task-details />
+          @if (!state.detail()) {
+            <div class="detail-placeholder">
+              <h2>Chi tiết việc</h2>
+              <p class="muted">Chọn một việc trên lịch để xem chi tiết.</p>
+            </div>
+          }
+        </section>
+        <section class="planner-card writing-pane" aria-label="Soạn chi tiết công việc">
+          <div class="panel-heading">
+            <h2>Chi tiết công việc</h2>
+            <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
+          </div>
+          @if (state.editing() && (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch')) {
+            @defer (when state.editing()) { <app-record-form /> }
+          } @else {
+            <p class="muted writing-placeholder">Bấm + Thêm việc hoặc chọn giờ trên lịch để nhập tên, thời gian và mô tả công việc.</p>
           }
           <app-record-list context="Việc có lịch" />
+          @if (state.sidebarTab() === 'Chưa xếp lịch') {
+            @defer (on immediate) { <app-unscheduled /> }
+          }
         </section>
       }
       <section
         class="planner-content"
+        [class.planner-card]="state.inPlanner() && state.calendar.wide()"
         [class.planner-sidebar]="state.inPlanner() && state.calendar.wide()"
         [attr.aria-label]="state.inPlanner() && state.calendar.wide() ? 'Vùng phụ lịch' : null"
       >
@@ -140,11 +166,20 @@
             </p>
           </div>
         }
-        <router-outlet />
+        @if (state.inPlanner() && state.calendar.wide()) {
+          @if (state.editing() && state.formScreen() === 'Chi tiêu') {
+            @defer (when state.editing()) { <app-record-form /> }
+          }
+          @defer (on immediate) { <app-expenses /> }
+        } @else {
+          <router-outlet />
+        }
       </section>
     </div>
-    <app-task-details />
-    @if (state.screen() !== 'Note') {
+    @if (!(state.inPlanner() && state.calendar.wide())) {
+      <app-task-details />
+    }
+    @if (state.screen() !== 'Note' && !(state.inPlanner() && state.calendar.wide())) {
       @defer (when state.editing()) {
         <app-record-form />
       }
@@ -196,8 +231,8 @@
         </div>
       </section>
     }
-    @if (state.screen() !== 'Note') {
-      <app-quick-entry />
+    @if (state.screen() !== 'Note' && !(state.inPlanner() && state.calendar.wide())) {
+      @defer (on immediate) { <app-quick-entry /> }
     }
     <footer class="app-footer">
       <button
