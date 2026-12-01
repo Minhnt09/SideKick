@@ -77,7 +77,7 @@ describe('Google authentication policy', () => {
     ['weak_password', 422, 'Mật khẩu chưa đủ mạnh'],
     ['user_already_exists', 422, 'Email đã có tài khoản'],
     ['over_email_send_rate_limit', 429, 'giới hạn gửi email'],
-    ['unexpected_failure', 500, 'Dịch vụ đăng ký hoặc gửi email'],
+    ['unexpected_failure', 500, 'Kết nối dịch vụ đăng ký'],
     ['', 0, 'Kiểm tra mạng'],
   ])(
     'explains signup failure %s without pretending it succeeded',

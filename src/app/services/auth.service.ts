@@ -11,6 +11,7 @@ export type AccountConfig = {
   googleEnabled?: boolean;
   googlePrivateVerified?: boolean;
   emailConfirmationRequired?: boolean;
+  apiProxy?: boolean;
 };
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -104,6 +105,26 @@ export class AuthService {
         if (!config.publishableKey.startsWith('sb_publishable_')) throw new Error('config');
         const { createClient } = await import('@supabase/supabase-js');
         this.client = createClient(config.supabaseUrl, config.publishableKey, {
+          global: config.apiProxy
+            ? {
+                fetch: async (input, init) => {
+                  const requestUrl = new URL(
+                    typeof input === 'string'
+                      ? input
+                      : input instanceof URL
+                        ? input.href
+                        : input.url,
+                  );
+                  if (requestUrl.origin !== url.origin) throw new Error('Unexpected API origin');
+                  const target =
+                    location.origin + '/api/supabase' + requestUrl.pathname + requestUrl.search;
+                  return fetch(
+                    input instanceof Request ? new Request(target, input) : target,
+                    init,
+                  );
+                },
+              }
+            : {},
           auth: { flowType: 'pkce', storageKey: 'sidekick-auth-' + url.host },
         });
         this.client.auth.onAuthStateChange((event: AuthChangeEvent, session) => {
@@ -194,7 +215,9 @@ export class AuthService {
             : error.status === 0
               ? 'Không kết nối được. Kiểm tra mạng rồi thử lại.'
               : error.status && error.status >= 500
-                ? 'Dịch vụ đăng ký hoặc gửi email đang gặp lỗi. Hãy thử lại sau.'
+                ? 'Kết nối dịch vụ đăng ký đang gặp lỗi (HTTP ' +
+                  error.status +
+                  '). Hãy thử lại sau.'
                 : 'Chưa đăng ký được. Hãy thử lại. Nếu đã có tài khoản, chọn Đăng nhập hoặc Quên mật khẩu.'),
       );
     }

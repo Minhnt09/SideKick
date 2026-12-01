@@ -5,6 +5,10 @@
   "outputDirectory": "dist/lich-ai/browser",
   "rewrites": [
     {
+      "source": "/api/supabase/:path*",
+      "destination": "https://fcnosvzmzwtqlufpbelr.supabase.co/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -87,6 +91,23 @@
         {
           "key": "Cache-Control",
           "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/api/supabase/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
         }
       ]
     }

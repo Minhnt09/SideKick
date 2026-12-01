@@ -27,6 +27,7 @@ const config = {
   publishableKey: key ?? '',
   registration,
   emailConfirmationRequired: process.env['SIDEKICK_EMAIL_CONFIRMATION_REQUIRED'] !== '0',
+  apiProxy: environment === 'production',
   environment,
   readOnly: process.env['SIDEKICK_READ_ONLY'] === '1',
   googleEnabled: process.env['SIDEKICK_GOOGLE_ENABLED'] === '1',
@@ -37,7 +38,15 @@ let hostingConfig;
 if (process.argv.includes('--hosting')) {
   if (url && environment === 'local') throw new Error('Local API cannot be configured for hosting');
   const vercel = JSON.parse(await readFile('vercel.json', 'utf8'));
-  const csp = vercel.headers[0].headers.find((h) => h.key === 'Content-Security-Policy');
+  vercel.rewrites = (vercel.rewrites ?? []).filter((rule) => rule.source !== '/api/supabase/:path*');
+  if (url && environment === 'production')
+    vercel.rewrites.unshift({
+      source: '/api/supabase/:path*',
+      destination: new URL(url).origin + '/:path*',
+    });
+  const csp = vercel.headers
+    .flatMap((rule) => rule.headers)
+    .find((h) => h.key === 'Content-Security-Policy');
   csp.value = csp.value.replace(
     /connect-src [^;]+;/,
     `connect-src 'self'${url ? ' ' + new URL(url).origin : ''};`,

@@ -20,6 +20,7 @@ const config = {
   registration: 'public',
   readOnly: false,
   emailConfirmationRequired: false,
+  apiProxy: true,
 };
 for (const width of [1280, 390])
   test(`instant signup ${width}: own session, resumed form, sync, duplicate email and fresh login`, async ({
@@ -42,6 +43,15 @@ for (const width of [1280, 390])
     try {
       await page.setViewportSize({ width, height: 844 });
       await context.route('**/account-config.json', (r) => r.fulfill({ json: config }));
+      await context.route(local.API_URL + '/**', (r) => r.abort('failed'));
+      const proxy = async (route: import('@playwright/test').Route) => {
+        const url = new URL(route.request().url());
+        const response = await route.fetch({
+          url: local.API_URL + url.pathname.replace('/api/supabase', '') + url.search,
+        });
+        await route.fulfill({ response });
+      };
+      await context.route('**/api/supabase/**', proxy);
       await page.goto('/note');
       await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
       await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
@@ -81,6 +91,8 @@ for (const width of [1280, 390])
       const fresh = await browser.newContext();
       try {
         await fresh.route('**/account-config.json', (r) => r.fulfill({ json: config }));
+        await fresh.route(local.API_URL + '/**', (r) => r.abort('failed'));
+        await fresh.route('**/api/supabase/**', proxy);
         const second = await fresh.newPage();
         await second.goto('/note');
         await second.getByRole('button', { name: 'Menu', exact: true }).click();

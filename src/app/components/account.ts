@@ -163,7 +163,12 @@ import { PwaService } from '../services/pwa.service';
                 <button (click)="run('google')" [disabled]="busy()">Tiếp tục với Google</button>
               }
               <form
-                (ngSubmit)="run(state.accountMode() === 'signup' ? 'signup' : 'login')"
+                #credentials="ngForm"
+                (ngSubmit)="
+                  credentials.valid
+                    ? run(state.accountMode() === 'signup' ? 'signup' : 'login')
+                    : error.set('Nhập email hợp lệ và mật khẩu ít nhất 8 ký tự.')
+                "
                 aria-label="Đăng nhập bằng email"
               >
                 <label
@@ -171,8 +176,10 @@ import { PwaService } from '../services/pwa.service';
                   <input
                     name="email"
                     type="email"
+                    email
                     autocomplete="username"
                     [(ngModel)]="email"
+                    (ngModelChange)="error.set('')"
                     required
                 /></label>
                 <label
@@ -184,9 +191,12 @@ import { PwaService } from '../services/pwa.service';
                       state.accountMode() === 'signup' ? 'new-password' : 'current-password'
                     "
                     [(ngModel)]="password"
+                    (ngModelChange)="error.set('')"
+                    aria-describedby="account-password-help"
                     minlength="8"
                     required
                 /></label>
+                <p id="account-password-help" class="muted">Mật khẩu tối thiểu 8 ký tự.</p>
                 <button
                   type="button"
                   class="password-visibility"

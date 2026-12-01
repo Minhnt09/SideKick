@@ -151,7 +151,7 @@ test('failed signup stays actionable and retry only shows completion after serve
   await page.getByLabel('Email', { exact: true }).fill('retry@example.test');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('UI-Fixture-Only-394!');
   await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Dịch vụ đăng ký hoặc gửi email');
+  await expect(page.getByRole('alert')).toContainText('Kết nối dịch vụ đăng ký');
   await expect(
     page.getByRole('heading', { name: 'Kiểm tra email để xác minh', exact: true }),
   ).toHaveCount(0);
@@ -162,4 +162,36 @@ test('failed signup stays actionable and retry only shows completion after serve
     page.getByRole('heading', { name: 'Kiểm tra email để xác minh', exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('invalid credentials stay in the form, explain minimum password and clear stale errors on edit', async ({
+  page,
+  context,
+}) => {
+  await context.route('**/account-config.json', (r) =>
+    r.fulfill({ json: { ...config, emailConfirmationRequired: false } }),
+  );
+  let requests = 0;
+  await context.route('**/auth/v1/signup*', (r) => {
+    requests++;
+    return r.fulfill({ status: 500, json: { code: 'unexpected_failure' } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
+  await page.getByLabel('Email', { exact: true }).fill('ui@example.test');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('123');
+  await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('mật khẩu ít nhất 8 ký tự');
+  expect(requests).toBe(0);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('Fixture-Password-394!');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByLabel('Email', { exact: true }).fill('not-an-email');
+  await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('email hợp lệ');
+  expect(requests).toBe(0);
+  await page.getByLabel('Email', { exact: true }).fill('ui@example.test');
+  await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('HTTP 500');
+  expect(requests).toBe(1);
 });
