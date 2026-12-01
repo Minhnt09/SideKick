@@ -283,6 +283,8 @@ export class Workspace {
     this.selectedDate.set(date);
     setTimeout(() => {
       const list = document.querySelector<HTMLElement>('.daily-tasks');
+      const overview = list?.closest('details');
+      if (overview) overview.open = true;
       list?.scrollIntoView({ block: 'nearest' });
       list?.focus();
     });

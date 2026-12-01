@@ -1,22 +1,23 @@
 <h2>Chi tiêu</h2>
 <div class="expense-totals">
   <p>Ngày đang chọn: {{ state.money(state.dayTotal()) }}</p>
-  <button type="button" (click)="state.requestForm('Chi tiêu')">+ Thêm khoản chi</button>
+  @if (showCreate()) {
+    <button type="button" (click)="state.requestForm('Chi tiêu')">+ Thêm khoản chi</button>
+  }
   <p class="expense-month-total">
     Tháng {{ state.selectedDate().slice(5, 7) }}/{{ state.selectedDate().slice(0, 4) }}:
     {{ state.money(state.monthTotal()) }}
   </p>
 </div>
 @if (state.calendar.wide()) {
-  <details class="expense-overview">
-    <summary>Xem chi tiêu tuần và thống kê tháng</summary>
+  <div class="expense-overview">
   <app-expense-week
     [expenses]="state.service.data().expenses"
     (edit)="state.open($event, 'Chi tiêu')"
     (reschedule)="state.moveExpense($event)"
   />
   <app-expense-summary />
-  </details>
+  </div>
 }
 <app-record-list context="Chi tiêu" />
 @if (!state.calendar.wide()) {

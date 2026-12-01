@@ -369,33 +369,37 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
   .calendar-hover-time span { position:absolute; right:4px; bottom:3px; padding:2px 5px; border-radius:4px; background:var(--surface-background); color:var(--text-primary); font-size:12px; line-height:16px; font-variant-numeric:tabular-nums; }
   @media(min-width:1024px) {
     .shell:has(.planner-wide) { padding-bottom:32px; }
-    .planner-wide { grid-template-columns:minmax(0,1fr) minmax(300px,340px); grid-template-areas:"calendar quick" "writing expenses"; gap:20px; }
+    .planner-wide { grid-template-columns:minmax(0,1fr) 340px; grid-template-areas:"calendar tools" "expenses tools"; gap:20px; }
     .planner-wide .calendar-pane { grid-area:calendar; padding:16px; border:1px solid var(--divider); border-radius:16px; }
     .planner-wide .calendar { margin-bottom:0; }
     .planner-card { min-width:0; padding:20px; border:1px solid var(--divider); border-radius:16px; background:var(--surface-background); }
-    .quick-pane { grid-area:quick; }
-    .writing-pane { grid-area:writing; min-height:320px; }
-    .planner-wide .planner-sidebar { grid-area:expenses; padding:20px; }
+    .planner-tools { grid-area:tools; display:grid; gap:20px; min-width:0; align-self:start; }
+    .expense-report { grid-area:expenses; }
     .planner-card h2 { font-size:18px; line-height:26px; margin:0 0 12px; }
-    .panel-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-    .panel-heading h2 { margin:0; }
-    .writing-placeholder { padding-block:24px; max-width:560px; line-height:24px; }
+    .panel-heading { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .panel-heading h2 { margin:0; flex:1; }
+    .writing-placeholder { padding-block:16px; line-height:24px; }
     .planner-wide .quick-panel { position:static; padding:0; border:0; max-height:none; overflow:visible; }
     .planner-wide .quick-toggle { position:static; }
     .quick-pane .quick-form { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; }
     .quick-pane .quick-form input { width:100%; min-width:0; }
     .quick-pane .quick-form button { justify-self:start; }
-    .quick-pane .detail-placeholder, .quick-pane .task-details { margin-top:20px; padding-top:20px; border-top:1px solid var(--divider); }
-    .planner-wide .task-details { position:static; transform:none; width:auto; max-height:none; border:0; border-top:1px solid var(--divider); border-radius:0; padding:20px 0 0; background:transparent; }
+    .planner-wide .task-details { position:static; transform:none; width:auto; max-height:none; border:0; border-top:1px solid var(--divider); border-radius:0; margin-top:16px; padding:16px 0 0; background:transparent; }
     .planner-wide .form-panel { position:static; transform:none; width:auto; max-height:none; overflow:visible; margin:16px 0; padding:0; border:0; border-radius:0; }
     .planner-wide .form-panel label input:not([type=checkbox]), .planner-wide .form-panel textarea, .planner-wide .form-panel select { width:100%; min-width:0; }
-    .planner-wide .form-panel .fields { align-items:start; }
-    .writing-pane textarea { min-height:180px; resize:vertical; }
-    .writing-pane .daily-tasks { margin-top:24px; padding-top:20px; border-top:1px solid var(--divider); }
-    .planner-sidebar .form-panel .fields { display:grid; grid-template-columns:minmax(0,1fr); }
-    .planner-sidebar .expense-overview { margin-top:16px; border-top:1px solid var(--divider); }
-    .planner-sidebar .sidebar-date { color:var(--text-secondary); margin-bottom:16px; }
-    .planner-sidebar .sidebar-tabs { margin-top:0; }
+    .planner-tools .form-panel .fields { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; }
+    .writing-pane textarea { min-height:140px; resize:vertical; }
+    .daily-overview { margin-top:16px; border-top:1px solid var(--divider); }
+    .daily-overview .record { flex-wrap:wrap; }
+    .expense-entry-pane > p { margin-bottom:16px; }
+    .expense-report .expense-totals { display:flex; gap:12px 24px; flex-wrap:wrap; }
+    .expense-report .expense-month-total { flex-basis:auto; }
+    .expense-report .expense-overview { margin-top:16px; }
+    .expense-report .expense-summary { max-width:none; }
+    .expense-report .expense-week { overflow-x:auto; grid-template-columns:repeat(7,minmax(80px,1fr)); }
+    .expense-report .expense-day { min-width:0; }
+    .expense-report .expense-day h3 { white-space:nowrap; }
+    .expense-report .expense-card strong { white-space:normal; overflow-wrap:anywhere; }
     .shell:has(.planner-wide) > .editor-feedback { position:static; transform:none; width:auto; }
   }
 }
