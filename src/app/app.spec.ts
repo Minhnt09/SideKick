@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { AuthService } from './services/auth.service';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
@@ -7,7 +9,19 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [
+        provideRouter(routes),
+        {
+          provide: AuthService,
+          useValue: {
+            ready: signal(true),
+            user: signal(null),
+            config: signal({ enabled: false }),
+            error: signal(''),
+            oauthCancelled: signal(false),
+          },
+        },
+      ],
     }).compileComponents();
   });
 

@@ -1,0 +1,55 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
+import { AuthService, type AccountConfig } from './auth.service';
+import type { SupabaseClient } from '@supabase/supabase-js';
+describe('Google authentication policy', () => {
+  let auth: AuthService;
+  const base: AccountConfig = {
+    enabled: false,
+    supabaseUrl: '',
+    publishableKey: '',
+    environment: 'local',
+    registration: 'private',
+    readOnly: false,
+  };
+  beforeEach(async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => base }));
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    auth = TestBed.inject(AuthService);
+    await vi.waitFor(() => expect(auth.ready()).toBe(true));
+    sessionStorage.clear();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
+  it('requires explicit provider configuration, plus private outsider verification for closed signup', () => {
+    auth.config.set({ ...base, googleEnabled: true });
+    expect(auth.googleAvailable()).toBe(false);
+    auth.config.set({ ...base, registration: 'invite', googleEnabled: true });
+    expect(auth.googleAvailable()).toBe(false);
+    auth.config.set({ ...base, googleEnabled: true, googlePrivateVerified: true });
+    expect(auth.googleAvailable()).toBe(true);
+    auth.config.set({ ...base, registration: 'public', googleEnabled: true });
+    expect(auth.googleAvailable()).toBe(true);
+    auth.config.set({ ...base, registration: 'public' });
+    expect(auth.googleAvailable()).toBe(false);
+  });
+  it('uses Supabase Google PKCE client and uses the allowlisted root without user content', async () => {
+    const signInWithOAuth = vi.fn().mockResolvedValue({ error: null });
+    auth.client = { auth: { signInWithOAuth } } as unknown as SupabaseClient;
+    auth.config.set({ ...base, googleEnabled: true, googlePrivateVerified: true });
+    await auth.google();
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: {
+        redirectTo: location.origin + '/',
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    auth.config.set(base);
+    await expect(auth.google()).rejects.toThrow('chưa được cấu hình');
+    expect(signInWithOAuth).toHaveBeenCalledTimes(1);
+  });
+});

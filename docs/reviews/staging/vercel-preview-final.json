@@ -1,0 +1,53 @@
+{
+  "environment": "Vercel Preview + Supabase hosted staging",
+  "app": "https://sidekick-av4rfkbhm-minh-nt.vercel.app",
+  "verifiedAt": "2026-11-30T14:18:27.907Z",
+  "status": "passed",
+  "results": [
+    {
+      "browser": "preview-chromium",
+      "name": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-chromium",
+      "name": "two sessions retain both conflict versions and receive remote deletion",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-webkit",
+      "name": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-webkit",
+      "name": "two sessions retain both conflict versions and receive remote deletion",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-pwa-chromium",
+      "name": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-chromium",
+      "name": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-webkit",
+      "name": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "status": "passed"
+    }
+  ],
+  "sourceReports": [
+    "vercel-preview-latest.json",
+    "vercel-preview-webkit-retry.json",
+    "vercel-preview-operations.json"
+  ],
+  "notes": [
+    "Latest successful attempt per browser/test; source reports retain failed attempts",
+    "WebKit locator was scoped to Note region during route transitions; hosted login waits up to 30 seconds",
+    "All tests use hosted Auth/PostgREST with synthetic data; no real email or physical devices"
+  ]
+}

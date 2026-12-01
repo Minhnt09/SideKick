@@ -1,7 +1,17 @@
 import regexp from 'eslint-plugin-regexp';
 import tseslint from 'typescript-eslint';
 export default tseslint.config(
-  { ignores: ['dist/**', 'tmp/**', 'node_modules/**', '.angular/**', 'docs/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'tmp/**',
+      'node_modules/**',
+      '.angular/**',
+      'docs/**',
+      'test-results*/**',
+      'playwright-report/**',
+    ],
+  },
   ...tseslint.configs.recommended,
   {
     files: ['src/core/**/*.ts'],

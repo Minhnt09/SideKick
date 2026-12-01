@@ -1,0 +1,441 @@
+import { test, expect, type Page, type BrowserContext } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+const env = JSON.parse(
+  execFileSync('npx', ['supabase', 'status', '-o', 'json'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }),
+);
+if (new URL(env.API_URL).hostname !== '127.0.0.1') throw new Error('Local test only');
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const admin = createClient(env.API_URL, env.SERVICE_ROLE_KEY, options);
+const created: string[] = [];
+const password = 'Sidekick-Fixture-Only-394!';
+const config = {
+  enabled: true,
+  supabaseUrl: env.API_URL,
+  publishableKey: env.PUBLISHABLE_KEY,
+  registration: 'private',
+  environment: 'local',
+  readOnly: false,
+};
+async function account() {
+  const email = `browser-${randomUUID()}@example.test`;
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  if (error) throw error;
+  created.push(data.user.id);
+  const api = createClient(env.API_URL, env.ANON_KEY, options);
+  const login = await api.auth.signInWithPassword({ email, password });
+  if (login.error) throw login.error;
+  return { email, id: data.user.id, api };
+}
+async function configure(context: BrowserContext) {
+  await context.route('**/account-config.json', (route) => route.fulfill({ json: config }));
+}
+async function login(page: Page, email: string) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
+  await synced(page);
+}
+async function synced(page: Page) {
+  await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toHaveText('Đã đồng bộ', {
+    timeout: 20000,
+  });
+}
+async function retry(page: Page) {
+  const details = page
+    .getByRole('region', { name: 'Tài khoản', exact: true })
+    .locator('details')
+    .first();
+  await details.evaluate((el) => {
+    (el as HTMLDetailsElement).open = true;
+  });
+  await page.getByRole('button', { name: 'Thử đồng bộ lại' }).click();
+}
+async function addNote(page: Page, title: string, body = 'Nội dung thử') {
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill(title);
+  await page.getByLabel('Nội dung', { exact: true }).fill(body);
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(
+    page.getByRole('region', { name: 'Danh sách', exact: true }).getByText(title, { exact: true }),
+  ).toBeVisible();
+}
+test.afterEach(async () => {
+  for (const id of created.splice(0)) await admin.auth.admin.deleteUser(id);
+});
+test('v1 import previews counts, restores all groups from empty browser, reimport and export retain IDs', async ({
+  page,
+  context,
+  browser,
+}) => {
+  const a = await account();
+  await configure(context);
+  await login(page, a.email);
+  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  const fixture = fileURLToPath(new URL('./fixtures/v1.json', import.meta.url));
+  await page.getByLabel('Chọn bản sao', { exact: true }).setInputFiles(fixture);
+  await expect(page.getByText('Ghi chú: 1', { exact: true })).toBeVisible();
+  const before = await a.api.rpc('account_snapshot');
+  expect(before.data.notes).toHaveLength(0);
+  await page.getByRole('button', { name: 'Xác nhận nhập vào tài khoản', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Xác nhận nhập vào tài khoản', exact: true }),
+  ).toHaveCount(0);
+  await synced(page);
+  const snapshot = await a.api.rpc('account_snapshot');
+  expect(snapshot.error).toBeNull();
+  expect(snapshot.data.tasks).toHaveLength(2);
+  expect(snapshot.data.expenses).toHaveLength(1);
+  expect(snapshot.data.notes).toHaveLength(1);
+  await page.getByLabel('Chọn bản sao', { exact: true }).setInputFiles(fixture);
+  await expect(
+    page.getByText('Bản giống hệt được bỏ qua: 4. ID mới: 0.', { exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Xác nhận nhập vào tài khoản', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Xác nhận nhập vào tài khoản', exact: true }),
+  ).toHaveCount(0);
+  await synced(page);
+  const fresh = await browser.newContext();
+  await configure(fresh);
+  const second = await fresh.newPage();
+  await login(second, a.email);
+  await second.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  const downloading = second.waitForEvent('download');
+  await second.getByRole('button', { name: 'Xuất JSON', exact: true }).click();
+  const download = await downloading;
+  const stream = await download.createReadStream();
+  const parts = [];
+  for await (const part of stream!) parts.push(part);
+  const exported = JSON.parse(Buffer.concat(parts).toString());
+  expect(exported.tasks.find((r: { id: string }) => r.id === 'legacy-task')).toMatchObject({
+    date: '2026-11-30',
+    start: 540,
+    end: 600,
+    title: 'Có lịch',
+  });
+  expect(
+    exported.tasks.find((r: { id: string }) => r.id === 'legacy-unscheduled').date,
+  ).toBeUndefined();
+  expect(exported.expenses[0]).toMatchObject({ date: '2026-11-30', amount: 45000, text: 'Cơm' });
+  expect(exported.notes[0].body).toBe('Nội dung được lưu từ phiên bản trước.');
+  for (const table of ['tasks', 'expenses', 'notes'])
+    expect(exported[table].map((r: { id: string }) => r.id).sort()).toEqual(
+      snapshot.data[table].map((r: { id: string }) => r.id).sort(),
+    );
+  await second.getByRole('button', { name: 'Note', exact: true }).click();
+  await expect(second.getByText('Ghi chú từ bản sao cũ', { exact: true })).toBeVisible();
+  await fresh.close();
+});
+test('forms, quick multi-expense, undo and task revision writes reach server', async ({
+  page,
+  context,
+}) => {
+  const a = await account();
+  await configure(context);
+  await login(page, a.email);
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Form task');
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.locator('.notice [role=status]')).toContainText('Đã lưu thay đổi');
+  await synced(page);
+  let remote = await a.api.rpc('account_snapshot');
+  expect(remote.data.tasks[0].title).toBe('Form task');
+  const input = page.getByLabel('Nhập nhanh', { exact: true });
+  await input.fill('ăn cơm 40k, uống nước 50k');
+  await input.press('Enter');
+  await expect(input).toHaveValue('');
+  await synced(page);
+  remote = await a.api.rpc('account_snapshot');
+  expect(remote.data.expenses).toHaveLength(2);
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.notice [role=status]')).toContainText('Đã hoàn tác');
+  await synced(page);
+  remote = await a.api.rpc('account_snapshot');
+  expect(remote.data.expenses).toHaveLength(0);
+  await addNote(page, 'Note qua form');
+  await synced(page);
+  remote = await a.api.rpc('account_snapshot');
+  expect(remote.data.notes[0].title).toBe('Note qua form');
+});
+test('lost response retries safely, offline reload retains edits, same browser changes account without leaking drafts', async ({
+  page,
+  context,
+}) => {
+  const a = await account(),
+    b = await account();
+  await configure(context);
+  await login(page, a.email);
+  let lost = false;
+  let loseResponses = true;
+  await context.route('**/rest/v1/rpc/apply_command', async (route) => {
+    if (loseResponses) {
+      lost = true;
+      await route.fetch();
+      await route.abort('failed');
+    } else await route.continue();
+  });
+  await addNote(page, 'Mất phản hồi');
+  await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toContainText(
+    'Đã lưu trên máy',
+  );
+  expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(1);
+  expect(lost).toBe(true);
+  loseResponses = false;
+  await retry(page);
+  await synced(page);
+  expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(1);
+  await context.unroute('**/rest/v1/rpc/apply_command');
+  await context.route('**/rest/v1/**', (route) => route.abort('internetdisconnected'));
+  await addNote(page, 'Offline còn nguyên');
+  await page.reload();
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await expect(page.getByText('Offline còn nguyên', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Nháp riêng của A');
+  page.on('dialog', (dialog) => dialog.accept());
+  await retry(page);
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
+  await context.unroute('**/rest/v1/**');
+  await login(page, b.email);
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await expect(page.getByText('Offline còn nguyên', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Mất phản hồi', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
+  await retry(page);
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await login(page, a.email);
+  await synced(page);
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await expect(page.getByText('Offline còn nguyên', { exact: true })).toBeVisible();
+  expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(2);
+});
+test('two devices retain both conflict versions, remote deletion arrives, explicit recreation is possible', async ({
+  page,
+  context,
+  browser,
+}) => {
+  const a = await account();
+  await configure(context);
+  await login(page, a.email);
+  await addNote(page, 'Chung', 'Gốc');
+  await synced(page);
+  const other = await browser.newContext();
+  await configure(other);
+  const second = await other.newPage();
+  await login(second, a.email);
+  await second.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('Bản sửa A');
+  await second.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await second.getByLabel('Nội dung', { exact: true }).fill('Bản sửa B');
+  await second.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(second.locator('.notice [role=status]')).toContainText('Đã lưu thay đổi');
+  await synced(second);
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toBeVisible();
+  await page.getByText('Bản trên máy chủ', { exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toContainText('Bản sửa B');
+  await page.getByText('Bản sửa trên thiết bị này', { exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toContainText('Bản sửa A');
+  page.on('dialog', (dialog) => dialog.accept());
+  await page
+    .getByRole('button', { name: 'Giữ toàn bộ bản sửa trên máy, tạo lại nếu đã xóa' })
+    .click();
+  await synced(page);
+  await retry(second);
+  await synced(second);
+  await second.getByText('Tùy chọn ghi chú', { exact: true }).click();
+  await second.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await expect(second.locator('.notice [role=status]')).toContainText('Đã xóa');
+  await synced(second);
+  await retry(page);
+  await synced(page);
+  await expect(
+    page
+      .getByRole('region', { name: 'Danh sách', exact: true })
+      .getByText('Chung', { exact: true }),
+  ).toHaveCount(0);
+  await other.close();
+});
+test('account drag changes server schedule only after drop and undo writes a new revision', async ({
+  page,
+  context,
+}) => {
+  const a = await account();
+  await configure(context);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await login(page, a.email);
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Kéo trên tài khoản');
+  await page.getByLabel('Giờ bắt đầu').fill('07:00');
+  await page.getByLabel('Giờ kết thúc').fill('09:00');
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
+  await synced(page);
+  const box = await page.locator('.task-open').boundingBox();
+  if (!box) throw new Error('No draggable task');
+  const x = box.x + box.width / 2,
+    y = box.y + 12;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 12, { steps: 8 });
+  await expect(page.locator('.drag-preview')).toContainText('07:15');
+  expect((await a.api.rpc('account_snapshot')).data.tasks[0].start).toBe(420);
+  await page.mouse.up();
+  await expect(page.locator('.task-time')).toHaveText('07:15–09:15');
+  await synced(page);
+  await expect
+    .poll(async () => (await a.api.rpc('account_snapshot')).data.tasks[0].start)
+    .toBe(435);
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.task-time')).toHaveText('07:00–09:00');
+  await synced(page);
+  const remote = (await a.api.rpc('account_snapshot')).data.tasks[0];
+  expect(remote.start).toBe(420);
+  expect(remote.rev).toBe(3);
+});
+test('expired API session retains pending batch and resumes after same account login', async ({
+  page,
+  context,
+}) => {
+  const a = await account();
+  await configure(context);
+  await login(page, a.email);
+  await context.route('**/rest/v1/**', (route) =>
+    route.fulfill({ status: 401, json: { code: 'PGRST303', message: 'JWT expired' } }),
+  );
+  await addNote(page, 'Giữ qua hết phiên');
+  await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toContainText(
+    'Cần đăng nhập lại',
+  );
+  expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(0);
+  page.on('dialog', (dialog) => dialog.accept());
+  await retry(page);
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await context.unroute('**/rest/v1/**');
+  await login(page, a.email);
+  await synced(page);
+  expect((await a.api.rpc('account_snapshot')).data.notes[0].title).toBe('Giữ qua hết phiên');
+});
+test('write outage keeps queued edit, read-only still exports, retry recovers', async ({
+  page,
+  context,
+}) => {
+  const a = await account();
+  await configure(context);
+  await login(page, a.email);
+  await context.route('**/rest/v1/rpc/apply_command', (route) =>
+    route.fulfill({ status: 500, json: { code: '55000', message: 'read_only' } }),
+  );
+  await addNote(page, 'Bản chờ khi chỉ đọc');
+  await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toContainText('Chỉ đọc');
+  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Xuất JSON', exact: true }).click();
+  const download = await downloading;
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream!) chunks.push(chunk);
+  const backup = JSON.parse(Buffer.concat(chunks).toString());
+  expect(backup.notes[0].title).toBe('Bản chờ khi chỉ đọc');
+  expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(0);
+  await context.unroute('**/rest/v1/rpc/apply_command');
+  await retry(page);
+  await synced(page);
+  expect((await a.api.rpc('account_snapshot')).data.notes[0].title).toBe('Bản chờ khi chỉ đọc');
+});
+test('account draft resumes on the right screen after reload and navigation from another route', async ({
+  page,
+  context,
+}) => {
+  const a = await account();
+  await configure(context);
+  await login(page, a.email);
+  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Nháp cần khôi phục');
+  await page.getByLabel('Nội dung', { exact: true }).fill('Chưa gửi lên máy chủ');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
+  await page
+    .getByRole('region', { name: 'Tài khoản', exact: true })
+    .locator('details')
+    .first()
+    .evaluate((el) => {
+      (el as HTMLDetailsElement).open = true;
+    });
+  await page.getByRole('button', { name: 'Mở bản nháp đã giữ', exact: true }).click();
+  await expect(page).toHaveURL(/\/note$/);
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp cần khôi phục');
+  await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Chưa gửi lên máy chủ');
+  expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(0);
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.locator('.notice [role=status]')).toContainText('Đã lưu thay đổi');
+  await synced(page);
+  await expect(
+    page.getByRole('button', { name: 'Mở bản nháp đã giữ', exact: true }),
+  ).toBeDisabled();
+});
+
+test('late backup read from A is discarded after switching to B in the same document', async ({
+  page,
+  context,
+}) => {
+  await configure(context);
+  const a = await account(),
+    b = await account();
+  await login(page, a.email);
+  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await page.evaluate(() => {
+    const original = File.prototype.text;
+    File.prototype.text = async function () {
+      await new Promise<void>((resolve) => Object.assign(window, { releaseSidekickRead: resolve }));
+      return original.call(this);
+    };
+  });
+  await page
+    .getByLabel('Chọn bản sao', { exact: true })
+    .setInputFiles(fileURLToPath(new URL('./fixtures/v1.json', import.meta.url)));
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => typeof (window as unknown as { releaseSidekickRead?: unknown }).releaseSidekickRead,
+      ),
+    )
+    .toBe('function');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('');
+  await page.getByLabel('Email', { exact: true }).fill(b.email);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await synced(page);
+  await page.evaluate(() =>
+    (window as unknown as { releaseSidekickRead: () => void }).releaseSidekickRead(),
+  );
+  await expect(page.getByRole('button', { name: 'Xuất JSON', exact: true })).toBeEnabled();
+  await expect(
+    page.getByRole('heading', { name: 'Xác nhận nhập vào tài khoản', exact: true }),
+  ).toHaveCount(0);
+  expect((await b.api.rpc('account_snapshot')).data.tasks).toHaveLength(0);
+});

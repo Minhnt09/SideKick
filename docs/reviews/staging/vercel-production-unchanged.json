@@ -1,0 +1,26 @@
+{
+  "projectId": "prj_0jMgpFrjw3WuJYoyNG6CNQoFRR8X",
+  "productionDeploymentId": "dpl_9brqZgqTDkD4iRmtoTNQ8iSQEFX9",
+  "productionAliases": [
+    {
+      "alias": "sidekick-vn.vercel.app",
+      "deploymentId": "dpl_9brqZgqTDkD4iRmtoTNQ8iSQEFX9"
+    },
+    {
+      "alias": "sidekick-theta-eight.vercel.app",
+      "deploymentId": "dpl_9brqZgqTDkD4iRmtoTNQ8iSQEFX9"
+    },
+    {
+      "alias": "sidekick-minh-nt.vercel.app",
+      "deploymentId": "dpl_9brqZgqTDkD4iRmtoTNQ8iSQEFX9"
+    },
+    {
+      "alias": "sidekick-git-main-minh-nt.vercel.app",
+      "deploymentId": "dpl_9brqZgqTDkD4iRmtoTNQ8iSQEFX9"
+    }
+  ],
+  "productionUnchanged": true,
+  "projectProtectionUnchanged": true,
+  "automationBypassStillAbsent": true,
+  "verifiedAt": "2026-11-30T14:18:54.303Z"
+}

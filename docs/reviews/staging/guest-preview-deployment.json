@@ -1,0 +1,13 @@
+{
+  "app": "https://sidekick-7e4zl24k9-minh-nt.vercel.app",
+  "deployment": "dpl_HuZmEPnvZTYvuqh3AmLoqSd3v4Kf",
+  "environment": "preview",
+  "projectId": "prj_0jMgpFrjw3WuJYoyNG6CNQoFRR8X",
+  "supabaseProject": "fcnosvzmzwtqlufpbelr",
+  "appSourceSha256": "c375ee93b932e62452859616102d4c00aae606a1ae06652ab790d8d26ce9a007",
+  "registration": "private",
+  "googleEnabled": false,
+  "status": "accepted: 12/12 hosted browser tests",
+  "recordedAt": "2026-12-01T02:33:28.219998+00:00",
+  "acceptedAt": "2026-12-01T02:40:30.786450+00:00"
+}

@@ -1,14 +1,209 @@
-<main class="shell">
-  @if (pwa.ready()) {
-    <section class="update-notice" aria-label="Cập nhật ứng dụng" [style.bottom.px]="updateBottom()">
-      <p role="status">Có bản mới</p>
-      <button type="button" (click)="pwa.reload(reloadBlocked())" [disabled]="reloadBlocked()">Tải lại</button>
-      @if (reloadBlocked()) { <p>Lưu hoặc bỏ thay đổi đang nhập trước khi tải lại.</p> }
+@if (state.service.auth.error()) {
+  <p role="alert">{{ state.service.auth.error() }}</p>
+}
+@if (state.service.ready()) {
+  <main class="shell">
+    @if (pwa.ready()) {
+      <section
+        class="update-notice"
+        aria-label="Cập nhật ứng dụng"
+        [style.bottom.px]="updateBottom()"
+      >
+        <p role="status">Có bản mới</p>
+        <button type="button" (click)="pwa.reload(reloadBlocked())" [disabled]="reloadBlocked()">
+          Tải lại
+        </button>
+        @if (reloadBlocked()) {
+          <p>Lưu hoặc bỏ thay đổi đang nhập trước khi tải lại.</p>
+        }
+      </section>
+    }
+    <header class="app-header">
+      <h1>SideKick</h1>
+      @defer (when state.service.auth.config()?.enabled) {
+        <app-account />
+      }
+      <nav aria-label="Điều hướng chính" class="main-navigation">
+        <button
+          type="button"
+          aria-label="Việc có lịch"
+          [attr.aria-pressed]="state.screen() === 'Việc có lịch'"
+          (click)="state.changeScreen('Việc có lịch')"
+        >
+          Lịch
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="state.screen() === 'Note'"
+          (click)="state.changeScreen('Note')"
+        >
+          Note
+        </button>
+      </nav>
+      <div class="week-controls">
+        <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
+          ‹
+        </button>
+        <span class="week-range" aria-label="Tuần đang xem">{{ state.calendar.range() }}</span>
+        <button type="button" aria-label="Tuần sau" (click)="state.calendar.changeWeek(7)">
+          ›
+        </button>
+        <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
+        <div class="theme-picker" role="group" aria-label="Giao diện">
+          <button
+            type="button"
+            [attr.aria-pressed]="theme() === 'light'"
+            (click)="selectTheme('light')"
+          >
+            Sáng
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="theme() === 'dark'"
+            (click)="selectTheme('dark')"
+          >
+            Tối
+          </button>
+        </div>
+      </div>
+    </header>
+    @if (!state.inPlanner() && state.calendar.wide()) {
+      <nav class="secondary-navigation" aria-label="Các phần">
+        <button type="button" (click)="state.changeScreen('Chi tiêu')">Chi tiêu</button>
+        <button type="button" (click)="state.changeScreen('Chưa xếp lịch')">Chưa xếp lịch</button>
+      </nav>
+    }
+    <section class="date-line">
+      <span class="date-number" [class.sunday]="state.isSunday()">{{
+        state.selectedDate().slice(8)
+      }}</span>
+      <p class="selected-date-label">{{ state.selectedLabel() }}</p>
+      <app-date-field
+        label="Ngày đang chọn"
+        [value]="state.selectedDate()"
+        (valueChange)="state.selectedDate.set($event)"
+      />
     </section>
-  }
-  <header class="app-header">
-    <h1>SideKick</h1>
-    <nav aria-label="Điều hướng chính" class="main-navigation">
+    <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
+      @if (state.inPlanner() && (state.calendar.wide() || state.screen() === 'Việc có lịch')) {
+        <section class="calendar-pane" aria-label="Lịch và việc">
+          <app-calendar
+            [tasks]="state.service.data().tasks"
+            (edit)="state.showDetails($event)"
+            (toggle)="state.toggle($event)"
+            (create)="state.createAt($event)"
+            (showDay)="state.showDay($event)"
+            (reschedule)="state.moveTask($event)"
+            (adjust)="state.open($event)"
+          />
+          @if (state.screen() === 'Việc có lịch') {
+            <button type="button" (click)="state.open(undefined, 'Việc có lịch')">
+              + Thêm việc
+            </button>
+          }
+          <app-record-list context="Việc có lịch" />
+        </section>
+      }
+      <section
+        class="planner-content"
+        [class.planner-sidebar]="state.inPlanner() && state.calendar.wide()"
+        [attr.aria-label]="state.inPlanner() && state.calendar.wide() ? 'Vùng phụ lịch' : null"
+      >
+        @if (state.inPlanner() && state.calendar.wide()) {
+          <nav class="sidebar-tabs" aria-label="Tab vùng phụ">
+            <button
+              type="button"
+              [attr.aria-pressed]="state.sidebarTab() === 'Chi tiêu'"
+              (click)="state.changeScreen('Chi tiêu')"
+            >
+              Chi tiêu
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="state.sidebarTab() === 'Chưa xếp lịch'"
+              (click)="state.changeScreen('Chưa xếp lịch')"
+            >
+              Chưa xếp lịch
+            </button>
+          </nav>
+          <div class="sidebar-date">
+            <p>Ngày chọn {{ state.formattedDate(state.selectedDate()) }}</p>
+            <p>
+              Tháng {{ state.selectedDate().slice(5, 7) }}/{{ state.selectedDate().slice(0, 4) }}
+            </p>
+          </div>
+        }
+        <router-outlet />
+      </section>
+    </div>
+    <app-task-details />
+    @if (state.screen() !== 'Note') {
+      @defer (when state.editing()) {
+        <app-record-form />
+      }
+    }
+    @if (state.error()) {
+      <div
+        class="error"
+        [class.editor-feedback]="state.editing() && state.formScreen() === 'Việc có lịch'"
+        role="alert"
+      >
+        <strong>⚠ Lỗi: {{ state.error() }}</strong>
+      </div>
+    }
+    @if (state.notice()) {
+      <div
+        class="notice"
+        [style.bottom.px]="
+          state.screen() === 'Note' && !state.calendar.wide() ? 64 : state.noticeInset()
+        "
+      >
+        <span role="status">✓ {{ state.notice() }}</span>
+        @if (state.undoEntry()) {
+          <button
+            class="primary"
+            (click)="state.undo()"
+            [disabled]="state.busy() || !state.undoAvailable()"
+          >
+            Hoàn tác
+          </button>
+        }
+        @if (state.undoEntry() && !state.undoAvailable()) {
+          <span>Bản ghi đã đổi hoặc đã khôi phục. Hoàn tác đã hết hiệu lực.</span>
+        }
+      </div>
+    }
+    @if (state.leaveFor() || state.noteAction()) {
+      <section
+        class="form-panel leave-dialog"
+        role="dialog"
+        aria-label="Thay đổi chưa lưu"
+        appAutofocus
+        tabindex="-1"
+      >
+        <h2>Lưu thay đổi trước khi rời form?</h2>
+        <div class="actions">
+          <button (click)="state.saveAndLeave()" [disabled]="state.busy()">Lưu</button>
+          <button (click)="state.discardAndLeave()">Bỏ thay đổi</button>
+          <button (click)="state.continueEditing()">Tiếp tục sửa</button>
+        </div>
+      </section>
+    }
+    @if (state.screen() !== 'Note') {
+      <app-quick-entry />
+    }
+    <footer class="app-footer">
+      <button
+        type="button"
+        class="backup-link"
+        aria-label="Sao lưu"
+        [attr.aria-pressed]="state.screen() === 'Sao lưu'"
+        (click)="state.changeScreen('Sao lưu')"
+      >
+        Sao lưu
+      </button>
+    </footer>
+    <nav class="mobile-tabs" aria-label="Điều hướng nhanh">
       <button
         type="button"
         aria-label="Việc có lịch"
@@ -19,179 +214,26 @@
       </button>
       <button
         type="button"
+        aria-label="Chưa xếp lịch"
+        [attr.aria-pressed]="state.screen() === 'Chưa xếp lịch'"
+        (click)="state.changeScreen('Chưa xếp lịch')"
+      >
+        Chưa xếp
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="state.screen() === 'Chi tiêu'"
+        (click)="state.changeScreen('Chi tiêu')"
+      >
+        Chi tiêu
+      </button>
+      <button
+        type="button"
         [attr.aria-pressed]="state.screen() === 'Note'"
         (click)="state.changeScreen('Note')"
       >
         Note
       </button>
     </nav>
-    <div class="week-controls">
-      <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
-        ‹
-      </button>
-      <span class="week-range" aria-label="Tuần đang xem">{{ state.calendar.range() }}</span>
-      <button type="button" aria-label="Tuần sau" (click)="state.calendar.changeWeek(7)">›</button>
-      <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
-      <div class="theme-picker" role="group" aria-label="Giao diện">
-        <button type="button" [attr.aria-pressed]="theme() === 'light'" (click)="selectTheme('light')">Sáng</button>
-        <button type="button" [attr.aria-pressed]="theme() === 'dark'" (click)="selectTheme('dark')">Tối</button>
-      </div>
-    </div>
-  </header>
-  @if (!state.inPlanner() && state.calendar.wide()) {
-    <nav class="secondary-navigation" aria-label="Các phần">
-      <button type="button" (click)="state.changeScreen('Chi tiêu')">Chi tiêu</button>
-      <button type="button" (click)="state.changeScreen('Chưa xếp lịch')">Chưa xếp lịch</button>
-    </nav>
-  }
-  <section class="date-line">
-    <span class="date-number" [class.sunday]="state.isSunday()">{{
-      state.selectedDate().slice(8)
-    }}</span>
-    <p class="selected-date-label">{{ state.selectedLabel() }}</p>
-    <app-date-field
-      label="Ngày đang chọn"
-      [value]="state.selectedDate()"
-      (valueChange)="state.selectedDate.set($event)"
-    />
-  </section>
-  <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
-    @if (state.inPlanner() && (state.calendar.wide() || state.screen() === 'Việc có lịch')) {
-      <section class="calendar-pane" aria-label="Lịch và việc">
-        <app-calendar
-          [tasks]="state.service.data().tasks"
-          (edit)="state.showDetails($event)"
-          (toggle)="state.toggle($event)"
-          (create)="state.createAt($event)"
-          (showDay)="state.showDay($event)"
-          (reschedule)="state.moveTask($event)"
-          (adjust)="state.open($event)"
-        />
-        @if (state.screen() === 'Việc có lịch') {
-          <button type="button" (click)="state.open(undefined, 'Việc có lịch')">+ Thêm việc</button>
-        }
-        <app-record-list context="Việc có lịch" />
-      </section>
-    }
-    <section
-      class="planner-content"
-      [class.planner-sidebar]="state.inPlanner() && state.calendar.wide()"
-      [attr.aria-label]="state.inPlanner() && state.calendar.wide() ? 'Vùng phụ lịch' : null"
-    >
-      @if (state.inPlanner() && state.calendar.wide()) {
-        <nav class="sidebar-tabs" aria-label="Tab vùng phụ">
-          <button
-            type="button"
-            [attr.aria-pressed]="state.sidebarTab() === 'Chi tiêu'"
-            (click)="state.changeScreen('Chi tiêu')"
-          >
-            Chi tiêu
-          </button>
-          <button
-            type="button"
-            [attr.aria-pressed]="state.sidebarTab() === 'Chưa xếp lịch'"
-            (click)="state.changeScreen('Chưa xếp lịch')"
-          >
-            Chưa xếp lịch
-          </button>
-        </nav>
-        <div class="sidebar-date">
-          <p>Ngày chọn {{ state.formattedDate(state.selectedDate()) }}</p>
-          <p>Tháng {{ state.selectedDate().slice(5, 7) }}/{{ state.selectedDate().slice(0, 4) }}</p>
-        </div>
-      }
-      <router-outlet />
-    </section>
-  </div>
-  <app-task-details />
-  @if (state.screen() !== 'Note') {
-    @defer (when state.editing()) {
-      <app-record-form />
-    }
-  }
-  @if (state.error()) {
-    <div
-      class="error"
-      [class.editor-feedback]="state.editing() && state.formScreen() === 'Việc có lịch'"
-      role="alert"
-    >
-      <strong>⚠ Lỗi: {{ state.error() }}</strong>
-    </div>
-  }
-  @if (state.notice()) {
-    <div
-      class="notice"
-      [style.bottom.px]="
-        state.screen() === 'Note' && !state.calendar.wide() ? 64 : state.noticeInset()
-      "
-    >
-      <span role="status">✓ {{ state.notice() }}</span>
-      @if (state.undoEntry()) {
-        <button
-          class="primary"
-          (click)="state.undo()"
-          [disabled]="state.busy() || !state.undoAvailable()"
-        >
-          Hoàn tác
-        </button>
-      }
-      @if (state.undoEntry() && !state.undoAvailable()) {
-        <span>Bản ghi đã đổi hoặc đã khôi phục. Hoàn tác đã hết hiệu lực.</span>
-      }
-    </div>
-  }
-  @if (state.leaveFor() || state.noteAction()) {
-    <section
-      class="form-panel leave-dialog"
-      role="dialog"
-      aria-label="Thay đổi chưa lưu"
-      appAutofocus
-      tabindex="-1"
-    >
-      <h2>Lưu thay đổi trước khi rời form?</h2>
-      <div class="actions">
-        <button (click)="state.saveAndLeave()" [disabled]="state.busy()">Lưu</button>
-        <button (click)="state.discardAndLeave()">Bỏ thay đổi</button>
-        <button (click)="state.continueEditing()">Tiếp tục sửa</button>
-      </div>
-    </section>
-  }
-  @if (state.screen() !== 'Note') {
-    <app-quick-entry />
-  }
-  <footer class="app-footer">
-    <button type="button" class="backup-link" aria-label="Sao lưu" [attr.aria-pressed]="state.screen() === 'Sao lưu'" (click)="state.changeScreen('Sao lưu')">Sao lưu</button>
-  </footer>
-  <nav class="mobile-tabs" aria-label="Điều hướng nhanh">
-    <button
-      type="button"
-      aria-label="Việc có lịch"
-      [attr.aria-pressed]="state.screen() === 'Việc có lịch'"
-      (click)="state.changeScreen('Việc có lịch')"
-    >
-      Lịch
-    </button>
-    <button
-      type="button"
-      aria-label="Chưa xếp lịch"
-      [attr.aria-pressed]="state.screen() === 'Chưa xếp lịch'"
-      (click)="state.changeScreen('Chưa xếp lịch')"
-    >
-      Chưa xếp
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="state.screen() === 'Chi tiêu'"
-      (click)="state.changeScreen('Chi tiêu')"
-    >
-      Chi tiêu
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="state.screen() === 'Note'"
-      (click)="state.changeScreen('Note')"
-    >
-      Note
-    </button>
-  </nav>
-</main>
+  </main>
+}

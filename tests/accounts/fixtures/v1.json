@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "exportedAt": "2026-11-30T18:40:00.000Z",
+  "tasks": [
+    {
+      "createdAt": "2026-11-30T18:40:00.000Z",
+      "updatedAt": "2026-11-30T18:40:00.000Z",
+      "rev": 1,
+      "id": "legacy-task",
+      "title": "Có lịch",
+      "date": "2026-11-30",
+      "start": 540,
+      "end": 600,
+      "status": "todo",
+      "color": "blue",
+      "createdBy": "manual"
+    },
+    {
+      "createdAt": "2026-11-30T18:40:00.000Z",
+      "updatedAt": "2026-11-30T18:40:00.000Z",
+      "rev": 1,
+      "id": "legacy-unscheduled",
+      "title": "Chưa xếp lịch",
+      "status": "todo",
+      "color": "green",
+      "createdBy": "quick"
+    }
+  ],
+  "expenses": [
+    {
+      "createdAt": "2026-11-30T18:40:00.000Z",
+      "updatedAt": "2026-11-30T18:40:00.000Z",
+      "rev": 1,
+      "id": "legacy-expense",
+      "date": "2026-11-30",
+      "text": "Cơm",
+      "amount": 45000,
+      "category": "food",
+      "createdBy": "manual"
+    }
+  ],
+  "notes": [
+    {
+      "id": "legacy-note",
+      "title": "Ghi chú từ bản sao cũ",
+      "body": "Nội dung được lưu từ phiên bản trước.",
+      "createdAt": "2026-11-30T18:30:00.000Z",
+      "updatedAt": "2026-11-30T18:30:00.000Z",
+      "rev": 1
+    }
+  ]
+}

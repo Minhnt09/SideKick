@@ -1,0 +1,28 @@
+{
+  "source": {
+    "project": "fcnosvzmzwtqlufpbelr",
+    "environment": "hosted-staging"
+  },
+  "target": {
+    "environment": "isolated-local-postgres",
+    "database": "sidekick_hosted_restore_077ad1d7b0b24f589d60dc66e2bb4a1b"
+  },
+  "startedAt": "2026-12-01T02:17:42.855Z",
+  "checks": [
+    "two fixture users and all four record groups committed through hosted user API",
+    "read-only pg_dump of hosted Auth/public/private/extensions",
+    "archive restored into a newly created local database; source untouched",
+    "restored Auth, four groups, IDs, receipts and versions verified for A/B",
+    "restored RLS: own rows visible, other owner rows invisible; snapshot works as each identity",
+    "all three restored tables have RLS enabled"
+  ],
+  "archiveSha256": "5f7c44191cbf3bbbaa30828b6517cd4d18284c61f0eb012f9619353cc244d8f6",
+  "status": "passed",
+  "fixtureUsersCleaned": 2,
+  "localTargetDropped": true,
+  "completedAt": "2026-12-01T02:18:08.345Z",
+  "limitations": [
+    "Logical backup of hosted source restored to local PostgreSQL, not hosted PITR/restore-to-new-project",
+    "Local SQL identity checks do not prove Auth HTTP login on a hosted restore target"
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "appSourceSha256": "c375ee93b932e62452859616102d4c00aae606a1ae06652ab790d8d26ce9a007",
+  "sourceArchive": "tmp/releases/guest-preview-c375ee93b932e624.tar.gz",
+  "archiveSha256": "4de0fa95a96b05dc05ac466415bcbaa3073e1adf6389b816968fabc971c780d3",
+  "gitBase": "daa1af41bac7173fa51f12c97ea383ec2d4f3f6c",
+  "gitBranch": "main",
+  "workspaceChangesPreserved": true,
+  "branchOrIndexChanged": false,
+  "files": [
+    {
+      "path": ".postcssrc.json",
+      "sha256": "6c96a7becce80948b52897a8968a815644d70dbe647227ae627a9cca0edcbabb"
+    },
+    {
+      "path": "angular.json",
+      "sha256": "b512366b5884dec8a056788b65402dedfea6a6bd2383069b3af41e0eb1661900"
+    },
+    {
+      "path": "ngsw-config.json",
+      "sha256": "9d9de01a2771a306d6878af3f32afc468beabdb5527febd9b3fc99bfe52c1dc5"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "36bb42a1c5e097fccb9c1159a868695622bd0db01a0638710b26cf56ae3dfed3"
+    },
+    {
+      "path": "package.json",
+      "sha256": "43edce312a9fbfcaf432e1c022bf3f7038d43511a484d2093f14eb11968a6b60"
+    },
+    {
+      "path": "public/account-config.json",
+      "sha256": "84fc52c77af877814b95ff58019b78f17e2f35b156a35af962ad6d44f9465d30"
+    },
+    {
+      "path": "public/icons/dark-180.png",
+      "sha256": "84c2adc7e8b5c410e1453e4ce1b1bf50033d43b6f16dba9417187aab41f1724b"
+    },
+    {
+      "path": "public/icons/dark-192.png",
+      "sha256": "034615a73abee7cef90fa0d92af9d2291ea30d0bbbde9a4fc5e665c076289af7"
+    },
+    {
+      "path": "public/icons/dark-512.png",
+      "sha256": "35d993fd23fc12b4d506738cf3fda58011344a1609eed34989adbd7861fb27dd"
+    },
+    {
+      "path": "public/icons/dark-maskable-192.png",
+      "sha256": "acbfc04f82274d88fca3c77e49bbd36360ab1c6b6410522a6baad916e663c3b1"
+    },
+    {
+      "path": "public/icons/dark-maskable-512.png",
+      "sha256": "32c5fa312168b741e3ad775768748e22847c8f505219db5280e4b5c54e2e6d4b"
+    },
+    {
+      "path": "public/icons/dark.svg",
+      "sha256": "5f43d3fe3491224662615fb7517a90f3405098aff601d97bd22174041bd36515"
+    },
+    {
+      "path": "public/icons/light-180.png",
+      "sha256": "583d747e63abf70f8206481587712488ebec933cb5a177ad2597579cae83e065"
+    },
+    {
+      "path": "public/icons/light-192.png",
+      "sha256": "a4b5f5a982c9288c959d0ce3fe4ed35ca4d503c5d22cf2e1846048d7e1452577"
+    },
+    {
+      "path": "public/icons/light-512.png",
+      "sha256": "beb095b47dc1b7c0c6763bc3c168c428c01883321ff72c8e7e9ccc3dabed99eb"
+    },
+    {
+      "path": "public/icons/light-maskable-192.png",
+      "sha256": "9ce5e1f2ccfafc861f7e8a9945fbaa923762918a45af2a431885ad34eec5594e"
+    },
+    {
+      "path": "public/icons/light-maskable-512.png",
+      "sha256": "3bcd1ac672aa851403e079866f18e2a3deb8d67c3799b61cad82345223a060e8"
+    },
+    {
+      "path": "public/icons/light.svg",
+      "sha256": "d2504d01003b9c85a751164b4a298af00b826c3a99cf59147abad4595697d312"
+    },
+    {
+      "path": "public/licenses/be-vietnam-pro-OFL.txt",
+      "sha256": "0bd4db1cda123af9d91794b0f98324b7d7d81aef0fcaf78c433160153f2c6f25"
+    },
+    {
+      "path": "public/manifest-dark.webmanifest",
+      "sha256": "d9697ee71c8766fa45e4906d0812450e101fd6876c2b135aa245d3654a061665"
+    },
+    {
+      "path": "public/manifest-light.webmanifest",
+      "sha256": "cca879357f634d83c7c6b87619a1dfad253665b59c83e3790f30f9530b690c42"
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "sha256": "cca879357f634d83c7c6b87619a1dfad253665b59c83e3790f30f9530b690c42"
+    },
+    {
+      "path": "public/pwa-theme.js",
+      "sha256": "8f737aa8b4a894918709eb993bb699ae4ba56f2a83e10fc3888d20a1f288fd7b"
+    },
+    {
+      "path": "scripts/configure-accounts.mjs",
+      "sha256": "87f685ed0ece87d130dd5bd0299bd2b5ab81c854a1091be1fc48157e06e02337"
+    },
+    {
+      "path": "scripts/generate-pwa.mjs",
+      "sha256": "14cab3ea68ff7e3902a83c1fbe5aa348c35797e576e2b5dcffdf788afdd26b46"
+    },
+    {
+      "path": "src/app/app.config.ts",
+      "sha256": "3b4b725a06397bef44dfa7708f8b4564b0b7f6f26646cd5e7dbdd24799b87356"
+    },
+    {
+      "path": "src/app/app.html",
+      "sha256": "3b2ec4b0a67f2dd15f44c160626c677e137d5df81de06434eed1ae26bf0778b6"
+    },
+    {
+      "path": "src/app/app.routes.ts",
+      "sha256": "0e6dea33b4717d33603d1ddf2067d921f5e219416a5ae3cda61c6f946182d528"
+    },
+    {
+      "path": "src/app/app.spec.ts",
+      "sha256": "b87a8881c0379a47dd4681d3012733f776068d1ee150300920cecc98a1a0c06f"
+    },
+    {
+      "path": "src/app/app.ts",
+      "sha256": "b226b112b7ea80f85de8c018a056982a3b0b04dfc44d4ee0242f0a093aa160f1"
+    },
+    {
+      "path": "src/app/components/account.ts",
+      "sha256": "dea70ee6f7d9c6dfa71e9ed1acfd06a2f82bafa2dcb8c6b0a1a3a4462cbfcaaa"
+    },
+    {
+      "path": "src/app/components/autofocus.ts",
+      "sha256": "a90d650cf7186d1164d6b9fc32b7976461448f69a435d3f26fdd7c49ffcc0020"
+    },
+    {
+      "path": "src/app/components/calendar.html",
+      "sha256": "98c520fde94f8b189a796299136d8e81773df5fe7935a81355d38b7cad2abc15"
+    },
+    {
+      "path": "src/app/components/calendar.ts",
+      "sha256": "85daba7e9f0679636ea6ee1c36d5f9e29d32fadac6959cfcd38206faba654d8a"
+    },
+    {
+      "path": "src/app/components/date-field.ts",
+      "sha256": "7599729d62d1b359426b8781da538d2b97996f91630b94143f4025b281ebd9a7"
+    },
+    {
+      "path": "src/app/components/expense-summary.ts",
+      "sha256": "edcefe46993727a3053fe88979f5403300365b0facdcee51518079d439a0d55b"
+    },
+    {
+      "path": "src/app/components/expense-week.ts",
+      "sha256": "d94ed3696476db6008b02a7ed9472c46733a22e6b382dfec497c2fd9074aada6"
+    },
+    {
+      "path": "src/app/components/pointer-drag.ts",
+      "sha256": "76763703d0acdc9f9a96b446272c958ee177f0beeb62c72e5b61b3553cdf15a8"
+    },
+    {
+      "path": "src/app/components/quick-entry.html",
+      "sha256": "c9e91d9a537b3ceecad8f4e773c788223f8fef68df66a39c5a15ca26bd569998"
+    },
+    {
+      "path": "src/app/components/quick-entry.ts",
+      "sha256": "7c186f02483fb8457fadee15518b4cf4831958973c3806d792e0483a308a9512"
+    },
+    {
+      "path": "src/app/components/record-form.html",
+      "sha256": "9f223ae2f6c31feedf21c1abcd5da56e2ec214061e24ed8cac5e3e9b3ef80aa3"
+    },
+    {
+      "path": "src/app/components/record-form.ts",
+      "sha256": "89a55ae0c5e83f7a3913d87ea8d25190e04f6a7741d0476f912755c27c5718d3"
+    },
+    {
+      "path": "src/app/components/record-list.html",
+      "sha256": "dafdbc8c10f3d2a2bb92f97aea69202b84435303a190edf9470d532ab9aeaeb5"
+    },
+    {
+      "path": "src/app/components/record-list.ts",
+      "sha256": "6c39cca2d8d9f554f9681a27f32535b41c6abd7a2a6cba72e669dd1fcb607547"
+    },
+    {
+      "path": "src/app/components/task-details.html",
+      "sha256": "b5d5b58cff23310c9249a1ee05ea5d5c90b0d8c9fdf3e2db70cc55194de45b0d"
+    },
+    {
+      "path": "src/app/components/task-details.ts",
+      "sha256": "809274851431eea4faf736ae2457b5733b0a8faacd8dd2a71c682914f937aba8"
+    },
+    {
+      "path": "src/app/components/unscheduled.ts",
+      "sha256": "d36024243d584b60da5d2ddde62ee201b326763f2436fd6f4888c3151df38c67"
+    },
+    {
+      "path": "src/app/pages/backup.html",
+      "sha256": "a1b32fe93863325050608047a0e1aebfa2ef35a06170859ec9c87954b9ab5fbc"
+    },
+    {
+      "path": "src/app/pages/backup.ts",
+      "sha256": "50ec8005ddd4f9a211490ad196b5b623751e250f3499449727f09a51b58c677f"
+    },
+    {
+      "path": "src/app/pages/expenses.html",
+      "sha256": "70779b17f7fec2116fa63a2085995e4801efb8209aabb3ed6b1353e305755717"
+    },
+    {
+      "path": "src/app/pages/expenses.ts",
+      "sha256": "96ebac9cc1a59354b629dda71fcc1b4d4a6226a1691682fcfbdd39cb8bca1534"
+    },
+    {
+      "path": "src/app/pages/notes.html",
+      "sha256": "3ba1a006c2842b87ebd509b6e3ace233b2c67909f19224f59bdb0aefeace485d"
+    },
+    {
+      "path": "src/app/pages/notes.ts",
+      "sha256": "d99202b1c9ece3c7013960c3a670107614ba8c3e096c808b2de9f5719465c181"
+    },
+    {
+      "path": "src/app/pages/tasks.html",
+      "sha256": "2a4ed61f64e7a39c0c575c3c076526837cd140f6de7b1ecad5f35c35ee52ab94"
+    },
+    {
+      "path": "src/app/pages/tasks.ts",
+      "sha256": "5524667c0bab128969ad5a70afa82a686983c1206b8d31e3b81ce186258cf02b"
+    },
+    {
+      "path": "src/app/services/account-transport.spec.ts",
+      "sha256": "b79b33b5b3ffca3b9d8d9949dc8a4bfbad115120433b99c6efb255a6899626f0"
+    },
+    {
+      "path": "src/app/services/account-transport.ts",
+      "sha256": "881f34f36be5a4824ebb49cc7b65a10f10a754c27324c12986d81c3ffa07c383"
+    },
+    {
+      "path": "src/app/services/auth.service.spec.ts",
+      "sha256": "cf770752d882cce1c5f62a1dd1d70d78ada9ff98e00a99a168cb5f07cfb9fa65"
+    },
+    {
+      "path": "src/app/services/auth.service.ts",
+      "sha256": "b24c897acf02e8a7ae4b93324c7e3c0f57b04605b1141768911ed9d51922aba0"
+    },
+    {
+      "path": "src/app/services/calendar-state.service.ts",
+      "sha256": "1f0c1d6fc0f0e45006500e9da1047d6042761e22ebd418fa75cf8221f8c54687"
+    },
+    {
+      "path": "src/app/services/clock.service.ts",
+      "sha256": "4fee383e7985040a3f7fdca3e7baf6ba093c365be2a4788cdf9f856f4c023ba8"
+    },
+    {
+      "path": "src/app/services/data.service.ts",
+      "sha256": "ce9fdaa54cb79a1748ac0245fe0b80a5d1b1b36cf03281b6407b0e9543e5291b"
+    },
+    {
+      "path": "src/app/services/draft.service.spec.ts",
+      "sha256": "8b13842ff4062a3abd8b1a64d46a7766ca9822c5c775cc1c1b5e8a5d09e83650"
+    },
+    {
+      "path": "src/app/services/draft.service.ts",
+      "sha256": "03d286b1a9b8b3a2053c6e7fe658940d9b94d654ed72ae7a1672367c96f301f0"
+    },
+    {
+      "path": "src/app/services/pwa.service.ts",
+      "sha256": "7227cd78113809c6a74a7e85df8b33c9ebc35f1c4c58b25257f1209d6cba93e8"
+    },
+    {
+      "path": "src/app/services/storage.service.spec.ts",
+      "sha256": "ae24096c7cceb6389b3fc7e74679ff05e783107e19e3ee50bc2a56402bd13ad2"
+    },
+    {
+      "path": "src/app/services/storage.service.ts",
+      "sha256": "178951beec48b4fea1c9679fd8fff3a813c48292df84d710c0dca93ca04b8c6a"
+    },
+    {
+      "path": "src/app/workspace.ts",
+      "sha256": "47342c1417801219e4be6a4acb4bd663d8ef214e6dee3ac9fd383281fab5dc31"
+    },
+    {
+      "path": "src/core/backup/backup.ts",
+      "sha256": "69b020c30cde3fa46979935243436b87e6be383638e7ec279de29ba05a0363a6"
+    },
+    {
+      "path": "src/core/backup/import.ts",
+      "sha256": "bb7c9e949b272fda47670804aa0811a151d3555a0e2692245c84fe1452079d66"
+    },
+    {
+      "path": "src/core/calendar/drag.ts",
+      "sha256": "ca33f7b7a6c7209213792a483406c9ece91eab028b879f37fe3bc3a060aac51c"
+    },
+    {
+      "path": "src/core/calendar/layout.ts",
+      "sha256": "d903f7462e285eeaadd0e03f7a3aa425bee49b89ceee9f32c7475412ca7fbddb"
+    },
+    {
+      "path": "src/core/calendar/progress.ts",
+      "sha256": "5ad1705fd99d29f008c579203c5554ac4cb93e7c4a7adc48fd4889eeb666e163"
+    },
+    {
+      "path": "src/core/calendar-view.ts",
+      "sha256": "070c45278b9ec4279c17cc80514af219abaebcae855d92ff1f5c7bea378974ad"
+    },
+    {
+      "path": "src/core/db/database.ts",
+      "sha256": "54868e4cb75c876d0fd34134ebe1110e94bba49cff3d8a0303c9a02d3a64f7d4"
+    },
+    {
+      "path": "src/core/db/queries.ts",
+      "sha256": "63b85cb62312dfe22c2e738ab9c706d8ede52b2d9157a5f64a776c3ea8493a48"
+    },
+    {
+      "path": "src/core/db/schemas.ts",
+      "sha256": "fa56e7381ca127060a17354f1d9181d46e6bb5db96e199b0973cad5a57396f0b"
+    },
+    {
+      "path": "src/core/lib/date.ts",
+      "sha256": "8d45c055835e2d752ddc84a1a937aef2f8c64c6c9d2a71e50bfd329f4ba4c233"
+    },
+    {
+      "path": "src/core/lib/expense-summary.ts",
+      "sha256": "57376d903f991770cbe52d1cd08da747141712dbe553de10e093291db27496cc"
+    },
+    {
+      "path": "src/core/lib/id.ts",
+      "sha256": "8ff5167bc6557e3ed7498a5c3b8cae47e697fd7b5ed361c9b67292bea4358dc7"
+    },
+    {
+      "path": "src/core/lib/time.ts",
+      "sha256": "363c978b91b1102ce44c8fad0e8727438a1c0e64ed8f1463bc056d1524279c0a"
+    },
+    {
+      "path": "src/core/operations/operations.ts",
+      "sha256": "100717e1a2e6eb27f98add2af426709a5c09017a828273706350d6aeb2080c60"
+    },
+    {
+      "path": "src/core/parser/rule-parser.ts",
+      "sha256": "015b529d3f25486af1209888f0e3c66918fca5b9ea133569f04db0d9d61d254c"
+    },
+    {
+      "path": "src/core/sync/engine.ts",
+      "sha256": "0117e577dbb941350944af655f7a5841753c525f792068a26325c15fd9400e55"
+    },
+    {
+      "path": "src/core/sync/transport.ts",
+      "sha256": "4d9026280c3b3e41f579c6c86cf506e80838b3b923591c382da3373a1ed99784"
+    },
+    {
+      "path": "src/index.html",
+      "sha256": "5f2557dcadd5e1ba672b4164be78b77b11180765c0fddaae3829b09c11b22163"
+    },
+    {
+      "path": "src/main.ts",
+      "sha256": "2341253f1a947c37dfa27838951cf7e224f7abb32dff45a8d425f042b5eeed13"
+    },
+    {
+      "path": "src/styles/fonts.css",
+      "sha256": "83118d6f2990207dba69242f8a6b0b29810ff52434b0cc622d42574c686ac169"
+    },
+    {
+      "path": "src/styles/tokens.css",
+      "sha256": "014a8ba4b65ce06b9e05500e1480d31480ff1d9f5c20e0fa81118adb19fb95d9"
+    },
+    {
+      "path": "src/styles.css",
+      "sha256": "738bda6d135a7e31fa640f3cd847325f3adb9c07b871ebbeffebdecf999e631f"
+    },
+    {
+      "path": "staging-release.json",
+      "sha256": "30fb4bb1c8d1ce2d9ced3d25441936c779139ef71255d72c7f3104acc8fb2fff"
+    },
+    {
+      "path": "tsconfig.app.json",
+      "sha256": "12e2786b56cc873a4e91f822894cc541082d16b90c0d7280aa5512469627d23f"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "0bf55dc5811affa32a6367f505f878c043c23f5c5905142484a4fb2a8e46643f"
+    },
+    {
+      "path": "vercel.json",
+      "sha256": "2f1ed255891f74bdebead971a7958c9f9931103eef0da90c9719e8b68c533bd7"
+    }
+  ],
+  "migrations": [
+    {
+      "name": "202611300001_accounts.sql",
+      "sha256": "e587d82add4a68eec183fd8c60bbfc4c012bd872b738a50fe707911bf83ca7ba"
+    },
+    {
+      "name": "202611300002_sync_controls.sql",
+      "sha256": "7a977415c6b32ca51f058943c914c56c44252b7baba14f8d0db1d2dcaefa1809"
+    },
+    {
+      "name": "202612010003_oauth_reauthentication.sql",
+      "sha256": "dc66ed7cec49c68de50c6894a212b841ee68ca8748151e1cb5c8ed64f145e24a"
+    }
+  ],
+  "rebuild": "Extract; cd app; npm ci; npm run build. Migration SQL is in ../supabase/migrations; never apply to Production without approved target/package."
+}

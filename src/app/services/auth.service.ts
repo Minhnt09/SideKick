@@ -1,0 +1,184 @@
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import type { SupabaseClient, User, AuthChangeEvent } from '@supabase/supabase-js';
+export type AccountConfig = {
+  enabled: boolean;
+  supabaseUrl: string;
+  publishableKey: string;
+  registration: 'private' | 'invite' | 'public';
+  environment: 'local' | 'staging' | 'production';
+  readOnly: boolean;
+  googleEnabled?: boolean;
+  googlePrivateVerified?: boolean;
+};
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly router = inject(Router);
+  private async cleanCallback(): Promise<void> {
+    await this.router.navigateByUrl(location.pathname, { replaceUrl: true });
+  }
+  readonly ready = signal(false);
+  readonly user = signal<User | null>(null);
+  readonly config = signal<AccountConfig | null>(null);
+  readonly recovery = signal(false);
+  readonly oauthCancelled = signal(false);
+  readonly googleReauthenticated = signal(false);
+  readonly googleOnly = computed(
+    () =>
+      !!this.user()?.identities?.some((i) => i.provider === 'google') &&
+      !this.user()?.identities?.some((i) => i.provider === 'email'),
+  );
+  async reauthenticateGoogle(): Promise<void> {
+    const id = this.user()?.id;
+    if (!id) throw new Error('Cần đăng nhập lại.');
+    sessionStorage.setItem('sidekick-google-reauth', JSON.stringify({ id, at: Date.now() }));
+    await this.google();
+  }
+  readonly confirmation = signal<{ hash: string; type: 'email' | 'recovery' | 'invite' } | null>(
+    null,
+  );
+  readonly error = signal('');
+  readonly googleAvailable = computed(
+    () =>
+      this.config()?.googleEnabled === true &&
+      (this.config()?.registration === 'public' || this.config()?.googlePrivateVerified === true),
+  );
+  async google(): Promise<void> {
+    if (!this.googleAvailable()) throw new Error('Google chưa được cấu hình cho môi trường này.');
+    const { error } = await this.client!.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: location.origin + '/',
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) throw new Error('Chưa đăng nhập được với Google. Thử lại bằng email.');
+  }
+  client?: SupabaseClient;
+  constructor() {
+    void this.initialize();
+  }
+  private async initialize(): Promise<void> {
+    try {
+      let config: AccountConfig;
+      try {
+        const response = await fetch('/account-config.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('config');
+        config = await response.json();
+        try {
+          localStorage.setItem('sidekick-account-config', JSON.stringify(config));
+        } catch {
+          /* Online startup also works when storage is denied. */
+        }
+      } catch {
+        const cached = localStorage.getItem('sidekick-account-config');
+        if (!cached) throw new Error('config');
+        config = JSON.parse(cached);
+      }
+      if (
+        typeof config.enabled !== 'boolean' ||
+        !['private', 'invite', 'public'].includes(config.registration)
+      )
+        throw new Error('config');
+      this.config.set(config);
+      if (config.enabled) {
+        const url = new URL(config.supabaseUrl);
+        if (
+          (url.protocol !== 'https:' &&
+            !(
+              config.environment === 'local' && ['127.0.0.1', 'localhost'].includes(url.hostname)
+            )) ||
+          !config.publishableKey
+        )
+          throw new Error('config');
+        if (!config.publishableKey.startsWith('sb_publishable_')) throw new Error('config');
+        const { createClient } = await import('@supabase/supabase-js');
+        this.client = createClient(config.supabaseUrl, config.publishableKey, {
+          auth: { flowType: 'pkce', storageKey: 'sidekick-auth-' + url.host },
+        });
+        this.client.auth.onAuthStateChange((event: AuthChangeEvent, session) => {
+          if (event === 'PASSWORD_RECOVERY') this.recovery.set(true);
+          this.googleReauthenticated.set(false);
+          this.user.set(session?.user ?? null);
+        });
+        const { data, error } = await this.client.auth.getSession();
+        if (error) throw error;
+        this.user.set(data.session?.user ?? null);
+        const reauth = sessionStorage.getItem('sidekick-google-reauth');
+        sessionStorage.removeItem('sidekick-google-reauth');
+        if (reauth && new URL(location.href).searchParams.has('code')) {
+          try {
+            const expected = JSON.parse(reauth);
+            this.googleReauthenticated.set(
+              expected.id === data.session?.user.id && Date.now() - expected.at < 300000,
+            );
+          } catch {
+            /* Reauthentication never accepts invalid metadata. */
+          }
+        }
+        const callback = new URL(location.href);
+        const params = callback.searchParams;
+        const fragment = new URLSearchParams(callback.hash.slice(1));
+        if (params.has('error') || fragment.has('error')) {
+          this.error.set('Đăng nhập Google đã hủy hoặc không thành công. Bạn có thể thử lại.');
+          this.oauthCancelled.set(true);
+          await this.cleanCallback();
+        } else if (params.has('code')) await this.cleanCallback();
+        const hash = params.get('token_hash'),
+          type = params.get('type');
+        if (hash && (type === 'email' || type === 'recovery' || type === 'invite')) {
+          this.confirmation.set({ hash, type });
+          await this.cleanCallback();
+        }
+      }
+      this.ready.set(true);
+    } catch {
+      this.error.set('Không tải được cấu hình tài khoản. Tải lại khi có mạng.');
+      // Fail closed: never expose another data scope on configuration failure.
+    }
+  }
+  async confirmEmailLink(): Promise<void> {
+    const confirmation = this.confirmation();
+    if (!confirmation) return;
+    const { error } = await this.client!.auth.verifyOtp({
+      token_hash: confirmation.hash,
+      type: confirmation.type,
+    });
+    if (error) throw new Error('Liên kết đã hết hạn hoặc đã dùng. Hãy yêu cầu email mới.');
+    if (confirmation.type === 'recovery' || confirmation.type === 'invite') this.recovery.set(true);
+    this.confirmation.set(null);
+  }
+  async signIn(email: string, password: string): Promise<void> {
+    const result = await this.client!.auth.signInWithPassword({ email, password });
+    if (result.error)
+      throw new Error('Đăng nhập thất bại. Kiểm tra email, mật khẩu và xác minh email.');
+  }
+  async signUp(email: string, password: string): Promise<void> {
+    if (this.config()?.registration !== 'public') throw new Error('Đăng ký chưa mở.');
+    const { error } = await this.client!.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: location.origin + '/' },
+    });
+    if (error) throw new Error('Không đăng ký được. Kiểm tra thông tin hoặc thử lại sau.');
+  }
+  async reset(email: string): Promise<void> {
+    const { error } = await this.client!.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + '/',
+    });
+    if (error) throw new Error('Chưa gửi được email. Hãy thử lại sau.');
+  }
+  async resend(email: string): Promise<void> {
+    const { error } = await this.client!.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: location.origin + '/' },
+    });
+    if (error) throw new Error('Chưa gửi lại được email. Hãy thử lại sau.');
+  }
+  async password(password: string): Promise<void> {
+    const { error } = await this.client!.auth.updateUser({ password });
+    if (error) throw new Error('Không đổi được mật khẩu. Mở lại liên kết khôi phục hoặc thử lại.');
+    this.recovery.set(false);
+  }
+}

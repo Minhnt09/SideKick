@@ -334,3 +334,12 @@
 @layer components {
  .theme-picker { display:flex; flex-wrap:wrap; gap:4px; }
 }
+
+/* Account menu stays in the header on desktop and phones. */
+app-account { display: contents; }
+.account-panel { flex-basis: 100%; order: 5; }
+.account-panel:has(dialog:not([open])) { display: contents; }
+nav[aria-label="Menu tài khoản"] { display: flex; gap: 8px; flex-wrap: wrap; }
+dialog { margin: auto; color: var(--text-primary); background: var(--surface-background); border: 1px solid var(--control-border); border-radius: 16px; padding: 24px; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
+dialog::backdrop { background: rgb(0 0 0 / 45%); }
+dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }

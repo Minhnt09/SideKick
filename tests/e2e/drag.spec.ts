@@ -78,7 +78,14 @@ test('lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày v
 });
 test('kéo bám biên 00:00 và 24:00, không vượt ngày', async ({ page }) => {
   await create(page, 'Biên ngày', '06:00', '07:00');
-  await page.locator('.calendar-scroll').evaluate((el) => (el.scrollTop = 0));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('.calendar-scroll').evaluate(async (el) => {
+    el.scrollTop = 0;
+    // Wait for scrolling and the calendar ResizeObserver to finish layout before hit-testing.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
   await drag(page, '.task-open', 0, -300);
   await expect(page.locator('.task-time')).toHaveText('00:00–01:00');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
@@ -92,7 +99,13 @@ test('kéo bám biên 00:00 và 24:00, không vượt ngày', async ({ page }) =
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.locator('.task-time')).toHaveText('23:00–23:30');
-  await page.locator('.calendar-scroll').evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('.calendar-scroll').evaluate(async (el) => {
+    el.scrollTop = el.scrollHeight;
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
   await drag(page, '.task-open', 0, 24, false);
   await expect(page.locator('.drag-preview')).toContainText('23:30–24:00');
   await page.mouse.up();

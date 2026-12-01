@@ -19,12 +19,17 @@ export class Operations {
     readonly clock: Clock,
   ) {}
   async applyBatch(changes: Change[]): Promise<UndoEntry> {
+    this.db.writeGuard();
     const entry = await this.db.transaction(
       'rw',
-      this.db.tasks,
-      this.db.expenses,
-      this.db.notes,
-      this.db.settings,
+      [
+        this.db.tasks,
+        this.db.expenses,
+        this.db.notes,
+        this.db.settings,
+        this.db.outbox,
+        this.db.undoEntries,
+      ],
       async () => {
         const images: Image[] = [];
         for (const change of changes) {
@@ -53,7 +58,9 @@ export class Operations {
           }
           images.push({ table: change.table, id, before, after });
         }
-        return { id: createId(), images, dataRev: await this.db.advance() };
+        const result = { id: createId(), images, dataRev: await this.db.advance() };
+        await this.persist(result);
+        return result;
       },
     );
     this.history.unshift(entry);
@@ -61,14 +68,19 @@ export class Operations {
     return entry;
   }
   async undo(id: string): Promise<void> {
+    this.db.writeGuard();
     const entry = this.history.find((item) => item.id === id);
     if (!entry) throw new Error('Hoàn tác đã hết hiệu lực.');
     await this.db.transaction(
       'rw',
-      this.db.tasks,
-      this.db.expenses,
-      this.db.notes,
-      this.db.settings,
+      [
+        this.db.tasks,
+        this.db.expenses,
+        this.db.notes,
+        this.db.settings,
+        this.db.outbox,
+        this.db.undoEntries,
+      ],
       async () => {
         if (entry.dataRev < (await this.db.revision('lastRestoreRev')))
           throw new Error('Dữ liệu đã khôi phục. Hoàn tác cũ đã hết hiệu lực.');
@@ -78,19 +90,44 @@ export class Operations {
             throw new Error('Bản ghi đã thay đổi. Không thể hoàn tác thay đổi cũ.');
           }
         }
+        const inverse: Image[] = [];
         for (const image of entry.images) {
           const table = this.db.records(image.table);
+          const current = await table.get(image.id);
+          const restored = image.before
+            ? {
+                ...image.before,
+                rev: (image.after?.rev ?? image.before.rev) + 1,
+                updatedAt: this.clock().toISOString(),
+              }
+            : undefined;
           if (!image.before) await table.delete(image.id);
-          else
-            await table.put({
-              ...image.before,
-              rev: (image.after?.rev ?? image.before.rev) + 1,
-              updatedAt: this.clock().toISOString(),
-            });
+          else await table.put(restored!);
+          inverse.push({ table: image.table, id: image.id, before: current, after: restored });
         }
-        await this.db.advance();
+        const dataRev = await this.db.advance();
+        if (this.db.accountId)
+          await this.db.outbox.add({
+            id: createId(),
+            sequence: dataRev,
+            images: inverse,
+            state: 'pending',
+          });
+        await this.db.undoEntries.delete(entry.id);
       },
     );
     this.history.splice(this.history.indexOf(entry), 1);
+  }
+  private async persist(entry: UndoEntry): Promise<void> {
+    if (!this.db.accountId) return;
+    await this.db.outbox.add({
+      id: entry.id,
+      sequence: entry.dataRev,
+      images: entry.images,
+      state: 'pending',
+    });
+    await this.db.undoEntries.add(entry);
+    const old = await this.db.undoEntries.orderBy('dataRev').reverse().offset(20).primaryKeys();
+    await this.db.undoEntries.bulkDelete(old);
   }
 }

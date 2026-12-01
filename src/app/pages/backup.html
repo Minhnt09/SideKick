@@ -1,27 +1,92 @@
 <h2>Sao lưu</h2>
-<p>Dữ liệu chỉ nằm trên trình duyệt và thiết bị này. Cài app không đồng bộ dữ liệu. Hãy Sao lưu định kỳ.</p>
-<p aria-live="polite" aria-label="Trạng thái lưu trữ">{{ state.service.storage.persistent() ? 'Đã được trình duyệt giữ bền' : 'Chưa được trình duyệt giữ bền' }}</p>
-<p class="muted">Safari có thể dọn dữ liệu nếu bạn không cài app và không dùng trong thời gian dài. Cài app vẫn cần Sao lưu.</p>
+@if (state.guest()) {
+  <p>Đăng nhập để nhập hoặc khôi phục bản sao vào tài khoản của bạn.</p>
+} @else if (!state.service.db.accountId) {
+  <p>
+    Dữ liệu chỉ nằm trên trình duyệt và thiết bị này. Cài app không đồng bộ dữ liệu. Hãy Sao lưu
+    định kỳ.
+  </p>
+  <p aria-live="polite" aria-label="Trạng thái lưu trữ">
+    {{
+      state.service.storage.persistent()
+        ? 'Đã được trình duyệt giữ bền'
+        : 'Chưa được trình duyệt giữ bền'
+    }}
+  </p>
+  <p class="muted">
+    Safari có thể dọn dữ liệu nếu bạn không cài app và không dùng trong thời gian dài. Cài app vẫn
+    cần Sao lưu.
+  </p>
+} @else {
+  <p>
+    Dữ liệu đã đồng bộ được lưu theo tài khoản. Xuất JSON gồm cả bản sửa trên máy đang chờ gửi. Nhập
+    bản sao sẽ ghép dữ liệu và kiểm tra ID trùng.
+  </p>
+}
 <p class="muted">Trình duyệt khởi tạo tải xuống nhưng không xác nhận file đã lưu.</p>
 <div class="actions">
-  <button (click)="state.export()" [disabled]="state.busy()">Xuất JSON</button>
-  <label class="upload"
-    >Chọn bản sao<input
-      aria-label="Chọn bản sao"
-      type="file"
-      accept=".json,application/json"
-      (change)="state.readFile($event)"
-  /></label>
+  @if (!state.guest()) {
+    <button (click)="state.export()" [disabled]="state.busy()">Xuất JSON</button>
+  }
+  @if (state.guest()) {
+    <button type="button" (click)="state.importStart($event)">Chọn bản sao</button>
+  } @else {
+    <label class="upload"
+      >Chọn bản sao<input
+        aria-label="Chọn bản sao"
+        type="file"
+        accept=".json,application/json"
+        (click)="state.importStart($event)"
+        (change)="state.readFile($event)"
+    /></label>
+  }
 </div>
 @if (state.pending(); as backup) {
   <section class="form-panel">
-    <h3>Xác nhận thay thế toàn bộ dữ liệu</h3>
+    @if (state.service.db.accountId) {
+      <h3>Xác nhận nhập vào tài khoản</h3>
+    } @else {
+      <h3>Xác nhận thay thế toàn bộ dữ liệu</h3>
+    }
     <p>Việc có lịch: {{ state.scheduledCount() }}</p>
     <p>Việc chưa xếp lịch: {{ backup.tasks.length - state.scheduledCount() }}</p>
     <p>Khoản chi: {{ backup.expenses.length }}</p>
     <p>Ghi chú: {{ backup.notes.length }}</p>
-    <p>App tải bản sao dữ liệu hiện tại trước khi thay thế.</p>
-    <button (click)="state.restore()" [disabled]="state.busy()">Thay thế toàn bộ</button>
-    <button (click)="state.pending.set(undefined)">Hủy khôi phục</button>
+    @if (state.importPreview(); as preview) {
+      <p>
+        Bản giống hệt được bỏ qua: {{ preview.identical }}. ID mới: {{ preview.images.length }}.
+      </p>
+      @for (conflict of preview.conflicts; track conflict.table + ':' + conflict.id) {
+        <section>
+          <h4>ID trùng: {{ conflict.table }} / {{ conflict.id }}</h4>
+          <p>Hiện tại: {{ conflict.local | json }}</p>
+          <p>Bản nhập: {{ conflict.incoming | json }}</p>
+          <label
+            >Giữ bản nào?
+            <select
+              [attr.aria-label]="'Giữ bản ' + conflict.id"
+              (click)="state.importStart($event)"
+              (change)="
+                state.importChoices[conflict.table + ':' + conflict.id] = $any($event.target).value
+              "
+            >
+              <option value="">Chọn bản</option>
+              <option value="local">Giữ hiện tại</option>
+              <option value="incoming">Dùng bản nhập</option>
+            </select>
+          </label>
+        </section>
+      }
+      <p>Chỉ gửi dữ liệu sau khi bạn xác nhận. Giữ bản sao cũ đến khi đối chiếu xong.</p>
+      <button (click)="state.importAccount()" [disabled]="state.busy()">
+        Xác nhận nhập vào tài khoản
+      </button>
+    } @else {
+      <p>App tải bản sao dữ liệu hiện tại trước khi thay thế.</p>
+      <button (click)="state.restore()" [disabled]="state.busy()">Thay thế toàn bộ</button>
+    }
+    <button (click)="state.pending.set(undefined); state.importPreview.set(undefined)">
+      Hủy khôi phục
+    </button>
   </section>
 }

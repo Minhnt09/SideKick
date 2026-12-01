@@ -1,0 +1,31 @@
+{
+  "verifiedAt": "2026-12-01T02:41:12.232Z",
+  "app": "https://sidekick-7e4zl24k9-minh-nt.vercel.app",
+  "revoked": [
+    {
+      "deployment": "dpl_3bsgdkXs8UZYtp8yHssBKi6j47Kk",
+      "revoked": true
+    },
+    {
+      "deployment": "dpl_8EbjAAjKh4QQgM18EbamA7nsUmQn",
+      "revoked": true
+    },
+    {
+      "deployment": "dpl_5SHaKtL81u5Wrs8xMr985jVV63W4",
+      "revoked": true
+    },
+    {
+      "deployment": "dpl_C1WptiBB3bMmxZymnZELcuTYxgiw",
+      "revoked": true
+    },
+    {
+      "deployment": "dpl_HuZmEPnvZTYvuqh3AmLoqSd3v4Kf",
+      "revoked": true
+    }
+  ],
+  "temporaryCookiesAndAdminKeysRemoved": true,
+  "fixtureAccountsRemaining": 0,
+  "phoneFixtureRetained": 1,
+  "statusWithoutSession": 302,
+  "projectProtectionKept": true
+}

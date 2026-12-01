@@ -1,0 +1,18 @@
+{
+  "app": "https://sidekick-av4rfkbhm-minh-nt.vercel.app",
+  "results": [
+    {
+      "deployment": "dpl_D9E7HVWHPtULLXQe186h9GTJ1jyo",
+      "state": "revoked in previous cleanup pass",
+      "noLongerGrantsSession": true
+    },
+    {
+      "deployment": "dpl_Ev7m1e4wvzbmbacdHhKgKeegg5tB",
+      "state": "already absent",
+      "noLongerGrantsSession": true
+    }
+  ],
+  "privateSessionFilesRemoved": true,
+  "statusWithoutSession": 302,
+  "verifiedAt": "2026-11-30T14:19:32.344Z"
+}

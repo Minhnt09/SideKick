@@ -1,0 +1,21 @@
+{
+  "app": "https://sidekick-7e4zl24k9-minh-nt.vercel.app",
+  "supabaseProject": "fcnosvzmzwtqlufpbelr",
+  "observedAt": "2026-12-01T02:36:42.570Z",
+  "method": "User-authenticated hosted API; no phone interaction",
+  "readOnly": false,
+  "totals": {
+    "scheduledTasks": 1,
+    "unscheduledTasks": 1,
+    "expenses": 1,
+    "notes": 1
+  },
+  "addedSinceProvision": {
+    "scheduledTasks": 0,
+    "unscheduledTasks": 0,
+    "expenses": 0,
+    "notes": 0,
+    "expensesOf12345Vnd": 0
+  },
+  "physicalDeviceResult": "awaiting user report; server counts alone do not prove offline close/reopen or iPhone sync"
+}

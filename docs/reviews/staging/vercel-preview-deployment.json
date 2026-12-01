@@ -1,0 +1,14 @@
+{
+  "app": "https://sidekick-av4rfkbhm-minh-nt.vercel.app",
+  "deployment": "dpl_Ev7m1e4wvzbmbacdHhKgKeegg5tB",
+  "target": "preview",
+  "readyState": "READY",
+  "auth": {
+    "siteUrl": "https://sidekick-av4rfkbhm-minh-nt.vercel.app",
+    "additionalRedirectUrls": [
+      "https://sidekick-av4rfkbhm-minh-nt.vercel.app/"
+    ],
+    "configDiffUpdates": 0
+  },
+  "verifiedAt": "2026-11-30T14:14:02.217Z"
+}

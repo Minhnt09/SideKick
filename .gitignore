@@ -40,3 +40,14 @@ Thumbs.db
 
 /test-results/
 /playwright-report/
+/test-results-accounts/
+/test-results-account-pwa/
+
+# Local deployment credentials
+/.vercel/
+/.env
+/.env.*
+!/.env.example
+
+/test-results-preview/
+/test-results-preview-*/

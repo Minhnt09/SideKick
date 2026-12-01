@@ -1,0 +1,55 @@
+{
+  "verifiedAt": "2026-11-30T14:14:11.248Z",
+  "staging": {
+    "name": "sidekick-staging",
+    "ref": "fcnosvzmzwtqlufpbelr",
+    "smtpProbe": {
+      "declaredSmtpEnabled": false,
+      "declaredHostEmpty": true,
+      "declaredSenderEmpty": true,
+      "remoteDifferences": 0,
+      "probeReadOnly": true
+    },
+    "backupsAvailable": [],
+    "pitrEnabled": false,
+    "branches": [],
+    "secretNames": []
+  },
+  "supabaseProjects": [
+    {
+      "name": "fc-chep-chep",
+      "ref": "gbjtvclrciqgiwvsutto",
+      "status": "ACTIVE_HEALTHY"
+    },
+    {
+      "name": "sidekick-staging",
+      "ref": "fcnosvzmzwtqlufpbelr",
+      "status": "ACTIVE_HEALTHY"
+    }
+  ],
+  "production": {
+    "supabaseProjectConfirmed": false,
+    "vercelProject": "sidekick",
+    "vercelId": "prj_0jMgpFrjw3WuJYoyNG6CNQoFRR8X",
+    "url": "https://sidekick-vn.vercel.app",
+    "existingAliases": [
+      "sidekick-vn.vercel.app",
+      "sidekick-theta-eight.vercel.app",
+      "sidekick-minh-nt.vercel.app",
+      "sidekick-git-main-minh-nt.vercel.app"
+    ],
+    "accountConfigResponse": "HTML SPA fallback, not account-config JSON",
+    "firstChangeApproved": false
+  },
+  "externalBlockers": [
+    "SMTP sender/domain and approved test mailbox",
+    "approved hosted restore destination and backup/PITR capability",
+    "approved alert destination and recipient confirmation",
+    "physical phone test",
+    "confirmed SideKick production Supabase project and owner email",
+    "first production write/deployment approval",
+    "personal data import approval",
+    "invitation recipient approval and trial feedback",
+    "public signup approval"
+  ]
+}

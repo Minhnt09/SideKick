@@ -1,0 +1,35 @@
+{
+  "app": "https://sidekick-7e4zl24k9-minh-nt.vercel.app",
+  "deployment": "dpl_HuZmEPnvZTYvuqh3AmLoqSd3v4Kf",
+  "supabaseProject": "fcnosvzmzwtqlufpbelr",
+  "preparedAt": "2026-11-30T14:26:55.209Z",
+  "device": "iPhone (user-operated; model/iOS not supplied yet)",
+  "status": "prepared-awaiting-physical-device",
+  "serverSignupDisabled": true,
+  "syntheticAccountCreated": true,
+  "emailSent": false,
+  "credentialFileIgnored": true,
+  "credentialFileMode": "0600",
+  "baseline": {
+    "scheduledTasks": 1,
+    "unscheduledTasks": 1,
+    "expenses": 1,
+    "notes": 1
+  },
+  "cleanup": "Keep only this explicitly provisioned account until user submits device results; ID stored privately",
+  "physicalDevicePassed": false,
+  "desktopCheck": {
+    "passed": true,
+    "method": "Playwright Chrome fresh context; real Preview UI login and JSON export",
+    "checkedAt": "2026-11-30T14:27:33.540Z",
+    "baselineFourGroupsRecovered": true,
+    "physicalDevice": false
+  },
+  "lastValidatedAt": "2026-12-01T02:33:36.255Z",
+  "toolValidation": {
+    "lint": "passed",
+    "stagingTools": "11/11",
+    "provisionRerun": "same credentials and baseline; desktop evidence preserved",
+    "secretFiles": "ignored, mode 0600, directory 0700"
+  }
+}

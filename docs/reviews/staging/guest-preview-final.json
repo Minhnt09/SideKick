@@ -1,0 +1,228 @@
+{
+  "environment": "Vercel Preview + Supabase hosted staging",
+  "app": "https://sidekick-b932v5hci-minh-nt.vercel.app",
+  "supabaseProject": "fcnosvzmzwtqlufpbelr",
+  "verifiedAt": "2026-12-01T02:33:26.189Z",
+  "status": "failed",
+  "devices": "Playwright browser automation, including mobile emulation when selected; no physical device interaction",
+  "results": [
+    {
+      "browser": "preview-chromium",
+      "name": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-chromium",
+      "name": "two sessions retain both conflict versions and receive remote deletion",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-chromium",
+      "name": "hosted guest 1280: menu, cancel focus and all write intentions resume after email auth",
+      "status": "failed"
+    },
+    {
+      "browser": "preview-chromium",
+      "name": "hosted guest 390: menu, cancel focus and all write intentions resume after email auth",
+      "status": "failed"
+    },
+    {
+      "browser": "preview-chromium",
+      "name": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-webkit",
+      "name": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-webkit",
+      "name": "two sessions retain both conflict versions and receive remote deletion",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-webkit",
+      "name": "hosted guest 1280: menu, cancel focus and all write intentions resume after email auth",
+      "status": "failed"
+    },
+    {
+      "browser": "preview-webkit",
+      "name": "hosted guest 390: menu, cancel focus and all write intentions resume after email auth",
+      "status": "failed"
+    },
+    {
+      "browser": "preview-webkit",
+      "name": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-pwa-chromium",
+      "name": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "status": "passed"
+    },
+    {
+      "browser": "preview-pwa-iphone-webkit",
+      "name": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "status": "passed"
+    }
+  ],
+  "steps": [
+    {
+      "browser": "preview-chromium",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "deployed config, exact staging publishable key, CSP and closed signup",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "sign in through the actual Preview UI",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "preview all four groups before import; retry a lost response without duplicates",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "empty app browser logs in again and exports matching IDs, dates, time, VND and Note",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "API outage keeps local edit across reload and account A → B → A in one browser",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "current Preview uses staging and closed signup",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "server refuses queued write while snapshot remains readable",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "export preserves both synced data and queued local edit during actual server outage",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "technical telemetry records readonly without document content",
+      "passed": true
+    },
+    {
+      "browser": "preview-chromium",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "restore original control and deliver pending write once",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "deployed config, exact staging publishable key, CSP and closed signup",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "sign in through the actual Preview UI",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "preview all four groups before import; retry a lost response without duplicates",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "empty app browser logs in again and exports matching IDs, dates, time, VND and Note",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "API outage keeps local edit across reload and account A → B → A in one browser",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "current Preview uses staging and closed signup",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "server refuses queued write while snapshot remains readable",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "export preserves both synced data and queued local edit during actual server outage",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "technical telemetry records readonly without document content",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "hosted write outage: server readonly retains queue, reads and export work, restored control resumes writes",
+      "name": "restore original control and deliver pending write once",
+      "passed": true
+    },
+    {
+      "browser": "preview-pwa-chromium",
+      "test": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "name": "save with actual browser network offline and reload from production service worker",
+      "passed": true
+    },
+    {
+      "browser": "preview-pwa-chromium",
+      "test": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "name": "online event/periodic retry delivers once to hosted Supabase",
+      "passed": true
+    },
+    {
+      "browser": "preview-pwa-chromium",
+      "test": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "name": "empty app browser retrieves the offline-created note from hosted API",
+      "passed": true
+    },
+    {
+      "browser": "preview-pwa-iphone-webkit",
+      "test": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "name": "save with actual browser network offline and reload from production service worker",
+      "passed": true
+    },
+    {
+      "browser": "preview-pwa-iphone-webkit",
+      "test": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "name": "online event/periodic retry delivers once to hosted Supabase",
+      "passed": true
+    },
+    {
+      "browser": "preview-pwa-iphone-webkit",
+      "test": "Preview PWA: actual network offline, offline reload, reconnect and recovery on empty browser",
+      "name": "empty app browser retrieves the offline-created note from hosted API",
+      "passed": true
+    }
+  ]
+}

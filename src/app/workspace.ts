@@ -1,6 +1,6 @@
 import { CalendarState } from './services/calendar-state.service';
 import { DraftService, type Draft } from './services/draft.service';
-import { Injectable, computed, inject, signal, DestroyRef } from '@angular/core';
+import { Injectable, computed, inject, signal, DestroyRef, effect, untracked } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { $ZodError } from 'zod/v4/core';
 import { DataService } from './services/data.service';
@@ -20,10 +20,118 @@ import { formatDate } from '../core/lib/date';
 import { expenseSummary } from '../core/lib/expense-summary';
 import { searchNotes } from '../core/db/queries';
 
+type AccountIntent = {
+  kind: 'browse' | 'form' | 'slot' | 'quick' | 'unscheduled' | 'import';
+  screen: Screen;
+  date: string;
+  start?: number;
+};
 export type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
 @Injectable({ providedIn: 'root' })
 export class Workspace {
   readonly service = inject(DataService);
+  readonly guest = computed(
+    () => !!this.service.auth.config()?.enabled && !this.service.auth.user(),
+  );
+  readonly accountMode = signal<'login' | 'signup'>('login');
+  readonly accountOpen = signal(false);
+  private accountTrigger?: HTMLElement;
+  private afterAccount?: () => void;
+  private accountIntent?: AccountIntent;
+  showAccount(mode: 'login' | 'signup' = 'login'): void {
+    this.accountTrigger =
+      document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+    this.accountMode.set(mode);
+    this.accountOpen.set(true);
+  }
+  closeAccount(): void {
+    this.accountOpen.set(false);
+    this.afterAccount = undefined;
+    this.accountIntent = undefined;
+    sessionStorage.removeItem('sidekick-account-intent');
+    (this.accountTrigger?.isConnected
+      ? this.accountTrigger
+      : document.querySelector<HTMLElement>('[aria-label="Menu"]')
+    )?.focus({ preventScroll: true });
+  }
+  requireAccount(action: () => void, intent?: AccountIntent): boolean {
+    if (!this.guest()) return true;
+    this.afterAccount = action;
+    this.accountIntent = intent;
+    this.showAccount();
+    return false;
+  }
+  rememberAccountIntent(): void {
+    // Only navigation metadata, never form contents or account data.
+    const intent = this.accountIntent ?? {
+      kind: 'browse',
+      screen: this.screen(),
+      date: this.selectedDate(),
+    };
+    sessionStorage.setItem(
+      'sidekick-account-intent',
+      JSON.stringify({ ...intent, at: Date.now() }),
+    );
+  }
+  private takeAccountIntent(): AccountIntent | undefined {
+    const stored = sessionStorage.getItem('sidekick-account-intent');
+    sessionStorage.removeItem('sidekick-account-intent');
+    if (!stored) return;
+    try {
+      const intent = JSON.parse(stored);
+      const age = Date.now() - intent.at;
+      if (
+        !Number.isFinite(age) ||
+        age < 0 ||
+        age > 600000 ||
+        !this.screens.includes(intent.screen) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(intent.date)
+      )
+        return;
+      return intent;
+    } catch {
+      return;
+    }
+  }
+  private async restoreAccountIntent(
+    intent: AccountIntent,
+    continueAction: boolean,
+  ): Promise<void> {
+    const scope = this.service.scope();
+    if (
+      !(await this.router.navigateByUrl(this.paths[intent.screen])) ||
+      this.service.scope() !== scope
+    )
+      return;
+    this.selectedDate.set(intent.date);
+    if (!continueAction) return;
+    if (
+      intent.kind === 'slot' &&
+      Number.isInteger(intent.start) &&
+      intent.start! >= 0 &&
+      intent.start! < 1440
+    )
+      this.createAt({ date: intent.date, start: intent.start! });
+    else if (intent.kind === 'form') this.open(undefined, intent.screen);
+    else if (intent.kind === 'import') this.notice.set('Đã đăng nhập. Chọn bản sao để nhập.');
+    else if (intent.kind === 'quick') this.quickRequested.set(true);
+    else if (intent.kind === 'unscheduled')
+      document.querySelector<HTMLInputElement>('[name="quickUnscheduled"]')?.focus();
+  }
+
+  importStart(event: Event): void {
+    if (
+      !this.requireAccount(
+        () => {
+          this.notice.set('Đã đăng nhập. Chọn bản sao để nhập.');
+          document.querySelector<HTMLInputElement>('input[type=file]')?.focus();
+        },
+        { kind: 'import', screen: 'Sao lưu', date: this.selectedDate() },
+      )
+    )
+      event.preventDefault();
+  }
+
   readonly screens: Screen[] = ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu'];
   readonly screen = signal<Screen>('Việc có lịch');
   readonly sidebarTab = signal<'Chi tiêu' | 'Chưa xếp lịch'>('Chi tiêu');
@@ -58,6 +166,7 @@ export class Workspace {
   ];
   readonly colorLabels = ['Xanh dương', 'Xanh lá', 'Cam hổ phách', 'Tím', 'Xanh lơ', 'Xám đá'];
   readonly quickText = signal('');
+  readonly quickRequested = signal(false);
   readonly noticeInset = signal(16);
   readonly error = signal('');
   readonly notice = signal('');
@@ -87,6 +196,70 @@ export class Workspace {
     'Sao lưu': '/sao-luu',
   };
   constructor() {
+    effect(() => {
+      if (!this.service.ready()) return;
+      const user = this.service.auth.user();
+      const cancelled = this.service.auth.oauthCancelled();
+      if (!user && cancelled) {
+        untracked(() => {
+          const intent = this.takeAccountIntent();
+          this.service.auth.oauthCancelled.set(false);
+          if (intent) void this.restoreAccountIntent(intent, false);
+        });
+        return;
+      }
+      if (!user || this.service.scope() !== user.id) return;
+      untracked(() => {
+        const action = this.afterAccount;
+        this.afterAccount = undefined;
+        this.accountIntent = undefined;
+        this.accountOpen.set(false);
+        const intent = this.takeAccountIntent();
+        if (action) setTimeout(action);
+        else if (intent) void this.restoreAccountIntent(intent, true);
+      });
+    });
+    effect(() => {
+      const scope = this.service.scope();
+      if (!scope) return;
+      untracked(() => {
+        this.draft.switchScope(scope);
+        this.quickRequested.set(false);
+        this.query.set('');
+        this.editing.set(false);
+        this.detailId.set(undefined);
+        this.undoEntry.set(undefined);
+        this.pending.set(undefined);
+        this.importPreview.set(undefined);
+        this.error.set('');
+        this.notice.set('');
+        this.leaveFor.set(undefined);
+        this.noteAction.set(undefined);
+        try {
+          const saved =
+            scope === 'signed-out'
+              ? {}
+              : JSON.parse(localStorage.getItem('sidekick-quick-' + scope) ?? '{}');
+          this.quickText.set(saved.text ?? '');
+          this.quickUnscheduled.set(saved.unscheduled ?? '');
+        } catch {
+          this.quickText.set('');
+          this.quickUnscheduled.set('');
+        }
+      });
+    });
+    effect(() => {
+      const scope = this.service.scope(),
+        text = this.quickText(),
+        unscheduled = this.quickUnscheduled();
+      if (scope && scope !== 'signed-out') {
+        try {
+          localStorage.setItem('sidekick-quick-' + scope, JSON.stringify({ text, unscheduled }));
+        } catch {
+          /* Keep in memory. */
+        }
+      }
+    });
     const subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         const path = event.urlAfterRedirects.split('?')[0];
@@ -115,6 +288,15 @@ export class Workspace {
     });
   }
   createAt(slot: { date: string; start: number }): void {
+    if (
+      !this.requireAccount(() => this.createAt(slot), {
+        kind: 'slot',
+        screen: 'Việc có lịch',
+        date: slot.date,
+        start: slot.start,
+      })
+    )
+      return;
     if (this.editing() && this.formState() !== this.original) return;
     this.selectedDate.set(slot.date);
     this.open(undefined, 'Việc có lịch');
@@ -181,6 +363,20 @@ export class Workspace {
     this.noteAction.set(undefined);
   }
   readonly draft = inject(DraftService);
+  readonly importPreview = signal<import('../core/backup/import').ImportPreview | undefined>(
+    undefined,
+  );
+  readonly importChoices: Record<string, 'local' | 'incoming'> = {};
+  async importAccount(): Promise<void> {
+    const preview = this.importPreview();
+    if (!preview) return;
+    await this.perform(async () => {
+      await this.service.import(preview, this.importChoices);
+      this.pending.set(undefined);
+      this.importPreview.set(undefined);
+      this.success('Đã nhập trên máy. Kiểm tra trạng thái đồng bộ trước khi rời.');
+    });
+  }
   get id(): Draft['id'] {
     return this.draft.value().id;
   }
@@ -301,6 +497,14 @@ export class Workspace {
     if (!this.editing()) this.discardAndLeave();
   }
   open(row?: RecordValue, origin: Screen = this.screen()): void {
+    if (
+      !this.requireAccount(() => this.open(undefined, origin), {
+        kind: 'form',
+        screen: origin,
+        date: this.selectedDate(),
+      })
+    )
+      return;
     this.formScreen.set(
       row
         ? 'body' in row
@@ -314,6 +518,8 @@ export class Workspace {
     );
     this.detailId.set(undefined);
     this.id = row?.id;
+    this.draft.set('expectedRev', row?.rev);
+    this.draft.set('screen', this.formScreen());
     this.title = row ? ('text' in row ? row.text : row.title) : '';
     this.body = row
       ? 'body' in row
@@ -332,6 +538,19 @@ export class Workspace {
     this.category = row && 'category' in row ? row.category : 'other';
     this.amount = row && 'amount' in row ? row.amount : 1;
     this.original = this.formState();
+    this.editing.set(true);
+  }
+  async resumeDraft(): Promise<void> {
+    if (!this.draft.pending()) return;
+    const scope = this.service.scope();
+    const screen = this.draft.value().screen ?? 'Việc có lịch';
+    this.editing.set(false);
+    // Finish navigation while the editor is closed so its unsaved-change guard
+    // cannot mistake the restored draft for a form being left behind.
+    if (this.screen() !== screen && !(await this.router.navigateByUrl(this.paths[screen]))) return;
+    if (this.service.scope() !== scope) return;
+    this.formScreen.set(screen);
+    this.original = '';
     this.editing.set(true);
   }
   cancel(): void {
@@ -401,11 +620,11 @@ export class Workspace {
             : undefined,
         };
       const entry = await this.service.operations.applyBatch([
-        { table: this.table(), id: this.id, patch },
+        { table: this.table(), id: this.id, expectedRev: this.draft.value().expectedRev, patch },
       ]);
       this.editing.set(false);
+      this.draft.markSaved();
       this.success('Đã lưu thay đổi.', entry);
-
     });
   }
   async addUnscheduled(): Promise<void> {
@@ -472,6 +691,7 @@ export class Workspace {
           table: 'body' in row ? 'notes' : 'amount' in row ? 'expenses' : 'tasks',
           id: row.id,
           remove: true,
+          expectedRev: row.rev,
         },
       ]);
       if (this.id === row.id || 'body' in row) this.editing.set(false);
@@ -482,7 +702,12 @@ export class Workspace {
     if (!('status' in row)) return;
     await this.perform(async () => {
       const entry = await this.service.operations.applyBatch([
-        { table: 'tasks', id: row.id, patch: { status: row.status === 'done' ? 'todo' : 'done' } },
+        {
+          table: 'tasks',
+          id: row.id,
+          expectedRev: row.rev,
+          patch: { status: row.status === 'done' ? 'todo' : 'done' },
+        },
       ]);
       this.success('Đã đổi trạng thái.', entry);
     });
@@ -493,6 +718,7 @@ export class Workspace {
         {
           table: 'tasks',
           id: row.id,
+          expectedRev: row.rev,
           patch: { date: undefined, start: undefined, end: undefined },
         },
       ]);
@@ -531,19 +757,33 @@ export class Workspace {
     });
   }
   async readFile(event: Event): Promise<void> {
+    if (this.guest()) {
+      (event.target as HTMLInputElement).value = '';
+      return;
+    }
+    const scope = this.service.scope();
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     this.pending.set(undefined);
+    this.importPreview.set(undefined);
+    for (const key of Object.keys(this.importChoices)) delete this.importChoices[key];
     if (!file) return;
     await this.perform(async () => {
       const { readBackup } = await import('../core/backup/backup');
-      this.pending.set(await readBackup(file));
+      const backup = await readBackup(file);
+      if (this.service.scope() !== scope) return;
+      const preview = this.service.db.accountId ? await this.service.preview(backup) : undefined;
+      if (this.service.scope() !== scope) return;
+      this.importPreview.set(preview);
+      this.pending.set(backup);
     });
     input.value = '';
   }
   async restore(): Promise<void> {
     const pending = this.pending();
     if (!pending) return;
+    if (this.service.db.accountId)
+      throw new Error('Dùng luồng nhập tài khoản có kiểm tra ID trùng.');
     await this.perform(async () => {
       const { restoreBackup } = await import('../core/backup/backup');
       await restoreBackup(

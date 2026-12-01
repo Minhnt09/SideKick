@@ -1,0 +1,330 @@
+{
+  "environment": "hosted-staging",
+  "project": {
+    "ref": "fcnosvzmzwtqlufpbelr",
+    "name": "sidekick-staging",
+    "url": "https://fcnosvzmzwtqlufpbelr.supabase.co",
+    "status": "ACTIVE_HEALTHY"
+  },
+  "verifiedAt": "2026-12-01T02:12:41.245Z",
+  "migrations": [
+    {
+      "file": "202611300001_accounts.sql",
+      "sha256": "e587d82add4a68eec183fd8c60bbfc4c012bd872b738a50fe707911bf83ca7ba"
+    },
+    {
+      "file": "202611300002_sync_controls.sql",
+      "sha256": "7a977415c6b32ca51f058943c914c56c44252b7baba14f8d0db1d2dcaefa1809"
+    },
+    {
+      "file": "202612010003_oauth_reauthentication.sql",
+      "sha256": "dc66ed7cec49c68de50c6894a212b841ee68ca8748151e1cb5c8ed64f145e24a"
+    }
+  ],
+  "checks": [
+    {
+      "name": "both migrations recorded, typed schema and ownership constraints verified",
+      "passed": true
+    },
+    {
+      "name": "public signup is disabled on hosted Auth",
+      "passed": true
+    },
+    {
+      "name": "anonymous table reads and mutation/snapshot RPCs are denied",
+      "passed": true
+    },
+    {
+      "name": "tasks: own CRUD succeeds; B reads/writes and owner spoofing are blocked",
+      "passed": true
+    },
+    {
+      "name": "expenses: own CRUD succeeds; B reads/writes and owner spoofing are blocked",
+      "passed": true
+    },
+    {
+      "name": "notes: own CRUD succeeds; B reads/writes and owner spoofing are blocked",
+      "passed": true
+    },
+    {
+      "name": "atomic rollback and duplicate command retry are enforced on hosted API",
+      "passed": true
+    }
+  ],
+  "cleanup": [
+    {
+      "fixtureUserId": "c96ecc3e-61bc-443a-8707-6ad3af4c2518",
+      "removed": true
+    },
+    {
+      "fixtureUserId": "c71ac5a5-de32-49cd-b26f-b1a287f97350",
+      "removed": true
+    }
+  ],
+  "schema": {
+    "columns": [
+      {
+        "column": "user_id",
+        "table": "expenses",
+        "type": "uuid"
+      },
+      {
+        "column": "id",
+        "table": "expenses",
+        "type": "text"
+      },
+      {
+        "column": "created_at",
+        "table": "expenses",
+        "type": "timestamp with time zone"
+      },
+      {
+        "column": "updated_at",
+        "table": "expenses",
+        "type": "timestamp with time zone"
+      },
+      {
+        "column": "rev",
+        "table": "expenses",
+        "type": "integer"
+      },
+      {
+        "column": "date",
+        "table": "expenses",
+        "type": "date"
+      },
+      {
+        "column": "text",
+        "table": "expenses",
+        "type": "text"
+      },
+      {
+        "column": "amount",
+        "table": "expenses",
+        "type": "integer"
+      },
+      {
+        "column": "category",
+        "table": "expenses",
+        "type": "text"
+      },
+      {
+        "column": "created_by",
+        "table": "expenses",
+        "type": "text"
+      },
+      {
+        "column": "user_id",
+        "table": "notes",
+        "type": "uuid"
+      },
+      {
+        "column": "id",
+        "table": "notes",
+        "type": "text"
+      },
+      {
+        "column": "created_at",
+        "table": "notes",
+        "type": "timestamp with time zone"
+      },
+      {
+        "column": "updated_at",
+        "table": "notes",
+        "type": "timestamp with time zone"
+      },
+      {
+        "column": "rev",
+        "table": "notes",
+        "type": "integer"
+      },
+      {
+        "column": "title",
+        "table": "notes",
+        "type": "text"
+      },
+      {
+        "column": "body",
+        "table": "notes",
+        "type": "text"
+      },
+      {
+        "column": "user_id",
+        "table": "tasks",
+        "type": "uuid"
+      },
+      {
+        "column": "id",
+        "table": "tasks",
+        "type": "text"
+      },
+      {
+        "column": "created_at",
+        "table": "tasks",
+        "type": "timestamp with time zone"
+      },
+      {
+        "column": "updated_at",
+        "table": "tasks",
+        "type": "timestamp with time zone"
+      },
+      {
+        "column": "rev",
+        "table": "tasks",
+        "type": "integer"
+      },
+      {
+        "column": "title",
+        "table": "tasks",
+        "type": "text"
+      },
+      {
+        "column": "date",
+        "table": "tasks",
+        "type": "date"
+      },
+      {
+        "column": "start",
+        "table": "tasks",
+        "type": "integer"
+      },
+      {
+        "column": "end",
+        "table": "tasks",
+        "type": "integer"
+      },
+      {
+        "column": "status",
+        "table": "tasks",
+        "type": "text"
+      },
+      {
+        "column": "color",
+        "table": "tasks",
+        "type": "text"
+      },
+      {
+        "column": "description",
+        "table": "tasks",
+        "type": "text"
+      },
+      {
+        "column": "created_by",
+        "table": "tasks",
+        "type": "text"
+      }
+    ],
+    "functions": [
+      {
+        "anonymousRevoked": true,
+        "authenticatedExecute": true,
+        "name": "account_snapshot",
+        "securityDefiner": true,
+        "settings": [
+          "search_path=\"\""
+        ]
+      },
+      {
+        "anonymousRevoked": true,
+        "authenticatedExecute": true,
+        "name": "apply_command",
+        "securityDefiner": true,
+        "settings": [
+          "search_path=\"\""
+        ]
+      },
+      {
+        "anonymousRevoked": true,
+        "authenticatedExecute": true,
+        "name": "delete_my_account",
+        "securityDefiner": true,
+        "settings": [
+          "search_path=\"\""
+        ]
+      },
+      {
+        "anonymousRevoked": true,
+        "authenticatedExecute": true,
+        "name": "report_sync_state",
+        "securityDefiner": true,
+        "settings": [
+          "search_path=\"\""
+        ]
+      }
+    ],
+    "migrations": [
+      {
+        "name": "accounts",
+        "version": "202611300001"
+      },
+      {
+        "name": "sync_controls",
+        "version": "202611300002"
+      },
+      {
+        "name": "oauth_reauthentication",
+        "version": "202612010003"
+      }
+    ],
+    "policies": [
+      {
+        "command": "SELECT",
+        "name": "own_expenses",
+        "predicate": "(user_id = ( SELECT auth.uid() AS uid))",
+        "table": "expenses"
+      },
+      {
+        "command": "SELECT",
+        "name": "own_notes",
+        "predicate": "(user_id = ( SELECT auth.uid() AS uid))",
+        "table": "notes"
+      },
+      {
+        "command": "SELECT",
+        "name": "own_tasks",
+        "predicate": "(user_id = ( SELECT auth.uid() AS uid))",
+        "table": "tasks"
+      }
+    ],
+    "tables": [
+      {
+        "anonymousRevoked": true,
+        "authenticatedRead": true,
+        "directWriteRevoked": true,
+        "name": "expenses",
+        "primaryKey": [
+          "user_id",
+          "id"
+        ],
+        "rls": true
+      },
+      {
+        "anonymousRevoked": true,
+        "authenticatedRead": true,
+        "directWriteRevoked": true,
+        "name": "notes",
+        "primaryKey": [
+          "user_id",
+          "id"
+        ],
+        "rls": true
+      },
+      {
+        "anonymousRevoked": true,
+        "authenticatedRead": true,
+        "directWriteRevoked": true,
+        "name": "tasks",
+        "primaryKey": [
+          "user_id",
+          "id"
+        ],
+        "rls": true
+      }
+    ]
+  },
+  "auth": {
+    "disable_signup": true,
+    "mailer_autoconfirm": false
+  },
+  "passed": true
+}

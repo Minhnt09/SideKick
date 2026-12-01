@@ -1,0 +1,10 @@
+{
+  "app": "https://sidekick-av4rfkbhm-minh-nt.vercel.app",
+  "deployment": "dpl_Ev7m1e4wvzbmbacdHhKgKeegg5tB",
+  "verifiedAt": "2026-11-30T14:13:02.681Z",
+  "status": 200,
+  "indexHashMatchesServiceWorker": true,
+  "expected": "5912f7605add0e91920deaad432c3fdccaf957b6",
+  "actual": "5912f7605add0e91920deaad432c3fdccaf957b6",
+  "toolbarInjected": false
+}

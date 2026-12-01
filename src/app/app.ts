@@ -1,3 +1,4 @@
+import { Account } from './components/account';
 import { PwaService } from './services/pwa.service';
 import { computed, signal, afterEveryRender, DestroyRef } from '@angular/core';
 import { Calendar } from './components/calendar';
@@ -13,6 +14,7 @@ import { Workspace } from './workspace';
 @Component({
   selector: 'app-root',
   imports: [
+    Account,
     Calendar,
     RecordList,
     RecordForm,

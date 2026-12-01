@@ -23,3 +23,35 @@ describe('DraftService', () => {
     });
   });
 });
+
+it('tách bản nháp theo tài khoản, giữ qua tải lại và bỏ bản đã lưu', () => {
+  const service = TestBed.inject(DraftService);
+  const a = 'draft-fixture-a',
+    b = 'draft-fixture-b';
+  try {
+    service.switchScope(a);
+    service.set('title', 'Nháp riêng A');
+    service.set('expectedRev', 7);
+    service.set('screen', 'Note');
+    service.switchScope(b);
+    expect(service.value().title).toBe('');
+    expect(service.pending()).toBe(false);
+    service.set('title', 'Nháp riêng B');
+    const reloaded = TestBed.runInInjectionContext(() => new DraftService());
+    reloaded.switchScope(a);
+    expect(reloaded.value()).toMatchObject({
+      title: 'Nháp riêng A',
+      expectedRev: 7,
+      screen: 'Note',
+    });
+    expect(reloaded.pending()).toBe(true);
+    reloaded.markSaved();
+    reloaded.switchScope(a);
+    expect(reloaded.value().title).toBe('');
+    reloaded.switchScope(b);
+    expect(reloaded.value().title).toBe('Nháp riêng B');
+  } finally {
+    localStorage.removeItem('sidekick-draft-' + a);
+    localStorage.removeItem('sidekick-draft-' + b);
+  }
+});

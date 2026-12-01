@@ -1,0 +1,12 @@
+{
+  "supabaseProject": "fcnosvzmzwtqlufpbelr",
+  "verifiedAt": "2026-11-30T14:04:16.536Z",
+  "queryMode": "read-only",
+  "orphanedSyntheticFixtureRemoved": 1,
+  "migrations": [
+    "202611300001",
+    "202611300002"
+  ],
+  "read_only_enabled": 0,
+  "remaining_preview_users": 0
+}

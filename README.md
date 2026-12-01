@@ -2,6 +2,8 @@
 
 Lịch cá nhân tiếng Việt, chi tiêu VND và Note, có Nhập nhanh theo mẫu câu. Cài vào màn hình chính, mở offline sau lần tải đầu. Dữ liệu nằm trong IndexedDB của trình duyệt/thiết bị, không tự đồng bộ. [Checklist](docs/reviews/mvp/CHECKLIST.md) và [tiến độ](docs/PROGRESS.md) ghi rõ phạm vi và giới hạn.
 
+Bản tài khoản Supabase được bật riêng bằng cấu hình; bản mặc định tiếp tục lưu cục bộ. Xem [kế hoạch và bằng chứng nghiệm thu](docs/06-ke-hoach-tai-khoan-va-database.md) và [cấu hình, chuyển mốc, khôi phục, chỉ đọc](docs/07-van-hanh-tai-khoan.md). Chưa bật đăng ký công khai trên production.
+
 Bản triển khai tại [sidekick-theta-eight.vercel.app](https://sidekick-theta-eight.vercel.app).
 
 Chọn **Sáng / Tối** cạnh **Hôm nay** để đổi giao diện. Lần đầu chọn màu theo thiết bị, sau đó chỉ đổi khi bấm nút; lựa chọn được giữ trên trình duyệt này, không đưa vào file sao lưu.
@@ -54,7 +56,7 @@ npx playwright install chrome
 npx playwright install --with-deps webkit
 ```
 
-Ảnh/JSON mặc định ghi vào thư mục riêng từng test dưới `test-results/` (Git bỏ qua), không làm bẩn tài liệu. Chỉ `CAPTURE_REVIEW=1` mới ghi vào `docs/reviews/`:
+Các tệp đầu ra Playwright mặc định nằm trong `tmp/playwright/` (Git bỏ qua). Với bộ E2E, dùng `CAPTURE_REVIEW=1` để lưu ảnh/JSON duyệt giao diện vào `docs/reviews/`:
 
 ```sh
 CAPTURE_REVIEW=1 npm run test:e2e

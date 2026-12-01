@@ -40,6 +40,26 @@ const server = createServer(async (req, res) => {
     for (const rule of config.headers)
       if (rule.source === '/(.*)' || rule.source === pathname)
         for (const header of rule.headers) res.setHeader(header.key, header.value);
+    if (process.env['SIDEKICK_LOCAL_API_TEST'] === '1') {
+      const csp = res.getHeader('Content-Security-Policy');
+      res.setHeader(
+        'Content-Security-Policy',
+        String(csp).replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:54321"),
+      );
+    }
+    if (
+      process.env['SIDEKICK_LOCAL_API_TEST'] === '1' &&
+      pathname === '/account-config.json' &&
+      process.env['SIDEKICK_LOCAL_ACCOUNT_CONFIG']
+    ) {
+      const accountConfig = JSON.parse(process.env['SIDEKICK_LOCAL_ACCOUNT_CONFIG']);
+      if (new URL(accountConfig.supabaseUrl).origin !== 'http://127.0.0.1:54321')
+        throw new Error('Local test origin required');
+      res
+        .writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+        .end(JSON.stringify(accountConfig));
+      return;
+    }
     if (pathname.startsWith('/__test/')) {
       if (!testUpdates) {
         res.writeHead(404).end();

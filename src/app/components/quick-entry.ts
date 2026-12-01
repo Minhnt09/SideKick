@@ -16,7 +16,11 @@ import { formatDate } from '../../core/lib/date';
 export class QuickEntry {
   readonly state = inject(Workspace);
   readonly open = signal(false);
-  readonly visible = computed(() => this.state.calendar.wide() || this.open());
+  readonly visible = computed(
+    () =>
+      !this.state.guest() &&
+      (this.state.calendar.wide() || this.open() || this.state.quickRequested()),
+  );
   readonly result = signal<ParseResult | undefined>(undefined);
   readonly input = viewChild<ElementRef<HTMLInputElement>>('command');
   readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
@@ -24,6 +28,11 @@ export class QuickEntry {
   readonly date = formatDate;
   readonly time = formatTime;
   constructor() {
+    effect(() => {
+      this.state.service.scope();
+      this.open.set(false);
+      this.result.set(undefined);
+    });
     effect(() => {
       const input = this.input()?.nativeElement;
       if (input && !this.state.calendar.wide())
@@ -88,6 +97,15 @@ export class QuickEntry {
     this.result.set(undefined);
   }
   toggle(): void {
+    if (
+      !this.state.requireAccount(() => this.state.quickRequested.set(true), {
+        kind: 'quick',
+        screen: this.state.screen(),
+        date: this.state.selectedDate(),
+      })
+    )
+      return;
+    this.state.quickRequested.set(false);
     this.open.update((value) => !value);
   }
   suggest(value: string): void {

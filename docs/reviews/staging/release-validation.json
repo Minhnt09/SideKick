@@ -1,0 +1,37 @@
+{
+  "verifiedAt": "2026-11-30T14:18:26.589Z",
+  "app": "https://sidekick-av4rfkbhm-minh-nt.vercel.app",
+  "deployment": "dpl_Ev7m1e4wvzbmbacdHhKgKeegg5tB",
+  "checks": {
+    "core": 127,
+    "angular": 9,
+    "stagingTools": 11,
+    "hostedRls": 8,
+    "lint": "passed",
+    "productionBuild": "passed",
+    "baselineE2e": 116,
+    "previewLatestSuccessfulCases": 7,
+    "hostedSourceRestoreLocal": "passed",
+    "format": "passed"
+  },
+  "changes": [
+    "Await lazy PostgREST telemetry and pin account token; absorb reporting network failures",
+    "Hosted readonly/export/queue/recovery test on both engines",
+    "Hosted source logical backup restored to isolated local database with A/B RLS verification",
+    "Technical health check with explicit destination approval guard"
+  ],
+  "migrations": [
+    {
+      "name": "202611300001_accounts.sql",
+      "sha256": "e587d82add4a68eec183fd8c60bbfc4c012bd872b738a50fe707911bf83ca7ba"
+    },
+    {
+      "name": "202611300002_sync_controls.sql",
+      "sha256": "7a977415c6b32ca51f058943c914c56c44252b7baba14f8d0db1d2dcaefa1809"
+    }
+  ],
+  "productionChanged": false,
+  "finalState": "release-final-state.json",
+  "temporaryAccessCleanup": "vercel-preview-access-cleanup.json",
+  "latestHostedCases": "vercel-preview-final.json"
+}

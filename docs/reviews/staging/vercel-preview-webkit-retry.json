@@ -1,0 +1,47 @@
+{
+  "environment": "Vercel Preview + Supabase hosted staging",
+  "app": "https://sidekick-av4rfkbhm-minh-nt.vercel.app",
+  "supabaseProject": "fcnosvzmzwtqlufpbelr",
+  "verifiedAt": "2026-11-30T14:17:53.893Z",
+  "status": "passed",
+  "devices": "Playwright desktop engines; no physical phone or desktop interaction",
+  "results": [
+    {
+      "browser": "preview-webkit",
+      "name": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "status": "passed"
+    }
+  ],
+  "steps": [
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "deployed config, exact staging publishable key, CSP and closed signup",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "sign in through the actual Preview UI",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "preview all four groups before import; retry a lost response without duplicates",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "empty app browser logs in again and exports matching IDs, dates, time, VND and Note",
+      "passed": true
+    },
+    {
+      "browser": "preview-webkit",
+      "test": "Preview UI: real login, JSON v1 retry, empty browser recovery and account isolation",
+      "name": "API outage keeps local edit across reload and account A → B → A in one browser",
+      "passed": true
+    }
+  ]
+}

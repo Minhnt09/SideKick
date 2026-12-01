@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "supabaseUrl": "",
+  "publishableKey": "",
+  "registration": "private",
+  "environment": "local",
+  "readOnly": false
+}
