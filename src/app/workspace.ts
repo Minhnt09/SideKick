@@ -448,6 +448,7 @@ export class Workspace {
   }
   private timer?: ReturnType<typeof setTimeout>;
   private original = '';
+  private formVersion = 0;
   readonly time = formatTime;
   readonly formattedDate = formatDate;
   readonly money = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
@@ -519,6 +520,7 @@ export class Workspace {
       })
     )
       return;
+    this.formVersion++;
     this.formScreen.set(
       row
         ? 'body' in row
@@ -595,8 +597,11 @@ export class Workspace {
     this.undoEntry.set(entry);
     this.timer = setTimeout(() => this.notice.set(''), 5000);
   }
-  async save(): Promise<void> {
+  async save(keepNoteOpen = false): Promise<void> {
     await this.perform(async () => {
+      const scope = this.service.scope();
+      const version = this.formVersion;
+      const savedForm = this.formState();
       if (!this.title.trim() || this.title.trim().length > 120)
         throw new Error('Nhập tên hoặc nội dung từ 1 đến 120 ký tự.');
       if (
@@ -636,9 +641,18 @@ export class Workspace {
       const entry = await this.service.operations.applyBatch([
         { table: this.table(), id: this.id, expectedRev: this.draft.value().expectedRev, patch },
       ]);
-      this.editing.set(false);
-      this.draft.markSaved();
-      this.success('Đã lưu thay đổi.', entry);
+      if (scope !== this.service.scope() || version !== this.formVersion) return;
+      if (keepNoteOpen && this.formScreen() === 'Note' && this.editing()) {
+        const saved = entry.images[0].after!;
+        this.id = saved.id;
+        this.draft.set('expectedRev', saved.rev);
+        this.original = savedForm;
+        if (this.formState() === savedForm) this.draft.markSaved();
+      } else {
+        this.editing.set(false);
+        this.draft.markSaved();
+        this.success('Đã lưu thay đổi.', entry);
+      }
     });
   }
   async addUnscheduled(): Promise<void> {

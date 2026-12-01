@@ -4,34 +4,40 @@
     <h2>Ghi chú</h2>
     <p class="muted">Giữ lại một thông tin, bắt đầu một ý tưởng.</p>
   </div>
-  <button type="button" class="note-create" (click)="state.requestNote()">+ Ghi chú</button>
+
 </div>
 <div class="notes-layout" [class.note-editing]="state.editing()">
   <section class="note-editor" aria-label="Trình soạn ghi chú">
+    <div class="note-input-heading">
+      <h3>Nhập ghi chú</h3>
+      <button type="button" class="note-create" [disabled]="state.busy()" (click)="newNote()">+ Ghi chú</button>
+    </div>
+    <details class="note-template-picker">
+      <summary>Mẫu ghi chú</summary>
+      <div class="note-starters">
+        @for (template of templates; track template.name) {
+          <button type="button" [disabled]="state.busy()" (click)="newNote(template)">{{ template.name }}</button>
+        }
+      </div>
+    </details>
     @if (state.editing()) {
-      <form class="form-panel note-composer" (ngSubmit)="state.save()" (keydown.escape)="state.closeNote()" novalidate>
+      <form class="form-panel note-composer" (ngSubmit)="flush()" (keydown.escape)="state.closeNote()" novalidate>
         <div class="note-editor-toolbar">
-          <span class="muted">{{ state.hasChanges() ? 'Chưa lưu thay đổi' : state.id ? 'Đã lưu' : 'Ghi chú mới' }}</span>
+          <span class="muted">{{ state.busy() ? 'Đang lưu…' : state.error() ? 'Chưa lưu được' : state.hasChanges() ? 'Đang chờ tự lưu…' : state.id ? 'Đã lưu' : 'Ghi chú mới' }}</span>
           <div class="actions">
             <button type="button" (click)="state.closeNote()">Quay lại danh sách</button>
-            <button type="submit" class="note-save" [disabled]="state.busy()">Lưu thay đổi</button>
+            <button type="submit" class="note-save" [disabled]="state.busy()">Lưu ngay</button>
           </div>
         </div>
-        <label class="note-title-field">Tên<input appAutofocus name="title" [(ngModel)]="state.title" maxlength="120" placeholder="Tiêu đề ghi chú" autocomplete="off" /></label>
-        <label class="note-body-field">Nội dung<textarea name="body" [(ngModel)]="state.body" maxlength="50000" rows="16" placeholder="Viết điều bạn muốn giữ lại…"></textarea></label>
-        <div class="note-editor-footer muted"><span>{{ words() }} từ · {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</span><span>Lưu để cập nhật danh sách</span></div>
+        <label class="note-title-field">Tên<input appAutofocus name="title" [(ngModel)]="state.title" (ngModelChange)="changed()" (keydown.enter)="enter($event)" maxlength="120" placeholder="Tiêu đề ghi chú" autocomplete="off" /></label>
+        <label class="note-body-field">Nội dung<textarea name="body" [(ngModel)]="state.body" (ngModelChange)="changed()" (keydown.control.enter)="$event.preventDefault(); flush()" (keydown.meta.enter)="$event.preventDefault(); flush()" maxlength="50000" rows="16" placeholder="Viết điều bạn muốn giữ lại…"></textarea></label>
+        <div class="note-editor-footer muted"><span>{{ words() }} từ · {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</span><span>Tự lưu khi ngừng gõ · Ctrl/⌘ + Enter để lưu ngay</span></div>
       </form>
     } @else {
       <div class="note-blank">
         <span class="note-blank-icon" aria-hidden="true">✎</span>
         <h3>Một nơi cho những điều đáng nhớ</h3>
-        <p class="muted">Bắt đầu ghi chú mới bằng nút phía trên,<br />hoặc chọn một ghi chú bên phải để tiếp tục.</p>
-        <div class="note-starters" aria-label="Mẫu ghi chú">
-          @for (template of templates; track template.name) {
-            <button type="button" (click)="state.requestNote(undefined, template)">{{ template.name }}</button>
-          }
-        </div>
-        <p class="note-template-hint muted">Chọn một mẫu để bắt đầu nhanh</p>
+        <p class="muted">Bấm + Ghi chú để nhập bên trái.<br />Nội dung sẽ xuất hiện ngay bên phải.</p>
       </div>
     }
   </section>
@@ -40,11 +46,14 @@
       <h3>Tất cả ghi chú <span>{{ state.service.data().notes.length }}</span></h3>
       <button type="button" [attr.aria-pressed]="selecting()" (click)="toggleSelection()">{{ selecting() ? 'Xong' : 'Chọn' }}</button>
     </div>
+    <details class="note-search-tools">
+      <summary>Tìm và sắp xếp ghi chú</summary>
     <label class="note-search">Tìm ghi chú<input type="search" [ngModel]="state.query()" (ngModelChange)="query($event)" placeholder="Tìm theo tên hoặc nội dung" /></label>
     <div class="notes-sort-row">
       <span class="muted">{{ notes().length }} ghi chú</span>
       <label>Sắp xếp<select aria-label="Sắp xếp ghi chú" [ngModel]="sort()" (ngModelChange)="sort.set($event)"><option value="updated">Mới cập nhật</option><option value="title">Tên A–Z</option></select></label>
     </div>
+    </details>
     @if (selecting()) {
       <div class="notes-selection-bar">
         <label class="checkbox"><input type="checkbox" [checked]="allSelected()" [indeterminate]="selectedNotes().length > 0 && !allSelected()" (change)="toggleAll()" />Chọn tất cả kết quả</label>
@@ -53,20 +62,24 @@
     }
     <section class="notes-list" aria-label="Danh sách">
       @for (note of notes(); track note.id) {
-        <article class="record note-row" [class.note-selected]="state.editing() && state.id === note.id" [class.note-checked]="selected().has(note.id)">
-          @if (selecting()) {
+        <article class="record note-row" [class.note-selected]="state.editing() && state.id === note.id" [class.note-checked]="selected().has(note.id)" [class.note-live]="note.id === draftPreview()?.id">
+          @if (selecting() && note.rev > 0) {
             <label class="note-select-checkbox"><input type="checkbox" [attr.aria-label]="'Chọn ghi chú ' + note.title" [checked]="selected().has(note.id)" (change)="toggle(note.id)" /></label>
           }
-          <button class="note-open" type="button" (click)="state.requestNote(note)" [attr.aria-pressed]="state.editing() && state.id === note.id">
+          <button class="note-open" type="button" (click)="openNote(note)" [disabled]="state.busy()" [attr.aria-pressed]="state.editing() && state.id === note.id">
             <strong>{{ note.title }}</strong>
             <span class="note-preview">{{ note.body || 'Chưa có nội dung' }}</span>
-            <time [attr.datetime]="note.updatedAt">Cập nhật {{ updated(note.updatedAt) }}</time>
+            @if (note.id === draftPreview()?.id) {
+              <span class="note-live-status">{{ state.hasChanges() ? 'Đang nhập · tự lưu sau khi ngừng gõ' : 'Đã lưu' }}</span>
+            } @else {
+              <time [attr.datetime]="note.updatedAt">Cập nhật {{ updated(note.updatedAt) }}</time>
+            }
           </button>
-          @if (!selecting()) {
+          @if (!selecting() && note.rev > 0) {
             <details class="note-menu">
               <summary aria-label="Tùy chọn ghi chú">···</summary>
               <div class="note-menu-actions">
-                <button type="button" (click)="state.requestNote(note)">Sửa</button>
+                <button type="button" (click)="openNote(note)" [disabled]="state.busy()">Sửa</button>
                 <button type="button" [disabled]="state.busy()" (click)="askDelete([note])">Xóa</button>
               </div>
             </details>

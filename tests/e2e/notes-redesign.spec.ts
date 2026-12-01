@@ -5,7 +5,9 @@ async function note(page: Page, title: string, body: string) {
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Nội dung', { exact: true }).fill(body);
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
   await expect(page.locator('form.note-composer')).toHaveCount(0);
 }
 async function choose(page: Page, titles: string[]) {
@@ -25,11 +27,13 @@ test('soạn bên trái, danh sách bên phải, tìm không dấu và sắp x�
   const editor = (await page.locator('.note-editor').boundingBox())!;
   const list = (await page.locator('.notes-sidebar').boundingBox())!;
   expect(list.x).toBeGreaterThan(editor.x + editor.width);
-  expect(editor.width).toBeGreaterThan(list.width);
+  expect(list.width).toBeGreaterThan(editor.width);
   await note(page, 'Ý tưởng ứng dụng', 'Ghi lại ý tưởng học tiếng Anh');
   await note(page, 'Bảo hành', 'Thông tin máy tính và số hóa đơn');
+  await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
   await page.getByLabel('Tìm ghi chú').fill('Y TUONG HOC');
   await expect(page.locator('.note-row strong')).toHaveText(['Ý tưởng ứng dụng']);
+  await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
   await page.getByLabel('Tìm ghi chú').fill('khongtimthay');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy ghi chú' })).toBeVisible();
   await page.getByRole('button', { name: 'Xóa từ khóa' }).click();
@@ -66,6 +70,7 @@ test('xóa ghi chú đang sửa hỏi giữ bản nháp; chọn tất cả chỉ
   await note(page, 'Thông tin', 'Không xóa');
   await page.locator('.note-open').filter({ hasText: 'Ý tưởng' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chưa lưu');
+  await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
   await page.getByLabel('Tìm ghi chú').fill('y tuong');
   await page.getByRole('button', { name: 'Chọn', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Chọn tất cả kết quả' }).check();
@@ -106,7 +111,10 @@ for (const width of [390, 1440]) {
       await page.goto('/note');
       const emptyAudit = await new AxeBuilder({ page }).analyze();
       expect(emptyAudit.violations.filter(item => ['serious', 'critical'].includes(item.impact ?? ''))).toEqual([]);
-      if (width === 1440) await page.getByRole('button', { name: 'Ý tưởng', exact: true }).click();
+      if (width === 1440) {
+        await page.locator('.note-template-picker summary').click();
+        await page.getByRole('button', { name: 'Ý tưởng', exact: true }).click();
+      }
       else await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
       if (width === 1440) await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue(/Bước tiếp theo/);
       await page.getByLabel('Tên', { exact: true }).fill('Ý tưởng mới');
@@ -116,7 +124,9 @@ for (const width of [390, 1440]) {
       await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Nội dung đang viết');
       const editAudit = await new AxeBuilder({ page }).analyze();
       expect(editAudit.violations.filter(item => ['serious', 'critical'].includes(item.impact ?? ''))).toEqual([]);
-      await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+      await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
       await expect(page.locator('.note-row strong')).toHaveText(['Ý tưởng mới']);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });

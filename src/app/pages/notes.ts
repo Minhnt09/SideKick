@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, viewChild, ElementRef } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild, ElementRef, afterNextRender, DestroyRef } from '@angular/core';
 import { Workspace } from '../workspace';
 import { FormsModule } from '@angular/forms';
 import { Autofocus } from '../components/autofocus';
@@ -10,19 +10,34 @@ import type { Note } from '../../core/db/schemas';
 @Component({ imports: [FormsModule, Autofocus], templateUrl: './notes.html' })
 export class NotesPage {
   readonly state = inject(Workspace);
+  private timer?: ReturnType<typeof setTimeout>;
+  private pendingSave?: Promise<void>;
+  readonly searchOpen = signal(false);
+  readonly draftPreview = computed<Note | undefined>(() => {
+    if (!this.state.editing() || this.state.formScreen() !== 'Note') return;
+    const { title, body } = this.state.draft.value();
+    if (!title.trim() && !body.trim()) return;
+    const saved = this.state.service.data().notes.find(note => note.id === this.state.id);
+    const now = this.state.service.clock.now().toISOString();
+    return {
+      id: this.state.id ?? 'note-live-draft',
+      title: title.trim() || body.trim().split('\n')[0].slice(0, 120), body,
+      createdAt: saved?.createdAt ?? now, updatedAt: saved?.updatedAt ?? now, rev: saved?.rev ?? 0,
+    };
+  });
   readonly sort = signal('updated');
   readonly selecting = signal(false);
   readonly selected = signal(new Set<string>());
   readonly pendingDelete = signal<Note[]>([]);
   readonly deleteDialog = viewChild<ElementRef<HTMLDialogElement>>('deleteDialog');
   readonly notes = computed(() => {
-    const notes = searchNotes(this.state.service.data().notes, this.state.query());
-    return this.sort() === 'title'
-      ? notes.sort((a, b) => a.title.localeCompare(b.title, 'vi') || a.id.localeCompare(b.id))
-      : notes;
+    const draft = this.draftPreview();
+    const notes = searchNotes(this.state.service.data().notes.filter(note => note.id !== draft?.id), this.state.query());
+    if (this.sort() === 'title') notes.sort((a, b) => a.title.localeCompare(b.title, 'vi') || a.id.localeCompare(b.id));
+    return draft ? [draft, ...notes] : notes;
   });
-  readonly selectedNotes = computed(() => this.notes().filter(note => this.selected().has(note.id)));
-  readonly allSelected = computed(() => this.notes().length > 0 && this.selectedNotes().length === this.notes().length);
+  readonly selectedNotes = computed(() => this.notes().filter(note => note.rev > 0 && this.selected().has(note.id)));
+  readonly allSelected = computed(() => this.notes().some(note => note.rev > 0) && this.selectedNotes().length === this.notes().filter(note => note.rev > 0).length);
   readonly words = computed(() => this.state.draft.value().body.trim().split(/\s+/).filter(Boolean).length);
   readonly templates = [
     { name: 'Ý tưởng', title: '', body: 'Ý tưởng\n\nVì sao đáng làm?\n\nBước tiếp theo\n' },
@@ -30,13 +45,59 @@ export class NotesPage {
     { name: 'Danh sách', title: '', body: '☐ Việc đầu tiên\n☐ \n☐ ' },
   ];
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    afterNextRender(() => {
+      if (!this.state.guest() && !this.state.editing()) {
+        const draft = this.state.draft.value();
+        if (this.state.draft.pending() && draft.screen === 'Note' && (draft.title.trim() || draft.body.trim()))
+          void this.state.resumeDraft().then(() => this.changed());
+        else if (!this.state.draft.pending() || draft.screen === 'Note') this.state.requestNote();
+      }
+    });
     effect(() => {
       this.state.service.scope();
+      clearTimeout(this.timer);
       this.selected.set(new Set());
       this.selecting.set(false);
       this.pendingDelete.set([]);
       this.deleteDialog()?.nativeElement.close();
     });
+  }
+  enter(event: Event): void {
+    if (event instanceof KeyboardEvent && event.isComposing) return;
+    event.preventDefault();
+    void this.flush();
+  }
+  changed(): void {
+    this.state.error.set('');
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { void this.flush(); }, 900);
+  }
+  async flush(): Promise<void> {
+    clearTimeout(this.timer);
+    if (this.state.noteAction() || this.state.leaveFor()) return;
+    if (this.pendingSave) {
+      await this.pendingSave;
+      if (this.state.error()) return;
+      return this.flush();
+    }
+    if (!this.state.editing() || this.state.formScreen() !== 'Note' || !this.state.hasChanges()) return;
+    if (!this.state.title.trim() && !this.state.body.trim()) return;
+    if (!this.state.title.trim()) this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
+    this.pendingSave = this.state.save(true);
+    try { await this.pendingSave; } finally { this.pendingSave = undefined; }
+  }
+  async newNote(template?: { title: string; body: string }): Promise<void> {
+    await this.flush();
+    if (this.state.error()) return;
+    this.query('');
+    this.state.requestNote(undefined, template);
+    if (template) this.changed();
+  }
+  async openNote(note: Note): Promise<void> {
+    if (note.id === this.draftPreview()?.id && this.state.editing()) return;
+    await this.flush();
+    if (!this.state.error()) this.state.requestNote(note);
   }
   query(value: string): void {
     this.state.query.set(value);
@@ -50,7 +111,7 @@ export class NotesPage {
     });
   }
   toggleAll(): void {
-    this.selected.set(this.allSelected() ? new Set() : new Set(this.notes().map(note => note.id)));
+    this.selected.set(this.allSelected() ? new Set() : new Set(this.notes().filter(note => note.rev > 0).map(note => note.id)));
   }
   toggleSelection(): void {
     this.selecting.update(value => !value);
@@ -58,6 +119,7 @@ export class NotesPage {
   }
   askDelete(rows: Note[]): void {
     if (!rows.length) return;
+    clearTimeout(this.timer);
     this.pendingDelete.set(rows);
     this.deleteDialog()?.nativeElement.showModal();
   }
