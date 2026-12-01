@@ -164,12 +164,33 @@ export class AuthService {
   async signUp(email: string, password: string): Promise<void> {
     if (this.config()?.registration !== 'public') throw new Error('Đăng ký chưa mở.');
     const { error } = await this.client!.auth.signUp({
-      email,
+      email: email.trim(),
       password,
       options: { emailRedirectTo: location.origin + '/' },
     });
-    if (error?.status === 429) throw new Error('Bạn thao tác hơi nhanh. Hãy thử lại sau một phút.');
-    if (error) throw new Error('Không đăng ký được. Kiểm tra thông tin hoặc thử lại sau.');
+    if (error) {
+      const messages: Record<string, string> = {
+        weak_password: 'Mật khẩu chưa đủ mạnh. Dùng ít nhất 8 ký tự và tránh mật khẩu dễ đoán.',
+        email_address_invalid: 'Địa chỉ email chưa hợp lệ. Hãy kiểm tra lại.',
+        email_exists: 'Email đã có tài khoản. Chọn Đăng nhập hoặc Quên mật khẩu.',
+        user_already_exists: 'Email đã có tài khoản. Chọn Đăng nhập hoặc Quên mật khẩu.',
+        signup_disabled: 'Đăng ký đang tạm đóng. Hãy thử lại sau.',
+        over_email_send_rate_limit:
+          'Đã đạt giới hạn gửi email. Hãy chờ rồi thử lại; không cần bấm liên tục.',
+        over_request_rate_limit: 'Bạn thao tác hơi nhanh. Hãy thử lại sau một phút.',
+        request_timeout: 'Kết nối bị gián đoạn. Kiểm tra mạng rồi thử lại.',
+      };
+      throw new Error(
+        messages[error.code ?? ''] ??
+          (error.status === 429
+            ? 'Bạn thao tác hơi nhanh. Hãy thử lại sau một phút.'
+            : error.status === 0
+              ? 'Không kết nối được. Kiểm tra mạng rồi thử lại.'
+              : error.status && error.status >= 500
+                ? 'Dịch vụ đăng ký hoặc gửi email đang gặp lỗi. Hãy thử lại sau.'
+                : 'Chưa đăng ký được. Hãy thử lại. Nếu đã có tài khoản, chọn Đăng nhập hoặc Quên mật khẩu.'),
+      );
+    }
   }
   async reset(email: string): Promise<void> {
     const { error } = await this.client!.auth.resetPasswordForEmail(email, {

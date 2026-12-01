@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-12-01T08:12:50.054Z",
+  "url": "https://sidekick-vn.vercel.app",
+  "actualHostedSignup": true,
+  "confirmationEmailSendAccepted": true,
+  "inboxReceiptManuallyVerified": false,
+  "confirmationMethod": "Token issued by real signup, read from backend for disposable alias; no inbox access",
+  "checks": [
+    "Real signup token confirms on blank browser; dialog closes; success and own account sync visible",
+    "Verified new account logs in and logs out in blank WebKit mobile"
+  ],
+  "status": "passed",
+  "disposableUserCleaned": true,
+  "completedAt": "2026-12-01T08:12:59.788Z"
+}

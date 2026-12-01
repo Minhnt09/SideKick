@@ -9,10 +9,17 @@
         aria-label="Cập nhật ứng dụng"
         [style.bottom.px]="updateBottom()"
       >
-        <p role="status">Có bản mới</p>
-        <button type="button" (click)="pwa.reload(reloadBlocked())" [disabled]="reloadBlocked()">
-          Tải lại
+        <p role="status">Có phiên bản SideKick mới</p>
+        <button
+          type="button"
+          (click)="pwa.reload(reloadBlocked())"
+          [disabled]="reloadBlocked() || pwa.updating()"
+        >
+          {{ pwa.updating() ? 'Đang cập nhật…' : 'Cập nhật SideKick' }}
         </button>
+        @if (pwa.error()) {
+          <p role="alert">{{ pwa.error() }}</p>
+        }
         @if (reloadBlocked()) {
           <p>Lưu hoặc bỏ thay đổi đang nhập trước khi tải lại.</p>
         }

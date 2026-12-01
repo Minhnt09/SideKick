@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { JsonPipe } from '@angular/common';
 import { DataService } from '../services/data.service';
 import { Workspace } from '../workspace';
+import { PwaService } from '../services/pwa.service';
 @Component({
   selector: 'app-account',
   imports: [FormsModule, JsonPipe],
@@ -90,6 +91,25 @@ import { Workspace } from '../workspace';
             (cancel)="$event.preventDefault(); close()"
           >
             <button type="button" (click)="close()" aria-label="Đóng tài khoản">Đóng</button>
+            @if (pwa.ready()) {
+              <section class="account-update" aria-label="Cập nhật SideKick">
+                <p>Có phiên bản SideKick mới. Cập nhật để dùng giao diện tài khoản mới nhất.</p>
+                <p class="muted">Bạn sẽ cần nhập lại mật khẩu sau khi tải lại.</p>
+                <button
+                  type="button"
+                  (click)="pwa.reload(updateBlocked())"
+                  [disabled]="updateBlocked() || pwa.updating()"
+                >
+                  {{ pwa.updating() ? 'Đang cập nhật…' : 'Cập nhật SideKick' }}
+                </button>
+                @if (updateBlocked()) {
+                  <p>Lưu hoặc bỏ thay đổi đang nhập trước khi cập nhật.</p>
+                }
+                @if (pwa.error()) {
+                  <p role="alert">{{ pwa.error() }}</p>
+                }
+              </section>
+            }
             @if (sent()) {
               <section
                 class="account-result"
@@ -454,6 +474,16 @@ export class Account {
   }
 
   readonly auth = this.data.auth;
+  readonly pwa = inject(PwaService);
+  readonly updateBlocked = computed(
+    () =>
+      this.busy() ||
+      this.state.busy() ||
+      this.state.hasChanges() ||
+      !!this.state.quickText().trim() ||
+      !!this.state.quickUnscheduled().trim() ||
+      !!this.state.pending(),
+  );
   readonly state = inject(Workspace);
   readonly busy = signal(false);
   readonly error = signal('');

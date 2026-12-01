@@ -3,6 +3,8 @@ import { SwUpdate } from '@angular/service-worker';
 @Injectable({ providedIn: 'root' })
 export class PwaService {
   readonly ready = signal(false);
+  readonly updating = signal(false);
+  readonly error = signal('');
   private readonly updates = inject(SwUpdate, { optional: true });
   constructor() {
     const subscription = this.updates?.versionUpdates.subscribe((event) => {
@@ -20,7 +22,16 @@ export class PwaService {
       clearInterval(interval);
     });
   }
-  reload(blocked: boolean): void {
-    if (!blocked) location.reload();
+  async reload(blocked: boolean): Promise<void> {
+    if (blocked || this.updating()) return;
+    this.updating.set(true);
+    this.error.set('');
+    try {
+      if (this.updates?.isEnabled) await this.updates.activateUpdate();
+      location.reload();
+    } catch {
+      this.error.set('Chưa cập nhật được. Kiểm tra mạng rồi thử lại.');
+      this.updating.set(false);
+    }
   }
 }

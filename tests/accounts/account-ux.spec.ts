@@ -124,3 +124,42 @@ test('registration clearly ends with email instructions, cooldown and return to 
   await expect(page.getByLabel('Mật khẩu', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Mật khẩu', { exact: true })).toHaveAttribute('type', 'password');
 });
+
+test('failed signup stays actionable and retry only shows completion after server accepts it', async ({
+  page,
+  context,
+}) => {
+  await context.route('**/account-config.json', (r) => r.fulfill({ json: config }));
+  let attempts = 0;
+  await context.route('**/auth/v1/signup*', (r) => {
+    attempts++;
+    return attempts === 1
+      ? r.fulfill({
+          status: 500,
+          json: { code: 'unexpected_failure', msg: 'Error sending confirmation email' },
+        })
+      : r.fulfill({
+          json: {
+            user: { id: randomUUID(), email: 'retry@example.test', identities: [] },
+            session: null,
+          },
+        });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
+  await page.getByLabel('Email', { exact: true }).fill('retry@example.test');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('UI-Fixture-Only-394!');
+  await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Dịch vụ đăng ký hoặc gửi email');
+  await expect(
+    page.getByRole('heading', { name: 'Kiểm tra email để xác minh', exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('retry@example.test');
+  await expect(page.getByRole('button', { name: 'Tạo tài khoản', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Kiểm tra email để xác minh', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});

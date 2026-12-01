@@ -73,4 +73,24 @@ describe('Google authentication policy', () => {
       'một phút',
     );
   });
+  it.each([
+    ['weak_password', 422, 'Mật khẩu chưa đủ mạnh'],
+    ['user_already_exists', 422, 'Email đã có tài khoản'],
+    ['over_email_send_rate_limit', 429, 'giới hạn gửi email'],
+    ['unexpected_failure', 500, 'Dịch vụ đăng ký hoặc gửi email'],
+    ['', 0, 'Kiểm tra mạng'],
+  ])(
+    'explains signup failure %s without pretending it succeeded',
+    async (code, status, message) => {
+      auth.config.set({ ...base, registration: 'public' });
+      auth.client = {
+        auth: { signUp: vi.fn().mockResolvedValue({ error: { code, status } }) },
+      } as unknown as SupabaseClient;
+      await expect(auth.signUp('fixture@example.test', 'Fixture-only-123!')).rejects.toThrow(
+        message,
+      );
+      expect(auth.user()).toBeNull();
+      expect(auth.feedback()).toBe('');
+    },
+  );
 });
