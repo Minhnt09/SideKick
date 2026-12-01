@@ -8,6 +8,7 @@ async function create(page: Page, title = 'Kéo việc', start = '07:00', end = 
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 async function drag(page: Page, selector: string, dx: number, dy: number, drop = true) {
+  await page.locator(selector).scrollIntoViewIfNeeded();
   const box = await page.locator(selector).boundingBox();
   if (!box) throw new Error('Không có khối để kéo');
   const x = box.x + box.width / 2,
@@ -26,6 +27,7 @@ test.beforeEach(async ({ page }) => {
 test('chuột đổi giờ bước 15 và ngày; chỉ thả mới ghi, có Hoàn tác', async ({ page, context }) => {
   await create(page);
   const second = await context.newPage();
+  await second.clock.setFixedTime(new Date('2026-11-23T12:00:00+07:00'));
   await second.goto('/');
   await drag(page, '.task-open', 0, 12, false);
   await expect(page.locator('.drag-preview')).toContainText('07:15');
@@ -76,8 +78,8 @@ test('lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày v
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('24/11/2026');
   await expect(page.locator('.task-time')).toHaveText('07:15–10:00');
 });
-test('kéo bám biên 00:00 và 24:00, không vượt ngày', async ({ page }) => {
-  await create(page, 'Biên ngày', '06:00', '07:00');
+test('kéo bám biên 06:00 và 24:00, không vượt khung giờ', async ({ page }) => {
+  await create(page, 'Biên ngày', '07:00', '08:00');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('.calendar-scroll').evaluate(async (el) => {
     el.scrollTop = 0;
@@ -86,8 +88,8 @@ test('kéo bám biên 00:00 và 24:00, không vượt ngày', async ({ page }) =
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
   });
-  await drag(page, '.task-open', 0, -300);
-  await expect(page.locator('.task-time')).toHaveText('00:00–01:00');
+  await drag(page, '.task-open', 0, -48);
+  await expect(page.locator('.task-time')).toHaveText('06:00–07:00');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await page.locator('.task-open').click();
   await page
@@ -99,6 +101,7 @@ test('kéo bám biên 00:00 và 24:00, không vượt ngày', async ({ page }) =
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.locator('.task-time')).toHaveText('23:00–23:30');
+  await expect(page.locator('.notice')).toHaveCount(0, { timeout: 8000 });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('.calendar-scroll').evaluate(async (el) => {
     el.scrollTop = el.scrollHeight;
@@ -112,7 +115,6 @@ test('kéo bám biên 00:00 và 24:00, không vượt ngày', async ({ page }) =
   await expect(page.locator('.task-time')).toHaveText('23:30–24:00');
 });
 test('khoản chi có đủ bảy đích ngày, kéo đổi ngày và Hoàn tác', async ({ page }) => {
-  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('50000');

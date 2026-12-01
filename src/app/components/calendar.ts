@@ -50,6 +50,9 @@ export class Calendar {
   private session?: { task: Task; event: PointerGesture; scrollTop: number };
   private frame?: number;
   readonly pixels = minutesToPixels;
+  readonly startHour = 6;
+  readonly startMinute = this.startHour * 60;
+  readonly timeTop = (minute: number) => minutesToPixels(minute - this.startMinute);
   gesture(event: PointerGesture, task: Task): void {
     if (event.phase === 'start') {
       if (task.start === undefined || task.end === undefined || !task.date) return;
@@ -107,6 +110,11 @@ export class Calendar {
       event.mode === 'resize'
         ? resizeRange(task.start ?? 0, task.end ?? 1, delta)
         : moveRange(task.start ?? 0, task.end ?? 1, delta);
+    const earliest = Math.min(this.startMinute, task.start ?? this.startMinute);
+    if (event.mode !== 'resize' && range.start < earliest) {
+      range.end += earliest - range.start;
+      range.start = earliest;
+    }
     this.dragging.set({
       id: task.id,
       title: task.title,
@@ -202,25 +210,29 @@ export class Calendar {
   );
   readonly toggle = output<Task>();
   readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
-  readonly hours = Array.from({ length: 25 }, (_, index) => index);
-  readonly dayHeight = DAY_HEIGHT;
+  readonly hours = Array.from({ length: 25 - this.startHour }, (_, index) => index + this.startHour);
+  readonly dayHeight = DAY_HEIGHT - this.startHour * HOUR_HEIGHT;
   readonly hourHeight = HOUR_HEIGHT;
   readonly time = formatTime;
   readonly date = formatDate;
   readonly placed = computed(() =>
     this.state.days().map((day) => {
       const rows = layoutTasks(
-        this.tasks().filter((task) => task.date === day),
+        this.tasks().filter((task) => task.date === day && (task.end ?? 0) > this.startMinute),
         this.state.wide() ? 3 : 2,
       );
       return {
         day,
-        tasks: rows.filter((row) => !row.hidden).map((row) => ({ ...row.task, ...row })),
+        tasks: rows.filter((row) => !row.hidden).map((row) => ({
+          ...row.task, ...row,
+          top: Math.max(0, this.timeTop(row.task.start ?? this.startMinute)),
+          height: Math.max(20, minutesToPixels((row.task.end ?? this.startMinute) - Math.max(this.startMinute, row.task.start ?? this.startMinute))),
+        })),
         groups: rows
           .filter((row) => row.groupFirst && row.hiddenCount > 0)
           .map((row) => ({
             id: row.groupId,
-            top: Math.max(0, row.top - 44),
+            top: Math.max(0, this.timeTop(row.task.start ?? this.startMinute) - 44),
             hidden: row.hiddenCount,
           })),
       };
@@ -238,8 +250,8 @@ export class Calendar {
     if (!lane) return;
     return {
       date: day,
-      start: Math.min(1439, Math.max(0,
-        Math.floor(((event.clientY - lane.getBoundingClientRect().top) / HOUR_HEIGHT) * 60))),
+      start: Math.min(1439, Math.max(this.startMinute,
+        this.startMinute + Math.floor(((event.clientY - lane.getBoundingClientRect().top) / HOUR_HEIGHT) * 60))),
     };
   }
   hover(event: PointerEvent, day: string): void {
@@ -294,7 +306,7 @@ export class Calendar {
       window.addEventListener('resize', fit);
       window.addEventListener('scroll', fit);
       fit();
-      element.scrollTop = 6 * HOUR_HEIGHT;
+      element.scrollTop = 0;
       this.fitCleanup = () => {
         mutation.disconnect();
         resize?.disconnect();
