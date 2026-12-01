@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-01T04:15:49.819097+00:00",
+  "publicUrl": "https://sidekick-vn.vercel.app",
+  "request": "Deploy public guest browsing with authenticated account writes",
+  "freeProductionCreate": "rejected by Supabase free_project_limit (2 active projects)",
+  "paidUpgradeAttempted": false,
+  "smtpConfigured": false,
+  "existingProjectsChanged": false,
+  "productionDeploymentChanged": false,
+  "preparedPromotionProtection": "Hosted fixture suites now check central role registry before remote access; registry still marks staging until owner selects promotion",
+  "needs": [
+    "Owner selection: promote current staging or provide a separate production project",
+    "SMTP mailbox/provider and credentials configured in service"
+  ]
+}

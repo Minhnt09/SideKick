@@ -1,3 +1,4 @@
+import { assertStagingRole } from './staging/role-guard.mjs';
 // Creates/reuses one persistent synthetic fixture for the user-operated iPhone test.
 // Credentials stay in ignored tmp/ with mode 0600. Never log them or auto-delete while awaiting results.
 import assert from 'node:assert/strict';
@@ -6,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 const ref = 'fcnosvzmzwtqlufpbelr';
+assertStagingRole(ref);
 const latestPath = 'docs/reviews/staging/guest-preview-deployment.json';
 const latest = existsSync(latestPath)
   ? JSON.parse(readFileSync(latestPath, 'utf8'))

@@ -297,3 +297,10 @@ Chủ dự án không thực hiện ca iPhone trên Preview đang yêu cầu đ�
 ## Yêu cầu mới · website có đăng nhập/đăng ký công khai
 
 Chủ dự án yêu cầu đồng bộ với repo/project Vercel cũ và dùng trên URL chính: khách xem giao diện, nhập dữ liệu yêu cầu đăng nhập/đăng ký. Đã xác nhận URL chính không yêu cầu Vercel login và GitHub main đang ở bản cũ `dfb1786`; source tài khoản là hậu duệ nên có thể tích hợp mà không ghi đè lịch sử. Hướng phát hành mới và các đầu vào backend/SMTP nằm trong [gói công khai](reviews/staging/public-release-handoff.md). Không tiếp tục coi ưu tiên “giữ bản riêng” ở các cập nhật trước là yêu cầu cuối cùng. Google vẫn tắt; chưa chọn backend Production hoặc SMTP thì chưa đẩy cấu hình tài khoản lên Production.
+
+
+## Lần yêu cầu triển khai công khai · 01/12/2026
+
+Đã xác minh organization Supabase đang ở Free và thử tạo `sidekick-production` không nâng cấp trả phí. API từ chối HTTP 400 `free_project_limit`: chủ tài khoản đã có đủ hai project active. Không đổi/xóa/pause project hiện có. Auth staging chưa có SMTP host/sender nên chưa thể gửi xác minh/recovery cho người ngoài. [Kết quả tạo project](reviews/staging/production-create-result.json), [SMTP readiness](reviews/staging/deployment-email-readiness.json), [trạng thái triển khai](reviews/staging/deployment-attempt.json).
+
+Đã chuẩn bị central environment role guard để chặn hosted fixture/restore/iPhone preparation khi project được chuyển thành Production; registry hiện vẫn là staging. Chờ quyết định dùng staging làm Production hoặc cấp project khác và cấu hình hộp thư SMTP. Yêu cầu triển khai không được suy thành quyền nâng cấp trả phí, xóa/pause project khác, chuyển vai trò staging hoặc tự đặt thông tin SMTP. Chưa đổi Production/alias hoặc bật signup.

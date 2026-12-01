@@ -1,3 +1,4 @@
+import { assertStagingRole } from '../../scripts/staging/role-guard.mjs';
 // Hosted source -> isolated local PostgreSQL restore drill. Never restores over source.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -5,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 const ref = 'fcnosvzmzwtqlufpbelr';
+assertStagingRole(ref);
 assert.equal(readFileSync('supabase/.temp/project-ref', 'utf8').trim(), ref);
 const cli = (args) =>
   JSON.parse(

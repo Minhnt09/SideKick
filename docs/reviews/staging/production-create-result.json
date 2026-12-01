@@ -1,0 +1,17 @@
+{
+  "attemptedAt": "2026-12-01T04:15:04.399126+00:00",
+  "organizationPlan": "free",
+  "requestedProject": "sidekick-production",
+  "paidUpgradeAttempted": false,
+  "existingProjectsTouched": false,
+  "status": 400,
+  "projectCreated": false,
+  "response": {
+    "message": "The following organization members have reached their maximum limits for the number of active free projects within organizations where they are an administrator or owner: Minhnt09 (2 project limit). To continue, these users will need to either delete, pause or upgrade one or more of these projects.",
+    "error": {
+      "code": "entitlement_required",
+      "feature": "free_project_limit",
+      "upgrade_url": "https://supabase.com/dashboard/org/gwdlxvyztmefcemnlktf/billing"
+    }
+  }
+}

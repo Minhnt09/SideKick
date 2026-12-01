@@ -1,9 +1,11 @@
+import { assertStagingRole } from '../../scripts/staging/role-guard.mjs';
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { randomBytes, randomUUID } from 'node:crypto';
 export const projectRef = 'fcnosvzmzwtqlufpbelr';
+assertStagingRole(projectRef);
 export const apiUrl = `https://${projectRef}.supabase.co`;
 export const appUrl = process.env['SIDEKICK_STAGING_APP_URL']!;
 const options = { auth: { persistSession: false, autoRefreshToken: false } };

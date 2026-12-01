@@ -1,3 +1,4 @@
+import { assertStagingRole } from '../../scripts/staging/role-guard.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -7,6 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 
 // Intentionally separate from the localhost-only suite. Never accept an arbitrary remote target.
 const ref = 'fcnosvzmzwtqlufpbelr';
+assertStagingRole(ref);
 const name = 'sidekick-staging';
 const url = `https://${ref}.supabase.co`;
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
