@@ -15,7 +15,7 @@ test('bảng chi tiêu dưới lịch, cột nhập bên phải và lưu dữ li
   expect(w.x).toBe(q.x);
   expect(w.y).toBeGreaterThan(q.y + q.height);
   expect(e.x).toBe(q.x);
-  expect(e.y).toBeGreaterThan(w.y + w.height);
+  expect(e.y).toBe(r.y);
   expect(r.x).toBe(c.x);
   expect(r.y).toBeGreaterThan(c.y + c.height);
   expect(r.width).toBe(c.width);

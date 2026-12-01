@@ -131,6 +131,7 @@
               @defer (on viewport) { <app-unscheduled /> } @placeholder { <p class="muted">Danh sách việc chưa xếp lịch</p> }
             </details>
           </section>
+        </aside>
           <section class="planner-card expense-entry-pane" aria-label="Nhập khoản chi">
             <h2>Nhập khoản chi</h2>
             @if (state.editing() && state.formScreen() === 'Chi tiêu') {
@@ -140,7 +141,6 @@
               <button type="button" (click)="state.requestForm('Chi tiêu')">+ Thêm khoản chi</button>
             }
           </section>
-        </aside>
       }
       <section
         class="planner-content"

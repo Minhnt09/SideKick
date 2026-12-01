@@ -369,12 +369,13 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
   .calendar-hover-time span { position:absolute; right:4px; bottom:3px; padding:2px 5px; border-radius:4px; background:var(--surface-background); color:var(--text-primary); font-size:12px; line-height:16px; font-variant-numeric:tabular-nums; }
   @media(min-width:1024px) {
     .shell:has(.planner-wide) { padding-bottom:32px; }
-    .planner-wide { grid-template-columns:minmax(0,1fr) 340px; grid-template-areas:"calendar tools" "expenses tools"; gap:20px; }
+    .planner-wide { grid-template-columns:minmax(0,1fr) 340px; grid-template-areas:"calendar tools" "expenses expense-entry"; gap:20px; }
     .planner-wide .calendar-pane { grid-area:calendar; padding:16px; border:1px solid var(--divider); border-radius:16px; }
     .planner-wide .calendar { margin-bottom:0; }
     .planner-card { min-width:0; padding:20px; border:1px solid var(--divider); border-radius:16px; background:var(--surface-background); }
     .planner-tools { grid-area:tools; display:grid; gap:20px; min-width:0; align-self:start; }
     .expense-report { grid-area:expenses; }
+    .expense-entry-pane { grid-area:expense-entry; align-self:start; }
     .planner-card h2 { font-size:18px; line-height:26px; margin:0 0 12px; }
     .panel-heading { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
     .panel-heading h2 { margin:0; flex:1; }
@@ -387,7 +388,7 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
     .planner-wide .task-details { position:static; transform:none; width:auto; max-height:none; border:0; border-top:1px solid var(--divider); border-radius:0; margin-top:16px; padding:16px 0 0; background:transparent; }
     .planner-wide .form-panel { position:static; transform:none; width:auto; max-height:none; overflow:visible; margin:16px 0; padding:0; border:0; border-radius:0; }
     .planner-wide .form-panel label input:not([type=checkbox]), .planner-wide .form-panel textarea, .planner-wide .form-panel select { width:100%; min-width:0; }
-    .planner-tools .form-panel .fields { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; }
+    .planner-tools .form-panel .fields, .expense-entry-pane .form-panel .fields { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; }
     .writing-pane textarea { min-height:140px; resize:vertical; }
     .daily-overview { margin-top:16px; border-top:1px solid var(--divider); }
     .daily-overview .record { flex-wrap:wrap; }
