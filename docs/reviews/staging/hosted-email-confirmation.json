@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-12-01T04:42:52.127Z",
+  "userReportedEmailNotification": true,
+  "confirmationEmailSendAccepted": true,
+  "method": "Verify latest issued confirmation token for the scoped synthetic test user; backend token is kept private, no mailbox access",
+  "realDeviceClaimed": false,
+  "alreadyConfirmedByUser": false,
+  "status": "passed",
+  "confirmedOnServer": true,
+  "passwordLoginPassed": true,
+  "completedAt": "2026-12-01T04:42:57.559Z"
+}

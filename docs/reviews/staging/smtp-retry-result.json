@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-12-01T04:41:43.353Z",
+  "purpose": "Retry confirmation to the same owner-mailbox test alias",
+  "testMarker": "sidekick-bb959787",
+  "smtpAccepted": true,
+  "errorCode": null,
+  "errorStatus": null,
+  "recipientReceiptVerified": false,
+  "signupStillClosed": true
+}

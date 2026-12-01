@@ -1,0 +1,14 @@
+{
+  "openedAt": "2026-12-01T04:43:32.129707+00:00",
+  "project": "fcnosvzmzwtqlufpbelr",
+  "siteUrl": "https://sidekick-vn.vercel.app",
+  "signupDisabled": false,
+  "emailVerificationRequired": true,
+  "smtpHost": "smtp.gmail.com",
+  "googleEnabled": false,
+  "emailSendRateLimit": 30,
+  "signInSignupRateLimit": null,
+  "resendCooldown": 60,
+  "ownerAuthorization": "Owner requested public signup and delegated routine decisions; SMTP send and hosted confirmation/recovery verified before enabling",
+  "receiptEvidence": "Owner reported confirmation email notification; automated callback tests used scoped test-user issued tokens, not mailbox access"
+}

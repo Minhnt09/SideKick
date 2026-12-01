@@ -1,0 +1,15 @@
+{
+  "url": "https://sidekick-vn.vercel.app",
+  "startedAt": "2026-12-01T04:29:18.073Z",
+  "physicalDevice": false,
+  "status": "passed",
+  "checks": [
+    "No Vercel login on main URL",
+    "Service worker prefetch complete",
+    "Save with actual network offline",
+    "Offline reload and close/reopen preserve Note",
+    "Reconnect syncs once to Production"
+  ],
+  "syntheticUserCleaned": true,
+  "completedAt": "2026-12-01T04:30:27.333Z"
+}

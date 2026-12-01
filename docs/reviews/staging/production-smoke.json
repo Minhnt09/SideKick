@@ -1,0 +1,38 @@
+{
+  "url": "https://sidekick-vn.vercel.app",
+  "project": "fcnosvzmzwtqlufpbelr",
+  "startedAt": "2026-12-01T04:28:44.746Z",
+  "checks": [
+    "Primary URL accessible without Vercel login; production config, exact CSP, service worker hash and closed signup verified"
+  ],
+  "browsers": [
+    {
+      "name": "chromium",
+      "status": "passed",
+      "checks": [
+        "Guest shell; add opens login; cancel focus restored",
+        "Email login resumes Note form; synthetic write syncs",
+        "JSON v1 all four groups imported",
+        "Blank browser downloads matching backup",
+        "Logout and A/B data isolation"
+      ]
+    },
+    {
+      "name": "webkit-mobile",
+      "status": "passed",
+      "checks": [
+        "Guest shell; add opens login; cancel focus restored",
+        "Email login resumes Note form; synthetic write syncs",
+        "JSON v1 all four groups imported",
+        "Blank browser downloads matching backup",
+        "Logout and A/B data isolation"
+      ]
+    }
+  ],
+  "signupOpen": false,
+  "physicalPhoneTested": false,
+  "status": "passed",
+  "syntheticUsersCreated": 4,
+  "syntheticUsersCleaned": 4,
+  "completedAt": "2026-12-01T04:29:16.637Z"
+}

@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-12-01T04:30:38.082Z",
+  "url": "https://sidekick-vn.vercel.app",
+  "deployment": "dpl_5hyvuixWcgreSanmtYeQXGQVz3EU",
+  "source": "66b27f04e44dacd133ecc842e40716dbb513950e",
+  "backendName": "sidekick-production",
+  "backendRef": "fcnosvzmzwtqlufpbelr",
+  "status": "website and existing email login/sync deployed",
+  "publicAccessWithoutVercelLogin": true,
+  "signupEnabled": false,
+  "smtpConfigured": false,
+  "googleEnabled": false,
+  "syntheticUsersCleaned": 5,
+  "baselineDataPreserved": true,
+  "finalCounts": {
+    "expenses": 1,
+    "migrations": [
+      "202611300001",
+      "202611300002",
+      "202612010003"
+    ],
+    "notes": 1,
+    "read_only": false,
+    "tasks": 2,
+    "users": 1
+  },
+  "localRegressionPassed": 27,
+  "toolTestsPassed": 17,
+  "lintPassed": true,
+  "buildPassed": true,
+  "physicalPhoneTested": false,
+  "paidResourceCreated": false
+}

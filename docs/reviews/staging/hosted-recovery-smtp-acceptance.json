@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-12-01T04:43:16.875Z",
+  "url": "https://sidekick-vn.vercel.app",
+  "method": "Hosted recovery email sent via user Auth; latest issued token read only for the disposable test user to exercise email-template callback without mailbox access",
+  "receiptVerified": false,
+  "smtpAccepted": true,
+  "status": "passed",
+  "checks": [
+    "Root token_hash recovery opens confirmation on empty browser",
+    "User confirms before session/password form",
+    "Password changes through UI",
+    "Old password rejected",
+    "New password logs into same user"
+  ],
+  "syntheticUserCleaned": true,
+  "completedAt": "2026-12-01T04:43:26.077Z"
+}

@@ -311,3 +311,17 @@ Chủ dự án yêu cầu đồng bộ với repo/project Vercel cũ và dùng t
 Chủ dự án đồng ý dùng lại `sidekick-staging` làm backend chính, giữ URL Vercel cũ và không tạo tài nguyên mới. Ref `fcnosvzmzwtqlufpbelr` được chuyển vai trò Production, đổi tên `sidekick-production`; database và dữ liệu được giữ nguyên. Đã backup schema/data trong thư mục riêng tư và dry-run migration không có thay đổi còn thiếu. Auth Site URL/redirect chuyển về `https://sidekick-vn.vercel.app/`. Các bộ fixture hosted/restore/chuẩn bị iPhone bị role guard chặn trên backend đã chuyển. Không tiếp tục sử dụng bằng chứng “Production chưa thay đổi” lịch sử cho lượt triển khai mới.
 
 Bản Production dùng email login, Google tắt; signup vẫn đóng vì SMTP chưa cấu hình. Phần website/đăng nhập được phép triển khai ngay, phần tự đăng ký công khai còn chờ SMTP hoạt động. Không nhập dữ liệu cá nhân hoặc tự tạo mật khẩu tài khoản chủ. [Bằng chứng chuyển backend](reviews/staging/production-promotion.json). Tài khoản iPhone mẫu hiện có được giữ nguyên cho phép thử; không coi đó là tài khoản chủ đã nghiệm thu dữ liệu thật.
+
+
+## Trạng thái hiện hành sau triển khai · 01/12/2026
+
+**Website mới đã được triển khai trên URL chính https://sidekick-vn.vercel.app.** Backend `fcnosvzmzwtqlufpbelr` đã chuyển từ `sidekick-staging` thành `sidekick-production` theo đồng ý của chủ dự án; database/dữ liệu không bị tạo lại. Không dùng project này để chạy fixture staging nữa. Mã đã lên GitHub main `66b27f0`; signup vẫn đóng vì chưa có SMTP, Google tắt. Khách xem giao diện và đăng nhập email hiện có để lưu/đồng bộ. Không cần Vercel login trên URL chính.
+
+Ưu tiên đọc [báo cáo Production](reviews/production-release-20261201.md) và bằng chứng rollout mới; các phần “Production giữ nguyên/chưa triển khai” phía trên là lịch sử trước lần đồng ý triển khai. Tự đăng ký/recovery email, tài khoản chủ/dữ liệu thật, thiết bị thật và các mốc mở rộng chưa được ghi đạt. Chưa có secret SMTP hoặc email chủ được cung cấp; không tự tạo mật khẩu chủ hoặc nhập dữ liệu cá nhân.
+
+
+## Cập nhật mở đăng ký sau SMTP · 01/12/2026
+
+Gmail SMTP đã gửi được email qua Supabase sau khi chủ dự án sửa App password. Chủ dự án báo đã thấy thông báo email và không tiện phản hồi từng bước; tác vụ tiếp tục theo quyền mở công khai đã cấp. Xác minh dùng token vừa phát hành của đúng user thử (đọc backend có scope, không đọc hộp thư); recovery gửi qua SMTP thật, mở callback ở browser trống, đổi mật khẩu, chặn mật khẩu cũ và đăng nhập đúng user bằng mật khẩu mới đều đạt. Không tuyên bố người dùng đã tự thao tác xác minh hoặc nhận thư recovery chỉ từ HTTP gửi thành công.
+
+Supabase đã mở signup với email verification bắt buộc, cooldown 60 giây, giới hạn gửi email 30/giờ; Google tiếp tục tắt. Frontend `registration=public` được chuẩn bị và đưa lên main. [Bằng chứng bật signup](reviews/staging/public-signup-opened.json), [confirmation](reviews/staging/hosted-email-confirmation.json), [recovery qua SMTP](reviews/staging/hosted-recovery-smtp-acceptance.json). Các mốc restore hosted riêng, cảnh báo thực nhận, iPhone thật và dữ liệu chủ chưa được ghi đạt chỉ vì đã mở signup.
