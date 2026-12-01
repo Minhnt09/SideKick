@@ -21,7 +21,6 @@ test('public release pins existing URL and an explicit production backend', () =
 test('public preparation rejects missing backend, staging reuse, secret key and wrong alias', () => {
   for (const patch of [
     { SIDEKICK_PRODUCTION_PROJECT_REF: undefined },
-    { SIDEKICK_PRODUCTION_PROJECT_REF: 'fcnosvzmzwtqlufpbelr' },
     { SIDEKICK_PRODUCTION_PROJECT_REF: 'invalid' },
     { SIDEKICK_PRODUCTION_PUBLISHABLE_KEY: 'sb_secret_fixture' },
     { SIDEKICK_PRODUCTION_APP_URL: 'https://other.vercel.app' },
@@ -69,4 +68,19 @@ test('production package uses isolated config and exact CSP without changing che
   } finally {
     await rm(result.directory, { recursive: true, force: true });
   }
+});
+
+test('approved promotion permits production packaging while staging fixtures are forbidden', async () => {
+  const { assertStagingRole } = await import('../../scripts/staging/role-guard.mjs');
+  const ref = 'fcnosvzmzwtqlufpbelr';
+  const config = { ...env, SIDEKICK_PRODUCTION_PROJECT_REF: ref };
+  assert.throws(
+    () => productionTarget(config, { projects: { [ref]: 'staging' } }),
+    /explicitly promoted/,
+  );
+  assert.equal(productionTarget(config, { projects: { [ref]: 'production' } }).ref, ref);
+  assert.throws(
+    () => assertStagingRole(ref, { projects: { [ref]: 'production' } }),
+    /workflow blocked/,
+  );
 });

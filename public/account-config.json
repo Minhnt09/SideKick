@@ -1,8 +1,10 @@
 {
-  "enabled": false,
-  "supabaseUrl": "",
-  "publishableKey": "",
+  "enabled": true,
+  "supabaseUrl": "https://fcnosvzmzwtqlufpbelr.supabase.co",
+  "publishableKey": "sb_publishable_SGunqdUUD_6-ucx7bBrRRw_UO030MTj",
   "registration": "private",
-  "environment": "local",
-  "readOnly": false
+  "environment": "production",
+  "readOnly": false,
+  "googleEnabled": false,
+  "googlePrivateVerified": false
 }

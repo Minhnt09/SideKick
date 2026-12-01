@@ -40,6 +40,21 @@ const server = createServer(async (req, res) => {
     for (const rule of config.headers)
       if (rule.source === '/(.*)' || rule.source === pathname)
         for (const header of rule.headers) res.setHeader(header.key, header.value);
+    if (process.env['SIDEKICK_LOCAL_ONLY_TEST'] === '1' && pathname === '/account-config.json') {
+      res
+        .writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+        .end(
+          JSON.stringify({
+            enabled: false,
+            supabaseUrl: '',
+            publishableKey: '',
+            registration: 'private',
+            environment: 'local',
+            readOnly: false,
+          }),
+        );
+      return;
+    }
     if (process.env['SIDEKICK_LOCAL_API_TEST'] === '1') {
       const csp = res.getHeader('Content-Security-Policy');
       res.setHeader(

@@ -25,12 +25,13 @@ export default defineConfig({
   webServer: [
     {
       command: 'node scripts/serve-production.mjs',
+      env: { SIDEKICK_LOCAL_ONLY_TEST: '1' },
       url: 'http://127.0.0.1:43177',
       reuseExistingServer: false,
     },
     {
       command: 'node scripts/serve-production.mjs 43178',
-      env: { PWA_TEST_UPDATES: '1' },
+      env: { PWA_TEST_UPDATES: '1', SIDEKICK_LOCAL_ONLY_TEST: '1' },
       url: 'http://127.0.0.1:43178',
       reuseExistingServer: false,
     },

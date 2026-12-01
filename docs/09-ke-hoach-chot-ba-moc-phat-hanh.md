@@ -136,3 +136,10 @@ Chủ dự án yêu cầu đồng bộ với repo/project Vercel cũ và dùng t
 Đã xác minh organization Supabase đang ở Free và thử tạo `sidekick-production` không nâng cấp trả phí. API từ chối HTTP 400 `free_project_limit`: chủ tài khoản đã có đủ hai project active. Không đổi/xóa/pause project hiện có. Auth staging chưa có SMTP host/sender nên chưa thể gửi xác minh/recovery cho người ngoài. [Kết quả tạo project](reviews/staging/production-create-result.json), [SMTP readiness](reviews/staging/deployment-email-readiness.json), [trạng thái triển khai](reviews/staging/deployment-attempt.json).
 
 Đã chuẩn bị central environment role guard để chặn hosted fixture/restore/iPhone preparation khi project được chuyển thành Production; registry hiện vẫn là staging. Chờ quyết định dùng staging làm Production hoặc cấp project khác và cấu hình hộp thư SMTP. Yêu cầu triển khai không được suy thành quyền nâng cấp trả phí, xóa/pause project khác, chuyển vai trò staging hoặc tự đặt thông tin SMTP. Chưa đổi Production/alias hoặc bật signup.
+
+
+## Quyết định chuyển backend và triển khai · 01/12/2026
+
+Chủ dự án đồng ý dùng lại `sidekick-staging` làm backend chính, giữ URL Vercel cũ và không tạo tài nguyên mới. Ref `fcnosvzmzwtqlufpbelr` được chuyển vai trò Production, đổi tên `sidekick-production`; database và dữ liệu được giữ nguyên. Đã backup schema/data trong thư mục riêng tư và dry-run migration không có thay đổi còn thiếu. Auth Site URL/redirect chuyển về `https://sidekick-vn.vercel.app/`. Các bộ fixture hosted/restore/chuẩn bị iPhone bị role guard chặn trên backend đã chuyển. Không tiếp tục sử dụng bằng chứng “Production chưa thay đổi” lịch sử cho lượt triển khai mới.
+
+Bản Production dùng email login, Google tắt; signup vẫn đóng vì SMTP chưa cấu hình. Phần website/đăng nhập được phép triển khai ngay, phần tự đăng ký công khai còn chờ SMTP hoạt động. Không nhập dữ liệu cá nhân hoặc tự tạo mật khẩu tài khoản chủ. [Bằng chứng chuyển backend](reviews/staging/production-promotion.json). Tài khoản iPhone mẫu hiện có được giữ nguyên cho phép thử; không coi đó là tài khoản chủ đã nghiệm thu dữ liệu thật.

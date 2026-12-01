@@ -1,0 +1,29 @@
+{
+  "promotedAt": "2026-12-01T04:25:18.828975+00:00",
+  "ref": "fcnosvzmzwtqlufpbelr",
+  "oldName": "sidekick-staging",
+  "name": "sidekick-production",
+  "siteUrl": "https://sidekick-vn.vercel.app",
+  "redirectAllowlist": "https://sidekick-vn.vercel.app/",
+  "signupDisabled": true,
+  "smtpConfigured": false,
+  "databaseRecreated": false,
+  "dataPreserved": true,
+  "migrationDryRun": "up-to-date; no migrations applied",
+  "backup": {
+    "schema.sql": "1d77907f0de02a743ef43817af8409b3f93a851779c99930ff2ba2cadcf96598",
+    "data.sql": "6b590d48a92b857ffec1d014d1ab31344a05dff68d0cdd2fc8b4f140574fbbc3"
+  },
+  "baselineCounts": {
+    "expenses": 1,
+    "migrations": [
+      "202611300001",
+      "202611300002",
+      "202612010003"
+    ],
+    "notes": 1,
+    "read_only": false,
+    "tasks": 2,
+    "users": 1
+  }
+}
