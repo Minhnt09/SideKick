@@ -49,6 +49,7 @@ test('production package uses isolated config and exact CSP without changing che
     assert.equal(config.enabled, true);
     assert.equal(config.environment, 'production');
     assert.equal(config.registration, 'public');
+    assert.equal(config.emailConfirmationRequired, false);
     assert.equal(config.googleEnabled, false);
     assert.equal(config.supabaseUrl, 'https://abcdefghijklmnopqrst.supabase.co');
     const hosting = JSON.parse(await readFile(join(result.directory, 'vercel.json'), 'utf8'));

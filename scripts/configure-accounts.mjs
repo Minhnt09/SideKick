@@ -26,6 +26,7 @@ const config = {
   supabaseUrl: url ?? '',
   publishableKey: key ?? '',
   registration,
+  emailConfirmationRequired: process.env['SIDEKICK_EMAIL_CONFIRMATION_REQUIRED'] !== '0',
   environment,
   readOnly: process.env['SIDEKICK_READ_ONLY'] === '1',
   googleEnabled: process.env['SIDEKICK_GOOGLE_ENABLED'] === '1',

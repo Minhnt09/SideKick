@@ -93,4 +93,23 @@ describe('Google authentication policy', () => {
       expect(auth.feedback()).toBe('');
     },
   );
+  it('publishes the signup session without waiting for email', async () => {
+    auth.config.set({ ...base, registration: 'public', emailConfirmationRequired: false });
+    const user = { id: 'instant-user', email: 'instant@example.test' };
+    auth.client = {
+      auth: { signUp: vi.fn().mockResolvedValue({ data: { session: { user } }, error: null }) },
+    } as unknown as SupabaseClient;
+    await auth.signUp('instant@example.test', 'Fixture-only-123!');
+    expect(auth.user()?.id).toBe('instant-user');
+  });
+  it('does not claim instant signup success without a session', async () => {
+    auth.config.set({ ...base, registration: 'public', emailConfirmationRequired: false });
+    auth.client = {
+      auth: { signUp: vi.fn().mockResolvedValue({ data: { session: null }, error: null }) },
+    } as unknown as SupabaseClient;
+    await expect(auth.signUp('instant@example.test', 'Fixture-only-123!')).rejects.toThrow(
+      'Chọn Đăng nhập',
+    );
+    expect(auth.user()).toBeNull();
+  });
 });

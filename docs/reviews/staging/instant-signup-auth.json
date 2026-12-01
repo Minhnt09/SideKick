@@ -1,0 +1,10 @@
+{
+  "changedAt": "2026-12-01T08:26:26.185185+00:00",
+  "backendRef": "fcnosvzmzwtqlufpbelr",
+  "signupEnabled": true,
+  "emailConfirmationRequired": false,
+  "passwordMinimumLength": 8,
+  "smtpAndRateLimitsUnchanged": true,
+  "googleUnchanged": true,
+  "existingUsersNotModified": true
+}

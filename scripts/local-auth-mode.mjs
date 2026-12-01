@@ -1,8 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import ts from 'typescript';
 const mode = process.argv[2];
-if (!['private', 'public'].includes(mode))
-  throw new Error('Usage: node scripts/local-auth-mode.mjs private|public');
+if (!['private', 'public', 'instant'].includes(mode))
+  throw new Error('Usage: node scripts/local-auth-mode.mjs private|public|instant');
 const parsed = ts.parseConfigFileTextToJson(
   'config.jsonc',
   await readFile('supabase/config.jsonc', 'utf8'),
@@ -17,9 +17,9 @@ config.auth.additional_redirect_urls = [
   'http://127.0.0.1:43180/',
   'http://localhost:4200/',
 ];
-config.auth.enable_signup = mode === 'public';
+config.auth.enable_signup = mode !== 'private';
 config.auth.minimum_password_length = 8;
-config.auth.email.enable_confirmations = true;
+config.auth.email.enable_confirmations = mode !== 'instant';
 config.auth.email.max_frequency = '2s';
 config.auth.email.template = {
   confirmation: {

@@ -209,13 +209,27 @@ import { PwaService } from '../services/pwa.service';
                 <button (click)="switchMode()" [disabled]="busy()">
                   {{ state.accountMode() === 'signup' ? 'Đăng nhập bằng email' : 'Đăng ký' }}
                 </button>
-                <button (click)="run('resend')" [disabled]="busy() || cooldown() > 0">
-                  {{
-                    cooldown() > 0
-                      ? 'Gửi lại sau ' + cooldown() + ' giây'
-                      : 'Gửi lại email xác minh'
-                  }}
-                </button>
+                @if (
+                  auth.config()?.emailConfirmationRequired !== false ||
+                  auth.needsEmailConfirmation()
+                ) {
+                  <button (click)="run('resend')" [disabled]="busy() || cooldown() > 0">
+                    {{
+                      cooldown() > 0
+                        ? 'Gửi lại sau ' + cooldown() + ' giây'
+                        : 'Gửi lại email xác minh'
+                    }}
+                  </button>
+                }
+              }
+              @if (
+                state.accountMode() === 'signup' &&
+                auth.config()?.emailConfirmationRequired === false
+              ) {
+                <p>
+                  Đăng ký xong là dùng ngay, không cần chờ email xác minh. Nhập đúng email để có thể
+                  khôi phục mật khẩu.
+                </p>
               }
               <button (click)="run('reset')" [disabled]="busy()">Quên mật khẩu</button>
               <p>
@@ -533,7 +547,7 @@ export class Account {
       }
       if (action === 'signup') {
         await this.auth.signUp(this.email, this.password);
-        if (this.auth.user()) this.auth.announce('Đã tạo tài khoản và đăng nhập.');
+        if (this.auth.user()) this.auth.announce('Tạo tài khoản thành công. Bạn đã đăng nhập.');
         else {
           this.sent.set('signup');
           this.startCooldown();

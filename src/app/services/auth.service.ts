@@ -10,6 +10,7 @@ export type AccountConfig = {
   readOnly: boolean;
   googleEnabled?: boolean;
   googlePrivateVerified?: boolean;
+  emailConfirmationRequired?: boolean;
 };
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -28,6 +29,7 @@ export class AuthService {
   readonly user = signal<User | null>(null);
   readonly config = signal<AccountConfig | null>(null);
   readonly recovery = signal(false);
+  readonly needsEmailConfirmation = signal(false);
   readonly oauthCancelled = signal(false);
   readonly googleReauthenticated = signal(false);
   readonly googleOnly = computed(
@@ -157,13 +159,18 @@ export class AuthService {
     this.confirmation.set(null);
   }
   async signIn(email: string, password: string): Promise<void> {
-    const result = await this.client!.auth.signInWithPassword({ email, password });
+    this.needsEmailConfirmation.set(false);
+    const result = await this.client!.auth.signInWithPassword({ email: email.trim(), password });
+    if (result.error?.code === 'email_not_confirmed') {
+      this.needsEmailConfirmation.set(true);
+      throw new Error('Tài khoản cũ đang chờ xác minh. Bấm Gửi lại email xác minh để kích hoạt.');
+    }
     if (result.error)
-      throw new Error('Đăng nhập thất bại. Kiểm tra email, mật khẩu và xác minh email.');
+      throw new Error('Đăng nhập thất bại. Kiểm tra email và mật khẩu hoặc chọn Quên mật khẩu.');
   }
   async signUp(email: string, password: string): Promise<void> {
     if (this.config()?.registration !== 'public') throw new Error('Đăng ký chưa mở.');
-    const { error } = await this.client!.auth.signUp({
+    const { data, error } = await this.client!.auth.signUp({
       email: email.trim(),
       password,
       options: { emailRedirectTo: location.origin + '/' },
@@ -191,6 +198,9 @@ export class AuthService {
                 : 'Chưa đăng ký được. Hãy thử lại. Nếu đã có tài khoản, chọn Đăng nhập hoặc Quên mật khẩu.'),
       );
     }
+    if (data.session?.user) this.user.set(data.session.user);
+    else if (this.config()?.emailConfirmationRequired === false)
+      throw new Error('Chưa đăng nhập được sau khi tạo tài khoản. Chọn Đăng nhập để thử lại.');
   }
   async reset(email: string): Promise<void> {
     const { error } = await this.client!.auth.resetPasswordForEmail(email, {

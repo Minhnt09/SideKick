@@ -257,3 +257,14 @@ Preview ưu tiên sau đợt 01/12: **https://sidekick-7e4zl24k9-minh-nt.vercel.
 Gmail SMTP đã gửi được email qua Supabase sau khi chủ dự án sửa App password. Chủ dự án báo đã thấy thông báo email và không tiện phản hồi từng bước; tác vụ tiếp tục theo quyền mở công khai đã cấp. Xác minh dùng token vừa phát hành của đúng user thử (đọc backend có scope, không đọc hộp thư); recovery gửi qua SMTP thật, mở callback ở browser trống, đổi mật khẩu, chặn mật khẩu cũ và đăng nhập đúng user bằng mật khẩu mới đều đạt. Không tuyên bố người dùng đã tự thao tác xác minh hoặc nhận thư recovery chỉ từ HTTP gửi thành công.
 
 Supabase đã mở signup với email verification bắt buộc, cooldown 60 giây, giới hạn gửi email 30/giờ; Google tiếp tục tắt. Frontend `registration=public` được chuẩn bị và đưa lên main. [Bằng chứng bật signup](reviews/staging/public-signup-opened.json), [confirmation](reviews/staging/hosted-email-confirmation.json), [recovery qua SMTP](reviews/staging/hosted-recovery-smtp-acceptance.json). Các mốc restore hosted riêng, cảnh báo thực nhận, iPhone thật và dữ liệu chủ chưa được ghi đạt chỉ vì đã mở signup.
+
+
+## Kết quả hiện hành · đăng ký công khai đã mở
+
+URL **https://sidekick-vn.vercel.app** đã phục vụ commit `c954c65b66533443076bec3c60ef6fe6d4a194e9`, deployment `dpl_A9fHHoLvkfCHtjnNto7KAfwBPLQc`. Supabase production `fcnosvzmzwtqlufpbelr` và frontend đều mở signup; bắt buộc xác minh email, Gmail SMTP hoạt động, Google tắt. Smoke test signup trên Chromium, verified login/resume form/sync trên WebKit mobile và logout về guest trống đều đạt. Recovery SMTP/callback/đổi mật khẩu/chặn mật khẩu cũ đã đạt. Chủ dự án báo thấy thông báo email; kiểm chứng token callback là tự động có scope trên user thử, không đọc hộp thư, không tuyên bố recovery đã được người nhận đọc riêng.
+
+Tài khoản thử lượt email/signup đã được dọn đúng ID, giữ fixture điện thoại cũ và dữ liệu trước chuyển. [Report hiện hành](reviews/staging/public-release-final.json), [smoke đăng ký](reviews/staging/public-registration-smoke.json). Các dòng “signup còn đóng” ở trên là trạng thái lịch sử trước cấu hình SMTP. Việc rollout công khai không tự đánh dấu hoàn thành cả ba mốc: dữ liệu thật/tài khoản chủ, thiết bị thật, hosted restore riêng và cảnh báo thực nhận vẫn cần bằng chứng riêng.
+
+## Trạng thái mới nhất · đăng ký dùng ngay · 01/12/2026
+
+Theo yêu cầu chủ dự án, bỏ xác minh email bắt buộc: đăng ký trả phiên ngay, tự đóng hộp thoại và tiếp tục thao tác. Cấu hình Production `mailer_autoconfirm=true`, mật khẩu tối thiểu 8 ký tự; frontend `emailConfirmationRequired=false`. Email được tự đánh dấu xác nhận, không phải xác thực quyền sở hữu hộp thư. Quên mật khẩu vẫn qua email; SMTP, rate limit, project và dữ liệu cũ giữ nguyên. Các đoạn yêu cầu xác minh ở trên là lịch sử hoặc hướng dẫn môi trường khác. Chi tiết và kiểm tra ở [báo cáo đăng ký dùng ngay](reviews/instant-signup-20261201.md).
