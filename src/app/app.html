@@ -115,12 +115,17 @@
             @defer (on immediate) { <app-quick-entry /> }
           </section>
           <section class="planner-card writing-pane" aria-label="Chi tiết công việc">
+            @let taskFormOpen = state.editing() && (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch');
             <div class="panel-heading">
               <h2>Chi tiết công việc</h2>
-              <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
+              <button
+                type="button"
+                [attr.aria-expanded]="taskFormOpen"
+                (click)="taskFormOpen ? state.cancel() : state.requestForm('Việc có lịch')"
+              >{{ taskFormOpen ? 'Đóng' : '+ Thêm việc' }}</button>
             </div>
             <app-task-details />
-            @if (state.editing() && (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch')) {
+            @if (taskFormOpen) {
               @defer (when state.editing()) { <app-record-form /> }
             } @else if (!state.detail()) {
               <p class="muted writing-placeholder">Chọn việc trên lịch để xem chi tiết, hoặc bấm + Thêm việc để nhập công việc mới.</p>

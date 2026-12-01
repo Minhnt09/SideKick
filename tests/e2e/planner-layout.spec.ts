@@ -54,7 +54,13 @@ test('giữ bản nháp khi chuyển màn hình rộng sang điện thoại', as
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.locator('.writing-pane').getByRole('button', { name: 'Đóng', exact: true }).click();
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Bản nháp');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('.writing-pane').getByRole('button', { name: 'Đóng', exact: true }).click();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp');
   await page.setViewportSize({ width: 1440, height: 1000 });
