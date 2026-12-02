@@ -1,46 +1,69 @@
 <section class="expense-month" aria-label="Chi tiêu cả tháng">
   <div class="month-total-card">
-    <div>
+    <div class="month-total-heading">
       <p class="muted">Tổng chi {{ label().toLocaleLowerCase('vi-VN') }}</p>
-      <strong>{{ state.money(state.monthTotal()) }}</strong>
+      <span class="muted">{{ monthRows().length }} khoản chi</span>
     </div>
-    <span class="muted">{{ monthRows().length }} khoản chi</span>
+    <strong>{{ state.money(state.monthTotal()) }}</strong>
+    <div class="month-statistics">
+      <span
+        >Ngày có chi <b>{{ spendingDays() }}/{{ dayCount() }}</b></span
+      >
+      <span title="Tổng chi chia cho số ngày trong tháng"
+        >TB/ngày <b>{{ state.money(dailyAverage()) }}</b></span
+      >
+    </div>
   </div>
-  <div class="expense-month-navigation">
-    <button type="button" aria-label="Tháng trước" (click)="changeMonth(-1)">‹</button>
-    <h3 aria-live="polite">{{ label() }}</h3>
-    <button type="button" aria-label="Tháng sau" (click)="changeMonth(1)">›</button>
-    <button type="button" class="month-today" (click)="currentMonth()">Tháng này</button>
-  </div>
-  <div class="expense-month-weekdays" aria-hidden="true">
-    <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span
-    ><span>CN</span>
-  </div>
-  <div class="expense-month-grid">
-    @for (cell of cells(); track $index) {
-      @if (cell) {
-        <button
-          type="button"
-          class="month-day"
-          [attr.data-month-date]="cell.date"
-          [class.has-spending]="cell.amount > 0"
-          [class.is-today]="cell.date === state.calendar.today()"
-          [class.is-sunday]="cell.sunday"
-          [attr.aria-pressed]="cell.date === state.selectedDate()"
-          [attr.aria-current]="cell.date === state.calendar.today() ? 'date' : null"
-          [attr.aria-label]="
-            cell.number + ' ' + compact(cell.amount) + ', ngày ' + formatDate(cell.date) + ': ' + state.money(cell.amount) + ', xem khoản chi'
-          "
-          [attr.title]="state.money(cell.amount)"
-          (click)="selectDay.emit(cell.date)"
-        >
-          <time [attr.datetime]="cell.date">{{ cell.number }}</time>{{ ' ' }}
-          <span class="month-day-amount">{{ compact(cell.amount) }}</span>
-        </button>
-      } @else {
-        <span class="month-day-blank" aria-hidden="true"></span>
+  <section class="month-calendar-card" aria-label="Lịch chi tiêu">
+    <div class="month-calendar-heading">
+      <h3>Lịch chi tiêu</h3>
+      <button type="button" class="month-today" (click)="currentMonth()">Tháng này</button>
+    </div>
+    <div class="expense-month-navigation">
+      <button type="button" aria-label="Tháng trước" (click)="changeMonth(-1)">‹</button>
+      <h3 aria-live="polite">{{ label() }}</h3>
+      <button type="button" aria-label="Tháng sau" (click)="changeMonth(1)">›</button>
+    </div>
+    <div class="expense-month-weekdays" aria-hidden="true">
+      <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span
+      ><span>CN</span>
+    </div>
+    <div class="expense-month-grid">
+      @for (cell of cells(); track $index) {
+        @if (cell) {
+          <button
+            type="button"
+            class="month-day"
+            [attr.data-month-date]="cell.date"
+            [class.has-spending]="cell.amount > 0"
+            [class.is-today]="cell.date === state.calendar.today()"
+            [class.is-sunday]="cell.sunday"
+            [attr.aria-pressed]="cell.date === state.selectedDate()"
+            [attr.aria-current]="cell.date === state.calendar.today() ? 'date' : null"
+            [attr.aria-label]="
+              (cell.amount ? compact(cell.amount) + ' ' : '') +
+              cell.number +
+              ', ngày ' +
+              formatDate(cell.date) +
+              ': ' +
+              state.money(cell.amount) +
+              ', xem khoản chi'
+            "
+            [attr.title]="state.money(cell.amount)"
+            (click)="selectDay.emit(cell.date)"
+          >
+            <span class="month-day-amount">{{ cell.amount ? compact(cell.amount) : '' }}</span>{{
+              ' '
+            }}
+            <time [attr.datetime]="cell.date">{{ cell.number }}</time>
+          </button>
+        } @else {
+          <span class="month-day-blank" aria-hidden="true"></span>
+        }
       }
-    }
-  </div>
-  <p class="month-grid-hint muted">k = nghìn đồng · tr = triệu đồng. Chạm ngày để xem chi tiết.</p>
+    </div>
+    <p class="month-grid-hint muted">
+      k = nghìn đồng · tr = triệu đồng. Chạm ngày để xem chi tiết.
+    </p>
+  </section>
 </section>

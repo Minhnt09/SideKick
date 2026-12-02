@@ -18,6 +18,11 @@ export class ExpenseMonth {
   readonly monthRows = computed(() =>
     this.state.service.data().expenses.filter((row) => row.date.startsWith(this.month() + '-')),
   );
+  readonly dayCount = computed(() =>
+    daysInMonth(Number(this.month().slice(0, 4)), Number(this.month().slice(5))),
+  );
+  readonly spendingDays = computed(() => new Set(this.monthRows().map((row) => row.date)).size);
+  readonly dailyAverage = computed(() => Math.round(this.state.monthTotal() / this.dayCount()));
   readonly cells = computed(() => {
     const month = this.month();
     const count = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5)));
@@ -38,8 +43,9 @@ export class ExpenseMonth {
     if (amount < 1000) return this.state.money(amount).replace(' đ', '');
     const divisor = amount < 1_000_000 ? 1000 : 1_000_000;
     return (
-      new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(amount / divisor) +
-      (divisor === 1000 ? 'k' : 'tr')
+      new Intl.NumberFormat('vi-VN', { maximumFractionDigits: divisor === 1000 ? 1 : 2 }).format(
+        amount / divisor,
+      ) + (divisor === 1000 ? 'k' : 'tr')
     );
   }
   changeMonth(delta: number): void {

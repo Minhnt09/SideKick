@@ -344,26 +344,12 @@
 @layer components {
  .planner-wide { display:grid;grid-template-columns:minmax(0,1fr) 448px;gap:24px;align-items:start; }
  .calendar-pane,.planner-content { min-width:0; }
- .planner-sidebar { border-left:1px solid var(--divider);padding-left:16px; }
- .sidebar-tabs { margin:0 0 12px; }
- .sidebar-date { display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--text-secondary);padding-bottom:12px;border-bottom:1px solid var(--divider); }
- .planner-sidebar h2 { font-size:16px;line-height:24px;margin:16px 0; }
  .expense-totals { display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0; }
- .planner-sidebar .expense-week { grid-template-columns:repeat(7,minmax(0,1fr)); }
- .planner-sidebar .expense-day { min-width:0;padding:4px; }
- .planner-sidebar .expense-day h3 { font-size:12px;line-height:16px;overflow-wrap:anywhere; }
- .planner-sidebar .expense-card { min-width:0; }
- .planner-sidebar .expense-card .task-open { padding:4px 0; }
- .planner-sidebar .expense-card .task-open strong { white-space:normal;overflow-wrap:anywhere; }
- .planner-sidebar .expense-card .task-open span { font-size:12px;overflow-wrap:anywhere; }
- .planner-sidebar .expense-week .muted { font-size:12px;overflow-wrap:anywhere; }
- .planner-sidebar .record { flex-wrap:wrap; }
  .unscheduled-add { display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-bottom:12px; }
  .unscheduled-add label { flex:1;min-width:160px;margin:0; }
  .unscheduled-title { text-align:left;white-space:normal;overflow-wrap:anywhere; }
  .unscheduled-check { min-width:44px; }
  @media(max-width:1023px) { .planner-layout { display:block; } }
- @media(min-width:1024px) { .planner-sidebar .expense-summary { max-width:none; } }
 }
 @layer components {
  .short-task .task-open { gap:4px; }
@@ -597,28 +583,35 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
   }
 }
 
-/* Monthly spending calendar uses the external stylesheet for the production CSP. */
+/* Monthly spending overview and transaction calendar. */
 @layer components {
-app-expense-month { display:block; }
-.month-total-card { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px; margin-bottom:12px; border:1px solid var(--divider); border-radius:16px; background:var(--surface-background); }
-.month-total-card p { margin:0 0 6px; font-size:12px; }
-.month-total-card strong { font-size:26px; line-height:34px; letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
-.month-total-card > span { font-size:11px; white-space:nowrap; }
-.expense-month-navigation { display:grid; grid-template-columns:36px minmax(0,1fr) 36px auto; align-items:center; gap:4px; margin-bottom:8px; }
-.expense-month-navigation h3 { margin:0; font-size:14px; text-align:center; }
-.expense-month-navigation button { padding:0; min-width:36px; border:0; border-radius:12px; font-size:24px; }
-.expense-month-navigation .month-today { padding:6px 10px; margin-left:4px; font-size:11px; color:var(--task-blue-text); background:var(--task-blue-background); }
-.expense-month-weekdays,.expense-month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
-.expense-month-weekdays { padding:6px 0 8px; text-align:center; color:var(--text-secondary); font-size:11px; }
-.expense-month-weekdays span:last-child { color:var(--sunday-small-text); }
-.month-day { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:60px; min-width:0; padding:4px 0; border:1px solid transparent; border-radius:12px; background:var(--surface-background); font-weight:400; }
-.month-day time { font-size:13px; line-height:18px; font-weight:500; }
-.month-day-amount { max-width:100%; font-size:11px; line-height:16px; color:var(--text-secondary); white-space:nowrap; font-variant-numeric:tabular-nums; }
-.month-day.has-spending .month-day-amount { color:var(--task-blue-text); font-weight:600; }
-.month-day.is-sunday time { color:var(--sunday-small-text); }
-.month-day.is-today time { text-decoration:underline; text-underline-offset:3px; }
-.month-day[aria-pressed=true] { background:var(--task-blue-background); border:1px solid var(--task-blue-border); text-decoration:none; }
-.month-day[aria-pressed=true] time,.month-day[aria-pressed=true] .month-day-amount { color:var(--task-blue-text); }
-.month-grid-hint { margin:10px 0 0; font-size:10px; line-height:16px; }
-@media(max-width:374px) { .expense-month-navigation h3 { font-size:12px; } .month-day-amount { font-size:10px; } .month-total-card { padding:12px; } .month-total-card strong { font-size:24px; } }
+ app-expense-month { display:block; }
+ .month-total-card,.month-calendar-card { padding:14px; border:1px solid var(--divider); border-radius:18px; background:var(--surface-background); }
+ .month-total-card { margin-bottom:12px; }
+ .month-total-heading,.month-calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+ .month-total-heading { font-size:11px; line-height:16px; }
+ .month-total-card strong { display:block; margin-top:6px; color:var(--sunday-small-text); font-size:26px; line-height:34px; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
+ .month-statistics { display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--divider); margin-top:10px; padding-top:10px; color:var(--text-secondary); font-size:11px; }
+ .month-statistics b { margin-left:4px; color:var(--text-primary); font-weight:500; }
+ .month-calendar-heading h3 { font-size:15px; margin:0; }
+ .month-today { min-height:36px; padding:4px 10px; border:1px solid var(--divider); border-radius:12px; font-size:11px; font-weight:400; }
+ .expense-month-navigation { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:4px; margin:6px 0; }
+ .expense-month-navigation h3 { margin:0; font-size:14px; text-align:center; }
+ .expense-month-navigation button { padding:0; min-width:44px; border:1px solid var(--divider); border-radius:50%; font-size:22px; }
+ .expense-month-weekdays,.expense-month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; }
+ .expense-month-weekdays { padding:6px 0; text-align:center; color:var(--text-secondary); font-size:10px; }
+ .expense-month-weekdays span:last-child { color:var(--sunday-small-text); }
+ .month-day { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:48px; min-width:0; padding:3px 0 7px; border:1px solid transparent; border-radius:10px; background:transparent; font-weight:400; }
+ .month-day time { font-size:15px; line-height:20px; font-weight:500; }
+ .month-day-amount { min-height:14px; max-width:100%; font-size:10px; line-height:14px; color:var(--sunday-small-text); white-space:nowrap; font-variant-numeric:tabular-nums; }
+ .month-day.has-spending::after { content:''; position:absolute; bottom:3px; width:3px; height:3px; border-radius:50%; background:var(--sunday-small-text); }
+ .month-day.is-sunday time { color:var(--sunday-small-text); }
+ .month-day.is-today time { text-decoration:underline; text-underline-offset:3px; }
+ .month-day[aria-pressed=true] { background:var(--task-cyan-background); border:1px solid var(--task-cyan-border); text-decoration:none; }
+ .month-day[aria-pressed=true] time { color:var(--task-cyan-text); }
+ .month-grid-hint { border-top:1px solid var(--divider); padding-top:8px; margin:8px 0 0; font-size:10px; line-height:16px; color:var(--text-secondary); }
+ @media(max-width:1023px) {
+  .expense-create { background:color-mix(in srgb,var(--sunday-small-text) 9%,var(--surface-background)); color:var(--sunday-small-text); border:1px solid color-mix(in srgb,var(--sunday-small-text) 30%,var(--divider)); }
+ }
+ @media(max-width:374px) { .month-total-card,.month-calendar-card { padding:12px; } .expense-month-navigation h3 { font-size:12px; } .month-day-amount { font-size:9px; } .month-statistics { font-size:10px; } }
 }
