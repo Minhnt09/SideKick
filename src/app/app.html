@@ -108,7 +108,9 @@
         </button>
       </nav>
       <div class="week-controls">
-        @if (state.screen() !== 'Note') {
+        @if (
+          state.screen() !== 'Note' && (state.calendar.wide() || state.screen() !== 'Chi tiêu')
+        ) {
           <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
             ‹
           </button>
@@ -126,7 +128,7 @@
         <button type="button" (click)="state.changeScreen('Chưa xếp lịch')">Chưa xếp lịch</button>
       </nav>
     }
-    @if (state.screen() !== 'Note') {
+    @if (state.screen() !== 'Note' && (state.calendar.wide() || state.screen() !== 'Chi tiêu')) {
       <section class="date-line">
         <span class="date-number" [class.sunday]="state.isSunday()">{{
           state.selectedDate().slice(8)

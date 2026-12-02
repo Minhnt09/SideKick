@@ -74,7 +74,8 @@ test('thêm khoản chi mở ngay ô nhập; thông báo trạng thái và hoàn
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('45000');
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.locator('.planner-content')).toContainText('Ăn trưa');
+  await page.locator('.month-day[aria-pressed=true]').click();
+  await expect(page.locator('.expense-day-details')).toContainText('Ăn trưa');
   await page
     .locator('.mobile-tabs')
     .getByRole('button', { name: 'Việc có lịch', exact: true })

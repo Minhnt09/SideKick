@@ -1,25 +1,51 @@
-<h2>Chi tiêu</h2>
-<div class="expense-totals">
-  <p>Ngày đang chọn: {{ state.money(state.dayTotal()) }}</p>
-  @if (showCreate()) {
-    <button type="button" (click)="state.requestForm('Chi tiêu')">+ Thêm khoản chi</button>
-  }
-  <p class="expense-month-total">
-    Tháng {{ state.selectedDate().slice(5, 7) }}/{{ state.selectedDate().slice(0, 4) }}:
-    {{ state.money(state.monthTotal()) }}
-  </p>
-</div>
-@if (state.calendar.wide()) {
-  <div class="expense-overview">
-  <app-expense-week
-    [expenses]="state.service.data().expenses"
-    (edit)="state.open($event, 'Chi tiêu')"
-    (reschedule)="state.moveExpense($event)"
-  />
-  <app-expense-summary />
+<section class="expense-dashboard">
+  <div class="expense-heading">
+    <h2>Chi tiêu</h2>
+    @if (showCreate()) {
+      <button type="button" class="expense-create" (click)="state.requestForm('Chi tiêu')">
+        + Thêm khoản chi
+      </button>
+    }
   </div>
-}
-<app-record-list context="Chi tiêu" />
-@if (!state.calendar.wide()) {
-  <app-expense-summary />
-}
+  @if (!state.calendar.wide()) {
+    @defer (on immediate) {
+      <app-expense-month
+        (selectDay)="selectDay($event)"
+        (monthChange)="dayDetailsOpen.set(false)"
+      />
+    } @placeholder {
+      <p class="muted" role="status">Đang mở tổng quan tháng…</p>
+    }
+    @if (dayDetailsOpen()) {
+      <section class="expense-day-details" aria-label="Khoản chi ngày đang chọn">
+        <div class="expense-day-heading">
+          <h3>Ngày {{ state.formattedDate(state.selectedDate()) }}</h3>
+          <button type="button" (click)="closeDay()">Về tổng quan</button>
+        </div>
+        <p class="muted">Tổng ngày: {{ state.money(state.dayTotal()) }}</p>
+        <app-record-list context="Chi tiêu" />
+        <button type="button" (click)="state.requestForm('Chi tiêu')">
+          + Thêm khoản chi ngày này
+        </button>
+      </section>
+    }
+    <app-expense-summary />
+  } @else {
+    <div class="expense-totals">
+      <p>Ngày đang chọn: {{ state.money(state.dayTotal()) }}</p>
+      <p class="expense-month-total">
+        Tháng {{ state.selectedDate().slice(5, 7) }}/{{ state.selectedDate().slice(0, 4) }}:
+        {{ state.money(state.monthTotal()) }}
+      </p>
+    </div>
+    <div class="expense-overview">
+      <app-expense-week
+        [expenses]="state.service.data().expenses"
+        (edit)="state.open($event, 'Chi tiêu')"
+        (reschedule)="state.moveExpense($event)"
+      />
+      <app-expense-summary />
+    </div>
+    <app-record-list context="Chi tiêu" />
+  }
+</section>

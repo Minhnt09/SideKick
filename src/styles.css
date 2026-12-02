@@ -477,6 +477,27 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
 .record-content { white-space: pre-wrap; max-height: 12rem; overflow: auto; }
 
 @layer components {
+ .expense-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+ .expense-heading h2 { margin:0; }
+ .expense-day-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+ .expense-day-heading button { font-size:12px; }
+ @media(max-width:1023px) {
+  .expense-heading { margin:20px 0 16px; }
+  .expense-heading h2 { font-size:24px; line-height:32px; }
+  .expense-create { padding:8px 12px; font-size:12px; border:0; border-radius:12px; background:var(--text-primary); color:var(--surface-background); }
+  .expense-dashboard .expense-summary,.expense-day-details { max-width:none; margin:16px 0; padding:16px; border:1px solid var(--divider); border-radius:16px; background:var(--surface-background); }
+  .expense-dashboard .expense-summary h3 { margin:0 0 8px; font-size:15px; line-height:24px; }
+  .expense-dashboard .expense-summary th,.expense-dashboard .expense-summary td { padding:10px 0; font-size:13px; }
+  .expense-day-details { scroll-margin-top:12px; }
+  .expense-day-details h3 { margin:0; font-size:15px; }
+  .expense-day-details > .muted { margin:8px 0; font-size:12px; }
+  .expense-day-details .record { gap:8px; padding:12px 0; }
+  .expense-day-details .record .actions button { font-size:12px; }
+  .shell:has(.expense-dashboard) > app-quick-entry .quick-toggle { position:static; margin-top:16px; box-shadow:none; }
+ }
+}
+
+@layer components {
  .mobile-note-create { display:none; }
  .settings-control { position:relative; }
  .settings-toggle,.theme-toggle { display:grid; place-items:center; width:44px; height:44px; padding:10px; border:1px solid var(--divider); border-radius:14px; }
@@ -574,4 +595,30 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
     .week-controls button:last-child { padding-inline:8px; }
     .progress-caption { margin-right:4px; }
   }
+}
+
+/* Monthly spending calendar uses the external stylesheet for the production CSP. */
+@layer components {
+app-expense-month { display:block; }
+.month-total-card { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px; margin-bottom:12px; border:1px solid var(--divider); border-radius:16px; background:var(--surface-background); }
+.month-total-card p { margin:0 0 6px; font-size:12px; }
+.month-total-card strong { font-size:26px; line-height:34px; letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
+.month-total-card > span { font-size:11px; white-space:nowrap; }
+.expense-month-navigation { display:grid; grid-template-columns:36px minmax(0,1fr) 36px auto; align-items:center; gap:4px; margin-bottom:8px; }
+.expense-month-navigation h3 { margin:0; font-size:14px; text-align:center; }
+.expense-month-navigation button { padding:0; min-width:36px; border:0; border-radius:12px; font-size:24px; }
+.expense-month-navigation .month-today { padding:6px 10px; margin-left:4px; font-size:11px; color:var(--task-blue-text); background:var(--task-blue-background); }
+.expense-month-weekdays,.expense-month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.expense-month-weekdays { padding:6px 0 8px; text-align:center; color:var(--text-secondary); font-size:11px; }
+.expense-month-weekdays span:last-child { color:var(--sunday-small-text); }
+.month-day { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:60px; min-width:0; padding:4px 0; border:1px solid transparent; border-radius:12px; background:var(--surface-background); font-weight:400; }
+.month-day time { font-size:13px; line-height:18px; font-weight:500; }
+.month-day-amount { max-width:100%; font-size:11px; line-height:16px; color:var(--text-secondary); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.month-day.has-spending .month-day-amount { color:var(--task-blue-text); font-weight:600; }
+.month-day.is-sunday time { color:var(--sunday-small-text); }
+.month-day.is-today time { text-decoration:underline; text-underline-offset:3px; }
+.month-day[aria-pressed=true] { background:var(--task-blue-background); border:1px solid var(--task-blue-border); text-decoration:none; }
+.month-day[aria-pressed=true] time,.month-day[aria-pressed=true] .month-day-amount { color:var(--task-blue-text); }
+.month-grid-hint { margin:10px 0 0; font-size:10px; line-height:16px; }
+@media(max-width:374px) { .expense-month-navigation h3 { font-size:12px; } .month-day-amount { font-size:10px; } .month-total-card { padding:12px; } .month-total-card strong { font-size:24px; } }
 }
