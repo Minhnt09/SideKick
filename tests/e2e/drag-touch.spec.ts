@@ -25,10 +25,9 @@ for (const width of [390, 1180])
       await page.getByLabel('Giờ kết thúc').fill('10:00');
       await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
-      const cdp = await context.newCDPSession(page),
-        grid = page.locator('.calendar-scroll');
-      const original = await grid.evaluate((el) => el.scrollTop);
+      const cdp = await context.newCDPSession(page);
       await page.locator('.task-open').scrollIntoViewIfNeeded();
+      const original = await page.evaluate(() => window.scrollY);
       const body = await page.locator('.task-open').boundingBox();
       if (!body) throw new Error('Không có khối cảm ứng');
       expect(
@@ -38,17 +37,17 @@ for (const width of [390, 1180])
         ),
       ).toBe(true);
       await touch(cdp, page, body.x + body.width / 2, body.y + 40, -48);
-      await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBeGreaterThan(original + 10);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(original + 10);
       await expect(page.locator('.task-time')).toHaveText('07:00–10:00');
-      await grid.evaluate((el) => (el.scrollTop = 0));
+      await page.locator('.move-handle').scrollIntoViewIfNeeded();
       const handle = await page.locator('.move-handle').boundingBox();
       if (!handle) throw new Error('Không có tay cầm');
       expect(handle.width).toBe(44);
       expect(handle.height).toBe(44);
-      const before = await grid.evaluate((el) => el.scrollTop);
+      const before = await page.evaluate(() => window.scrollY);
       await touch(cdp, page, handle.x + 20, handle.y + 20, 24);
       await expect(page.locator('.task-time')).toHaveText('07:30–10:30');
-      expect(await grid.evaluate((el) => el.scrollTop)).toBe(before);
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
       await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
       await expect(page.locator('.task-time')).toHaveText('07:00–10:00');
       const resize = await page.locator('.resize-handle').boundingBox();

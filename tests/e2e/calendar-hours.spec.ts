@@ -23,8 +23,12 @@ for (const width of [390, 1440]) {
     const box = (await lane.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + 60);
     await expect(page.locator('.calendar-hover-time')).toHaveText('07:15');
-    await page.mouse.click(box.x + box.width / 2, box.y + 60);
-    await expect(page.getByLabel('Giờ bắt đầu')).toHaveValue('07:15');
+    await page.mouse.move(box.x + box.width / 2, box.y + 61);
+    await expect(page.locator('.calendar-hover-time')).toHaveText('07:15');
+    await page.mouse.move(box.x + box.width / 2, box.y + 64);
+    await expect(page.locator('.calendar-hover-time')).toHaveText('07:20');
+    await page.mouse.click(box.x + box.width / 2, box.y + 64);
+    await expect(page.getByLabel('Giờ bắt đầu')).toHaveValue('07:20');
   });
 }
 
@@ -44,3 +48,31 @@ test('việc trước 06:00 vẫn trong danh sách, việc qua 06:00 được c�
   await page.reload();
   await expect(page.locator('.calendar-task').filter({ hasText: 'Qua sáu giờ' })).toHaveCSS('top', '0px');
 });
+
+test('khối ba giờ giữ đúng chiều cao với tay nắm chuột nhỏ gọn', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto('/');
+  await create(page, 'Đi học', '07:00', '10:00');
+  const task = page.locator('.calendar-task').filter({ hasText: 'Đi học' });
+  await expect(task).toHaveCSS('height', '144px');
+  await expect(task.locator('.move-handle')).toHaveCSS('width', '28px');
+  await expect(task.locator('.resize-handle')).toHaveCSS('height', '28px');
+  const move = (await task.locator('.move-handle').boundingBox())!;
+  const resize = (await task.locator('.resize-handle').boundingBox())!;
+  expect(move.x + move.width).toBeLessThanOrEqual(resize.x);
+  expect(move.y).toBe(resize.y);
+});
+
+for (const width of [390, 1440]) {
+  test(`lịch hiển thị trọn giờ, cuộn bằng trang ở ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const grid = page.locator('.calendar-scroll');
+    expect(await grid.evaluate(node => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(1);
+    expect((await grid.boundingBox())!.height).toBeGreaterThanOrEqual(864);
+    await page.locator('.calendar-hour').last().scrollIntoViewIfNeeded();
+    await expect(page.locator('.calendar-hour').last()).toBeInViewport();
+    expect(await grid.evaluate(node => node.scrollTop)).toBe(0);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  });
+}

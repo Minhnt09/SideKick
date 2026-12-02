@@ -82,8 +82,8 @@ test('kéo bám biên 06:00 và 24:00, không vượt khung giờ', async ({ pag
   await create(page, 'Biên ngày', '07:00', '08:00');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('.calendar-scroll').evaluate(async (el) => {
-    el.scrollTop = 0;
-    // Wait for scrolling and the calendar ResizeObserver to finish layout before hit-testing.
+    el.scrollIntoView({ block: 'start' });
+    // Wait for document scrolling before hit-testing.
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
@@ -104,7 +104,7 @@ test('kéo bám biên 06:00 và 24:00, không vượt khung giờ', async ({ pag
   await expect(page.locator('.notice')).toHaveCount(0, { timeout: 8000 });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('.calendar-scroll').evaluate(async (el) => {
-    el.scrollTop = el.scrollHeight;
+    window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 120);
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );

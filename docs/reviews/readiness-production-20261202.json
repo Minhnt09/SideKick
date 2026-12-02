@@ -1,0 +1,24 @@
+{
+  "url": "https://sidekick-vn.vercel.app",
+  "commit": "b060c4742b2b6157d1db8c3849686802d2119f63",
+  "deployment": "dpl_G4JyFkNBw87UD5ngYumtDWzqQx5g",
+  "verifiedAt": "2026-12-02T02:30:26.857Z",
+  "checks": [
+    "production config preserved",
+    "index matches service-worker manifest",
+    "date hover CSS present",
+    "compact expense handle CSS present",
+    "same-origin Auth proxy responds",
+    "desktop/mobile app renders without page errors"
+  ],
+  "css": "styles-CO3VTUVH.css",
+  "primaryAliasVerified": true,
+  "preReleaseChecks": {
+    "lint": "passed",
+    "core": 137,
+    "angular": 25,
+    "releaseUI": 71,
+    "productionBuild": "passed"
+  },
+  "backupR2": "Workflow source published; secrets not configured, no R2 backup run verified"
+}

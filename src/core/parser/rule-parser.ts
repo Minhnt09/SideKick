@@ -281,7 +281,7 @@ function task(text: string, today: string): ParseResult {
         'Giờ kết thúc chưa sau giờ bắt đầu. Nhập lại giờ kết thúc theo hệ 24 giờ; không tự suy sang ngày hoặc buổi khác.',
       );
   }
-  const title = name(startClock.text);
+  const title = name(strip(startClock.text, /\btu\s*$/));
   return {
     kind: 'ready',
     changes: [
@@ -310,6 +310,37 @@ function task(text: string, today: string): ParseResult {
       '.',
   };
 }
+function weeklyTask(text: string, today: string): ParseResult | undefined {
+  const week = /\bca tuan(?: nay| sau| truoc)?\b/.exec(normalize(text));
+  if (!week) return;
+  let rest = remove(text, week.index, week[0].length);
+  const excluded = new Set<number>();
+  const exception = /\btru\b/.exec(normalize(rest));
+  if (exception) {
+    let days = normalize(rest.slice(exception.index + exception[0].length));
+    const weekdays: Record<string, number> = { hai: 1, ba: 2, tu: 3, nam: 4, sau: 5, bay: 6 };
+    days = days.replace(/\b(?:thu ([2-7]|hai|ba|tu|nam|sau|bay)|chu nhat|cn)\b/g, (_match, day: string | undefined) => {
+      excluded.add(day ? (Number(day) ? Number(day) - 1 : weekdays[day]) : 0);
+      return '';
+    });
+    if (days.replace(/\bva\b|[,;\s]/g, ''))
+      fail('clarify', 'WEEKDAYS', 'Nêu ngày cần bỏ như “trừ thứ 7 và chủ nhật”.');
+    rest = rest.slice(0, exception.index);
+  }
+  rest = strip(rest, /^(?:them|tao)(?: cho toi)?\s+/);
+  const offset = week[0].endsWith(' sau') ? 7 : week[0].endsWith(' truoc') ? -7 : 0;
+  const monday = shiftDate(today, -((dayOfWeek(today) + 6) % 7) + offset);
+  const result = task(rest, monday);
+  if (result.kind !== 'ready') return result;
+  const changes: Change[] = [];
+  for (let index = 0; index < 7; index++) {
+    const date = shiftDate(monday, index);
+    if (!excluded.has(dayOfWeek(date)))
+      changes.push({ ...result.changes[0], patch: { ...result.changes[0].patch, date } });
+  }
+  if (!changes.length) fail('clarify', 'WEEKDAYS', 'Không còn ngày nào để thêm việc.');
+  return { kind: 'ready', changes, summary: 'Đã thêm ' + changes.length + ' việc trong tuần ' + formatDate(monday) + '–' + formatDate(shiftDate(monday, 6)) + '.' };
+}
 export function parseCommand(input: string, context: ParseContext): ParseResult {
   try {
     if (input.length > MAX_COMMAND_LENGTH)
@@ -320,6 +351,8 @@ export function parseCommand(input: string, context: ParseContext): ParseResult 
     const normalized = normalize(text);
     if (!text || text.length > MAX_COMMAND_LENGTH)
       fail('error', 'INPUT', 'Nhập câu từ 1 đến 500 ký tự.');
+    const weekly = weeklyTask(text, today);
+    if (weekly) return weekly;
     if (/\btuan (nay|sau|truoc)\b/.test(normalized))
       fail(
         'clarify',

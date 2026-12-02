@@ -152,3 +152,32 @@ test('lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thự
     page.getByRole('region', { name: 'Danh sách chưa xếp lịch', exact: true }).locator('.record'),
   ).toHaveCount(0);
 });
+
+test('cả tuần đi làm trừ cuối tuần tạo năm việc và Hoàn tác cả nhóm', async ({ page }) => {
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
+  await input.fill('thêm cho tôi cả tuần đi làm từ 8h sáng đến 5h chiều  trừ thứ 7 và chủ nhật');
+  await input.press('Enter');
+  await expect(page.getByRole('status')).toContainText('Đã thêm 5 việc');
+  await expect(input).toHaveValue('');
+  await expect(page.locator('.calendar-task')).toHaveCount(5);
+  for (const day of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27']) {
+    const task = page.locator(`.calendar-lane[data-date="${day}"] .calendar-task`);
+    await expect(task).toContainText('đi làm');
+    await expect(task.locator('.task-time')).toHaveText('08:00–17:00');
+  }
+  await expect(page.locator('.calendar-lane[data-date="2026-11-28"] .calendar-task')).toHaveCount(0);
+  await expect(page.locator('.calendar-lane[data-date="2026-11-29"] .calendar-task')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.calendar-task')).toHaveCount(5);
+});
+
+test('Hoàn tác bỏ toàn bộ nhóm việc cả tuần', async ({ page }) => {
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
+  await input.fill('cả tuần đi làm từ 8h sáng đến 5h chiều trừ thứ 7 và chủ nhật');
+  await input.press('Enter');
+  await expect(page.locator('.calendar-task')).toHaveCount(5);
+  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.calendar-task')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.calendar-task')).toHaveCount(0);
+});

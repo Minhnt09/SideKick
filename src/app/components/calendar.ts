@@ -7,7 +7,6 @@ import {
   DestroyRef,
   signal,
   ElementRef,
-  afterNextRender,
   computed,
   inject,
   input,
@@ -47,7 +46,7 @@ export class Calendar {
     | undefined
   >(undefined);
   readonly dragMessage = signal('');
-  private session?: { task: Task; event: PointerGesture; scrollTop: number };
+  private session?: { task: Task; event: PointerGesture; scrollY: number };
   private frame?: number;
   readonly pixels = minutesToPixels;
   readonly startHour = 6;
@@ -59,7 +58,7 @@ export class Calendar {
       this.session = {
         task: { ...task },
         event,
-        scrollTop: this.scroll()?.nativeElement.scrollTop ?? 0,
+        scrollY: window.scrollY,
       };
       this.dragMessage.set('');
       this.hoverSlot.set(undefined);
@@ -105,7 +104,7 @@ export class Calendar {
     const origin = lanes.find((node) => node.dataset['date'] === task.date);
     const target = lane ?? origin;
     if (!target) return;
-    const delta = event.y - event.startY + scroll.scrollTop - session.scrollTop;
+    const delta = event.y - event.startY + window.scrollY - session.scrollY;
     const range =
       event.mode === 'resize'
         ? resizeRange(task.start ?? 0, task.end ?? 1, delta)
@@ -187,7 +186,7 @@ export class Calendar {
             ? 1
             : 0;
       if (direction) {
-        scroll.scrollTop += direction * 6;
+        window.scrollBy(0, direction * 6);
         this.preview();
         this.frame = requestAnimationFrame(tick);
       }
@@ -250,8 +249,8 @@ export class Calendar {
     if (!lane) return;
     return {
       date: day,
-      start: Math.min(1439, Math.max(this.startMinute,
-        this.startMinute + Math.floor(((event.clientY - lane.getBoundingClientRect().top) / HOUR_HEIGHT) * 60))),
+      start: Math.min(1435, Math.max(this.startMinute,
+        this.startMinute + Math.floor(((event.clientY - lane.getBoundingClientRect().top) / HOUR_HEIGHT) * 12) * 5)),
     };
   }
   hover(event: PointerEvent, day: string): void {
@@ -264,56 +263,8 @@ export class Calendar {
       this.create.emit(slot);
     }
   }
-  private fitCleanup?: () => void;
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
-      this.stopDrag();
-      this.fitCleanup?.();
-    });
-    afterNextRender(() => {
-      const element = this.scroll()?.nativeElement;
-      if (!element) return;
-      const observed = new Set<HTMLElement>();
-      const resize =
-        typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => fit());
-      const fit = () => {
-        const bounds = this.visibleBounds(element, false);
-        const height = Math.min(
-          window.innerWidth <= 660 ? 432 : 480,
-          Math.max(96, bounds.bottom - bounds.top),
-        );
-        const value = height + 'px';
-        if (element.style.maxHeight !== value) element.style.maxHeight = value;
-        const nodes = new Set(
-          document.querySelectorAll<HTMLElement>('.quick-panel,.notice,.mobile-tabs,.quick-toggle'),
-        );
-        for (const node of observed)
-          if (!nodes.has(node)) {
-            resize?.unobserve(node);
-            observed.delete(node);
-          }
-        for (const node of nodes)
-          if (!observed.has(node)) {
-            resize?.observe(node);
-            observed.add(node);
-          }
-      };
-      const mutation = new MutationObserver(() => fit());
-      mutation.observe(document.querySelector('.shell') ?? document.body, {
-        childList: true,
-        subtree: true,
-      });
-      window.addEventListener('resize', fit);
-      window.addEventListener('scroll', fit);
-      fit();
-      element.scrollTop = 0;
-      this.fitCleanup = () => {
-        mutation.disconnect();
-        resize?.disconnect();
-        window.removeEventListener('resize', fit);
-        window.removeEventListener('scroll', fit);
-      };
-    });
+    inject(DestroyRef).onDestroy(() => this.stopDrag());
   }
   isSunday(date: string): boolean {
     return new Date(date + 'T12:00:00Z').getUTCDay() === 0;
