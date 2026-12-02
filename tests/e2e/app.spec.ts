@@ -20,3 +20,16 @@ for (const width of [390, 1440])
     await page.locator('.app-footer').getByRole('button', { name: 'Sao lưu', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Sao lưu', exact: true })).toBeVisible();
   });
+
+test('logo lịch và favicon dùng icon có sẵn theo giao diện sáng tối', async ({ page }) => {
+  await page.goto('/');
+  for (const [label, theme] of [['Sáng', 'light'], ['Tối', 'dark']]) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', `/icons/${theme}.svg`);
+    const logo = page.locator('h1 img');
+    await expect(logo).toHaveAttribute('src', `/icons/${theme}.svg`);
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await page.reload();
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', `/icons/${theme}.svg`);
+  }
+});

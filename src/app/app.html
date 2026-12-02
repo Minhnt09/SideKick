@@ -26,7 +26,7 @@
       </section>
     }
     <header class="app-header">
-      <h1>SideKick</h1>
+      <h1 class="brand"><img [src]="'/icons/' + theme() + '.svg'" width="32" height="32" alt="" />SideKick</h1>
       @defer (when state.service.auth.config()?.enabled) {
         <app-account />
       }

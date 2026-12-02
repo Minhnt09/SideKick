@@ -18,6 +18,8 @@
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); }
     const color = getComputedStyle(document.documentElement).getPropertyValue('--calendar-background').trim();
     if (color) meta.content = color;
+    const favicon = document.querySelector('link[rel="icon"]');
+    if (favicon) favicon.href = '/icons/' + theme + '.svg';
     const icon = document.querySelector('link[rel="apple-touch-icon"]');
     if (icon) icon.href = '/icons/' + theme + '-180.png';
   }
