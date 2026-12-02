@@ -4,18 +4,46 @@
     <h2>Ghi chú</h2>
     <p class="muted">Giữ lại một thông tin, bắt đầu một ý tưởng.</p>
   </div>
-
+  <button
+    type="button"
+    class="note-create mobile-note-create"
+    [disabled]="state.busy()"
+    (click)="newNote()"
+  >
+    + Ghi chú
+  </button>
 </div>
 <div class="notes-layout" [class.note-editing]="state.editing()">
   <section class="note-editor" aria-label="Trình soạn ghi chú">
     <div class="note-input-heading">
       <h3>Nhập ghi chú</h3>
-      <button type="button" class="note-create" [disabled]="state.busy()" (click)="newNote()">+ Ghi chú</button>
+      <button type="button" class="note-create" [disabled]="state.busy()" (click)="newNote()">
+        + Ghi chú
+      </button>
     </div>
     @if (state.editing()) {
-      <form class="form-panel note-composer" (ngSubmit)="flush()" (keydown.escape)="state.closeNote()" novalidate>
+      <form
+        class="form-panel note-composer"
+        (ngSubmit)="flush()"
+        (keydown.escape)="state.closeNote()"
+        novalidate
+      >
         <div class="note-editor-toolbar">
-          <span class="muted">{{ state.busy() ? 'Đang lưu…' : state.error() ? 'Chưa lưu được' : state.hasChanges() ? 'Đang chờ tự lưu…' : state.id ? (state.service.db.accountId ? (state.service.status() === 'synced' ? 'Đã lưu · Đã đồng bộ' : 'Đã lưu trên thiết bị · Chưa đồng bộ') : 'Đã lưu trên thiết bị') : 'Ghi chú mới' }}</span>
+          <span class="muted">{{
+            state.busy()
+              ? 'Đang lưu…'
+              : state.error()
+                ? 'Chưa lưu được'
+                : state.hasChanges()
+                  ? 'Đang chờ tự lưu…'
+                  : state.id
+                    ? state.service.db.accountId
+                      ? state.service.status() === 'synced'
+                        ? 'Đã lưu · Đã đồng bộ'
+                        : 'Đã lưu trên thiết bị · Chưa đồng bộ'
+                      : 'Đã lưu trên thiết bị'
+                    : 'Ghi chú mới'
+          }}</span>
           <div class="actions">
             <button type="button" (click)="state.closeNote()">Quay lại danh sách</button>
             <button type="submit" class="note-save" [disabled]="state.busy()">Lưu ngay</button>
@@ -25,13 +53,40 @@
           <div class="note-save-recovery">
             <p>{{ state.error() }}</p>
             @if (state.id) {
-              <button type="button" [disabled]="state.busy()" (click)="saveCopy()">Lưu thành ghi chú mới</button>
+              <button type="button" [disabled]="state.busy()" (click)="saveCopy()">
+                Lưu thành ghi chú mới
+              </button>
             }
           </div>
         }
-        <label class="note-title-field">Tên<input appAutofocus name="title" [(ngModel)]="state.title" (ngModelChange)="changed()" (keydown.enter)="enter($event)" maxlength="120" placeholder="Tiêu đề ghi chú" autocomplete="off" /></label>
-        <label class="note-body-field">Nội dung<textarea name="body" [(ngModel)]="state.body" (ngModelChange)="changed()" (keydown.control.enter)="$event.preventDefault(); flush()" (keydown.meta.enter)="$event.preventDefault(); flush()" maxlength="50000" rows="16" placeholder="Viết điều bạn muốn giữ lại…"></textarea></label>
-        <div class="note-editor-footer muted"><span>{{ words() }} từ · {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</span><span>Tự lưu khi ngừng gõ · Ctrl/⌘ + Enter để lưu ngay</span></div>
+        <label class="note-title-field"
+          >Tên<input
+            appAutofocus
+            name="title"
+            [(ngModel)]="state.title"
+            (ngModelChange)="changed()"
+            (keydown.enter)="enter($event)"
+            maxlength="120"
+            placeholder="Tiêu đề ghi chú"
+            autocomplete="off"
+        /></label>
+        <label class="note-body-field"
+          >Nội dung<textarea
+            name="body"
+            [(ngModel)]="state.body"
+            (ngModelChange)="changed()"
+            (keydown.control.enter)="$event.preventDefault(); flush()"
+            (keydown.meta.enter)="$event.preventDefault(); flush()"
+            maxlength="50000"
+            rows="16"
+            placeholder="Viết điều bạn muốn giữ lại…"
+          ></textarea>
+        </label>
+        <div class="note-editor-footer muted">
+          <span
+            >{{ words() }} từ · {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</span
+          ><span>Tự lưu khi ngừng gõ · Ctrl/⌘ + Enter để lưu ngay</span>
+        </div>
       </form>
     } @else {
       <div class="note-blank">
@@ -43,34 +98,90 @@
   </section>
   <section class="notes-sidebar" aria-label="Danh sách ghi chú">
     <div class="notes-list-heading">
-      <h3>Tất cả ghi chú <span>{{ state.service.data().notes.length }}</span></h3>
-      <button type="button" [attr.aria-pressed]="selecting()" (click)="toggleSelection()">{{ selecting() ? 'Xong' : 'Chọn' }}</button>
+      <h3>
+        Tất cả ghi chú <span>{{ state.service.data().notes.length }}</span>
+      </h3>
+      <button type="button" [attr.aria-pressed]="selecting()" (click)="toggleSelection()">
+        {{ selecting() ? 'Xong' : 'Chọn' }}
+      </button>
     </div>
     <details class="note-search-tools">
       <summary>Tìm và sắp xếp ghi chú</summary>
-    <label class="note-search">Tìm ghi chú<input type="search" [ngModel]="state.query()" (ngModelChange)="query($event)" placeholder="Tìm theo tên hoặc nội dung" /></label>
-    <div class="notes-sort-row">
-      <span class="muted">{{ notes().length }} ghi chú</span>
-      <label>Sắp xếp<select aria-label="Sắp xếp ghi chú" [ngModel]="sort()" (ngModelChange)="sort.set($event)"><option value="updated">Mới cập nhật</option><option value="title">Tên A–Z</option></select></label>
-    </div>
+      <label class="note-search"
+        >Tìm ghi chú<input
+          type="search"
+          [ngModel]="state.query()"
+          (ngModelChange)="query($event)"
+          placeholder="Tìm theo tên hoặc nội dung"
+      /></label>
+      <div class="notes-sort-row">
+        <span class="muted">{{ notes().length }} ghi chú</span>
+        <label
+          >Sắp xếp<select
+            aria-label="Sắp xếp ghi chú"
+            [ngModel]="sort()"
+            (ngModelChange)="sort.set($event)"
+          >
+            <option value="updated">Mới cập nhật</option>
+            <option value="title">Tên A–Z</option>
+          </select></label
+        >
+      </div>
     </details>
     @if (selecting()) {
       <div class="notes-selection-bar">
-        <label class="checkbox"><input type="checkbox" [checked]="allSelected()" [indeterminate]="selectedNotes().length > 0 && !allSelected()" (change)="toggleAll()" />Chọn tất cả kết quả</label>
-        <button type="button" class="note-delete" [disabled]="!selectedNotes().length || state.busy()" (click)="askDelete(selectedNotes())">Xóa {{ selectedNotes().length }} ghi chú</button>
+        <label class="checkbox"
+          ><input
+            type="checkbox"
+            [checked]="allSelected()"
+            [indeterminate]="selectedNotes().length > 0 && !allSelected()"
+            (change)="toggleAll()"
+          />Chọn tất cả kết quả</label
+        >
+        <button
+          type="button"
+          class="note-delete"
+          [disabled]="!selectedNotes().length || state.busy()"
+          (click)="askDelete(selectedNotes())"
+        >
+          Xóa {{ selectedNotes().length }} ghi chú
+        </button>
       </div>
     }
     <section class="notes-list" aria-label="Danh sách">
       @for (note of notes(); track note.id) {
-        <article class="record note-row" [class.note-selected]="state.editing() && state.id === note.id" [class.note-checked]="selected().has(note.id)" [class.note-live]="note.id === draftPreview()?.id">
+        <article
+          class="record note-row"
+          [class.note-selected]="state.editing() && state.id === note.id"
+          [class.note-checked]="selected().has(note.id)"
+          [class.note-live]="note.id === draftPreview()?.id"
+        >
           @if (selecting() && note.rev > 0) {
-            <label class="note-select-checkbox"><input type="checkbox" [attr.aria-label]="'Chọn ghi chú ' + note.title" [checked]="selected().has(note.id)" (change)="toggle(note.id)" /></label>
+            <label class="note-select-checkbox"
+              ><input
+                type="checkbox"
+                [attr.aria-label]="'Chọn ghi chú ' + note.title"
+                [checked]="selected().has(note.id)"
+                (change)="toggle(note.id)"
+            /></label>
           }
-          <button class="note-open" type="button" (click)="openNote(note)" [disabled]="state.busy()" [attr.aria-pressed]="state.editing() && state.id === note.id">
+          <button
+            class="note-open"
+            type="button"
+            (click)="openNote(note)"
+            [disabled]="state.busy()"
+            [attr.aria-pressed]="state.editing() && state.id === note.id"
+          >
             <strong>{{ note.title }}</strong>
             <span class="note-preview">{{ note.body || 'Chưa có nội dung' }}</span>
             @if (note.id === draftPreview()?.id) {
-              <span class="note-live-status">{{ state.error() ? 'Chưa lưu · Nội dung nháp được giữ lại' : state.hasChanges() ? 'Đang nhập · tự lưu sau khi ngừng gõ' : 'Đã lưu' }}</span>
+              <span class="note-live-status">{{
+                state.error()
+                  ? 'Chưa lưu · Nội dung nháp được giữ lại'
+                  : state.hasChanges()
+                    ? 'Đang nhập · tự lưu sau khi ngừng gõ'
+                    : 'Đã lưu'
+              }}</span>
             } @else {
               <time [attr.datetime]="note.updatedAt">Cập nhật {{ updated(note.updatedAt) }}</time>
             }
@@ -79,8 +190,12 @@
             <details class="note-menu">
               <summary aria-label="Tùy chọn ghi chú">···</summary>
               <div class="note-menu-actions">
-                <button type="button" (click)="openNote(note)" [disabled]="state.busy()">Sửa</button>
-                <button type="button" [disabled]="state.busy()" (click)="askDelete([note])">Xóa</button>
+                <button type="button" (click)="openNote(note)" [disabled]="state.busy()">
+                  Sửa
+                </button>
+                <button type="button" [disabled]="state.busy()" (click)="askDelete([note])">
+                  Xóa
+                </button>
               </div>
             </details>
           }
@@ -88,18 +203,30 @@
       } @empty {
         <div class="notes-list-empty">
           @if (state.query()) {
-            <h3>Không tìm thấy ghi chú</h3><p class="muted">Thử từ khóa khác hoặc xóa tìm kiếm.</p>
+            <h3>Không tìm thấy ghi chú</h3>
+            <p class="muted">Thử từ khóa khác hoặc xóa tìm kiếm.</p>
             <button type="button" (click)="query('')">Xóa từ khóa</button>
           } @else {
-            <h3>Chưa có ghi chú</h3><p class="muted">Thông tin và ý tưởng bạn lưu sẽ xuất hiện ở đây.</p>
+            <h3>Chưa có ghi chú</h3>
+            <p class="muted">Thông tin và ý tưởng bạn lưu sẽ xuất hiện ở đây.</p>
           }
         </div>
       }
     </section>
   </section>
 </div>
-<dialog #deleteDialog aria-labelledby="delete-notes-title" class="notes-delete-dialog" (cancel)="$event.preventDefault(); cancelDelete()">
+<dialog
+  #deleteDialog
+  aria-labelledby="delete-notes-title"
+  class="notes-delete-dialog"
+  (cancel)="$event.preventDefault(); cancelDelete()"
+>
   <h2 id="delete-notes-title">Xóa {{ pendingDelete().length }} ghi chú?</h2>
   <p>Các ghi chú đã chọn sẽ bị xóa. Bạn có thể bấm Hoàn tác ngay sau khi xóa để khôi phục.</p>
-  <div class="actions"><button type="button" (click)="cancelDelete()">Hủy</button><button type="button" class="note-delete" [disabled]="state.busy()" (click)="confirmDelete()">Xóa ghi chú</button></div>
+  <div class="actions">
+    <button type="button" (click)="cancelDelete()">Hủy</button
+    ><button type="button" class="note-delete" [disabled]="state.busy()" (click)="confirmDelete()">
+      Xóa ghi chú
+    </button>
+  </div>
 </dialog>

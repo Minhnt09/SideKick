@@ -22,7 +22,7 @@ import { PwaService } from '../services/pwa.service';
     @if (auth.ready() && auth.config()?.enabled) {
       <button
         type="button"
-        aria-label="Menu"
+        aria-label="Tài khoản"
         class="account-menu-toggle"
         [attr.title]="
           auth.user() ? 'Đã đăng nhập · ' + auth.user()?.email : 'Menu · Chưa đăng nhập'
@@ -30,7 +30,6 @@ import { PwaService } from '../services/pwa.service';
         [attr.aria-expanded]="menu()"
         (click)="menu.set(!menu())"
       >
-        <span aria-hidden="true">☰</span>
         <span
           class="account-avatar"
           [class.signed-in]="!!auth.user()"
@@ -52,6 +51,7 @@ import { PwaService } from '../services/pwa.service';
             </svg>
           }
         </span>
+        <span>Tài khoản</span>
       </button>
       @if (menu()) {
         <nav aria-label="Menu tài khoản" class="account-menu">
@@ -323,17 +323,19 @@ import { PwaService } from '../services/pwa.service';
               </button>
             </details>
           </details>
-          <p
-            class="sync-status"
-            [class.sync-ok]="data.status() === 'synced'"
-            aria-live="polite"
-            aria-label="Trạng thái đồng bộ"
-          >
-            {{ labels[data.status()] }}
-            @if (data.pendingCount()) {
-              · {{ data.pendingCount() }} lệnh chờ
-            }
-          </p>
+          @if (data.status() !== 'synced') {
+            <p
+              class="sync-status"
+              [class.sync-ok]="data.status() === 'synced'"
+              aria-live="polite"
+              aria-label="Trạng thái đồng bộ"
+            >
+              {{ labels[data.status()] }}
+              @if (data.pendingCount()) {
+                · {{ data.pendingCount() }} lệnh chờ
+              }
+            </p>
+          }
           @if (data.status() === 'auth') {
             <p role="alert">
               Phiên đã hết hạn. Bản sửa vẫn ở trên máy; đăng xuất rồi đăng nhập lại để gửi tiếp.

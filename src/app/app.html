@@ -29,27 +29,67 @@
       <h1 class="brand">
         <img [src]="'/icons/' + theme() + '.svg'" width="32" height="32" alt="" />SideKick
       </h1>
-      @defer (when state.service.auth.config()?.enabled) {
-        <app-account />
-      }
-      <button
-        type="button"
-        class="appearance-toggle"
-        aria-label="Đổi giao diện sáng tối"
-        [attr.aria-expanded]="appearanceOpen()"
-        aria-controls="appearance-options"
-        (click)="appearanceOpen.set(!appearanceOpen())"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-          aria-hidden="true"
+      <div class="settings-control" (keydown.escape)="settingsOpen.set(false)">
+        <button
+          type="button"
+          class="settings-toggle"
+          aria-label="Cài đặt"
+          [attr.aria-expanded]="settingsOpen()"
+          aria-controls="settings-options"
+          (click)="settingsOpen.set(!settingsOpen())"
         >
-          <path d="M20.9 13.1A9 9 0 0 1 10.9 3.1 9 9 0 1 0 20.9 13.1Z" />
-        </svg>
-      </button>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M5 6h14M5 12h14M5 18h14" />
+          </svg>
+        </button>
+        <div
+          id="settings-options"
+          class="settings-menu"
+          [class.settings-open]="settingsOpen()"
+          role="group"
+          aria-label="Cài đặt ứng dụng"
+        >
+          @defer (when state.service.auth.config()?.enabled) {
+            <app-account />
+          }
+          <button
+            type="button"
+            class="theme-toggle"
+            [attr.aria-label]="
+              theme() === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'
+            "
+            [attr.title]="
+              theme() === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'
+            "
+            (click)="selectTheme(theme() === 'dark' ? 'light' : 'dark')"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              @if (theme() === 'dark') {
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+              } @else {
+                <path d="M20.9 13.1A9 9 0 0 1 10.9 3.1 9 9 0 1 0 20.9 13.1Z" />
+              }
+            </svg>
+          </button>
+        </div>
+      </div>
       <nav aria-label="Điều hướng chính" class="main-navigation">
         <button
           type="button"
@@ -79,28 +119,6 @@
           <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
         }
       </div>
-      <div
-        id="appearance-options"
-        class="theme-picker"
-        [class.appearance-open]="appearanceOpen()"
-        role="group"
-        aria-label="Giao diện"
-      >
-        <button
-          type="button"
-          [attr.aria-pressed]="theme() === 'light'"
-          (click)="selectTheme('light')"
-        >
-          Sáng
-        </button>
-        <button
-          type="button"
-          [attr.aria-pressed]="theme() === 'dark'"
-          (click)="selectTheme('dark')"
-        >
-          Tối
-        </button>
-      </div>
     </header>
     @if (!state.inPlanner() && state.screen() !== 'Note' && state.calendar.wide()) {
       <nav class="secondary-navigation" aria-label="Các phần">
@@ -109,20 +127,11 @@
       </nav>
     }
     @if (state.screen() !== 'Note') {
-      <section class="date-line" [class.date-editor-open]="dateEditorOpen()">
+      <section class="date-line">
         <span class="date-number" [class.sunday]="state.isSunday()">{{
           state.selectedDate().slice(8)
         }}</span>
         <p class="selected-date-label">{{ state.selectedLabel() }}</p>
-        <button
-          type="button"
-          class="date-editor-toggle"
-          [attr.aria-expanded]="dateEditorOpen()"
-          aria-controls="selected-date-editor"
-          (click)="dateEditorOpen.set(!dateEditorOpen())"
-        >
-          {{ dateEditorOpen() ? 'Đóng' : 'Đổi ngày' }}
-        </button>
         <app-date-field
           id="selected-date-editor"
           label="Ngày đang chọn"

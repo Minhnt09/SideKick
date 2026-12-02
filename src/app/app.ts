@@ -9,7 +9,7 @@ import { RecordForm } from './components/record-form';
 import { TaskDetails } from './components/task-details';
 import { QuickEntry } from './components/quick-entry';
 import { Autofocus } from './components/autofocus';
-import { Component, inject } from '@angular/core';
+import { Component, inject, HostListener } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DateField } from './components/date-field';
 import { Workspace } from './workspace';
@@ -31,8 +31,12 @@ import { Workspace } from './workspace';
   templateUrl: './app.html',
 })
 export class App {
-  readonly dateEditorOpen = signal(false);
-  readonly appearanceOpen = signal(false);
+  readonly settingsOpen = signal(false);
+  @HostListener('document:click', ['$event'])
+  closeSettings(event: MouseEvent): void {
+    if (!(event.target instanceof Element) || !event.target.closest('.settings-control'))
+      this.settingsOpen.set(false);
+  }
   readonly theme = signal(document.documentElement.dataset['themePreference'] ?? 'light');
   selectTheme(value: 'light' | 'dark') {
     this.theme.set(value);

@@ -1,6 +1,6 @@
 @if (state.editing()) {
   <form
-    class="form-panel"
+    class="form-panel record-editor"
     [class.calendar-editor]="state.formScreen() === 'Việc có lịch'"
     (keydown.escape)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
     (ngSubmit)="state.save()"
@@ -9,7 +9,11 @@
     <h2>
       {{ state.id ? 'Sửa' : 'Thêm' }}
       {{
-        state.formScreen() === 'Note' ? 'ghi chú' : state.formScreen() === 'Chi tiêu' ? 'khoản chi' : 'việc'
+        state.formScreen() === 'Note'
+          ? 'ghi chú'
+          : state.formScreen() === 'Chi tiêu'
+            ? 'khoản chi'
+            : 'việc'
       }}
     </h2>
     <label
@@ -72,10 +76,21 @@
       </label>
     }
     <div class="actions">
-      @if (state.formScreen() === 'Chi tiêu' && state.id) { <button type="button" [disabled]="state.busy()" (click)="state.removeEditingExpense()">Xóa</button> }
-      @if (state.formScreen() === 'Note') { <button type="button" (click)="state.closeNote()">Quay lại danh sách</button> }
+      @if (state.formScreen() === 'Chi tiêu' && state.id) {
+        <button type="button" [disabled]="state.busy()" (click)="state.removeEditingExpense()">
+          Xóa
+        </button>
+      }
+      @if (state.formScreen() === 'Note') {
+        <button type="button" (click)="state.closeNote()">Quay lại danh sách</button>
+      }
       <button type="submit" [disabled]="state.busy()">Lưu thay đổi</button
-      ><button type="button" (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()">Bỏ thay đổi</button>
+      ><button
+        type="button"
+        (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
+      >
+        Bỏ thay đổi
+      </button>
     </div>
   </form>
 }

@@ -4,10 +4,11 @@ for (const width of [390, 1440]) {
   test(`nhập trái hiện ngay bên phải, Enter và tự lưu không trùng ở ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1100 });
     await page.goto('/note');
+    if (width < 1024) await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
     const editor = page.locator('.note-editor');
     const list = page.locator('.notes-sidebar');
     await expect(editor.getByLabel('Tên', { exact: true })).toBeVisible();
-    await expect(editor.getByRole('button', { name: '+ Ghi chú', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '+ Ghi chú', exact: true })).toBeVisible();
     await expect(list.getByLabel('Tìm ghi chú')).not.toBeVisible();
     await editor.getByLabel('Tên', { exact: true }).fill('Ghi chú trực tiếp');
     await editor.getByLabel('Nội dung', { exact: true }).fill('Dòng đầu tiên');

@@ -1,4 +1,15 @@
-import { Component, computed, effect, inject, signal, viewChild, ElementRef, afterNextRender, DestroyRef } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+  ElementRef,
+  afterNextRender,
+  afterEveryRender,
+  DestroyRef,
+} from '@angular/core';
 import { Workspace } from '../workspace';
 import { FormsModule } from '@angular/forms';
 import { Autofocus } from '../components/autofocus';
@@ -17,13 +28,16 @@ export class NotesPage {
     if (!this.state.editing() || this.state.formScreen() !== 'Note') return;
     const { title, body } = this.state.draft.value();
     if (!title.trim() && !body.trim()) return;
-    const saved = this.state.service.data().notes.find(note => note.id === this.state.id);
+    const saved = this.state.service.data().notes.find((note) => note.id === this.state.id);
     if (this.state.id && !saved && !this.state.hasChanges()) return;
     const now = this.state.service.clock.now().toISOString();
     return {
       id: this.state.id ?? 'note-live-draft',
-      title: title.trim() || body.trim().split('\n')[0].slice(0, 120), body,
-      createdAt: saved?.createdAt ?? now, updatedAt: saved?.updatedAt ?? now, rev: saved?.rev ?? 0,
+      title: title.trim() || body.trim().split('\n')[0].slice(0, 120),
+      body,
+      createdAt: saved?.createdAt ?? now,
+      updatedAt: saved?.updatedAt ?? now,
+      rev: saved?.rev ?? 0,
     };
   });
   private seenId?: string;
@@ -34,22 +48,52 @@ export class NotesPage {
   readonly deleteDialog = viewChild<ElementRef<HTMLDialogElement>>('deleteDialog');
   readonly notes = computed(() => {
     const draft = this.draftPreview();
-    const notes = searchNotes(this.state.service.data().notes.filter(note => note.id !== draft?.id), this.state.query());
-    if (this.sort() === 'title') notes.sort((a, b) => a.title.localeCompare(b.title, 'vi') || a.id.localeCompare(b.id));
+    const notes = searchNotes(
+      this.state.service.data().notes.filter((note) => note.id !== draft?.id),
+      this.state.query(),
+    );
+    if (this.sort() === 'title')
+      notes.sort((a, b) => a.title.localeCompare(b.title, 'vi') || a.id.localeCompare(b.id));
     return draft ? [draft, ...notes] : notes;
   });
-  readonly selectedNotes = computed(() => this.notes().filter(note => note.rev > 0 && this.selected().has(note.id)));
-  readonly allSelected = computed(() => this.notes().some(note => note.rev > 0) && this.selectedNotes().length === this.notes().filter(note => note.rev > 0).length);
-  readonly words = computed(() => this.state.draft.value().body.trim().split(/\s+/).filter(Boolean).length);
+  readonly selectedNotes = computed(() =>
+    this.notes().filter((note) => note.rev > 0 && this.selected().has(note.id)),
+  );
+  readonly allSelected = computed(
+    () =>
+      this.notes().some((note) => note.rev > 0) &&
+      this.selectedNotes().length === this.notes().filter((note) => note.rev > 0).length,
+  );
+  readonly words = computed(
+    () => this.state.draft.value().body.trim().split(/\s+/).filter(Boolean).length,
+  );
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     afterNextRender(() => {
       if (!this.state.guest() && !this.state.editing()) {
         const draft = this.state.draft.value();
-        if (this.state.draft.pending() && draft.screen === 'Note' && (draft.title.trim() || draft.body.trim()))
+        if (
+          this.state.draft.pending() &&
+          draft.screen === 'Note' &&
+          (draft.title.trim() || draft.body.trim())
+        )
           void this.state.resumeDraft().then(() => this.changed());
-        else if (!this.state.draft.pending() || draft.screen === 'Note') this.state.requestNote();
+        else if (
+          this.state.calendar.wide() &&
+          (!this.state.draft.pending() || draft.screen === 'Note')
+        )
+          this.state.requestNote();
       }
+    });
+    let previousEditor: string | undefined;
+    afterEveryRender(() => {
+      const editor =
+        this.state.editing() && this.state.formScreen() === 'Note'
+          ? (this.state.id ?? 'new')
+          : undefined;
+      if (!this.state.calendar.wide() && editor && editor !== previousEditor)
+        document.querySelector('.note-editor')?.scrollIntoView({ block: 'start' });
+      previousEditor = editor;
     });
     effect(() => {
       const id = this.state.id;
@@ -57,7 +101,7 @@ export class NotesPage {
         this.seenId = undefined;
         return;
       }
-      const exists = this.state.service.data().notes.some(note => note.id === id);
+      const exists = this.state.service.data().notes.some((note) => note.id === id);
       if (exists) this.seenId = id;
       else if (this.seenId === id && !this.state.hasChanges() && !this.state.busy()) {
         this.state.cancel();
@@ -67,7 +111,14 @@ export class NotesPage {
     });
     effect(() => {
       // Resume after cancelling any leave/delete guard, including Escape.
-      if (!this.state.error() && !this.state.busy() && !this.deleting() && !this.state.noteAction() && !this.state.leaveFor() && this.state.hasChanges())
+      if (
+        !this.state.error() &&
+        !this.state.busy() &&
+        !this.deleting() &&
+        !this.state.noteAction() &&
+        !this.state.leaveFor() &&
+        this.state.hasChanges()
+      )
         this.changed();
     });
     effect(() => {
@@ -88,7 +139,9 @@ export class NotesPage {
   changed(): void {
     this.state.error.set('');
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => { void this.flush(); }, 900);
+    this.timer = setTimeout(() => {
+      void this.flush();
+    }, 900);
   }
   async flush(): Promise<void> {
     clearTimeout(this.timer);
@@ -98,11 +151,17 @@ export class NotesPage {
       if (this.state.error()) return;
       return this.flush();
     }
-    if (!this.state.editing() || this.state.formScreen() !== 'Note' || !this.state.hasChanges()) return;
+    if (!this.state.editing() || this.state.formScreen() !== 'Note' || !this.state.hasChanges())
+      return;
     if (!this.state.title.trim() && !this.state.body.trim()) return;
-    if (!this.state.title.trim()) this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
+    if (!this.state.title.trim())
+      this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
     this.pendingSave = this.state.save(true);
-    try { await this.pendingSave; } finally { this.pendingSave = undefined; }
+    try {
+      await this.pendingSave;
+    } finally {
+      this.pendingSave = undefined;
+    }
   }
   async saveCopy(): Promise<void> {
     clearTimeout(this.timer);
@@ -112,7 +171,8 @@ export class NotesPage {
     if (!id || !this.state.editing()) return;
     this.state.id = undefined;
     this.state.draft.set('expectedRev', undefined);
-    if (!this.state.title.trim()) this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
+    if (!this.state.title.trim())
+      this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
     await this.state.save(true);
     if (scope !== this.state.service.scope()) return;
     if (this.state.error()) {
@@ -136,17 +196,26 @@ export class NotesPage {
     this.selected.set(new Set());
   }
   toggle(id: string): void {
-    this.selected.update(current => {
+    this.selected.update((current) => {
       const next = new Set(current);
-      if (next.has(id)) next.delete(id); else next.add(id);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   }
   toggleAll(): void {
-    this.selected.set(this.allSelected() ? new Set() : new Set(this.notes().filter(note => note.rev > 0).map(note => note.id)));
+    this.selected.set(
+      this.allSelected()
+        ? new Set()
+        : new Set(
+            this.notes()
+              .filter((note) => note.rev > 0)
+              .map((note) => note.id),
+          ),
+    );
   }
   toggleSelection(): void {
-    this.selecting.update(value => !value);
+    this.selecting.update((value) => !value);
     this.selected.set(new Set());
   }
   askDelete(rows: Note[]): void {
@@ -162,7 +231,7 @@ export class NotesPage {
     this.deleting.set(false);
   }
   confirmDelete(): void {
-    const ids = new Set(this.pendingDelete().map(note => note.id));
+    const ids = new Set(this.pendingDelete().map((note) => note.id));
     this.deleteDialog()?.nativeElement.close();
     const action = async () => {
       const scope = this.state.service.scope();
@@ -175,14 +244,22 @@ export class NotesPage {
       }
     };
     if (this.state.hasChanges() && ids.has(this.state.id ?? ''))
-      this.state.noteAction.set(() => { void action(); });
+      this.state.noteAction.set(() => {
+        void action();
+      });
     else void action();
     this.deleting.set(false);
   }
   updated(value: string): string {
     const date = new Date(value);
-    return formatDate(today(() => date)) + ' ' + new Intl.DateTimeFormat('vi-VN', {
-      hour: '2-digit', minute: '2-digit', hour12: false,
-    }).format(date);
+    return (
+      formatDate(today(() => date)) +
+      ' ' +
+      new Intl.DateTimeFormat('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(date)
+    );
   }
 }

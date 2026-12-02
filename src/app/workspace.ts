@@ -262,6 +262,7 @@ export class Workspace {
     });
     const subscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
+        requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
         const path = event.urlAfterRedirects.split('?')[0];
         this.screen.set(
           (Object.keys(this.paths) as Screen[]).find((key) => this.paths[key] === path) ??
@@ -617,7 +618,7 @@ export class Workspace {
     clearTimeout(this.timer);
     this.notice.set(message);
     this.undoEntry.set(entry);
-    this.timer = setTimeout(() => this.notice.set(''), 5000);
+    this.timer = setTimeout(() => this.notice.set(''), 1000);
   }
   async save(keepNoteOpen = false): Promise<void> {
     await this.perform(async () => {

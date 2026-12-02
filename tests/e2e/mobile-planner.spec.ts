@@ -2,60 +2,127 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 for (const width of [320, 390, 430]) {
-  test(`điện thoại ${width}px: lịch gọn, đổi ngày, giao diện và điều hướng`, async ({ page }) => {
+  test(`điện thoại ${width}px: cài đặt gọn và một nút đổi sáng tối trực tiếp`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.clock.setFixedTime(new Date('2026-12-02T16:09:00+07:00'));
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(page.locator('.day-heading')).toHaveCount(7);
-    await expect(page.locator('.date-number')).toHaveText('02');
-    await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Đổi ngày', exact: true })).toHaveCount(0);
+    await expect(page.locator('.theme-toggle')).toBeHidden();
+    await page.getByRole('button', { name: 'Cài đặt', exact: true }).click();
+    await page.getByRole('button', { name: 'Chuyển sang giao diện sáng', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('.theme-toggle')).toHaveText('');
+    await page.getByRole('button', { name: 'Chuyển sang giao diện tối', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('button', { name: /^(Sáng|Tối)$/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.theme-toggle')).toBeHidden();
     const grid = (await page.locator('.calendar-grid').boundingBox())!;
     expect(grid.y).toBeLessThan(350);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
-    await expect(page.getByRole('button', { name: 'Tối', exact: true })).toBeHidden();
-    await page.getByRole('button', { name: 'Đổi giao diện sáng tối' }).click();
-    await page.getByRole('button', { name: 'Sáng', exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await page.getByRole('button', { name: 'Tối', exact: true }).click();
-    await page.getByRole('button', { name: 'Đổi giao diện sáng tối' }).click();
-    await page.getByRole('button', { name: 'Đổi ngày', exact: true }).click();
-    await page.getByLabel('Ngày đang chọn', { exact: true }).fill('03/12/2026');
-    await expect(page.locator('.date-number')).toHaveText('03');
-    await page.locator('.date-editor-toggle').click();
-    await page.getByRole('button', { name: 'Hôm nay', exact: true }).click();
-    await expect(page.locator('.date-number')).toHaveText('02');
-    await page.getByRole('button', { name: 'Tuần sau', exact: true }).click();
-    await expect(page.locator('.week-range')).toHaveText('07/12–13/12/2026');
-    await page.getByRole('button', { name: 'Hôm nay', exact: true }).click();
     const audit = await new AxeBuilder({ page }).analyze();
     expect(
       audit.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
     ).toEqual([]);
-    await page.getByRole('button', { name: 'Nhập nhanh', exact: true }).click();
-    await expect(page.getByRole('textbox', { name: 'Nhập nhanh', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Đóng Nhập nhanh', exact: true }).click();
-    await page.locator('.mobile-tabs').getByRole('button', { name: 'Note', exact: true }).click();
-    await expect(page.locator('.notes-layout')).toBeVisible();
-    await page
-      .locator('.mobile-tabs')
-      .getByRole('button', { name: 'Việc có lịch', exact: true })
-      .click();
-    await expect(page.locator('.calendar')).toBeVisible();
-    await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
-    await page.getByLabel('Tên', { exact: true }).fill('Đi làm');
-    await page.getByLabel('Giờ bắt đầu').fill('08:00');
-    await page.getByLabel('Giờ kết thúc').fill('09:00');
-    await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
-    await expect(page.locator('.calendar-task')).toContainText('Đi làm');
-    await page.locator('.calendar-task .task-check').click();
-    await expect(page.getByRole('progressbar')).toHaveAttribute('value', '1');
-    await page.locator('.calendar-task .task-check').click();
-    await expect(page.getByRole('progressbar')).toHaveAttribute('value', '0');
-    await expect(page.locator('.notice')).toBeHidden({ timeout: 7000 });
-    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: `tmp/mobile-planner-${width}-dark.png` });
   });
 }
+
+test('khách mở tài khoản từ cài đặt và từ thao tác thêm việc khi menu đóng', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/account-config.json', (route) =>
+    route.fulfill({
+      json: {
+        enabled: true,
+        supabaseUrl: 'https://fixture.supabase.co',
+        publishableKey: 'sb_publishable_fixture',
+        registration: 'public',
+        environment: 'production',
+        readOnly: false,
+      },
+    }),
+  );
+  await page.goto('/');
+  await expect(page.locator('.account-menu-toggle')).toBeHidden();
+  await page.getByRole('button', { name: 'Cài đặt', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
+  await expect(page.locator('.account-avatar')).toBeVisible();
+  await page.screenshot({ path: 'tmp/mobile-settings-menu.png' });
+  await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Tài khoản SideKick' })).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng tài khoản', exact: true }).click();
+  await page.getByRole('button', { name: 'Cài đặt', exact: true }).click();
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Tài khoản SideKick' })).toBeVisible();
+  await expect(page.getByLabel('Email', { exact: true })).toBeInViewport();
+});
+
+test('thêm khoản chi mở ngay ô nhập; thông báo trạng thái và hoàn tác biến mất sau một giây', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/chi-tieu');
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
+  await expect(page.getByLabel('Nội dung', { exact: true })).toBeInViewport();
+  await expect(page.getByLabel('Số tiền VND')).toBeInViewport();
+  await page.screenshot({ path: 'tmp/mobile-expense-editor.png' });
+  await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
+  await page.getByLabel('Số tiền VND').fill('45000');
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.locator('.planner-content')).toContainText('Ăn trưa');
+  await page
+    .locator('.mobile-tabs')
+    .getByRole('button', { name: 'Việc có lịch', exact: true })
+    .click();
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Đi làm');
+  await page.getByLabel('Giờ bắt đầu').fill('08:00');
+  await page.getByLabel('Giờ kết thúc').fill('09:00');
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.locator('.calendar-task')).toContainText('Đi làm');
+  await page.clock.install();
+  await page.locator('.calendar-task .task-check').click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeVisible();
+  await page.clock.fastForward(900);
+  await expect(page.locator('.notice')).toBeVisible();
+  await page.clock.fastForward(101);
+  await expect(page.locator('.notice')).toHaveCount(0);
+});
+
+test('Note mở danh sách ngay; chọn ghi chú mới mở ô soạn và không mất dữ liệu', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/note');
+  await expect(page.locator('.note-editor')).toBeHidden();
+  await expect(page.locator('.notes-sidebar')).toBeInViewport();
+  await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await expect(page.getByLabel('Tên', { exact: true })).toBeInViewport();
+  await page.getByLabel('Tên', { exact: true }).fill('Việc cần nhớ');
+  await page.getByLabel('Nội dung', { exact: true }).fill('Ghi chú đã lưu của tôi');
+  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await page.getByRole('button', { name: 'Quay lại danh sách', exact: true }).click();
+  await expect(page.locator('.note-editor')).toBeHidden();
+  await page
+    .locator('.mobile-tabs')
+    .getByRole('button', { name: 'Việc có lịch', exact: true })
+    .click();
+  await page.locator('.calendar-hour').last().scrollIntoViewIfNeeded();
+  await page.locator('.mobile-tabs').getByRole('button', { name: 'Note', exact: true }).click();
+  await expect(page.locator('.note-row').first()).toBeInViewport();
+  await expect(page.locator('.note-preview')).toHaveText('Ghi chú đã lưu của tôi');
+  await page.reload();
+  await expect(page.locator('.note-editor')).toBeHidden();
+  await expect(page.locator('.note-row').first()).toBeInViewport();
+  await page.screenshot({ path: 'tmp/mobile-notes-list.png' });
+  await page.locator('.note-open').click();
+  await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Ghi chú đã lưu của tôi');
+  await expect(page.getByLabel('Tên', { exact: true })).toBeInViewport();
+});
