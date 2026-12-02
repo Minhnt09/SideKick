@@ -143,3 +143,49 @@ test('amount groups thousands while typing, pasting and editing, and saves a num
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
   await expect(amount).toHaveValue('1.234.567');
 });
+
+test('orphaned legacy note draft is preserved and can be explicitly saved under a new ID', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('orphan-seeded')) return;
+    sessionStorage.setItem('orphan-seeded', 'yes');
+    localStorage.setItem('sidekick-draft-local', JSON.stringify({
+      screen: 'Note', id: 'deleted-legacy-note', expectedRev: 3,
+      title: 'skill', body: 'skill: hướng dẫn\ntools: code chạy\n/update ngày xưa đưa vào tools',
+    }));
+  });
+  await page.goto('/note');
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Chưa lưu được');
+  await expect(page.locator('.note-save-recovery')).toContainText('Bản ghi gốc không còn tồn tại');
+  await expect(page.locator('.note-live-status')).toContainText('Chưa lưu');
+  await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('skill: hướng dẫn\ntools: code chạy\n/update ngày xưa đưa vào tools');
+  expect(await savedBodies(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Lưu thành ghi chú mới', exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  expect(await savedBodies(page)).toEqual(['skill: hướng dẫn\ntools: code chạy\n/update ngày xưa đưa vào tools']);
+  await page.reload();
+  await expect(page.locator('.note-row')).toHaveCount(1);
+  await expect(page.locator('.note-preview')).toContainText('/update ngày xưa đưa vào tools');
+});
+
+test('stale revision never overwrites another edit; saving a copy retains both versions', async ({ page }) => {
+  await savedNote(page);
+  await page.getByLabel('Nội dung', { exact: true }).fill('Bản nháp riêng của tôi');
+  await page.evaluate(async () => {
+    const request = indexedDB.open('lich-ai');
+    const db = await new Promise<IDBDatabase>((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const transaction = db.transaction('notes', 'readwrite');
+        const table = transaction.objectStore('notes');
+        const get = table.getAll();
+        get.onsuccess = () => table.put({ ...get.result[0], body: 'Bản cập nhật khác', rev: get.result[0].rev + 1 });
+        transaction.oncomplete = () => resolve(); transaction.onerror = () => reject(transaction.error);
+      });
+    } finally { db.close(); }
+  });
+  await expect(page.locator('.note-save-recovery')).toContainText('Bản ghi đã thay đổi từ khi mở');
+  expect(await savedBodies(page)).toEqual(['Bản cập nhật khác']);
+  await page.getByRole('button', { name: 'Lưu thành ghi chú mới', exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  expect((await savedBodies(page)).sort()).toEqual(['Bản cập nhật khác', 'Bản nháp riêng của tôi'].sort());
+});

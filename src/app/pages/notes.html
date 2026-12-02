@@ -21,6 +21,14 @@
             <button type="submit" class="note-save" [disabled]="state.busy()">Lưu ngay</button>
           </div>
         </div>
+        @if (state.error()) {
+          <div class="note-save-recovery">
+            <p>{{ state.error() }}</p>
+            @if (state.id) {
+              <button type="button" [disabled]="state.busy()" (click)="saveCopy()">Lưu thành ghi chú mới</button>
+            }
+          </div>
+        }
         <label class="note-title-field">Tên<input appAutofocus name="title" [(ngModel)]="state.title" (ngModelChange)="changed()" (keydown.enter)="enter($event)" maxlength="120" placeholder="Tiêu đề ghi chú" autocomplete="off" /></label>
         <label class="note-body-field">Nội dung<textarea name="body" [(ngModel)]="state.body" (ngModelChange)="changed()" (keydown.control.enter)="$event.preventDefault(); flush()" (keydown.meta.enter)="$event.preventDefault(); flush()" maxlength="50000" rows="16" placeholder="Viết điều bạn muốn giữ lại…"></textarea></label>
         <div class="note-editor-footer muted"><span>{{ words() }} từ · {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</span><span>Tự lưu khi ngừng gõ · Ctrl/⌘ + Enter để lưu ngay</span></div>
@@ -62,7 +70,7 @@
             <strong>{{ note.title }}</strong>
             <span class="note-preview">{{ note.body || 'Chưa có nội dung' }}</span>
             @if (note.id === draftPreview()?.id) {
-              <span class="note-live-status">{{ state.hasChanges() ? 'Đang nhập · tự lưu sau khi ngừng gõ' : 'Đã lưu' }}</span>
+              <span class="note-live-status">{{ state.error() ? 'Chưa lưu · Nội dung nháp được giữ lại' : state.hasChanges() ? 'Đang nhập · tự lưu sau khi ngừng gõ' : 'Đã lưu' }}</span>
             } @else {
               <time [attr.datetime]="note.updatedAt">Cập nhật {{ updated(note.updatedAt) }}</time>
             }

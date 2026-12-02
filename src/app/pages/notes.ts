@@ -104,6 +104,22 @@ export class NotesPage {
     this.pendingSave = this.state.save(true);
     try { await this.pendingSave; } finally { this.pendingSave = undefined; }
   }
+  async saveCopy(): Promise<void> {
+    clearTimeout(this.timer);
+    if (this.state.busy() || this.pendingSave || this.state.guest()) return;
+    const scope = this.state.service.scope();
+    const { id, expectedRev } = this.state.draft.value();
+    if (!id || !this.state.editing()) return;
+    this.state.id = undefined;
+    this.state.draft.set('expectedRev', undefined);
+    if (!this.state.title.trim()) this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
+    await this.state.save(true);
+    if (scope !== this.state.service.scope()) return;
+    if (this.state.error()) {
+      this.state.id = id;
+      this.state.draft.set('expectedRev', expectedRev);
+    }
+  }
   async newNote(): Promise<void> {
     await this.flush();
     if (this.state.error()) return;
@@ -111,7 +127,7 @@ export class NotesPage {
     this.state.requestNote();
   }
   async openNote(note: Note): Promise<void> {
-    if (note.id === this.draftPreview()?.id && this.state.editing()) return;
+    if (note.rev === 0 || (note.id === this.draftPreview()?.id && this.state.editing())) return;
     await this.flush();
     if (!this.state.error()) this.state.requestNote(note);
   }

@@ -36,9 +36,9 @@ export class Operations {
           const table = this.db.records(change.table);
           const id = change.id ?? createId();
           const before = await table.get(id);
+          if (change.id && !before) throw new Error('Bản ghi gốc không còn tồn tại. Nội dung đang nhập vẫn được giữ lại.');
           if (change.expectedRev !== undefined && before?.rev !== change.expectedRev)
-            throw new Error('Bản ghi đã thay đổi trong lúc kéo. Thử lại từ vị trí mới.');
-          if (change.id && !before) throw new Error('Bản ghi đã bị xóa. Tải lại danh sách.');
+            throw new Error('Bản ghi đã thay đổi từ khi mở. Nội dung đang nhập vẫn được giữ lại; mở lại bản mới nhất hoặc lưu thành bản mới.');
           if (images.some((image) => image.table === change.table && image.id === id))
             throw new Error('Một nhóm chỉ được thay đổi mỗi bản ghi một lần.');
           let after: RecordValue | undefined;
