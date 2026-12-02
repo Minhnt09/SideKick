@@ -21,7 +21,7 @@
 }
 
 @layer components {
-  .shell { max-width: 1100px; margin: auto; padding: 24px; }
+  .shell { margin: auto; padding: 24px; }
   header { border-bottom: 1px solid var(--divider); padding-bottom: 16px; }
   h1 { font-size: 24px; line-height: 32px; font-weight: 600; }
   h2 { font-size: 24px; line-height: 32px; margin: 24px 0 16px; }
@@ -66,6 +66,18 @@
   .date-picker { background: var(--surface-background); padding: 16px; border: 1px solid var(--control-border); max-width: 420px; }
   .picker-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-top: 8px; }
   .picker-grid button { padding: 4px; }
+  .picker-grid button:hover,
+  .picker-grid button:focus-visible {
+    background: var(--task-blue-background);
+    color: var(--task-blue-text);
+    border-color: var(--task-blue-border);
+  }
+  .picker-grid button[aria-pressed=true] {
+    background: var(--task-blue-text);
+    color: var(--task-blue-background);
+    border-color: var(--task-blue-text);
+    border-bottom-width: 1px;
+  }
 }
 @layer components {
   .shell { max-width: 1440px; }
@@ -204,9 +216,10 @@
  .expense-week { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:16px 0;border-block:1px solid var(--divider); }
  .expense-day { min-height:160px;border-inline-start:1px solid var(--divider);padding:8px; }
  .expense-day h3 { font-size:12px;margin-bottom:12px; }
- .expense-card { position:relative;border-block-end:1px solid var(--divider);padding-bottom:44px;margin-bottom:8px; }
- .expense-card .task-open { min-height:44px;grid-template-rows:auto auto; }
- .expense-handle { width:44px;height:44px;position:absolute;bottom:0;right:0;touch-action:none;cursor:grab; }
+ .expense-card { display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:start;gap:2px;border-block-end:1px solid var(--divider);padding-bottom:6px;margin-bottom:6px; }
+ .expense-card .task-open { min-width:0;min-height:44px;height:auto;grid-template-rows:auto auto; }
+ .expense-handle { width:24px;min-height:44px;padding:0;border:0;background:transparent;color:var(--text-secondary);touch-action:none;cursor:grab; }
+ .expense-handle:hover { background:var(--selected-date-background); }
  .expense-day.drop-target { background:var(--drop-background); }
 }
 @layer components {
@@ -453,3 +466,10 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
     .shell:has(.planner-wide) > .editor-feedback { position:static; transform:none; width:auto; }
   }
 }
+
+@media (max-width: 767px) {
+  .note-blank { min-height: 220px; padding: 24px 16px; gap: 12px; }
+}
+
+.record-summary { padding: 12px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.record-content { white-space: pre-wrap; max-height: 12rem; overflow: auto; }

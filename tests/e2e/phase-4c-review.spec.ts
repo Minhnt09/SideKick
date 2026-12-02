@@ -29,7 +29,7 @@ for (const width of [390, 768, 1440])
       await page.getByLabel('Nội dung', { exact: true }).fill('Ăn cơm');
       await page.getByLabel('Số tiền VND').fill('40000');
       await page.getByLabel('Nhóm', { exact: true }).selectOption('food');
-      await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await capture('expenses');
       await page.getByRole('button', { name: 'Note', exact: true }).click();
@@ -39,7 +39,7 @@ for (const width of [390, 768, 1440])
       await page
         .getByLabel('Nội dung', { exact: true })
         .fill('Checklist tự gõ\nĐọc báo cáo\nKiểm tra cấu hình và dấu tiếng Việt.');
-      await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await capture('notes-list');
       await page.locator('.note-open').click();

@@ -5,7 +5,7 @@ async function createTask(page: Page, title: string, start: string, end: string,
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Giờ bắt đầu', { exact: true }).fill(start);
   await page.getByLabel('Giờ kết thúc', { exact: true }).fill(end);
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
   if (done)
     await page
       .locator('.record')
@@ -36,10 +36,10 @@ test('quy tắc chọn ngày, đổi tuần, Hôm nay và giữ tuần khi mở 
   await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('29/11/2026');
 });
 
-test('lưới đủ 24 giờ, 48px mỗi giờ và cuộn ban đầu đúng 06:00', async ({ page }) => {
-  await expect(page.locator('.calendar-scroll')).toHaveJSProperty('scrollTop', 288);
-  await expect(page.locator('.calendar-hour')).toHaveCount(25);
-  await expect(page.locator('.calendar-hour').first()).toHaveText('00:00');
+test('lưới 06:00–24:00, 48px mỗi giờ và bắt đầu ở 06:00', async ({ page }) => {
+  await expect(page.locator('.calendar-scroll')).toHaveJSProperty('scrollTop', 0);
+  await expect(page.locator('.calendar-hour')).toHaveCount(19);
+  await expect(page.locator('.calendar-hour').first()).toHaveText('06:00');
   await expect(page.locator('.calendar-hour').last()).toHaveText('24:00');
   const gap = await page
     .locator('.calendar-hour')
@@ -47,7 +47,7 @@ test('lưới đủ 24 giờ, 48px mỗi giờ và cuộn ban đầu đúng 06:0
       (rows) => rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top,
     );
   expect(gap).toBe(48);
-  await expect(page.locator('.calendar-lane').first()).toHaveCSS('height', '1152px');
+  await expect(page.locator('.calendar-lane').first()).toHaveCSS('height', '864px');
 });
 
 test('khối ngắn 20px, ô tích từ 44px, đã xong và mở sửa bằng bàn phím', async ({ page }) => {

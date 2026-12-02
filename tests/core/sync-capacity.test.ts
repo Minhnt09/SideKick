@@ -40,7 +40,7 @@ test('partitions by encoded UTF-8 bytes and record count, retaining image order'
     ).toBeLessThanOrEqual(MAX_COMMAND_BYTES);
   expect(() => assertCommandFits(large)).toThrow('Chia nhỏ');
 });
-test('oversized import rejects before altering records, revision, undo or queue', async () => {
+test('large import atomically stores records and partitions the durable outbox', async () => {
   const db = new Database('capacity-import-' + randomUUID(), 'A');
   try {
     const notes = Array.from({ length: 2000 }, (_, i) => row(i, 'a'.repeat(4800)));
@@ -51,10 +51,13 @@ test('oversized import rejects before altering records, revision, undo or queue'
       expenses: [],
       notes,
     });
-    await expect(commitImport(db, preview, {})).rejects.toThrow('Chia nhỏ');
-    expect(await db.notes.count()).toBe(0);
-    expect(await db.outbox.count()).toBe(0);
-    expect(await db.revision()).toBe(0);
+    await commitImport(db, preview, {});
+    expect(await db.notes.count()).toBe(notes.length);
+    const queue = await db.outbox.orderBy('sequence').toArray();
+    expect(queue.length).toBeGreaterThan(1);
+    expect(queue.flatMap(command => command.images.map(image => image.id))).toEqual(notes.map(note => note.id));
+    for (const command of queue)
+      expect(new TextEncoder().encode(JSON.stringify(commandChanges(command.images))).length).toBeLessThanOrEqual(MAX_COMMAND_BYTES);
   } finally {
     await db.delete();
   }
@@ -131,4 +134,18 @@ test('failed local snapshot transaction is retried rather than cached as applied
     engine.stop();
     await db.delete();
   }
+});
+
+test('a failure enqueuing a later import group rolls back all records and groups', async () => {
+  const db = new Database('capacity-rollback-' + randomUUID(), 'A');
+  try {
+    const preview = await previewImport(db, { version: 1, exportedAt: stamp, tasks: [], expenses: [], notes: Array.from({ length: 2001 }, (_, i) => row(i)) });
+    let inserted = 0;
+    db.outbox.hook('creating', () => { if (++inserted === 2) throw new Error('disk full'); });
+    await expect(commitImport(db, preview, {})).rejects.toThrow('disk full');
+    expect(await db.notes.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+    expect(await db.revision()).toBe(0);
+    expect(await db.revision('lastRestoreRev')).toBe(0);
+  } finally { await db.delete(); }
 });

@@ -1,0 +1,10 @@
+{
+  "source": "d828773db5cd1212921f813d431904d107ca5894",
+  "deployment": "dpl_6bv4BnL77yjVmwbqXFpMyD7XCA16",
+  "url": "https://sidekick-vn.vercel.app",
+  "status": "passed",
+  "verifiedAt": "2026-12-01T08:29:10.396Z",
+  "websitePublicWithoutVercelLogin": true,
+  "emailConfirmationRequired": false,
+  "realHostedSignupAndRecoveryPassed": true
+}

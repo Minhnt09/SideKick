@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-01T04:38:48.954Z",
+  "provider": "Gmail SMTP",
+  "purpose": "confirmation for owner mailbox plus-alias test account",
+  "testMarker": "sidekick-bb959787",
+  "smtpAccepted": false,
+  "errorCode": null,
+  "errorStatus": 500,
+  "recipientReceiptVerified": false,
+  "signupStillClosed": true
+}

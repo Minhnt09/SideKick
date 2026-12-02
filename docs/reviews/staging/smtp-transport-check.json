@@ -1,0 +1,6 @@
+{
+  "passwordContainsFormattingSpaces": false,
+  "appPasswordHasExpectedLength": false,
+  "smtpAuthenticationSucceeded": false,
+  "errorCategory": "SMTPServerDisconnected"
+}

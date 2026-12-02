@@ -1,0 +1,5 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.65; }
+body { margin: 0; }
+main { max-width: 48rem; margin: auto; padding: 2rem 1.25rem; }
+h1, h2 { line-height: 1.25; }
+a { color: LinkText; }

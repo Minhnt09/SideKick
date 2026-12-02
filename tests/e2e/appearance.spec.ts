@@ -22,8 +22,8 @@ for (const colorScheme of ['light','dark'] as const) {
     await expect(selected).toHaveCSS('border-bottom-width','3px');
     await page.getByRole('button',{name:'+ Thêm việc'}).click();
     await page.getByLabel('Tên',{exact:true}).fill('Phân cấp nút');
-    await expect(page.getByRole('button',{name:'Lưu thay đổi'})).toHaveCSS('background-color',rgb(surface));
-    await page.getByRole('button',{name:'Lưu thay đổi'}).click();
+    await expect(page.getByRole('button',{name:/^(Lưu thay đổi|Lưu ngay)$/})).toHaveCSS('background-color',rgb(surface));
+    await page.getByRole('button',{name:/^(Lưu thay đổi|Lưu ngay)$/}).click();
     await expect(page.getByRole('button',{name:'Hoàn tác',exact:true})).toHaveCSS('background-color',rgb(undoBackground));
   });
 }

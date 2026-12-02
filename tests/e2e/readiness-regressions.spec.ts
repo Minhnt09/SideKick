@@ -1,0 +1,145 @@
+import { test, expect, type Page } from '@playwright/test';
+
+async function savedNote(page: Page) {
+  await page.goto('/note');
+  await page.getByLabel('Tên', { exact: true }).fill('Ghi chú đã lưu');
+  await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung cũ');
+  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+}
+async function savedBodies(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const request = indexedDB.open('lich-ai');
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<string[]>((resolve, reject) => {
+        const query = db.transaction('notes').objectStore('notes').getAll();
+        query.onsuccess = () => resolve(query.result.map(row => row.body));
+        query.onerror = () => reject(query.error);
+      });
+    } finally { db.close(); }
+  });
+}
+
+test('editing another task preserves the draft until an explicit choice; save keeps both records', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Việc có sẵn');
+  await page.getByLabel('Giờ bắt đầu').fill('07:00');
+  await page.getByLabel('Giờ kết thúc').fill('08:00');
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Bản nháp quan trọng');
+  await page.locator('.calendar-task .task-open').click();
+  await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Sửa', exact: true }).click();
+  const guard = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
+  await expect(guard).toBeVisible();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp quan trọng');
+  expect(await page.evaluate(() => localStorage.getItem('sidekick-draft-local'))).toContain('Bản nháp quan trọng');
+  await guard.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+  await page.locator('.calendar-task .task-open').click();
+  await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Sửa', exact: true }).click();
+  await guard.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Việc có sẵn');
+  await expect(page.locator('.calendar-task')).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('.calendar-task')).toHaveCount(2);
+});
+
+test('scheduling a different record does not mutate a draft before confirming discard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/chua-xep-lich');
+  await page.getByLabel('Tên việc mới').fill('Chưa có lịch');
+  await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
+  await expect(page.getByLabel('Tên việc mới')).toHaveValue('');
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Nháp chưa lịch');
+  await page.getByRole('button', { name: 'Xếp lịch', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Thay đổi chưa lưu' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Xếp lịch' })).not.toBeChecked();
+  await page.getByRole('dialog', { name: 'Thay đổi chưa lưu' }).getByRole('button', { name: 'Bỏ thay đổi' }).click();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Chưa có lịch');
+  await expect(page.getByRole('checkbox', { name: 'Xếp lịch' })).toBeChecked();
+});
+
+test('deleting an opened saved note clears its draft and reload does not resurrect it', async ({ page }) => {
+  await savedNote(page);
+  await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  await page.locator('.note-open').click();
+  await page.locator('.note-menu summary').click();
+  await page.locator('.note-menu').getByRole('button', { name: 'Xóa', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
+  await expect(page.locator('.note-row')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('sidekick-draft-local'))).toBeNull();
+  await page.reload();
+  await expect(page.locator('.note-row')).toHaveCount(0);
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+for (const cancel of ['button', 'escape']) {
+  test(`autosave resumes after cancelling note deletion with ${cancel}`, async ({ page }) => {
+    await savedNote(page);
+    await page.locator('.note-menu summary').click();
+    await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung mới cần tự lưu');
+    await page.locator('.note-menu').getByRole('button', { name: 'Xóa', exact: true }).click();
+    if (cancel === 'button') await page.getByRole('dialog').getByRole('button', { name: 'Hủy', exact: true }).click();
+    else await page.keyboard.press('Escape');
+    await expect.poll(() => savedBodies(page)).toEqual(['Nội dung mới cần tự lưu']);
+    await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+    await page.reload();
+    await expect(page.locator('.notes-sidebar')).toContainText('Nội dung mới cần tự lưu');
+  });
+}
+
+test('large JSON backup imports intact and remains exportable through the UI', async ({ page }) => {
+  const stamp = '2026-12-02T00:00:00.000Z';
+  const notes = Array.from({ length: 210 }, (_, i) => ({ id: 'large-' + i, title: 'Note ' + i, body: 'x'.repeat(50000), rev: 1, createdAt: stamp, updatedAt: stamp }));
+  const buffer = Buffer.from(JSON.stringify({ version: 1, exportedAt: stamp, tasks: [], expenses: [], notes }));
+  expect(buffer.length).toBeGreaterThan(10_000_000);
+  await page.goto('/sao-luu');
+  await page.locator('input[type=file]').setInputFiles({ name: 'large.json', mimeType: 'application/json', buffer });
+  await expect(page.locator('.form-panel')).toContainText('Ghi chú: 210');
+  await page.getByRole('button', { name: 'Thay thế toàn bộ', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Đã khôi phục');
+  await expect.poll(async () => (await savedBodies(page)).length).toBe(210);
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Xuất JSON', exact: true }).click();
+  const download = await pending;
+  const stream = await download.createReadStream();
+  const parts: Buffer[] = [];
+  for await (const part of stream) parts.push(Buffer.from(part));
+  const restored = JSON.parse(Buffer.concat(parts).toString());
+  expect(restored.notes.sort((a: {id: string}, b: {id: string}) => a.id.localeCompare(b.id))).toEqual(notes.sort((a, b) => a.id.localeCompare(b.id))); 
+});
+
+test('amount groups thousands while typing, pasting and editing, and saves a numeric value', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/chi-tieu');
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
+  await page.getByLabel('Nội dung', { exact: true }).fill('Tiền có phân cách');
+  const amount = page.getByLabel('Số tiền VND');
+  await amount.fill('');
+  await amount.pressSequentially('1000000');
+  await expect(amount).toHaveValue('1.000.000');
+  await amount.fill('250.000');
+  await expect(amount).toHaveValue('250.000');
+  // Backspace just after the separator removes a digit instead of getting stuck.
+  await amount.evaluate((input: HTMLInputElement) => input.setSelectionRange(4, 4));
+  await amount.press('Backspace');
+  await expect(amount).toHaveValue('25.000');
+  await amount.fill('');
+  await expect(amount).toHaveValue('');
+  await amount.fill('1234567');
+  await expect(amount).toHaveValue('1.234.567');
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await expect(page.locator('form.form-panel')).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await expect(amount).toHaveValue('1.234.567');
+});

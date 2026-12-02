@@ -110,9 +110,9 @@ export class DataService {
         engine = new SyncEngine(db, transport, this.clock.now, (state) => {
           if (generation === this.generation) {
             this.status.set(state);
-            if (['conflict', 'auth', 'readonly', 'error'].includes(state)) {
+            if (['conflict', 'auth', 'readonly', 'error', 'invalid'].includes(state)) {
               void transport.report(
-                state as 'conflict' | 'auth' | 'readonly' | 'error',
+                (state === 'invalid' ? 'error' : state) as 'conflict' | 'auth' | 'readonly' | 'error',
                 this.pendingCount(),
               );
             }

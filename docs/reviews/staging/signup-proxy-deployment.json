@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "url": "https://sidekick-vn.vercel.app",
+  "source": "74910d7234ee872735c24c41c2cfab89e4f4af7c",
+  "deployment": "dpl_C17V1p71zk7vfthys4GyrsfnFrfp",
+  "verifiedAt": "2026-12-01T08:37:22.044Z",
+  "directBrowserAPIBlockedDuringSmoke": true,
+  "accountAPIProxyUncached": true,
+  "originalBrowserFailureCauseNotConfirmed": true
+}

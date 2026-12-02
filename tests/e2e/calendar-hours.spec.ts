@@ -5,7 +5,7 @@ async function create(page: Page, title: string, start: string, end: string) {
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Giờ bắt đầu').fill(start);
   await page.getByLabel('Giờ kết thúc').fill(end);
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 

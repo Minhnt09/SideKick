@@ -5,7 +5,7 @@ async function createTask(page: Page, title: string, start = '07:00', end = '08:
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Giờ bắt đầu', { exact: true }).fill(start);
   await page.getByLabel('Giờ kết thúc', { exact: true }).fill(end);
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
 }
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00+07:00'));
@@ -26,12 +26,12 @@ test('ô trống mở form điền sẵn, focus tên, lỗi giữ bản nháp v�
   await expect(second.locator('.calendar-task')).toHaveCount(0);
   await page.getByLabel('Tên', { exact: true }).fill('Bản nháp ô trống');
   await page.getByLabel('Giờ kết thúc').fill('07:00');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.getByRole('alert')).toContainText('Giờ kết thúc');
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp ô trống');
   await expect(second.locator('.calendar-task')).toHaveCount(0);
   await page.getByLabel('Giờ kết thúc').fill('08:30');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(second.locator('.calendar-task')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeEnabled();
 });
@@ -54,7 +54,7 @@ test('chi tiết việc ngắn có đủ hành động, tích xong, đổi lịc
   await detail.getByRole('button', { name: 'Đổi lịch', exact: true }).click();
   await page.getByLabel('Giờ bắt đầu').fill('08:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('.calendar-task .task-time')).toHaveText('08:00–09:00');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await page.locator('.calendar-task .task-open').click();
@@ -103,7 +103,7 @@ test('bàn phím mở ô trống, đổi lịch bằng form, giữ bản nháp q
     await expect(page.getByLabel('Giờ bắt đầu')).toHaveValue('07:00');
     await expect(page.getByLabel('Giờ kết thúc')).toHaveValue('08:00');
   }
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   const opener = page.locator('.calendar-task .task-open');
   await page.keyboard.press('Tab');
   await opener.focus();
@@ -127,7 +127,7 @@ test('tiến độ tuần không tính chưa lịch, tuần khác và không ch�
   await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Chưa lịch');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
   await expect(page.getByText('Đã xong 1/1', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Tuần sau', exact: true }).click();

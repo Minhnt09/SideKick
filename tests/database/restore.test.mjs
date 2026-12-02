@@ -55,6 +55,13 @@ test('pg_dump and pg_restore recover Auth, all records, receipts, revisions and 
       ],
       { stdio: ['ignore', 'pipe', 'pipe'] },
     );
+    const drill = JSON.parse(execFileSync('python3', ['scripts/backup/restore-drill.py', join(dir, 'backup.dump')], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    }));
+    assert.equal(drill.result, 'restored');
+    assert.equal(drill.rlsIsolation, 'passed');
+    for (const table of ['auth.users', 'public.tasks', 'public.expenses', 'public.notes', 'private.commands', 'private.versions'])
+      assert.ok(drill.rowCounts[table] >= 1, 'Restore drill preserved ' + table);
     sql(env.DB_URL, `create database ${name}`);
     sql(restoreUrl.toString(), 'drop schema public');
     const list = execFileSync('pg_restore', ['--list', join(dir, 'backup.dump')], {

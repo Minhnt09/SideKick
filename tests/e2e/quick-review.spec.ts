@@ -16,7 +16,7 @@ test('ảnh Nhập nhanh hỏi lại, lỗi gợi ý và thành công ở tám c
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
       );
       await page.evaluate(() => window.scrollTo(0, 0));
-      const input = page.getByLabel('Nhập nhanh', { exact: true });
+      const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
       if (width < 1024 && !(await input.isVisible()))
         await page.getByRole('button', { name: 'Nhập nhanh', exact: true }).click();
       await page.evaluate(() => document.fonts.ready);

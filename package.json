@@ -25,7 +25,9 @@
     "test:hosted-restore-local": "node tests/hosted/restore-staging-to-local.mjs",
     "prepare:iphone": "node scripts/prepare-iphone-test.mjs",
     "check:iphone": "node scripts/check-iphone-test.mjs",
-    "test:database-sync": "vitest run --config vitest.database-sync.config.ts"
+    "test:database-sync": "vitest run --config vitest.database-sync.config.ts",
+    "test:accounts:modes": "node scripts/test-account-modes.mjs",
+    "test:release-ui": "playwright test --config playwright.release.config.ts"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

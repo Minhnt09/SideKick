@@ -34,7 +34,7 @@ for (const width of [1024, 1440])
       await sidebar.getByRole('button', { name: 'Xếp lịch', exact: true }).click();
       await page.getByLabel('Giờ bắt đầu').fill('07:00');
       await page.getByLabel('Giờ kết thúc').fill('08:00');
-      await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await expect(calendar.locator('.calendar-task')).toContainText('Gửi báo giá');
       await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
@@ -72,7 +72,7 @@ test('breakpoint giữ tab, ngày/tuần và tất cả nháp khoản chi; lịc
     );
     await expect(page.locator('.calendar')).toHaveCount(width >= 1024 ? 1 : 0);
   }
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('02/12/2026');
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
@@ -90,7 +90,7 @@ test('thêm việc từ lưới khi đang ở Chi tiêu ghi đúng bảng; danh 
   await slot.focus();
   await page.keyboard.press('Enter');
   await page.getByLabel('Tên', { exact: true }).fill('Lịch từ sidebar');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.locator('.calendar-task')).toContainText('Lịch từ sidebar');
   await expect(page.locator('.expense-card')).toHaveCount(0);
@@ -99,7 +99,7 @@ test('thêm việc từ lưới khi đang ở Chi tiêu ghi đúng bảng; danh 
   await expect(page.locator('.day-task-row')).toContainText('Lịch từ sidebar');
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chi thử');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page
     .getByRole('region', { name: 'Danh sách', exact: true })
@@ -143,7 +143,7 @@ test('Chưa xếp lịch giữ tab, ô thêm nhanh và nháp đầy đủ qua 10
       page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
     ).toHaveCount(0);
   }
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.getByLabel('Tên việc mới')).toHaveValue('Nháp thêm nhanh');
   await expect(

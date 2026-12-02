@@ -1,0 +1,11 @@
+{
+  "verifiedAt": "2026-12-01T08:06:06.935Z",
+  "url": "https://sidekick-vn.vercel.app",
+  "deployment": "dpl_J6pg1wzBW4p1tcvxAqBzggdXWzbh",
+  "source": "bd8e6abeb85ea87e0885c15999619fb32b14caa8",
+  "status": "passed",
+  "publicWithoutVercelLogin": true,
+  "registration": "public",
+  "backendUnchanged": true,
+  "pwaManifestMatchesDeployedHTML": true
+}

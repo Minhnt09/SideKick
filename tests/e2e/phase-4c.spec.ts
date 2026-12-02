@@ -4,7 +4,7 @@ async function save(page: Page) {
     await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
     await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
     await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
-  } else await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  } else await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 async function note(page: Page, title: string, body: string) {

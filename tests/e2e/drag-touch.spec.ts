@@ -23,23 +23,24 @@ for (const width of [390, 1180])
       await page.getByLabel('Tên', { exact: true }).fill('Cảm ứng');
       await page.getByLabel('Giờ bắt đầu').fill('07:00');
       await page.getByLabel('Giờ kết thúc').fill('10:00');
-      await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       const cdp = await context.newCDPSession(page),
         grid = page.locator('.calendar-scroll');
       const original = await grid.evaluate((el) => el.scrollTop);
+      await page.locator('.task-open').scrollIntoViewIfNeeded();
       const body = await page.locator('.task-open').boundingBox();
       if (!body) throw new Error('Không có khối cảm ứng');
       expect(
         await page.evaluate(
           ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.task-open'),
-          { x: body.x + body.width / 2, y: body.y + 48 },
+          { x: body.x + body.width / 2, y: body.y + 40 },
         ),
       ).toBe(true);
-      await touch(cdp, page, body.x + body.width / 2, body.y + 48, -48);
+      await touch(cdp, page, body.x + body.width / 2, body.y + 40, -48);
       await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBeGreaterThan(original + 10);
       await expect(page.locator('.task-time')).toHaveText('07:00–10:00');
-      await grid.evaluate((el) => (el.scrollTop = 288));
+      await grid.evaluate((el) => (el.scrollTop = 0));
       const handle = await page.locator('.move-handle').boundingBox();
       if (!handle) throw new Error('Không có tay cầm');
       expect(handle.width).toBe(44);

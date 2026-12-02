@@ -2,8 +2,8 @@ import { backupSchema } from './backup';
 import type { Database, Command } from '../db/database';
 import { tables } from '../sync/transport';
 import { createId } from '../lib/id';
-import type { RecordValue, TableName } from '../db/schemas';
-import { assertCommandFits } from '../sync/commands';
+import { validate, type RecordValue, type TableName } from '../db/schemas';
+import { partitionImages } from '../sync/commands';
 export type ImportConflict = {
   table: TableName;
   id: string;
@@ -82,12 +82,17 @@ export async function commitImport(
           });
       }
       if (!images.length) return;
-      if (images.length > 2000)
-        throw new Error('Mỗi lần nhập tối đa 2.000 bản ghi thay đổi. Chia nhỏ bản sao để nhập.');
-      if (db.accountId) assertCommandFits(images);
+      for (const image of images) {
+        if (!image.after || image.after.id !== image.id) throw new Error('Bản nhập không hợp lệ.');
+        image.after = validate(image.table, image.after);
+      }
+      const groups = db.accountId ? partitionImages(images) : [];
+      // Validate and enqueue every group in the same local transaction.
+      // Sync sends groups in sequence and keeps unsent groups across outages.
       for (const image of images) if (image.after) await db.records(image.table).put(image.after);
+      for (const group of groups)
+        await db.outbox.add({ id: createId(), sequence: await db.advance(), images: group, state: 'pending' });
       const sequence = await db.advance();
-      if (db.accountId) await db.outbox.add({ id: createId(), sequence, images, state: 'pending' });
       await db.undoEntries.clear();
       await db.settings.put({ key: 'lastRestoreRev', value: sequence });
     },

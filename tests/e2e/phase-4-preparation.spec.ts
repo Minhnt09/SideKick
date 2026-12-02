@@ -10,7 +10,7 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
   await page.getByLabel('Tên', { exact: true }).fill('Cuộn sát mép');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('Đã lưu');
   await page.clock.runFor(5000);
@@ -61,7 +61,7 @@ test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiế
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Tiếp tục sửa' }).click();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp route');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await expect(page).toHaveURL(/\/chi-tieu$/);
   await expect(page.getByLabel('Ngày đang chọn')).toHaveValue('28/11/2026');

@@ -1,0 +1,45 @@
+import { Component, input } from '@angular/core';
+import { formatTime } from '../../core/lib/time';
+import type { RecordValue } from '../../core/db/schemas';
+
+@Component({
+  selector: 'app-record-summary',
+  template: `
+    @for (row of rows(); track row.id) {
+      <article class="record-summary">
+        <strong>{{ 'title' in row ? row.title : row.text }}</strong>
+        @if ('amount' in row) { <p>{{ money(row.amount) }} đ · {{ row.date }} · {{ categories[row.category] }}</p> }
+        @if ('status' in row) {
+          <p>{{ row.date || 'Chưa xếp lịch' }} · {{ row.status === 'done' ? 'Đã xong' : 'Chưa xong' }}</p>
+          @if (row.start !== undefined && row.end !== undefined) {
+            <p>Giờ: {{ time(row.start) }}–{{ time(row.end) }}</p>
+          }
+          <p>Màu: {{ colors[row.color] }}</p>
+          @if (row.description) { <p class="record-content">{{ row.description }}</p> }
+        }
+        @if ('body' in row) { <p class="record-content">{{ row.body }}</p> }
+        @if (differences(row).length) {
+          <p class="record-differences"><strong>Khác nhau: {{ differences(row).join(', ') }}</strong></p>
+        }
+        <small>Cập nhật {{ updated(row.updatedAt) }}</small>
+      </article>
+    } @empty { <p>Không có bản ghi.</p> }
+  `,
+})
+export class RecordSummary {
+  readonly categories = { food: 'Ăn uống', transport: 'Đi lại', shopping: 'Mua sắm', bills: 'Hóa đơn', fun: 'Giải trí', health: 'Sức khỏe', other: 'Khác' };
+  readonly time = formatTime;
+  readonly colors = { blue: 'Xanh dương', green: 'Xanh lá', orange: 'Cam hổ phách', purple: 'Tím', cyan: 'Xanh lơ', slate: 'Xám đá' };
+  readonly differences = (row: RecordValue) => {
+    const other = this.compare()?.find(value => value.id === row.id);
+    if (!other) return [];
+    const labels: Record<string, string> = { title: 'Tên', text: 'Nội dung', body: 'Nội dung ghi chú', date: 'Ngày', start: 'Giờ bắt đầu', end: 'Giờ kết thúc', status: 'Trạng thái', color: 'Màu', description: 'Mô tả', amount: 'Số tiền', category: 'Nhóm chi' };
+    const current = row as unknown as Record<string, unknown>;
+    const previous = other as unknown as Record<string, unknown>;
+    return Object.keys(labels).filter(key => current[key] !== previous[key]).map(key => labels[key]);
+  };
+  readonly compare = input<RecordValue[]>();
+  readonly money = (value: number) => new Intl.NumberFormat('vi-VN').format(value);
+  readonly updated = (value: string) => new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
+  readonly rows = input.required<RecordValue[]>();
+}

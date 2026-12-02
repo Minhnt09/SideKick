@@ -1,0 +1,20 @@
+{
+  "commit": "fc28627a363b5dbe8f622fe22b8e4dd50330f90a",
+  "branch": "release/public-accounts",
+  "parent": "6619e3690d26bf7ae6bae3033cb65edcfe567594",
+  "remoteMain": "dfb178646c921c372ff845e8bdb1d2f101c82ddb",
+  "currentBranchUnchanged": true,
+  "indexUnchanged": true,
+  "sourcePreserved": true,
+  "productionDeployed": false,
+  "pushed": true,
+  "pullRequest": "https://github.com/Minhnt09/SideKick/pull/1",
+  "isDraft": true,
+  "productionUnchanged": true,
+  "productionDeployment": "dpl_9brqZgqTDkD4iRmtoTNQ8iSQEFX9",
+  "checkedAt": "2026-12-01T03:40:10.522Z",
+  "remainingInputs": [
+    "Explicit Production backend selection",
+    "Custom SMTP and approved email test recipient"
+  ]
+}

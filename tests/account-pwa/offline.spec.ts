@@ -39,7 +39,7 @@ test('installed production shell: write with real offline network, reload offlin
     await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
     await page.getByLabel('Tên', { exact: true }).fill('Offline PWA');
     await page.getByLabel('Nội dung', { exact: true }).fill('Giữ khi tải lại');
-    await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+    await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
     await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toContainText(
       'Đã lưu trên máy',
     );

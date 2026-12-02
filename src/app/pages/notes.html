@@ -15,7 +15,7 @@
     @if (state.editing()) {
       <form class="form-panel note-composer" (ngSubmit)="flush()" (keydown.escape)="state.closeNote()" novalidate>
         <div class="note-editor-toolbar">
-          <span class="muted">{{ state.busy() ? 'Đang lưu…' : state.error() ? 'Chưa lưu được' : state.hasChanges() ? 'Đang chờ tự lưu…' : state.id ? 'Đã lưu' : 'Ghi chú mới' }}</span>
+          <span class="muted">{{ state.busy() ? 'Đang lưu…' : state.error() ? 'Chưa lưu được' : state.hasChanges() ? 'Đang chờ tự lưu…' : state.id ? (state.service.db.accountId ? (state.service.status() === 'synced' ? 'Đã lưu · Đã đồng bộ' : 'Đã lưu trên thiết bị · Chưa đồng bộ') : 'Đã lưu trên thiết bị') : 'Ghi chú mới' }}</span>
           <div class="actions">
             <button type="button" (click)="state.closeNote()">Quay lại danh sách</button>
             <button type="submit" class="note-save" [disabled]="state.busy()">Lưu ngay</button>
@@ -29,7 +29,7 @@
       <div class="note-blank">
         <span class="note-blank-icon" aria-hidden="true">✎</span>
         <h3>Một nơi cho những điều đáng nhớ</h3>
-        <p class="muted">Bấm + Ghi chú để nhập bên trái.<br />Nội dung sẽ xuất hiện ngay bên phải.</p>
+        <p class="muted">Bấm + Ghi chú để bắt đầu.<br />Nội dung được tự động lưu khi bạn nhập.</p>
       </div>
     }
   </section>
@@ -90,8 +90,8 @@
     </section>
   </section>
 </div>
-<dialog #deleteDialog aria-labelledby="delete-notes-title" class="notes-delete-dialog">
+<dialog #deleteDialog aria-labelledby="delete-notes-title" class="notes-delete-dialog" (cancel)="$event.preventDefault(); cancelDelete()">
   <h2 id="delete-notes-title">Xóa {{ pendingDelete().length }} ghi chú?</h2>
   <p>Các ghi chú đã chọn sẽ bị xóa. Bạn có thể bấm Hoàn tác ngay sau khi xóa để khôi phục.</p>
-  <div class="actions"><button type="button" (click)="deleteDialog.close()">Hủy</button><button type="button" class="note-delete" [disabled]="state.busy()" (click)="confirmDelete()">Xóa ghi chú</button></div>
+  <div class="actions"><button type="button" (click)="cancelDelete()">Hủy</button><button type="button" class="note-delete" [disabled]="state.busy()" (click)="confirmDelete()">Xóa ghi chú</button></div>
 </dialog>

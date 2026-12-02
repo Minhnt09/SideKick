@@ -69,7 +69,8 @@ async function addNote(page: Page, title: string, body = 'Nội dung thử') {
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Nội dung', { exact: true }).fill(body);
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   await expect(
     page.getByRole('region', { name: 'Danh sách', exact: true }).getByText(title, { exact: true }),
   ).toBeVisible();
@@ -150,12 +151,12 @@ test('forms, quick multi-expense, undo and task revision writes reach server', a
   await login(page, a.email);
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Form task');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
   await expect(page.locator('.notice [role=status]')).toContainText('Đã lưu thay đổi');
   await synced(page);
   let remote = await a.api.rpc('account_snapshot');
   expect(remote.data.tasks[0].title).toBe('Form task');
-  const input = page.getByLabel('Nhập nhanh', { exact: true });
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await input.fill('ăn cơm 40k, uống nước 50k');
   await input.press('Enter');
   await expect(input).toHaveValue('');
@@ -206,6 +207,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await expect(page.getByText('Offline còn nguyên', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await page.clock.install();
   await page.getByLabel('Tên', { exact: true }).fill('Nháp riêng của A');
   page.on('dialog', (dialog) => dialog.accept());
   await retry(page);
@@ -225,6 +227,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await synced(page);
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await expect(page.getByText('Offline còn nguyên', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp riêng của A');
   expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(2);
 });
 test('two devices retain both conflict versions, remote deletion arrives, explicit recreation is possible', async ({
@@ -242,14 +245,15 @@ test('two devices retain both conflict versions, remote deletion arrives, explic
   const second = await other.newPage();
   await login(second, a.email);
   await second.getByRole('button', { name: 'Note', exact: true }).click();
-  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await page.locator('.note-open').filter({ hasText: 'Chung' }).click();
+  await page.clock.install();
   await page.getByLabel('Nội dung', { exact: true }).fill('Bản sửa A');
-  await second.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await second.locator('.note-open').filter({ hasText: 'Chung' }).click();
   await second.getByLabel('Nội dung', { exact: true }).fill('Bản sửa B');
-  await second.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(second.locator('.notice [role=status]')).toContainText('Đã lưu thay đổi');
+  await second.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await expect(second.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   await synced(second);
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
   await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toBeVisible();
   await page.getByText('Bản trên máy chủ', { exact: true }).click();
   await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toContainText('Bản sửa B');
@@ -262,8 +266,10 @@ test('two devices retain both conflict versions, remote deletion arrives, explic
   await synced(page);
   await retry(second);
   await synced(second);
-  await second.getByText('Tùy chọn ghi chú', { exact: true }).click();
-  await second.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await second.getByRole('button', { name: 'Chọn', exact: true }).click();
+  await second.getByRole('checkbox', { name: 'Chọn ghi chú Chung', exact: true }).check();
+  await second.getByRole('button', { name: 'Xóa 1 ghi chú', exact: true }).click();
+  await second.getByRole('dialog', { name: 'Xóa 1 ghi chú?' }).getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
   await expect(second.locator('.notice [role=status]')).toContainText('Đã xóa');
   await synced(second);
   await retry(page);
@@ -287,9 +293,10 @@ test('account drag changes server schedule only after drop and undo writes a new
   await page.getByLabel('Tên', { exact: true }).fill('Kéo trên tài khoản');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await synced(page);
+  await page.locator('.task-open').scrollIntoViewIfNeeded();
   const box = await page.locator('.task-open').boundingBox();
   if (!box) throw new Error('No draggable task');
   const x = box.x + box.width / 2,
@@ -371,6 +378,7 @@ test('account draft resumes on the right screen after reload and navigation from
   await login(page, a.email);
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await page.clock.install();
   await page.getByLabel('Tên', { exact: true }).fill('Nháp cần khôi phục');
   await page.getByLabel('Nội dung', { exact: true }).fill('Chưa gửi lên máy chủ');
   await page.goto('/');
@@ -387,8 +395,8 @@ test('account draft resumes on the right screen after reload and navigation from
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp cần khôi phục');
   await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Chưa gửi lên máy chủ');
   expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(0);
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.locator('.notice [role=status]')).toContainText('Đã lưu thay đổi');
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   await synced(page);
   await expect(
     page.getByRole('button', { name: 'Mở bản nháp đã giữ', exact: true }),

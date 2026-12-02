@@ -1,12 +1,12 @@
 import type { Clock } from '../lib/time';
 import { createId } from '../lib/id';
 import { type Database, type Command } from '../db/database';
-import { type RecordValue } from '../db/schemas';
+import { validate, type RecordValue } from '../db/schemas';
 import { tables, SyncError, type RemoteSnapshot, type Transport } from './transport';
 import { partitionImages } from './commands';
 
 export type SyncStatus =
-  'local' | 'syncing' | 'synced' | 'conflict' | 'auth' | 'readonly' | 'error';
+  'local' | 'syncing' | 'synced' | 'conflict' | 'auth' | 'readonly' | 'invalid' | 'error';
 export class SyncEngine {
   private stopped = false;
   private running?: Promise<void>;
@@ -37,9 +37,9 @@ export class SyncEngine {
       while (!this.stopped) {
         const next = await this.db.outbox.orderBy('sequence').first();
         if (!next) break;
-        if (next.state === 'conflict') {
+        if (next.state === 'conflict' || next.state === 'invalid') {
           await this.pull(true);
-          this.status('conflict');
+          this.status(next.state);
           return;
         }
         try {
@@ -55,6 +55,12 @@ export class SyncEngine {
             await this.db.outbox.update(next.id, { state: 'conflict' });
             await this.pull(true);
             this.status('conflict');
+            return;
+          }
+          if (error instanceof SyncError && error.code === 'invalid') {
+            await this.db.outbox.update(next.id, { state: 'invalid' });
+            await this.pull(true);
+            this.status('invalid');
             return;
           }
           throw error;
@@ -198,6 +204,7 @@ export class SyncEngine {
                 after.rev = before.rev + 1;
                 after.createdAt = before.createdAt;
               }
+              if (after) validate(table, after);
               images.push({ table, id, before, after });
               if (after) await this.db.records(table).put(after);
             }

@@ -130,6 +130,7 @@ export class AuthService {
         this.client.auth.onAuthStateChange((event: AuthChangeEvent, session) => {
           if (event === 'PASSWORD_RECOVERY') this.recovery.set(true);
           this.googleReauthenticated.set(false);
+          if (event === 'SIGNED_OUT') this.recovery.set(false);
           this.user.set(session?.user ?? null);
         });
         const { data, error } = await this.client.auth.getSession();
@@ -159,7 +160,6 @@ export class AuthService {
           type = params.get('type');
         if (hash && (type === 'email' || type === 'recovery' || type === 'invite')) {
           this.confirmation.set({ hash, type });
-          await this.cleanCallback();
         }
       }
       this.ready.set(true);
@@ -178,6 +178,7 @@ export class AuthService {
     if (error) throw new Error('Liên kết đã hết hạn hoặc đã dùng. Hãy yêu cầu email mới.');
     if (confirmation.type === 'recovery' || confirmation.type === 'invite') this.recovery.set(true);
     this.confirmation.set(null);
+    await this.cleanCallback();
   }
   async signIn(email: string, password: string): Promise<void> {
     this.needsEmailConfirmation.set(false);

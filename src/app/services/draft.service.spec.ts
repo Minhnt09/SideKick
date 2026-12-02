@@ -55,3 +55,25 @@ it('tách bản nháp theo tài khoản, giữ qua tải lại và bỏ bản đ
     localStorage.removeItem('sidekick-draft-' + b);
   }
 });
+
+it('discard removes only the active draft and clears its identity across reloads', () => {
+  const service = TestBed.inject(DraftService);
+  try {
+    service.switchScope('discard-a');
+    service.set('title', 'Keep A');
+    service.switchScope('discard-b');
+    service.set('id', 'existing-note');
+    service.set('expectedRev', 7);
+    service.set('title', 'Discard B');
+    service.discard();
+    expect(service.pending()).toBe(false);
+    expect(service.value().id).toBeUndefined();
+    service.switchScope('discard-b');
+    expect(service.value().title).toBe('');
+    service.switchScope('discard-a');
+    expect(service.value().title).toBe('Keep A');
+  } finally {
+    localStorage.removeItem('sidekick-draft-discard-a');
+    localStorage.removeItem('sidekick-draft-discard-b');
+  }
+});

@@ -9,6 +9,7 @@ import {
   DestroyRef,
   HostListener,
 } from '@angular/core';
+import { RecordSummary } from './record-summary';
 import { FormsModule } from '@angular/forms';
 import { JsonPipe } from '@angular/common';
 import { DataService } from '../services/data.service';
@@ -16,7 +17,7 @@ import { Workspace } from '../workspace';
 import { PwaService } from '../services/pwa.service';
 @Component({
   selector: 'app-account',
-  imports: [FormsModule, JsonPipe],
+  imports: [FormsModule, JsonPipe, RecordSummary],
   template: `
     @if (auth.ready() && auth.config()?.enabled) {
       <button
@@ -67,6 +68,7 @@ import { PwaService } from '../services/pwa.service';
             }
           } @else {
             <button (click)="openDetails()">Tài khoản</button>
+            <button (click)="menu.set(false); state.changeScreen('Sao lưu')">Sao lưu dữ liệu</button>
             <button (click)="menu.set(false); run('logout')">Đăng xuất</button>
           }
         </nav>
@@ -269,8 +271,8 @@ import { PwaService } from '../services/pwa.service';
               này. Khi đăng xuất, dữ liệu trên máy được giữ cho lần đăng nhập lại.
             </p>
             <p>
-              Bản sao tải xuống và bản sao lưu máy chủ có vòng đời riêng. Xem chính sách lưu giữ của
-              môi trường trước khi xóa.
+              Bản sao tải xuống và bản sao lưu máy chủ có vòng đời riêng.
+              <a href="/data-policy.html" target="_blank" rel="noopener noreferrer">Cách lưu, xuất và xóa dữ liệu</a>.
             </p>
             <details>
               <summary>Xóa tài khoản</summary>
@@ -328,20 +330,31 @@ import { PwaService } from '../services/pwa.service';
               Phiên đã hết hạn. Bản sửa vẫn ở trên máy; đăng xuất rồi đăng nhập lại để gửi tiếp.
             </p>
           }
-          @if (data.status() === 'conflict') {
+          @if (data.status() === 'conflict' || data.status() === 'invalid') {
             <section aria-label="Xử lý xung đột">
-              <h2>Cần xử lý thay đổi từ thiết bị khác</h2>
+              <h2>{{ data.status() === 'invalid' ? 'Dữ liệu chờ gửi bị máy chủ từ chối' : 'Cần xử lý thay đổi từ thiết bị khác' }}</h2>
+              @if (data.status() === 'invalid') {
+                <p>Thay đổi vẫn còn trên thiết bị. Xuất bản sao trước, sửa dữ liệu không hợp lệ rồi thử giữ bản trên máy; hoặc dùng bản máy chủ và nhập lại bản sao đã sửa. Không có lệnh nào bị tự động bỏ.</p>
+              }
               <p>
                 Hai lựa chọn dưới đây áp dụng cho toàn bộ nhóm thay đổi đang chờ, kể cả bản sửa dựa
                 trên dữ liệu đã bị xóa. Xuất bản sao trước khi chọn.
               </p>
               <details>
                 <summary>Bản trên máy chủ</summary>
-                <pre>{{ data.engine?.server | json }}</pre>
+                @if (data.engine?.server; as server) {
+                  <h3>Việc</h3><app-record-summary [rows]="server.tasks" [compare]="data.data().tasks" />
+                  <h3>Chi tiêu</h3><app-record-summary [rows]="server.expenses" [compare]="data.data().expenses" />
+                  <h3>Ghi chú</h3><app-record-summary [rows]="server.notes" [compare]="data.data().notes" />
+                  <details><summary>Chi tiết kỹ thuật</summary><pre>{{ server | json }}</pre></details>
+                }
               </details>
               <details>
                 <summary>Bản sửa trên thiết bị này</summary>
-                <pre>{{ data.data() | json }}</pre>
+                <h3>Việc</h3><app-record-summary [rows]="data.data().tasks" [compare]="data.engine?.server?.tasks" />
+                <h3>Chi tiêu</h3><app-record-summary [rows]="data.data().expenses" [compare]="data.engine?.server?.expenses" />
+                <h3>Ghi chú</h3><app-record-summary [rows]="data.data().notes" [compare]="data.engine?.server?.notes" />
+                <details><summary>Chi tiết kỹ thuật</summary><pre>{{ data.data() | json }}</pre></details>
               </details>
               <button (click)="run('local')" [disabled]="busy()">
                 Giữ toàn bộ bản sửa trên máy, tạo lại nếu đã xóa
@@ -351,6 +364,13 @@ import { PwaService } from '../services/pwa.service';
               </button>
             </section>
           }
+        }
+        @if (auth.user() && auth.confirmation()) {
+          <section aria-label="Xác nhận liên kết email">
+            <h2>Xác nhận liên kết email</h2>
+            <p>Liên kết sẽ đăng nhập tài khoản nhận email. Bản nháp của tài khoản hiện tại được giữ riêng trên thiết bị.</p>
+            <button (click)="run('confirm')" [disabled]="busy()">Xác nhận liên kết email</button>
+          </section>
         }
         @if (auth.recovery()) {
           <label
@@ -524,6 +544,7 @@ export class Account {
     conflict: 'Cần xử lý',
     auth: 'Cần đăng nhập lại',
     readonly: 'Chỉ đọc · có thể xem và xuất',
+    invalid: 'Dữ liệu chờ gửi không hợp lệ',
     error: 'Cần xử lý · thử lại hoặc xuất bản sao',
   };
   async run(action: string): Promise<void> {
@@ -581,8 +602,9 @@ export class Account {
       }
       if (action === 'sync') await this.data.sync();
       if (action === 'local' || action === 'server') {
+        const scope = this.data.scope();
         if (!window.confirm('Áp dụng lựa chọn cho toàn bộ thay đổi chờ gửi?')) return;
-        await this.state.export();
+        if (!(await this.state.export()) || scope !== this.data.scope()) throw new Error('Chưa xuất được bản sao. Giữ nguyên dữ liệu để thử lại.');
         await this.data.resolve(action);
       }
       if (action === 'logout') {

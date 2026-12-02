@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-01T04:39:44.357713+00:00",
+  "project": "fcnosvzmzwtqlufpbelr",
+  "provider": "Gmail SMTP",
+  "sendSucceeded": false,
+  "authHttpStatus": 500,
+  "upstreamSmtpCode": 535,
+  "upstreamCategory": "BadCredentials",
+  "configurationHostPortSenderMatch": true,
+  "signupEnabled": false,
+  "emailTemplatesUpdatedForRootTokenHash": true,
+  "remainingAction": "Owner replaces SMTP password with Google App password created under the exact SMTP username account, saves directly in Supabase; agent retries send afterward",
+  "testFixtureRetainedForRetry": true,
+  "secretValuesOmitted": true
+}

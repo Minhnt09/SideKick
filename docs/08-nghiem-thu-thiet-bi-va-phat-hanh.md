@@ -90,3 +90,17 @@ Mẫu phản hồi nhóm thử: ngày giờ, thiết bị/OS/browser, đăng nh�
 Dùng **https://sidekick-7e4zl24k9-minh-nt.vercel.app** (01/12/2026), đăng nhập Vercel của team nếu được hỏi. Email/mật khẩu thử vẫn ở `tmp/iphone-pwa/THONG-TIN-DANG-NHAP.md`; không dùng mật khẩu chủ. Tài khoản, ID và dữ liệu mẫu ngày 30/11 được giữ nguyên. Hãy thực hiện luồng khách → Menu/Thêm Note → email, rồi kịch bản PWA offline ở trên. Google chưa bật. Báo cáo cần ghi đúng URL đã thử nếu còn mở bản Preview cũ; không tự đánh dấu ca thiết bị thật từ số đếm server.
 
 Chủ dự án đã xác nhận ưu tiên dùng riêng/email và giữ Production. Google, đích restore hosted và cảnh báo thực nhận được hoãn sang mốc sau. Chưa có xác nhận ghi Production hoặc nhập dữ liệu thật.
+
+
+## Trạng thái hiện hành sau triển khai · 01/12/2026
+
+**Website mới đã được triển khai trên URL chính https://sidekick-vn.vercel.app.** Backend `fcnosvzmzwtqlufpbelr` đã chuyển từ `sidekick-staging` thành `sidekick-production` theo đồng ý của chủ dự án; database/dữ liệu không bị tạo lại. Không dùng project này để chạy fixture staging nữa. Mã đã lên GitHub main `66b27f0`; signup vẫn đóng vì chưa có SMTP, Google tắt. Khách xem giao diện và đăng nhập email hiện có để lưu/đồng bộ. Không cần Vercel login trên URL chính.
+
+Ưu tiên đọc [báo cáo Production](reviews/production-release-20261201.md) và bằng chứng rollout mới; các phần “Production giữ nguyên/chưa triển khai” phía trên là lịch sử trước lần đồng ý triển khai. Tự đăng ký/recovery email, tài khoản chủ/dữ liệu thật, thiết bị thật và các mốc mở rộng chưa được ghi đạt. Chưa có secret SMTP hoặc email chủ được cung cấp; không tự tạo mật khẩu chủ hoặc nhập dữ liệu cá nhân.
+
+
+## Kết quả hiện hành · đăng ký công khai đã mở
+
+URL **https://sidekick-vn.vercel.app** đã phục vụ commit `c954c65b66533443076bec3c60ef6fe6d4a194e9`, deployment `dpl_A9fHHoLvkfCHtjnNto7KAfwBPLQc`. Supabase production `fcnosvzmzwtqlufpbelr` và frontend đều mở signup; bắt buộc xác minh email, Gmail SMTP hoạt động, Google tắt. Smoke test signup trên Chromium, verified login/resume form/sync trên WebKit mobile và logout về guest trống đều đạt. Recovery SMTP/callback/đổi mật khẩu/chặn mật khẩu cũ đã đạt. Chủ dự án báo thấy thông báo email; kiểm chứng token callback là tự động có scope trên user thử, không đọc hộp thư, không tuyên bố recovery đã được người nhận đọc riêng.
+
+Tài khoản thử lượt email/signup đã được dọn đúng ID, giữ fixture điện thoại cũ và dữ liệu trước chuyển. [Report hiện hành](reviews/staging/public-release-final.json), [smoke đăng ký](reviews/staging/public-registration-smoke.json). Các dòng “signup còn đóng” ở trên là trạng thái lịch sử trước cấu hình SMTP. Việc rollout công khai không tự đánh dấu hoàn thành cả ba mốc: dữ liệu thật/tài khoản chủ, thiết bị thật, hosted restore riêng và cảnh báo thực nhận vẫn cần bằng chứng riêng.

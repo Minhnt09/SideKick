@@ -24,7 +24,7 @@
             <button type="button" class="unscheduled-title" (click)="state.showDetails(row)">
               <strong>{{ row.title }}</strong>
             </button>
-            <button type="button" (click)="state.open(row); state.scheduled = true">
+            <button type="button" (click)="state.schedule(row)">
               Xếp lịch
             </button>
             <div class="actions unscheduled-more">
@@ -79,7 +79,7 @@
                   @if (row.date) {
                     <button (click)="state.unschedule(row)">Bỏ xếp lịch</button>
                   } @else {
-                    <button (click)="state.open(row); state.scheduled = true">Xếp lịch</button>
+                    <button (click)="state.schedule(row)">Xếp lịch</button>
                   }
                 }
                 <button (click)="state.remove(row)">Xóa</button>

@@ -1,0 +1,56 @@
+{
+  "completedAt": "2026-12-01T09:15:13.230Z",
+  "status": "passed",
+  "url": "https://sidekick-vn.vercel.app",
+  "source": "8f9cef8275f8e5a2afd58fbef6cd93879cc1798f",
+  "parent": "d97a77fe0801d4c71a8bb537cc1a41c97f1a30eb",
+  "deployment": "dpl_3D1dNqrby1QEcZSu9F1cHbxN5qN8",
+  "migration": "202612010004_sync_capacity",
+  "backupWorkExcludedByOwner": true,
+  "existingPlannerUpdatePreserved": true,
+  "existingPublicDataHashesUnchanged": true,
+  "existingUsersUnchanged": true,
+  "existingReceiptsPreserved": true,
+  "plaintextCommandPayloads": 0,
+  "compactReceiptHashBytes": 32,
+  "anonymousProbeDenied": true,
+  "privateStateNotExposed": true,
+  "fixes": [
+    "Reject oversized imports before local writes",
+    "Partition conflict resolution by count and encoded bytes",
+    "Repair invalid legacy pending batches after explicit rejection; preserve committed command IDs",
+    "Compact old and new receipts without retaining note bodies",
+    "Skip full snapshots on unchanged cursor while observing other sessions and read-only changes",
+    "Prune own technical events older than 30 days on reporting"
+  ],
+  "tests": {
+    "core": 131,
+    "angular": 22,
+    "database": 15,
+    "realLocalDatabaseSync": 6,
+    "stagingTools": 17,
+    "accountPublicMode": 40,
+    "accountInstantMode": 4,
+    "accountPwa": 2,
+    "liveChromiumAndWebKit": "passed"
+  },
+  "additionalE2E": {
+    "plannerLayoutPassed": 2,
+    "unrelatedBackupSmokePassed": 2,
+    "unrelatedBackupSmokeFailed": 2,
+    "reason": "Existing test selects the sidebar add-task button after the planner layout update; scheduled record count assertion fails. Backup work excluded by owner; no backup product changes made."
+  },
+  "limitations": [
+    "Changed data still uses a full consistent snapshot; this is an idle-poll optimization, not complete delta pagination.",
+    "Compact receipts and deletion version metadata are retained for safe late offline retries; their row counts still grow and need capacity monitoring.",
+    "Administrative direct edits outside apply_command must advance the account cursor in the same transaction.",
+    "Dropping logical receipt bodies does not immediately erase old MVCC/WAL or independently retained copies.",
+    "No physical iPhone test."
+  ],
+  "cleanup": {
+    "syntheticProductionUsersCleaned": true,
+    "localPrivateModeRestored": true,
+    "temporaryApiKeyFileRemoved": true
+  },
+  "liveEvidence": "database-fixes-live-20261201.json"
+}

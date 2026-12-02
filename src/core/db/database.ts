@@ -6,7 +6,7 @@ export type Command = {
   id: string;
   sequence: number;
   images: UndoEntry['images'];
-  state: 'pending' | 'conflict';
+  state: 'pending' | 'conflict' | 'invalid';
 };
 export type LocalState = { key: string; value: unknown };
 

@@ -7,7 +7,7 @@ test('qua nửa đêm cập nhật Hôm nay, tuần và Nhập nhanh', async ({ 
   await page.goto('/');
   const marker = page.locator('.day-heading[aria-current="date"]');
   const selected = page.getByLabel('Ngày đang chọn');
-  const quick = page.getByLabel('Nhập nhanh', { exact: true });
+  const quick = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await expect(marker).toHaveAccessibleName(/29\/11\/2026/);
   await quick.fill('7h hôm nay làm báo cáo');
   await quick.press('Enter');

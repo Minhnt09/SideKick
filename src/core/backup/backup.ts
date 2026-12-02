@@ -22,8 +22,15 @@ export const backupSchema = strictObject({
 export type Backup = Infer<typeof backupSchema>;
 
 export async function readBackup(file: Pick<File, 'size' | 'text'>): Promise<Backup> {
-  if (file.size > 10_000_000) throw new Error('Tệp sao lưu vượt quá giới hạn 10 MB.');
-  return backupSchema.parse(JSON.parse(await file.text()));
+  let input: unknown;
+  try { input = JSON.parse(await file.text()); }
+  catch { throw new Error('Không đọc được tệp JSON. Chọn bản sao đầy đủ do SideKick xuất; dữ liệu chưa thay đổi.'); }
+  const result = backupSchema.safeParse(input);
+  if (!result.success) {
+    const path = result.error.issues[0]?.path.join('.') || 'nội dung';
+    throw new Error('Bản sao không hợp lệ tại ' + path + '. Kiểm tra giới hạn dữ liệu; chưa có bản ghi nào được nhập.');
+  }
+  return result.data;
 }
 export async function exportBackup(db: Database, clock: Clock): Promise<Backup> {
   const data = await snapshot(db);

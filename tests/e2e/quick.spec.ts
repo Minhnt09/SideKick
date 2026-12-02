@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 test('câu rõ lưu ngay, có ngày giờ và Hoàn tác; Note ẩn nhập nhanh', async ({ page }) => {
-  const input = page.getByLabel('Nhập nhanh', { exact: true });
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await input.fill('7h30 mai đi học');
   await input.press('Enter');
   await expect(page.getByRole('status')).toContainText('28/11/2026');
@@ -21,7 +21,7 @@ test('câu rõ lưu ngay, có ngày giờ và Hoàn tác; Note ẩn nhập nhanh
   await expect(input).toHaveValue('Bản nháp câu');
 });
 test('hỏi ý định bằng nút, hỏi giờ giữ câu và chưa ghi; gợi ý chỉ điền', async ({ page }) => {
-  const input = page.getByLabel('Nhập nhanh', { exact: true });
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await input.fill('7h ăn sáng hết 40k');
   await input.press('Enter');
   const panel = page.getByRole('region', { name: 'Thanh Nhập nhanh' });
@@ -50,22 +50,22 @@ test('hỏi ý định bằng nút, hỏi giờ giữ câu và chưa ghi; gợi 
 test('nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và một Hoàn tác đảo cả nhóm', async ({
   page,
 }) => {
-  const input = page.getByLabel('Nhập nhanh', { exact: true });
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await input.fill('ăn cơm 40k, uống nước');
   await input.press('Enter');
   await expect(input).toHaveValue('ăn cơm 40k, uống nước');
-  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  // Desktop expenses are already shown below the calendar.
   await expect(
-    page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
+    page.locator('.expense-report .expense-card'),
   ).toHaveCount(0);
   await input.fill('ăn cơm 40k, uống nước 50k');
   await input.press('Enter');
   await expect(
-    page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
+    page.locator('.expense-report .expense-card'),
   ).toHaveCount(2);
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(
-    page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
+    page.locator('.expense-report .expense-card'),
   ).toHaveCount(0);
   await input.fill('7h ăn sáng hết 40k');
   await input.press('Enter');
@@ -73,15 +73,15 @@ test('nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và mộ
     .getByRole('region', { name: 'Thanh Nhập nhanh' })
     .getByRole('button', { name: 'Ghi chi tiêu', exact: true })
     .click();
-  await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
+  await expect(page.locator('.expense-report')).toContainText(
     'ăn sáng',
   );
-  await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
+  await expect(page.locator('.expense-report')).toContainText(
     '40.000',
   );
 });
 test('trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 1024', async ({ page }) => {
-  const input = page.getByLabel('Nhập nhanh', { exact: true });
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   for (let i = 0; i < 2; i++) {
     await input.fill('Thêm việc họp nhóm');
     await input.press('Enter');
@@ -102,6 +102,11 @@ test('trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 10
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect(input).toHaveValue('Câu đang sửa');
   await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.locator('.planner-tools')).toHaveCount(0);
+  // Resize may preserve the open panel; either state must retain the draft.
+  const toggle = page.getByRole('button', { name: 'Nhập nhanh', exact: true });
+  if (await toggle.isVisible()) await toggle.click();
+  await expect(input).toBeVisible();
   await expect(input).toHaveValue('Câu đang sửa');
   await expect(page.getByRole('navigation', { name: 'Điều hướng nhanh' })).toBeVisible();
 });
@@ -125,23 +130,25 @@ test('lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thự
       return original.call(this, value, key);
     };
   });
-  const input = page.getByLabel('Nhập nhanh', { exact: true });
+  const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await input.fill('Thêm việc thử lưu');
   await input.press('Enter');
   const panel = page.getByRole('region', { name: 'Thanh Nhập nhanh' });
   await expect(panel.getByRole('alert')).toContainText('Lỗi:');
   await expect(input).toHaveValue('Thêm việc thử lưu');
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByText('Việc trong ngày và chưa xếp lịch', { exact: true }).click();
+  await page.locator('app-unscheduled').scrollIntoViewIfNeeded();
+  await expect(page.getByLabel('Tên việc mới')).toBeVisible();
   await expect(
-    page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
+    page.getByRole('region', { name: 'Danh sách chưa xếp lịch', exact: true }).locator('.record'),
   ).toHaveCount(0);
   await input.press('Enter');
   await expect(input).toHaveValue('');
-  await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
+  await expect(page.getByRole('region', { name: 'Danh sách chưa xếp lịch', exact: true })).toContainText(
     'thử lưu',
   );
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(
-    page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
+    page.getByRole('region', { name: 'Danh sách chưa xếp lịch', exact: true }).locator('.record'),
   ).toHaveCount(0);
 });

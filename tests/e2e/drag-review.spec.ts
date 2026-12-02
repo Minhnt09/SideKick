@@ -7,7 +7,7 @@ test('ảnh đang kéo ở tám cấu hình, reduced motion và không tràn nga
   await page.getByLabel('Tên', { exact: true }).fill('Họp nhóm thiết kế');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.clock.runFor(5000);
   await expect(page.getByRole('status')).toHaveCount(0);
@@ -63,7 +63,7 @@ test('ảnh Chi tiêu và các đích thả ở tám cấu hình', async ({ page
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('50000');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.clock.runFor(5000);
   await expect(page.getByRole('status')).toHaveCount(0);

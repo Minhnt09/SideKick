@@ -289,3 +289,48 @@ test('conflict recreation uses server tombstone revision even when local edit is
   await a.engine.resolve('local');
   expect(server.data.notes[0].rev).toBe(21);
 });
+
+test.each([{ id: 'a'.repeat(513) }, { rev: 2147483648 }, { body: 'invalid\u0000text' }])(
+  'invalid imported metadata/content cannot write any records or block later sync: %j', async (patch) => {
+    const server = new Server(), source = client(server), target = client(server);
+    await source.operations.applyBatch([{ table: 'notes', patch: note }]);
+    const backup = await exportBackup(source.db, fixedClock);
+    const invalid = { ...backup, notes: [...backup.notes, { ...backup.notes[0], id: 'bad', ...patch }] };
+    await expect(previewImport(target.db, invalid)).rejects.toThrow();
+    expect(await target.db.notes.count()).toBe(0);
+    expect(await target.db.outbox.count()).toBe(0);
+    const preview = await previewImport(target.db, backup);
+    preview.images[0].after = { ...preview.images[0].after!, ...patch };
+    await expect(commitImport(target.db, preview, {})).rejects.toThrow();
+    expect(await target.db.notes.count()).toBe(0);
+    expect(await target.db.outbox.count()).toBe(0);
+    await target.operations.applyBatch([{ table: 'notes', patch: note }]);
+    await target.engine.sync();
+    expect(target.states.at(-1)).toBe('synced');
+  },
+);
+
+test('rejected legacy queue remains exportable, invalid rebase rolls back, explicit server choice recovers', async () => {
+  const server = new Server(), a = client(server);
+  const timestamp = fixedClock().toISOString();
+  const invalid = { ...note, id: 'a'.repeat(513), rev: 1, createdAt: timestamp, updatedAt: timestamp };
+  await a.db.notes.put(invalid);
+  await a.db.outbox.add({ id: crypto.randomUUID(), sequence: await a.db.advance(), state: 'pending', images: [{ table: 'notes', id: invalid.id, after: invalid }] });
+  await a.operations.applyBatch([{ table: 'notes', patch: { title: 'Valid later', body: '' } }]);
+  const originalSend = server.send.bind(server);
+  server.send = async (command) => {
+    if (command.images.some(image => image.id.length > 512)) throw new SyncError('invalid');
+    await originalSend(command);
+  };
+  await a.engine.sync();
+  expect(a.states.at(-1)).toBe('invalid');
+  expect(await a.db.outbox.count()).toBe(2);
+  expect((await exportBackup(a.db, fixedClock)).notes).toHaveLength(2);
+  await expect(a.engine.resolve('local')).rejects.toThrow();
+  expect(await a.db.outbox.count()).toBe(2);
+  await a.engine.resolve('server');
+  expect(await a.db.outbox.count()).toBe(0);
+  await a.operations.applyBatch([{ table: 'notes', patch: note }]);
+  await a.engine.sync();
+  expect(a.states.at(-1)).toBe('synced');
+});

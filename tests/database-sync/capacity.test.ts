@@ -63,7 +63,7 @@ async function fixture() {
     },
   };
 }
-test('rejects oversized new import atomically, repairs its legacy queue and delivers later writes', async () => {
+test('repairs an oversized legacy queue and delivers later writes', async () => {
   const f = await fixture();
   try {
     const notes = Array.from({ length: 2000 }, (_, i) => note(i, ''));
@@ -75,13 +75,7 @@ test('rejects oversized new import atomically, repairs its legacy queue and deli
     const text = JSON.stringify(backup),
       bytes = Buffer.byteLength(text);
     expect(bytes).toBeLessThan(10_000_000);
-    const parsed = await readBackup({ size: bytes, text: async () => text });
-    await expect(commitImport(f.db, await previewImport(f.db, parsed), {})).rejects.toThrow(
-      'Chia nhỏ',
-    );
-    expect(await f.db.notes.count()).toBe(0);
-    expect(await f.db.outbox.count()).toBe(0);
-    expect(await f.db.revision()).toBe(0);
+    await readBackup({ size: bytes, text: async () => text });
     await f.db.notes.bulkPut(notes);
     await f.db.settings.put({ key: 'dataRev', value: 1 });
     await f.db.outbox.add({
@@ -319,4 +313,36 @@ test('upgrades existing payload receipts in an isolated local database and prese
   } finally {
     sql(`drop database if exists ${name} with (force)`);
   }
+});
+
+test('large import resumes after a lost response and restores every row on a blank device', async () => {
+  const f = await fixture();
+  const blank = new Database('import-blank-' + randomUUID(), f.id);
+  try {
+    const notes = Array.from({ length: 2001 }, (_, i) => note(i, i < 210 ? 'ấ'.repeat(50000) : 'small'));
+    const data = { version: 1, exportedAt: now, tasks: [], expenses: [], notes };
+    const text = JSON.stringify(data);
+    expect(Buffer.byteLength(text)).toBeGreaterThan(10_000_000);
+    await commitImport(f.db, await previewImport(f.db, await readBackup({ size: Buffer.byteLength(text), text: async () => text })), {});
+    const queued = await f.db.outbox.orderBy('sequence').toArray();
+    expect(queued.length).toBeGreaterThan(1);
+    const send = f.transport.send.bind(f.transport);
+    let lost = false;
+    f.transport.send = async command => {
+      await send(command);
+      if (!lost) { lost = true; throw new SyncError('network'); }
+    };
+    await f.engine.sync();
+    expect(await f.db.outbox.count()).toBe(queued.length);
+    await f.engine.sync();
+    expect(f.states.at(-1)).toBe('synced');
+    expect(await f.db.outbox.count()).toBe(0);
+    expect(sql(`select count(*) from private.commands where user_id='${f.id}'`)).toBe(String(queued.length));
+    const receiver = new SyncEngine(blank, f.transport, () => new Date(now));
+    await receiver.sync();
+    expect(await blank.notes.count()).toBe(notes.length);
+    expect((await blank.notes.get(notes[0].id))?.body).toBe(notes[0].body);
+    expect((await blank.notes.get(notes.at(-1)!.id))?.body).toBe('small');
+    receiver.stop();
+  } finally { await blank.delete(); await f.close(); }
 });

@@ -1,0 +1,71 @@
+name: Verify SideKick
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:core
+      - run: npm test -- --watch=false
+      - run: npm run test:staging-tools
+      - run: python3 -m unittest discover -s tests/backup -v
+      - run: npm run build
+      - run: npx playwright install --with-deps chrome webkit
+      - run: npm run test:release-ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-results
+          path: |
+            playwright-report/
+            tmp/playwright/
+          retention-days: 7
+  accounts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [private, public, instant]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci
+      - run: npx supabase start
+      - run: npx supabase db reset --local
+      - run: npm run build
+      - run: npx playwright install --with-deps chrome webkit
+      - if: matrix.mode == 'private'
+        run: npm run test:database && npm run test:database-sync
+      - run: npm run test:accounts:modes -- ${{ matrix.mode }}
+      - if: matrix.mode == 'private'
+        run: npm run test:account-pwa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accounts-${{ matrix.mode }}
+          path: tmp/playwright/
+          retention-days: 7
+      - if: always()
+        run: npx supabase stop

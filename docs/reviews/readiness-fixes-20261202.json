@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "scope": "Readiness fixes and daily R2 backup implementation; no production deployment",
+  "checks": {
+    "lint": "passed",
+    "productionBuild": "passed",
+    "core": 137,
+    "angular": 25,
+    "releaseUI": {
+      "nonPwa": 62,
+      "pwaRerun": 7
+    },
+    "database": 15,
+    "databaseSync": 7,
+    "accountModes": {
+      "private": 44,
+      "public": 4,
+      "instant": 4
+    },
+    "accountPwa": 2,
+    "stagingTools": 17,
+    "backupTooling": 5,
+    "restoreToolIntegration": "Passed with populated Auth/tasks/expenses/notes/receipts/versions fixture; temporary local database removed"
+  },
+  "limits": [
+    "No full historical E2E run",
+    "No physical iPhone/Android run",
+    "GitHub Secrets list empty; no real R2 upload or GitHub workflow run",
+    "No hosted restore or notification delivery confirmation",
+    "JSON imports still require sufficient device memory",
+    "Changes not deployed to production"
+  ],
+  "backup": {
+    "provider": "Cloudflare R2",
+    "cronUTC": "23 19 * * *",
+    "retention": {
+      "successfulDaily": 7,
+      "successfulWeekly": 4
+    },
+    "verification": "Read/decompress archive, upload/download SHA256, then retention",
+    "alert": "GitHub Actions failure email; user must enable and verify delivery"
+  }
+}

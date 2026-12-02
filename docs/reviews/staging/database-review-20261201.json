@@ -1,0 +1,240 @@
+{
+  "reviewedAt": "2026-12-01T08:47:47.523Z",
+  "scope": "Deployed database schema, security, RPC integrity, local durable queue, backup/import and operational recovery",
+  "source": "74910d7234ee872735c24c41c2cfab89e4f4af7c",
+  "productionAccess": "Read-only SQL metadata, aggregate counts, backup list and advisors; no Production data/schema changes and no new Production test users",
+  "coverage": {
+    "total_files": 12,
+    "reviewed_files": 12,
+    "skipped_files": [],
+    "coverage_rate": 1,
+    "files": [
+      {
+        "path": "src/app/services/data.service.ts",
+        "status": "modified",
+        "result": "reviewed"
+      },
+      {
+        "path": "src/core/db/database.ts",
+        "status": "modified",
+        "result": "reviewed"
+      },
+      {
+        "path": "src/core/operations/operations.ts",
+        "status": "modified",
+        "result": "reviewed"
+      },
+      {
+        "path": "src/app/services/account-transport.ts",
+        "status": "added",
+        "result": "reviewed"
+      },
+      {
+        "path": "src/core/backup/import.ts",
+        "status": "added",
+        "result": "reviewed"
+      },
+      {
+        "path": "src/core/sync/engine.ts",
+        "status": "added",
+        "result": "reviewed"
+      },
+      {
+        "path": "src/core/sync/transport.ts",
+        "status": "added",
+        "result": "reviewed"
+      },
+      {
+        "path": "supabase/migrations/202611300001_accounts.sql",
+        "status": "added",
+        "result": "reviewed"
+      },
+      {
+        "path": "supabase/migrations/202611300002_sync_controls.sql",
+        "status": "added",
+        "result": "reviewed"
+      },
+      {
+        "path": "supabase/migrations/202612010003_oauth_reauthentication.sql",
+        "status": "added",
+        "result": "reviewed"
+      },
+      {
+        "path": "tests/database/accounts.test.mjs",
+        "status": "added",
+        "result": "reviewed"
+      },
+      {
+        "path": "tests/database/restore.test.mjs",
+        "status": "added",
+        "result": "reviewed"
+      }
+    ],
+    "supplementalContext": [
+      "src/core/db/schemas.ts",
+      "src/core/db/queries.ts",
+      "src/core/backup/backup.ts",
+      "src/app/services/storage.service.ts",
+      "src/app/workspace.ts (backup/import sections)",
+      "src/app/pages/backup.ts",
+      "src/app/pages/backup.html"
+    ],
+    "sourceMatchesDeployedRelease": true,
+    "rpcDefinitionsMatchLocalTests": [
+      {
+        "name": "account_snapshot()",
+        "matchesLocal": true
+      },
+      {
+        "name": "apply_command(uuid,jsonb)",
+        "matchesLocal": true
+      },
+      {
+        "name": "delete_my_account()",
+        "matchesLocal": true
+      },
+      {
+        "name": "report_sync_state(text,integer)",
+        "matchesLocal": true
+      }
+    ]
+  },
+  "comments": [
+    {
+      "path": "src/core/backup/import.ts",
+      "start_line": 83,
+      "end_line": 88,
+      "category": "bug",
+      "severity": "medium",
+      "title": "Validate serialized command size before committing an import",
+      "content": "commitImport checks the count but not the serialized RPC size. A valid 9,949,868-byte backup becomes a 10,072,671-byte changes request; SQL rejects invalid_batch at 10,000,000 bytes. The local import has already committed and its first pending command blocks all later writes. Reproduced against local Supabase, not simulated transport. Validate conservative encoded UTF-8 size before any local commit or partition safely while preserving import semantics; provide repair for already queued invalid commands.",
+      "proof": {
+        "backupBytes": 9949868,
+        "wireBytes": 10072671,
+        "acceptedLocally": true,
+        "status": "error",
+        "queuedCommands": 2,
+        "serverNotes": 0
+      }
+    },
+    {
+      "path": "src/core/sync/engine.ts",
+      "start_line": 166,
+      "end_line": 173,
+      "category": "bug",
+      "severity": "medium",
+      "title": "Do not replace pending groups with an over-limit resolution command",
+      "content": "resolve(local) combines every touched ID into one command after clearing the previous queue. With 2,001 independently valid pending edits and one revision conflict, it produces a 2,001-change command that apply_command rejects. Status changes from conflict to error, so the conflict-choice UI disappears; retry keeps sending the same impossible command. Validate count and size before clearing/rebasing the queue, or partition the resolution into bounded commands with safe retry semantics.",
+      "proof": {
+        "beforeCommands": 2001,
+        "afterCommands": 1,
+        "afterBatchChanges": 2001,
+        "status": "error",
+        "localNotes": 2001,
+        "serverNotes": 1
+      }
+    },
+    {
+      "path": "supabase/migrations/202611300001_accounts.sql",
+      "start_line": 54,
+      "end_line": 58,
+      "category": "performance",
+      "severity": "medium",
+      "title": "Plan bounded receipt storage without breaking late retries",
+      "content": "Every accepted command stores its complete changes payload, including note text, in private.commands; there is no total per-user storage quota, compaction, or scheduled retention job in the checked repo/database extensions. Editing a note repeatedly retains full prior bodies and deleting the note does not remove those bodies from earlier receipts. The 120 commands/minute and 10 MB/command limits are throughput limits, not a capacity limit. This is a documented design tradeoff rather than a new regression. Define retention/privacy rules, use request fingerprints plus compact receipts, bound total storage and monitor it; do not blindly delete receipts because offline retries and tombstones need a compatible lifetime policy."
+    },
+    {
+      "path": "supabase/migrations/202611300002_sync_controls.sql",
+      "start_line": 9,
+      "end_line": 13,
+      "category": "performance",
+      "severity": "medium",
+      "title": "Full-account snapshots are repeatedly downloaded even with no changes",
+      "content": "account_snapshot aggregates every task, expense, complete note body and retained version. DataService invokes sync every 30 seconds even with no queued edits; SyncEngine unconditionally pulls and compares all rows. Dataset growth increases server JSON work, transfer and client IndexedDB comparison work on every device/tab. Current Production data is tiny, so no present outage was observed. Add an account change cursor/version and a cheap no-change check, followed by delta reads/pagination and compatible deletion tombstones."
+    }
+  ],
+  "operationalFindings": [
+    {
+      "severity": "high",
+      "category": "recovery",
+      "title": "Production recovery has not been established",
+      "evidence": {
+        "accessibleBackupCount": 0,
+        "pitrEnabled": false,
+        "walgEnabled": true,
+        "scheduledBackupWorkflowFoundInRepo": false,
+        "hostedRestoreDrillComplete": false
+      },
+      "content": "The management API lists no available backup for restore and PITR is disabled. walg_enabled is not evidence of an accessible, tested restore point. Existing local pg_dump/pg_restore tests pass but do not prove recovery of current Production data to an independent hosted target. Establish encrypted off-site scheduled logical backups including Auth, public/private tables, ACLs and migrations, monitor backup completion, and test restoration on an approved isolated destination.",
+      "primarySources": [
+        "https://supabase.com/docs/guides/platform/backups",
+        "https://supabase.com/docs/guides/deployment/ci/backups"
+      ]
+    }
+  ],
+  "positiveFindings": [
+    "All three public data tables have SELECT RLS scoped to auth.uid(); anon cannot read; authenticated cannot perform direct INSERT/UPDATE/DELETE.",
+    "private schema and tables are inaccessible to anon/authenticated; grants verified with effective has_table_privilege and has_schema_privilege rather than information_schema alone.",
+    "RPCs have fixed empty search_path, authenticated-only EXECUTE, owner derivation from auth.uid(), and public/anon EXECUTE revoked.",
+    "Dynamic table names are allowlisted and quoted; user-supplied values are bound parameters.",
+    "Atomic batch rollback, revision conflict detection, command-ID deduplication, deletion cascade and old JWT rejection passed local tests.",
+    "Production migration ledger contains the expected three versions; the four deployed RPC definitions match those tested locally."
+  ],
+  "advisors": {
+    "performanceLints": 0,
+    "securityWarnings": [
+      {
+        "name": "authenticated_security_definer_function_executable",
+        "title": "Signed-In Users Can Execute SECURITY DEFINER Function"
+      },
+      {
+        "name": "authenticated_security_definer_function_executable",
+        "title": "Signed-In Users Can Execute SECURITY DEFINER Function"
+      },
+      {
+        "name": "authenticated_security_definer_function_executable",
+        "title": "Signed-In Users Can Execute SECURITY DEFINER Function"
+      },
+      {
+        "name": "authenticated_security_definer_function_executable",
+        "title": "Signed-In Users Can Execute SECURITY DEFINER Function"
+      },
+      {
+        "name": "auth_leaked_password_protection",
+        "title": "Leaked Password Protection Disabled"
+      }
+    ],
+    "interpretation": "Four SECURITY DEFINER warnings correspond to intended RPC design, manually checked as above; leaked-password protection is disabled and is an Auth hardening concern, not a proven cross-account database vulnerability."
+  },
+  "currentState": {
+    "databaseBytes": 12269235,
+    "users": 2,
+    "records": {
+      "tasks": 3,
+      "expenses": 1,
+      "notes": 1
+    },
+    "receipts": 2,
+    "receiptPayloadBytes": 1920,
+    "technicalEvents": 0,
+    "serverReadOnly": false,
+    "longTransactions": 0
+  },
+  "tests": {
+    "existingDatabasePassed": 15,
+    "corePassed": 127,
+    "additionalLocalReproductionPassed": 2,
+    "additionalCasesReproduceDefects": true,
+    "productionMutationTestsRun": false
+  },
+  "priority": [
+    "Establish a verified Production recovery path.",
+    "Fix the two unsendable-queue cases and add regression/repair coverage.",
+    "Add storage quotas/compact receipts and incremental synchronization as usage grows."
+  ],
+  "limitations": [
+    "No active access to the user browser or physical iPhone.",
+    "No hostile write tests on Production; actual grants/RLS/functions were inspected read-only and equivalent definitions exercised on local Supabase.",
+    "No paid resources, external backup destinations or alert recipients were configured during this review."
+  ]
+}

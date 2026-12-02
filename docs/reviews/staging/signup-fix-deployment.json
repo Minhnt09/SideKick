@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "url": "https://sidekick-vn.vercel.app",
+  "source": "72dbf196687a3c9b045973af49e843aa0a4efd7e",
+  "deployment": "dpl_5jdScUciF3pNJ1hPxyXN4NfbBppj",
+  "verifiedAt": "2026-12-01T08:15:43.964Z",
+  "manifestMatchesHTML": true,
+  "liveAccountSmoke": "passed"
+}

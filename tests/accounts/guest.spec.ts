@@ -68,6 +68,8 @@ for (const width of [1280, 390]) {
         ['/chua-xep-lich', 'Thêm nhanh việc chưa xếp lịch'],
       ] as const) {
         await page.goto(path);
+        if (name === 'Thêm nhanh việc chưa xếp lịch' && width >= 1024)
+          await page.getByText('Việc trong ngày và chưa xếp lịch', { exact: true }).click();
         const trigger = page.getByRole('button', { name, exact: true }).first();
         await trigger.click();
         await cancel(page);
@@ -88,7 +90,7 @@ for (const width of [1280, 390]) {
       expect(label).toContain('14:00');
       await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
       await expect(page.getByRole('dialog')).toHaveCount(0);
-      await page.getByRole('button', { name: 'Bỏ thay đổi', exact: true }).click();
+      await page.getByRole('button', { name: width >= 1024 ? 'Đóng' : 'Bỏ thay đổi', exact: true }).click();
       await page.getByRole('button', { name: 'Menu', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
@@ -154,12 +156,12 @@ test('OAuth browser rehearsal: minimal intent survives redirect, resumes once; c
     await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
     await page.getByRole('button', { name: 'Tiếp tục với Google' }).click();
     await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
-    await expect(page.getByRole('heading', { name: 'Note', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ghi chú', exact: true })).toBeVisible();
     expect(await page.evaluate(() => sessionStorage.getItem('sidekick-account-intent'))).toBeNull();
     await expect.poll(() => new URL(page.url()).search).toBe('');
     await page.reload();
     await expect(page.getByRole('button', { name: '+ Ghi chú', exact: true })).toBeVisible();
-    await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
     await context.route('**/auth/v1/authorize?**', (r) =>
@@ -175,13 +177,14 @@ test('OAuth browser rehearsal: minimal intent survives redirect, resumes once; c
       page.getByText('Đăng nhập Google đã hủy hoặc không thành công. Bạn có thể thử lại.').first(),
     ).toBeVisible();
     await expect(page.getByRole('dialog')).not.toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Note', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ghi chú', exact: true })).toBeVisible();
     await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
     await expect
       .poll(() => page.evaluate(() => sessionStorage.getItem('sidekick-account-intent')))
       .toBeNull();
     await expect.poll(() => new URL(page.url()).search).toBe('');
     // Proactive menu sign-in restores browsing context without opening an editor.
+    await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
     await page.getByLabel('Ngày đang chọn', { exact: true }).fill('03/12/2026');
     await context.route('**/auth/v1/authorize?**', (r) =>
       r.fulfill({
@@ -193,7 +196,7 @@ test('OAuth browser rehearsal: minimal intent survives redirect, resumes once; c
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await page.getByRole('button', { name: 'Tiếp tục với Google' }).click();
-    await expect(page.getByRole('heading', { name: 'Note', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Lịch kế hoạch' })).toBeVisible();
     await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('03/12/2026');
     await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('dialog')).toHaveCount(0);

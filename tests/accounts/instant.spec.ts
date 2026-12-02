@@ -33,10 +33,8 @@ for (const width of [1280, 390])
         headers: { apikey: local.PUBLISHABLE_KEY },
       })
     ).json();
-    test.skip(
-      settings.disable_signup || !settings.mailer_autoconfirm,
-      'Requires local-auth-mode instant; existing confirmation tests run separately',
-    );
+    expect(settings.disable_signup, 'Run npm run test:accounts:modes -- instant').toBe(false);
+    expect(settings.mailer_autoconfirm).toBe(true);
     const email = `instant-${randomUUID()}@example.test`,
       password = 'Instant-Fixture-Only-394!';
     let id: string | undefined;
@@ -77,7 +75,7 @@ for (const width of [1280, 390])
       );
       await page.getByLabel('Tên', { exact: true }).fill('Instant signup note');
       await page.getByLabel('Nội dung', { exact: true }).fill('No confirmation email required');
-      await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
       await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toHaveText('Đã đồng bộ');
       await page.getByRole('button', { name: 'Menu', exact: true }).click();
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();

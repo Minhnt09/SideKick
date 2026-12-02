@@ -4,7 +4,7 @@ async function create(page: Page, title = 'Kéo việc', start = '07:00', end = 
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Giờ bắt đầu').fill(start);
   await page.getByLabel('Giờ kết thúc').fill(end);
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 async function drag(page: Page, selector: string, dx: number, dy: number, drop = true) {
@@ -74,7 +74,7 @@ test('lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày v
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Kéo việc');
   await page.getByLabel('Ngày', { exact: true }).fill('24/11/2026');
   await page.getByLabel('Giờ kết thúc').fill('10:00');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('24/11/2026');
   await expect(page.locator('.task-time')).toHaveText('07:15–10:00');
 });
@@ -98,7 +98,7 @@ test('kéo bám biên 06:00 và 24:00, không vượt khung giờ', async ({ pag
     .click();
   await page.getByLabel('Giờ bắt đầu').fill('23:00');
   await page.getByLabel('Giờ kết thúc').fill('23:30');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.locator('.task-time')).toHaveText('23:00–23:30');
   await expect(page.locator('.notice')).toHaveCount(0, { timeout: 8000 });
@@ -118,7 +118,7 @@ test('khoản chi có đủ bảy đích ngày, kéo đổi ngày và Hoàn tác
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('50000');
-  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('.expense-day')).toHaveCount(7);
   const first = await page.locator('.expense-day').first().boundingBox();
   if (!first) throw new Error('Không có ngày chi tiêu');

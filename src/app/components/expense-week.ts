@@ -30,6 +30,7 @@ import type { Expense } from '../../core/db/schemas';
                   type="button"
                   class="expense-handle"
                   data-drag-mode="move"
+                  title="Kéo để đổi ngày"
                   [attr.aria-label]="'Đổi ngày ' + row.text"
                   (click)="edit.emit(row)"
                 >

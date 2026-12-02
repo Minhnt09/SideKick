@@ -1,5 +1,7 @@
 # Triển khai SideKick trên URL chính · 01/12/2026
 
+> **Trạng thái cuối:** website, đăng nhập và đăng ký công khai đều hoạt động tại https://sidekick-vn.vercel.app. Source `c954c65b66533443076bec3c60ef6fe6d4a194e9`, deployment `dpl_A9fHHoLvkfCHtjnNto7KAfwBPLQc`. Gmail SMTP đã kiểm gửi, xác minh và recovery đã qua callback browser tự động. [Report cuối](staging/public-release-final.json). Những đoạn signup đóng bên dưới giữ lịch sử giai đoạn triển khai trước SMTP.
+
 Website tài khoản đã được đưa lên **https://sidekick-vn.vercel.app** trên project Vercel cũ `sidekick`, không tạo website hoặc database thứ hai. Bản triển khai này hỗ trợ khách xem giao diện và đăng nhập email để lưu/đồng bộ; **tự đăng ký mới và recovery email chưa nghiệm thu/mở vì chưa có SMTP**.
 
 ## Quyền và phạm vi đã thực hiện

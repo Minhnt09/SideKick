@@ -1,0 +1,14 @@
+{
+  "provider": "Gmail SMTP",
+  "host": "smtp.gmail.com",
+  "port": 587,
+  "transport": "STARTTLS",
+  "senderName": "SideKick",
+  "senderSelection": "Existing Gmail mailbox of the Supabase project owner; full address kept in private setup file",
+  "credentialNeeded": "Google App password, entered directly into Supabase by owner",
+  "credentialPresent": false,
+  "remoteSmtpChanged": false,
+  "setupFile": "tmp/smtp-gmail/CAU-HINH.md",
+  "signupEnabled": false,
+  "reason": "User delegated provider choice; Gmail selected to avoid buying a domain at initial volume"
+}

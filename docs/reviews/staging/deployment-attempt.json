@@ -11,5 +11,6 @@
   "needs": [
     "Owner selection: promote current staging or provide a separate production project",
     "SMTP mailbox/provider and credentials configured in service"
-  ]
+  ],
+  "releaseCommit": "34c05d5176ef63a7639c3edefd53dc441b0c09b9"
 }

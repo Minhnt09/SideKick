@@ -11,13 +11,13 @@ for (const width of [390, 1440])
       await page.getByLabel('Tên', { exact: true }).fill('Học dịch vụ');
       await page.getByLabel('Giờ bắt đầu').fill('07:00');
       await page.getByLabel('Giờ kết thúc').fill('09:00');
-      await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
       await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
       await page.getByLabel('Nội dung', { exact: true }).fill('Ăn cơm');
       await page.getByLabel('Số tiền VND').fill('40000');
-      await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
       await page.evaluate(() => window.scrollTo(0, 0));

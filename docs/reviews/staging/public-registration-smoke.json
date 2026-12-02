@@ -1,0 +1,17 @@
+{
+  "url": "https://sidekick-vn.vercel.app",
+  "startedAt": "2026-12-01T04:44:53.226Z",
+  "checks": [
+    "Frontend and backend signup are public on existing URL; no Vercel session",
+    "Guest Menu signup submits to real hosted Auth and sends email",
+    "Unverified signup cannot log in",
+    "Issued email-template token confirms through UI, server records verification, URL cleared",
+    "Blank WebKit mobile logs in after verification, resumes selected form and syncs own Note",
+    "Logout returns empty guest UI"
+  ],
+  "actualEmailSendRequestedBySignup": true,
+  "emailReceiptForThisNewSignupNotManuallyVerified": true,
+  "status": "passed",
+  "syntheticUserCleaned": true,
+  "completedAt": "2026-12-01T04:45:09.448Z"
+}

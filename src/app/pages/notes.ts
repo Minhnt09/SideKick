@@ -12,12 +12,13 @@ export class NotesPage {
   readonly state = inject(Workspace);
   private timer?: ReturnType<typeof setTimeout>;
   private pendingSave?: Promise<void>;
-  readonly searchOpen = signal(false);
+  readonly deleting = signal(false);
   readonly draftPreview = computed<Note | undefined>(() => {
     if (!this.state.editing() || this.state.formScreen() !== 'Note') return;
     const { title, body } = this.state.draft.value();
     if (!title.trim() && !body.trim()) return;
     const saved = this.state.service.data().notes.find(note => note.id === this.state.id);
+    if (this.state.id && !saved && !this.state.hasChanges()) return;
     const now = this.state.service.clock.now().toISOString();
     return {
       id: this.state.id ?? 'note-live-draft',
@@ -25,6 +26,7 @@ export class NotesPage {
       createdAt: saved?.createdAt ?? now, updatedAt: saved?.updatedAt ?? now, rev: saved?.rev ?? 0,
     };
   });
+  private seenId?: string;
   readonly sort = signal('updated');
   readonly selecting = signal(false);
   readonly selected = signal(new Set<string>());
@@ -50,11 +52,31 @@ export class NotesPage {
       }
     });
     effect(() => {
+      const id = this.state.id;
+      if (!this.state.editing() || this.state.formScreen() !== 'Note' || !id) {
+        this.seenId = undefined;
+        return;
+      }
+      const exists = this.state.service.data().notes.some(note => note.id === id);
+      if (exists) this.seenId = id;
+      else if (this.seenId === id && !this.state.hasChanges() && !this.state.busy()) {
+        this.state.cancel();
+        this.state.notice.set('Ghi chú đã bị xóa trên thiết bị khác.');
+        this.seenId = undefined;
+      }
+    });
+    effect(() => {
+      // Resume after cancelling any leave/delete guard, including Escape.
+      if (!this.state.error() && !this.state.busy() && !this.deleting() && !this.state.noteAction() && !this.state.leaveFor() && this.state.hasChanges())
+        this.changed();
+    });
+    effect(() => {
       this.state.service.scope();
       clearTimeout(this.timer);
       this.selected.set(new Set());
       this.selecting.set(false);
       this.pendingDelete.set([]);
+      this.deleting.set(false);
       this.deleteDialog()?.nativeElement.close();
     });
   }
@@ -70,7 +92,7 @@ export class NotesPage {
   }
   async flush(): Promise<void> {
     clearTimeout(this.timer);
-    if (this.state.noteAction() || this.state.leaveFor()) return;
+    if (this.deleting() || this.state.noteAction() || this.state.leaveFor()) return;
     if (this.pendingSave) {
       await this.pendingSave;
       if (this.state.error()) return;
@@ -114,8 +136,14 @@ export class NotesPage {
   askDelete(rows: Note[]): void {
     if (!rows.length) return;
     clearTimeout(this.timer);
+    this.deleting.set(true);
     this.pendingDelete.set(rows);
     this.deleteDialog()?.nativeElement.showModal();
+  }
+  cancelDelete(): void {
+    this.deleteDialog()?.nativeElement.close();
+    this.pendingDelete.set([]);
+    this.deleting.set(false);
   }
   confirmDelete(): void {
     const ids = new Set(this.pendingDelete().map(note => note.id));
@@ -133,6 +161,7 @@ export class NotesPage {
     if (this.state.hasChanges() && ids.has(this.state.id ?? ''))
       this.state.noteAction.set(() => { void action(); });
     else void action();
+    this.deleting.set(false);
   }
   updated(value: string): string {
     const date = new Date(value);

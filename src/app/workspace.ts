@@ -299,14 +299,14 @@ export class Workspace {
       })
     )
       return;
-    if (this.editing() && this.formState() !== this.original) return;
-    this.selectedDate.set(slot.date);
-    this.open(undefined, 'Việc có lịch');
-    this.date = slot.date;
-    this.scheduled = true;
-    this.start = formatTime(slot.start);
-    this.end = formatTime(Math.min(slot.start + 60, 1440));
-    this.original = this.formState();
+    this.open(undefined, 'Việc có lịch', () => {
+      this.selectedDate.set(slot.date);
+      this.date = slot.date;
+      this.scheduled = true;
+      this.start = formatTime(slot.start);
+      this.end = formatTime(Math.min(slot.start + 60, 1440));
+      this.original = this.formState();
+    });
   }
   detailEdit(task: Task): void {
     this.detailId.set(undefined);
@@ -351,17 +351,14 @@ export class Workspace {
     return this.editing() && this.formState() !== this.original;
   }
   requestNote(row?: Note, template?: { title: string; body: string }): void {
-    const action = () => {
-      if (!this.requireAccount(action, { kind: 'form', screen: 'Note', date: this.selectedDate() })) return;
-      this.open(row, 'Note');
+    this.open(row, 'Note', () => {
       if (template) {
         this.title = template.title;
         this.body = template.body;
       }
-    };
-    if (this.hasChanges()) this.noteAction.set(action);
-    else action();
+    });
   }
+
   closeNote(): void {
     const action = () => this.editing.set(false);
     if (this.hasChanges()) this.noteAction.set(action);
@@ -498,6 +495,8 @@ export class Workspace {
     const action = this.noteAction();
     this.noteAction.set(undefined);
     this.leaveFor.set(undefined);
+    this.formVersion++;
+    this.draft.discard();
     this.editing.set(false);
     if (action) action();
     else if (screen) void this.router.navigateByUrl(this.paths[screen]);
@@ -507,13 +506,32 @@ export class Workspace {
     if (!this.editing()) this.discardAndLeave();
   }
   requestForm(screen: Screen): void {
-    const action = () => this.open(undefined, screen);
-    if (this.hasChanges()) this.noteAction.set(action);
-    else action();
+    this.open(undefined, screen);
   }
-  open(row?: RecordValue, origin: Screen = this.screen()): void {
+  schedule(row: RecordValue): void {
+    this.open(row, 'Việc có lịch', () => { this.scheduled = true; });
+  }
+  open(row?: RecordValue, origin: Screen = this.screen(), configure?: () => void): void {
+    if (this.busy()) return;
+    if (this.hasChanges()) {
+      const scope = this.service.scope();
+      const db = this.service.db;
+      this.noteAction.set(() => {
+        if (!row) { this.open(undefined, origin, configure); return; }
+        const table = 'body' in row ? 'notes' : 'amount' in row ? 'expenses' : 'tasks';
+        // Saving the current form may have advanced this record's revision.
+        void db.records(table).get(row.id).then(current => {
+          if (scope !== this.service.scope()) return;
+          if (current) this.open(current, origin, configure);
+          else this.error.set('Bản ghi đã bị xóa. Chọn lại từ danh sách.');
+        }).catch(() => {
+          if (scope === this.service.scope()) this.error.set('Không mở được bản ghi. Thử lại.');
+        });
+      });
+      return;
+    }
     if (
-      !this.requireAccount(() => this.open(undefined, origin), {
+      !this.requireAccount(() => this.open(undefined, origin, configure), {
         kind: 'form',
         screen: origin,
         date: this.selectedDate(),
@@ -555,6 +573,7 @@ export class Workspace {
     this.amount = row && 'amount' in row ? row.amount : 1;
     this.original = this.formState();
     this.editing.set(true);
+    configure?.();
   }
   async resumeDraft(): Promise<void> {
     if (!this.draft.pending()) return;
@@ -570,8 +589,11 @@ export class Workspace {
     this.editing.set(true);
   }
   cancel(): void {
-    if (this.formState() === this.original || window.confirm('Bỏ thay đổi đang nhập?'))
+    if (this.formState() === this.original || window.confirm('Bỏ thay đổi đang nhập?')) {
+      this.formVersion++;
+      this.draft.discard();
       this.editing.set(false);
+    }
   }
   async perform(action: () => Promise<void>): Promise<void> {
     if (this.busy()) return;
@@ -713,6 +735,7 @@ export class Workspace {
     });
   }
   async remove(row: RecordValue): Promise<void> {
+    const scope = this.service.scope();
     await this.perform(async () => {
       const entry = await this.service.operations.applyBatch([
         {
@@ -722,17 +745,28 @@ export class Workspace {
           expectedRev: row.rev,
         },
       ]);
-      if (this.id === row.id || 'body' in row) this.editing.set(false);
+      if (scope !== this.service.scope()) return;
+      if (this.id === row.id && this.table() === ('body' in row ? 'notes' : 'amount' in row ? 'expenses' : 'tasks')) {
+        this.formVersion++;
+        this.draft.discard();
+        this.editing.set(false);
+      }
       this.success('Đã xóa.', entry);
     });
   }
   async removeNotes(rows: Note[]): Promise<void> {
     if (!rows.length) return;
+    const scope = this.service.scope();
     await this.perform(async () => {
       const entry = await this.service.operations.applyBatch(rows.map(row => ({
         table: 'notes' as const, id: row.id, remove: true, expectedRev: row.rev,
       })));
-      if (this.formScreen() === 'Note' && rows.some(row => row.id === this.id)) this.editing.set(false);
+      if (scope !== this.service.scope()) return;
+      if (this.formScreen() === 'Note' && rows.some(row => row.id === this.id)) {
+        this.formVersion++;
+        this.draft.discard();
+        this.editing.set(false);
+      }
       this.success('Đã xóa ' + rows.length + ' ghi chú.', entry);
     });
   }
@@ -787,12 +821,19 @@ export class Workspace {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   }
-  async export(): Promise<void> {
+  async export(): Promise<boolean> {
+    let exported = false;
+    const scope = this.service.scope();
+    const db = this.service.db;
     await this.perform(async () => {
       const { exportBackup } = await import('../core/backup/backup');
-      await this.download(await exportBackup(this.service.db, this.service.clock.now));
+      const backup = await exportBackup(db, this.service.clock.now);
+      if (scope !== this.service.scope()) return;
+      await this.download(backup);
       this.success('Đã xuất bản sao.');
+      exported = scope === this.service.scope();
     });
+    return exported;
   }
   async readFile(event: Event): Promise<void> {
     if (this.guest()) {

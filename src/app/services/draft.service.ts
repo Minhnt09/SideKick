@@ -51,6 +51,10 @@ export class DraftService {
       /* In-memory state is still cleared. */
     }
   }
+  discard(): void {
+    this.markSaved();
+    this.value.set({ ...this.initial });
+  }
   set<K extends keyof Draft>(key: K, value: Draft[K]): void {
     if (this.scope === 'signed-out') return;
     this.pending.set(true);

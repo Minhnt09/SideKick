@@ -2,6 +2,17 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { reviewPath } from './review-output';
+
+async function unscheduled(page: Page, width: number) {
+  if (width < 1024) await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  else {
+    await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
+    await page.getByText('Việc trong ngày và chưa xếp lịch', { exact: true }).click();
+    await expect(page.locator('app-unscheduled')).toBeVisible();
+    await page.getByLabel('Tên việc mới').scrollIntoViewIfNeeded();
+  }
+  await expect(page.getByLabel('Tên việc mới')).toBeVisible();
+}
 test.beforeEach(async ({ request }) => {
   await request.post('/__test/version', { data: { version: 1 } });
 });
@@ -14,7 +25,11 @@ async function controlled(page: Page) {
     .toContain('/ngsw-worker.js');
 }
 async function save(page: Page) {
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  if (await page.locator('.note-editor-toolbar').count()) {
+    await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+    await page.getByRole('button', { name: 'Quay lại danh sách', exact: true }).click();
+  }
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 test('production: manifest/token/icon, headers/CSP và route con không 404', async ({
@@ -26,7 +41,7 @@ test('production: manifest/token/icon, headers/CSP và route con không 404', as
     if (m.type() === 'error') errors.push(m.text());
   });
   await page.goto('/note');
-  await expect(page.getByRole('heading', { name: 'Note', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ghi chú', exact: true })).toBeVisible();
   await controlled(page);
   for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: theme === 'dark' ? 'Tối' : 'Sáng', exact: true }).click();
@@ -70,7 +85,7 @@ test('production: manifest/token/icon, headers/CSP và route con không 404', as
     expect(response.headers()['content-security-policy']).not.toContain('unsafe-eval');
   }
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Note', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ghi chú', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông có cache', async ({
@@ -85,7 +100,7 @@ test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông 
   await input.fill('Thêm việc Chưa lịch offline');
   await input.press('Enter');
   await expect(input).toHaveValue('');
-  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chi offline');
   await save(page);
@@ -103,11 +118,12 @@ test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông 
     return urls;
   });
   expect(cached.some((url) => url.endsWith('.woff2'))).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('.note-row')).toContainText('Note offline');
   await page.goto('/chi-tieu');
-  await expect(page.locator('.expense-card')).toContainText('Chi offline');
+  await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText('Chi offline');
   await page.goto('/chua-xep-lich');
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
     'Chưa lịch offline',
@@ -124,24 +140,38 @@ for (const width of [390, 1440])
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/');
       await controlled(page);
-      await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+      await unscheduled(page, width);
       await page.getByLabel('Tên việc mới').fill('Giữ qua cập nhật');
       await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
       await expect(page.getByLabel('Tên việc mới')).toHaveValue('');
       await page.getByRole('button', { name: 'Note', exact: true }).click();
       await page.getByRole('button', { name: '+ Ghi chú' }).click();
+      const pausedAt = new Date(Date.now() + 1000);
+      await page.clock.install({ time: new Date(pausedAt.getTime() - 1000) });
+      await page.clock.pauseAt(pausedAt);
       await page.getByLabel('Tên', { exact: true }).fill('Nháp an toàn');
       await page.getByLabel('Nội dung', { exact: true }).fill('Không mất khi có bản mới');
       let navigations = 0;
       page.on('framenavigated', (frame) => {
         if (frame === page.mainFrame()) navigations++;
       });
+      await page.clock.runFor(100);
+      // The worker has a real clock. Observe its actual ready message before
+      // advancing Angular's paused rendering clock (without triggering autosave).
+      await page.evaluate(() => {
+        Reflect.set(window, 'updateReadyObserved', false);
+        navigator.serviceWorker.addEventListener('message', event => {
+          if (event.data?.type === 'VERSION_READY') Reflect.set(window, 'updateReadyObserved', true);
+        });
+      });
       await request.post('/__test/version', { data: { version: 2 } });
       await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await expect.poll(() => page.evaluate(() => Reflect.get(window, 'updateReadyObserved')), { timeout: 60000 }).toBe(true);
+      await page.clock.runFor(100);
       const notice = page.getByRole('region', { name: 'Cập nhật ứng dụng' });
-      await expect(notice).toContainText('Có bản mới', { timeout: 60000 });
-      await expect(notice.getByRole('button', { name: 'Tải lại' })).toBeDisabled();
-      const reloadBox = await notice.getByRole('button', { name: 'Tải lại' }).boundingBox();
+      await expect(notice).toContainText('Có phiên bản SideKick mới', { timeout: 60000 });
+      await expect(notice.getByRole('button', { name: 'Cập nhật SideKick' })).toBeDisabled();
+      const reloadBox = await notice.getByRole('button', { name: 'Cập nhật SideKick' }).boundingBox();
       if (!reloadBox) throw new Error('Thiếu nút cập nhật');
       expect(
         await page.evaluate(
@@ -156,18 +186,19 @@ for (const width of [390, 1440])
       expect(navigations).toBe(0);
       const directory = reviewPath('v0.2');
       await mkdir(directory, { recursive: true });
+      await page.clock.resume();
       const draftAxe = await new AxeBuilder({ page }).analyze();
       await page.screenshot({
         path: `${directory}/${width}-${colorScheme}-update-draft.png`,
         fullPage: true,
       });
       await save(page);
-      await expect(notice.getByRole('button', { name: 'Tải lại' })).toBeEnabled();
-      await notice.getByRole('button', { name: 'Tải lại' }).click();
+      await expect(notice.getByRole('button', { name: 'Cập nhật SideKick' })).toBeEnabled();
+      await notice.getByRole('button', { name: 'Cập nhật SideKick' }).click();
       await expect(page.locator('meta[name="e2e-release"]')).toHaveAttribute('content', '2');
       await expect(page.locator('.note-row')).toContainText('Nháp an toàn');
-      await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
-      await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
+      await unscheduled(page, width);
+      await expect(page.getByRole('region', { name: width < 1024 ? 'Danh sách' : 'Danh sách chưa xếp lịch', exact: true })).toContainText(
         'Giữ qua cập nhật',
       );
       await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
@@ -204,6 +235,7 @@ test('persist sau lần ghi đầu, không hỏi lại khi bị từ chối; Sao
       },
     });
   });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   expect(await page.evaluate(() => Reflect.get(window, 'persistCalls'))).toBe(0);
   await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();

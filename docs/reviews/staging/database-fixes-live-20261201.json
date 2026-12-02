@@ -1,0 +1,36 @@
+{
+  "url": "https://sidekick-vn.vercel.app",
+  "startedAt": "2026-12-01T09:13:03.837Z",
+  "checks": [
+    {
+      "engine": "chromium",
+      "width": 1280,
+      "realSignupAndWrite": true,
+      "idleSnapshotsBefore": 2,
+      "idleSnapshotsAfter": 2,
+      "probeCalls": 2,
+      "peerChangeObserved": true,
+      "retryCursorUnchanged": true,
+      "logout": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "realSignupAndWrite": true,
+      "idleSnapshotsBefore": 2,
+      "idleSnapshotsAfter": 2,
+      "probeCalls": 2,
+      "peerChangeObserved": true,
+      "retryCursorUnchanged": true,
+      "logout": true
+    }
+  ],
+  "backupChanged": false,
+  "physicalPhoneTested": false,
+  "signupSendsNoConfirmationEmail": true,
+  "largeProxyRequestReachesDatabaseGuard": true,
+  "pwaManifestMatchesHTML": true,
+  "syntheticUsersCleaned": true,
+  "status": "passed",
+  "completedAt": "2026-12-01T09:13:23.411Z"
+}

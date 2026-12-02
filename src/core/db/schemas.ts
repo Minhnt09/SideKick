@@ -19,16 +19,17 @@ import {
 export const dateSchema = string().check(
   regex(/^\d{4}-\d{2}-\d{2}$/),
   refine((value) => {
-    return isISODate(value);
+    return !value.startsWith('0000-') && isISODate(value);
   }, 'Ngày không tồn tại.'),
 );
 const metadata = {
-  id: string().check(minLength(1)),
-  createdAt: iso.datetime(),
-  updatedAt: iso.datetime(),
-  rev: int().check(minimum(1)),
+  id: string().check(minLength(1), maxLength(512), refine((value) => !value.includes('\u0000'), 'ID không được chứa ký tự rỗng.')),
+  createdAt: iso.datetime().check(refine((value) => !value.startsWith('0000-'))),
+  updatedAt: iso.datetime().check(refine((value) => !value.startsWith('0000-'))),
+  rev: int().check(minimum(1), maximum(2147483647)),
 };
-const title = string().check(trim(), minLength(1), maxLength(120));
+const noNull = () => refine((value) => typeof value === 'string' && !value.includes('\u0000'), 'Nội dung không được chứa ký tự rỗng.');
+const title = string().check(trim(), minLength(1), maxLength(120), noNull());
 export const colors = ['blue', 'green', 'orange', 'purple', 'cyan', 'slate'] as const;
 export const categories = [
   'food',
@@ -47,7 +48,7 @@ export const taskSchema = strictObject({
   end: optional(int().check(minimum(1), maximum(1440))),
   status: enumeration(['todo', 'done']),
   color: enumeration(colors),
-  description: optional(string().check(maxLength(2000))),
+  description: optional(string().check(maxLength(2000), noNull())),
   createdBy: enumeration(['manual', 'quick']),
 }).check(
   refine((task) => {
@@ -66,7 +67,7 @@ export const expenseSchema = strictObject({
 export const noteSchema = strictObject({
   ...metadata,
   title,
-  body: string().check(maxLength(50000)),
+  body: string().check(maxLength(50000), noNull()),
 });
 export type Task = Infer<typeof taskSchema>;
 export type Expense = Infer<typeof expenseSchema>;

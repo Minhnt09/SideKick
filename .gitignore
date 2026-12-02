@@ -51,3 +51,8 @@ Thumbs.db
 
 /test-results-preview/
 /test-results-preview-*/
+
+# Python backup tooling and sensitive database archives
+__pycache__/
+*.pyc
+*.dump

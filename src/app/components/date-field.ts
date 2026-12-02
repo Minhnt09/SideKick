@@ -35,7 +35,12 @@ import { today } from '../../core/lib/time';
         </div>
         <div class="picker-grid">
           @for (date of days(); track date) {
-            <button type="button" (click)="choose(date)">{{ date.slice(8) }}</button>
+            <button
+              type="button"
+              [attr.aria-label]="format(date)"
+              [attr.aria-pressed]="date === value()"
+              (click)="choose(date)"
+            >{{ date.slice(8) }}</button>
           }
         </div>
       </div>

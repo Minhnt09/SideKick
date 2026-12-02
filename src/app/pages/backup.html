@@ -1,4 +1,5 @@
 <h2>Sao lưu</h2>
+<p><a href="/data-policy.html" target="_blank" rel="noopener noreferrer">Cách lưu, xuất và xóa dữ liệu</a></p>
 @if (state.guest()) {
   <p>Đăng nhập để nhập hoặc khôi phục bản sao vào tài khoản của bạn.</p>
 } @else if (!state.service.db.accountId) {
@@ -58,9 +59,14 @@
       </p>
       @for (conflict of preview.conflicts; track conflict.table + ':' + conflict.id) {
         <section>
-          <h4>ID trùng: {{ conflict.table }} / {{ conflict.id }}</h4>
-          <p>Hiện tại: {{ conflict.local | json }}</p>
-          <p>Bản nhập: {{ conflict.incoming | json }}</p>
+          <h4>Chọn nội dung cần giữ</h4>
+          <h5>Hiện tại</h5>
+          <app-record-summary [rows]="[conflict.local]" [compare]="[conflict.incoming]" />
+          <h5>Bản nhập</h5>
+          <app-record-summary [rows]="[conflict.incoming]" [compare]="[conflict.local]" />
+          <details><summary>Chi tiết kỹ thuật</summary>
+            <pre>{{ conflict | json }}</pre>
+          </details>
           <label
             >Giữ bản nào?
             <select
