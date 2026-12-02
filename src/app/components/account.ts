@@ -68,7 +68,9 @@ import { PwaService } from '../services/pwa.service';
             }
           } @else {
             <button (click)="openDetails()">Tài khoản</button>
-            <button (click)="menu.set(false); state.changeScreen('Sao lưu')">Sao lưu dữ liệu</button>
+            <button (click)="menu.set(false); state.changeScreen('Sao lưu')">
+              Sao lưu dữ liệu
+            </button>
             <button (click)="menu.set(false); run('logout')">Đăng xuất</button>
           }
         </nav>
@@ -272,7 +274,9 @@ import { PwaService } from '../services/pwa.service';
             </p>
             <p>
               Bản sao tải xuống và bản sao lưu máy chủ có vòng đời riêng.
-              <a href="/data-policy.html" target="_blank" rel="noopener noreferrer">Cách lưu, xuất và xóa dữ liệu</a>.
+              <a href="/data-policy.html" target="_blank" rel="noopener noreferrer"
+                >Cách lưu, xuất và xóa dữ liệu</a
+              >.
             </p>
             <details>
               <summary>Xóa tài khoản</summary>
@@ -319,7 +323,12 @@ import { PwaService } from '../services/pwa.service';
               </button>
             </details>
           </details>
-          <p aria-live="polite" aria-label="Trạng thái đồng bộ">
+          <p
+            class="sync-status"
+            [class.sync-ok]="data.status() === 'synced'"
+            aria-live="polite"
+            aria-label="Trạng thái đồng bộ"
+          >
             {{ labels[data.status()] }}
             @if (data.pendingCount()) {
               · {{ data.pendingCount() }} lệnh chờ
@@ -332,9 +341,19 @@ import { PwaService } from '../services/pwa.service';
           }
           @if (data.status() === 'conflict' || data.status() === 'invalid') {
             <section aria-label="Xử lý xung đột">
-              <h2>{{ data.status() === 'invalid' ? 'Dữ liệu chờ gửi bị máy chủ từ chối' : 'Cần xử lý thay đổi từ thiết bị khác' }}</h2>
+              <h2>
+                {{
+                  data.status() === 'invalid'
+                    ? 'Dữ liệu chờ gửi bị máy chủ từ chối'
+                    : 'Cần xử lý thay đổi từ thiết bị khác'
+                }}
+              </h2>
               @if (data.status() === 'invalid') {
-                <p>Thay đổi vẫn còn trên thiết bị. Xuất bản sao trước, sửa dữ liệu không hợp lệ rồi thử giữ bản trên máy; hoặc dùng bản máy chủ và nhập lại bản sao đã sửa. Không có lệnh nào bị tự động bỏ.</p>
+                <p>
+                  Thay đổi vẫn còn trên thiết bị. Xuất bản sao trước, sửa dữ liệu không hợp lệ rồi
+                  thử giữ bản trên máy; hoặc dùng bản máy chủ và nhập lại bản sao đã sửa. Không có
+                  lệnh nào bị tự động bỏ.
+                </p>
               }
               <p>
                 Hai lựa chọn dưới đây áp dụng cho toàn bộ nhóm thay đổi đang chờ, kể cả bản sửa dựa
@@ -343,18 +362,39 @@ import { PwaService } from '../services/pwa.service';
               <details>
                 <summary>Bản trên máy chủ</summary>
                 @if (data.engine?.server; as server) {
-                  <h3>Việc</h3><app-record-summary [rows]="server.tasks" [compare]="data.data().tasks" />
-                  <h3>Chi tiêu</h3><app-record-summary [rows]="server.expenses" [compare]="data.data().expenses" />
-                  <h3>Ghi chú</h3><app-record-summary [rows]="server.notes" [compare]="data.data().notes" />
-                  <details><summary>Chi tiết kỹ thuật</summary><pre>{{ server | json }}</pre></details>
+                  <h3>Việc</h3>
+                  <app-record-summary [rows]="server.tasks" [compare]="data.data().tasks" />
+                  <h3>Chi tiêu</h3>
+                  <app-record-summary [rows]="server.expenses" [compare]="data.data().expenses" />
+                  <h3>Ghi chú</h3>
+                  <app-record-summary [rows]="server.notes" [compare]="data.data().notes" />
+                  <details>
+                    <summary>Chi tiết kỹ thuật</summary>
+                    <pre>{{ server | json }}</pre>
+                  </details>
                 }
               </details>
               <details>
                 <summary>Bản sửa trên thiết bị này</summary>
-                <h3>Việc</h3><app-record-summary [rows]="data.data().tasks" [compare]="data.engine?.server?.tasks" />
-                <h3>Chi tiêu</h3><app-record-summary [rows]="data.data().expenses" [compare]="data.engine?.server?.expenses" />
-                <h3>Ghi chú</h3><app-record-summary [rows]="data.data().notes" [compare]="data.engine?.server?.notes" />
-                <details><summary>Chi tiết kỹ thuật</summary><pre>{{ data.data() | json }}</pre></details>
+                <h3>Việc</h3>
+                <app-record-summary
+                  [rows]="data.data().tasks"
+                  [compare]="data.engine?.server?.tasks"
+                />
+                <h3>Chi tiêu</h3>
+                <app-record-summary
+                  [rows]="data.data().expenses"
+                  [compare]="data.engine?.server?.expenses"
+                />
+                <h3>Ghi chú</h3>
+                <app-record-summary
+                  [rows]="data.data().notes"
+                  [compare]="data.engine?.server?.notes"
+                />
+                <details>
+                  <summary>Chi tiết kỹ thuật</summary>
+                  <pre>{{ data.data() | json }}</pre>
+                </details>
               </details>
               <button (click)="run('local')" [disabled]="busy()">
                 Giữ toàn bộ bản sửa trên máy, tạo lại nếu đã xóa
@@ -368,7 +408,10 @@ import { PwaService } from '../services/pwa.service';
         @if (auth.user() && auth.confirmation()) {
           <section aria-label="Xác nhận liên kết email">
             <h2>Xác nhận liên kết email</h2>
-            <p>Liên kết sẽ đăng nhập tài khoản nhận email. Bản nháp của tài khoản hiện tại được giữ riêng trên thiết bị.</p>
+            <p>
+              Liên kết sẽ đăng nhập tài khoản nhận email. Bản nháp của tài khoản hiện tại được giữ
+              riêng trên thiết bị.
+            </p>
             <button (click)="run('confirm')" [disabled]="busy()">Xác nhận liên kết email</button>
           </section>
         }
@@ -604,7 +647,8 @@ export class Account {
       if (action === 'local' || action === 'server') {
         const scope = this.data.scope();
         if (!window.confirm('Áp dụng lựa chọn cho toàn bộ thay đổi chờ gửi?')) return;
-        if (!(await this.state.export()) || scope !== this.data.scope()) throw new Error('Chưa xuất được bản sao. Giữ nguyên dữ liệu để thử lại.');
+        if (!(await this.state.export()) || scope !== this.data.scope())
+          throw new Error('Chưa xuất được bản sao. Giữ nguyên dữ liệu để thử lại.');
         await this.data.resolve(action);
       }
       if (action === 'logout') {

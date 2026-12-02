@@ -31,6 +31,8 @@ import { Workspace } from './workspace';
   templateUrl: './app.html',
 })
 export class App {
+  readonly dateEditorOpen = signal(false);
+  readonly appearanceOpen = signal(false);
   readonly theme = signal(document.documentElement.dataset['themePreference'] ?? 'light');
   selectTheme(value: 'light' | 'dark') {
     this.theme.set(value);

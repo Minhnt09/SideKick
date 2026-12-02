@@ -12,7 +12,9 @@ for (const width of [390, 1440])
         await page.emulateMedia({ colorScheme: colorScheme === 'dark' ? 'light' : 'dark', reducedMotion: 'reduce' });
         await page.clock.setFixedTime(new Date('2026-11-27T16:00:00+07:00'));
         await page.goto('/');
+        if (width < 1024) await page.getByRole('button', { name: 'Đổi giao diện sáng tối' }).click();
         await page.getByRole('button', { name: colorScheme === 'dark' ? 'Tối' : 'Sáng', exact: true }).click();
+        if (width < 1024) await page.getByRole('button', { name: 'Đổi giao diện sáng tối' }).click();
         const reports: {
           screen: string;
           violations: Awaited<ReturnType<AxeBuilder['analyze']>>['violations'];

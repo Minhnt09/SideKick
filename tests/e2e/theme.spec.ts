@@ -10,6 +10,7 @@ for (const width of [390, 1440]) {
       if (message.text().includes('Content Security Policy')) cspErrors.push(message.text());
     });
     await page.goto('/');
+    if (width < 1024) await page.getByRole('button', { name: 'Đổi giao diện sáng tối' }).click();
     const root = page.locator('html');
     const auto = page.getByRole('button', { name: 'Tự động', exact: true });
     await expect(auto).toHaveCount(0);
@@ -22,6 +23,7 @@ for (const width of [390, 1440]) {
       expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       expect(await button.evaluate((element) => getComputedStyle(element).textDecorationLine)).toContain('underline');
       await page.reload();
+      if (width < 1024) await page.getByRole('button', { name: 'Đổi giao diện sáng tối' }).click();
       await expect(root).toHaveAttribute('data-theme', value);
       await expect(button).toHaveAttribute('aria-pressed', 'true');
       const background = await root.evaluate((element) => getComputedStyle(element).getPropertyValue('--calendar-background').trim());

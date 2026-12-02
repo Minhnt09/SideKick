@@ -26,10 +26,30 @@
       </section>
     }
     <header class="app-header">
-      <h1 class="brand"><img [src]="'/icons/' + theme() + '.svg'" width="32" height="32" alt="" />SideKick</h1>
+      <h1 class="brand">
+        <img [src]="'/icons/' + theme() + '.svg'" width="32" height="32" alt="" />SideKick
+      </h1>
       @defer (when state.service.auth.config()?.enabled) {
         <app-account />
       }
+      <button
+        type="button"
+        class="appearance-toggle"
+        aria-label="Đổi giao diện sáng tối"
+        [attr.aria-expanded]="appearanceOpen()"
+        aria-controls="appearance-options"
+        (click)="appearanceOpen.set(!appearanceOpen())"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <path d="M20.9 13.1A9 9 0 0 1 10.9 3.1 9 9 0 1 0 20.9 13.1Z" />
+        </svg>
+      </button>
       <nav aria-label="Điều hướng chính" class="main-navigation">
         <button
           type="button"
@@ -49,31 +69,37 @@
       </nav>
       <div class="week-controls">
         @if (state.screen() !== 'Note') {
-        <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
-          ‹
-        </button>
-        <span class="week-range" aria-label="Tuần đang xem">{{ state.calendar.range() }}</span>
-        <button type="button" aria-label="Tuần sau" (click)="state.calendar.changeWeek(7)">
-          ›
-        </button>
-        <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
+          <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
+            ‹
+          </button>
+          <span class="week-range" aria-label="Tuần đang xem">{{ state.calendar.range() }}</span>
+          <button type="button" aria-label="Tuần sau" (click)="state.calendar.changeWeek(7)">
+            ›
+          </button>
+          <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
         }
-        <div class="theme-picker" role="group" aria-label="Giao diện">
-          <button
-            type="button"
-            [attr.aria-pressed]="theme() === 'light'"
-            (click)="selectTheme('light')"
-          >
-            Sáng
-          </button>
-          <button
-            type="button"
-            [attr.aria-pressed]="theme() === 'dark'"
-            (click)="selectTheme('dark')"
-          >
-            Tối
-          </button>
-        </div>
+      </div>
+      <div
+        id="appearance-options"
+        class="theme-picker"
+        [class.appearance-open]="appearanceOpen()"
+        role="group"
+        aria-label="Giao diện"
+      >
+        <button
+          type="button"
+          [attr.aria-pressed]="theme() === 'light'"
+          (click)="selectTheme('light')"
+        >
+          Sáng
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="theme() === 'dark'"
+          (click)="selectTheme('dark')"
+        >
+          Tối
+        </button>
       </div>
     </header>
     @if (!state.inPlanner() && state.screen() !== 'Note' && state.calendar.wide()) {
@@ -83,30 +109,44 @@
       </nav>
     }
     @if (state.screen() !== 'Note') {
-    <section class="date-line">
-      <span class="date-number" [class.sunday]="state.isSunday()">{{
-        state.selectedDate().slice(8)
-      }}</span>
-      <p class="selected-date-label">{{ state.selectedLabel() }}</p>
-      <app-date-field
-        label="Ngày đang chọn"
-        [value]="state.selectedDate()"
-        (valueChange)="state.selectedDate.set($event)"
-      />
-    </section>
+      <section class="date-line" [class.date-editor-open]="dateEditorOpen()">
+        <span class="date-number" [class.sunday]="state.isSunday()">{{
+          state.selectedDate().slice(8)
+        }}</span>
+        <p class="selected-date-label">{{ state.selectedLabel() }}</p>
+        <button
+          type="button"
+          class="date-editor-toggle"
+          [attr.aria-expanded]="dateEditorOpen()"
+          aria-controls="selected-date-editor"
+          (click)="dateEditorOpen.set(!dateEditorOpen())"
+        >
+          {{ dateEditorOpen() ? 'Đóng' : 'Đổi ngày' }}
+        </button>
+        <app-date-field
+          id="selected-date-editor"
+          label="Ngày đang chọn"
+          [value]="state.selectedDate()"
+          (valueChange)="state.selectedDate.set($event)"
+        />
+      </section>
     }
     <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
       @if (state.inPlanner() && (state.calendar.wide() || state.screen() === 'Việc có lịch')) {
         <section class="calendar-pane" aria-label="Lịch và việc">
-          <app-calendar
-            [tasks]="state.service.data().tasks"
-            (edit)="state.showDetails($event)"
-            (toggle)="state.toggle($event)"
-            (create)="state.createAt($event)"
-            (showDay)="state.showDay($event)"
-            (reschedule)="state.moveTask($event)"
-            (adjust)="state.open($event)"
-          />
+          @defer (on immediate) {
+            <app-calendar
+              [tasks]="state.service.data().tasks"
+              (edit)="state.showDetails($event)"
+              (toggle)="state.toggle($event)"
+              (create)="state.createAt($event)"
+              (showDay)="state.showDay($event)"
+              (reschedule)="state.moveTask($event)"
+              (adjust)="state.open($event)"
+            />
+          } @placeholder {
+            <p class="muted" role="status">Đang mở lịch…</p>
+          }
           @if (!state.calendar.wide()) {
             <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
             <app-record-list context="Việc có lịch" />
@@ -116,40 +156,58 @@
       @if (state.inPlanner() && state.calendar.wide()) {
         <aside class="planner-tools" aria-label="Nhập liệu và chi tiết">
           <section class="planner-card quick-pane" aria-label="Nhập nhanh">
-            @defer (on immediate) { <app-quick-entry /> }
+            @defer (on immediate) {
+              <app-quick-entry />
+            }
           </section>
           <section class="planner-card writing-pane" aria-label="Chi tiết công việc">
-            @let taskFormOpen = state.editing() && (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch');
+            @let taskFormOpen =
+              state.editing() &&
+              (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch');
             <div class="panel-heading">
               <h2>Chi tiết công việc</h2>
               <button
                 type="button"
                 [attr.aria-expanded]="taskFormOpen"
                 (click)="taskFormOpen ? state.cancel() : state.requestForm('Việc có lịch')"
-              >{{ taskFormOpen ? 'Đóng' : '+ Thêm việc' }}</button>
+              >
+                {{ taskFormOpen ? 'Đóng' : '+ Thêm việc' }}
+              </button>
             </div>
             <app-task-details />
             @if (taskFormOpen) {
-              @defer (when state.editing()) { <app-record-form /> }
+              @defer (when state.editing()) {
+                <app-record-form />
+              }
             } @else if (!state.detail()) {
-              <p class="muted writing-placeholder">Chọn việc trên lịch để xem chi tiết, hoặc bấm + Thêm việc để nhập công việc mới.</p>
+              <p class="muted writing-placeholder">
+                Chọn việc trên lịch để xem chi tiết, hoặc bấm + Thêm việc để nhập công việc mới.
+              </p>
             }
             <details class="daily-overview">
               <summary>Việc trong ngày và chưa xếp lịch</summary>
               <app-record-list context="Việc có lịch" />
-              @defer (on viewport) { <app-unscheduled /> } @placeholder { <p class="muted">Danh sách việc chưa xếp lịch</p> }
+              @defer (on viewport) {
+                <app-unscheduled />
+              } @placeholder {
+                <p class="muted">Danh sách việc chưa xếp lịch</p>
+              }
             </details>
           </section>
         </aside>
-          <section class="planner-card expense-entry-pane" aria-label="Nhập khoản chi">
-            <h2>Nhập khoản chi</h2>
-            @if (state.editing() && state.formScreen() === 'Chi tiêu') {
-              @defer (when state.editing()) { <app-record-form /> }
-            } @else {
-              <p class="muted">Ghi khoản chi cho ngày {{ state.formattedDate(state.selectedDate()) }}.</p>
-              <button type="button" (click)="state.requestForm('Chi tiêu')">+ Thêm khoản chi</button>
+        <section class="planner-card expense-entry-pane" aria-label="Nhập khoản chi">
+          <h2>Nhập khoản chi</h2>
+          @if (state.editing() && state.formScreen() === 'Chi tiêu') {
+            @defer (when state.editing()) {
+              <app-record-form />
             }
-          </section>
+          } @else {
+            <p class="muted">
+              Ghi khoản chi cho ngày {{ state.formattedDate(state.selectedDate()) }}.
+            </p>
+            <button type="button" (click)="state.requestForm('Chi tiêu')">+ Thêm khoản chi</button>
+          }
+        </section>
       }
       <section
         class="planner-content"
@@ -158,7 +216,9 @@
         [attr.aria-label]="state.inPlanner() && state.calendar.wide() ? 'Bảng chi tiêu' : null"
       >
         @if (state.inPlanner() && state.calendar.wide()) {
-          @defer (on immediate) { <app-expenses [showCreate]="false" /> }
+          @defer (on immediate) {
+            <app-expenses [showCreate]="false" />
+          }
         } @else {
           <router-outlet />
         }
@@ -220,7 +280,9 @@
       </section>
     }
     @if (state.screen() !== 'Note' && !(state.inPlanner() && state.calendar.wide())) {
-      @defer (on immediate) { <app-quick-entry /> }
+      @defer (on immediate) {
+        <app-quick-entry />
+      }
     }
     <footer class="app-footer">
       <button
@@ -240,7 +302,18 @@
         [attr.aria-pressed]="state.screen() === 'Việc có lịch'"
         (click)="state.changeScreen('Việc có lịch')"
       >
-        Lịch
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <use href="/icons/mobile-navigation.svg#tab-0" />
+        </svg>
+        <span>Lịch</span>
       </button>
       <button
         type="button"
@@ -248,21 +321,54 @@
         [attr.aria-pressed]="state.screen() === 'Chưa xếp lịch'"
         (click)="state.changeScreen('Chưa xếp lịch')"
       >
-        Chưa xếp
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <use href="/icons/mobile-navigation.svg#tab-1" />
+        </svg>
+        <span>Chưa xếp</span>
       </button>
       <button
         type="button"
         [attr.aria-pressed]="state.screen() === 'Chi tiêu'"
         (click)="state.changeScreen('Chi tiêu')"
       >
-        Chi tiêu
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <use href="/icons/mobile-navigation.svg#tab-2" />
+        </svg>
+        <span>Chi tiêu</span>
       </button>
       <button
         type="button"
         [attr.aria-pressed]="state.screen() === 'Note'"
         (click)="state.changeScreen('Note')"
       >
-        Note
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <use href="/icons/mobile-navigation.svg#tab-3" />
+        </svg>
+        <span>Note</span>
       </button>
     </nav>
   </main>
