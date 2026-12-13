@@ -1,0 +1,62 @@
+{
+  "axe-1440-dark": {
+    "form-task": [],
+    "notice-success": [],
+    "calendar-week": [],
+    "calendar-done": [],
+    "task-details": [],
+    "notice-error": [],
+    "unscheduled": [],
+    "form-unscheduled": [],
+    "expenses": [],
+    "form-expense": [],
+    "notes": [],
+    "form-note": [],
+    "backup": []
+  },
+  "axe-1440-light": {
+    "form-task": [],
+    "notice-success": [],
+    "calendar-week": [],
+    "calendar-done": [],
+    "task-details": [],
+    "notice-error": [],
+    "unscheduled": [],
+    "form-unscheduled": [],
+    "expenses": [],
+    "form-expense": [],
+    "notes": [],
+    "form-note": [],
+    "backup": []
+  },
+  "axe-390-dark": {
+    "form-task": [],
+    "notice-success": [],
+    "calendar-day": [],
+    "calendar-done": [],
+    "task-details": [],
+    "notice-error": [],
+    "unscheduled": [],
+    "form-unscheduled": [],
+    "expenses": [],
+    "form-expense": [],
+    "notes": [],
+    "form-note": [],
+    "backup": []
+  },
+  "axe-390-light": {
+    "form-task": [],
+    "notice-success": [],
+    "calendar-day": [],
+    "calendar-done": [],
+    "task-details": [],
+    "notice-error": [],
+    "unscheduled": [],
+    "form-unscheduled": [],
+    "expenses": [],
+    "form-expense": [],
+    "notes": [],
+    "form-note": [],
+    "backup": []
+  }
+}

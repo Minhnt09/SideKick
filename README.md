@@ -4,7 +4,9 @@ Lịch cá nhân tiếng Việt, chi tiêu VND và Note, có Nhập nhanh theo m
 
 Trạng thái nghiệm thu và các việc chưa hoàn tất nằm ở [trạng thái phát hành hiện hành](docs/10-trang-thai-phat-hanh.md). Tài liệu review trước đây là bằng chứng lịch sử, không phải trạng thái Production hiện tại. [Hướng dẫn dữ liệu](public/data-policy.html).
 
-Chọn **Sáng / Tối** cạnh **Hôm nay** để đổi giao diện. Lần đầu chọn màu theo thiết bị, sau đó chỉ đổi khi bấm nút; lựa chọn được giữ trên trình duyệt này, không đưa vào file sao lưu.
+Mở **Cài đặt** ở góc trên bên phải và chọn biểu tượng mặt trời hoặc mặt trăng để đổi giao diện. Lần đầu chọn màu theo thiết bị, sau đó chỉ đổi khi bấm nút; lựa chọn được giữ trên trình duyệt này, không đưa vào file sao lưu.
+
+[Xem giao diện lịch mới, đánh giá kỹ thuật và cách thử cục bộ](docs/reviews/planner-20261213/README.md).
 
 ## Hình ảnh lịch sử v0.2
 
