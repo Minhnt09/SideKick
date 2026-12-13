@@ -93,6 +93,7 @@ test('public rehearsal: real local confirmation and resend, password recovery on
     await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', `Đã đăng nhập: ${email}`);
     await openAccountDetails(page);
     await page.locator('.account-details').getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
     await openAccountMenu(page);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await page.getByLabel('Email', { exact: true }).fill(email);

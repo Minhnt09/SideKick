@@ -207,6 +207,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   page.on('dialog', (dialog) => dialog.accept());
   await retry(page);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
   await expect(page.locator('.account-menu-toggle')).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
   await context.unroute('**/rest/v1/**');
@@ -218,6 +219,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
   await retry(page);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
   await login(page, a.email);
   await synced(page);
   await page.getByRole('button', { name: 'Note', exact: true }).click();
@@ -334,6 +336,7 @@ test('expired API session retains pending batch and resumes after same account l
   page.on('dialog', (dialog) => dialog.accept());
   await retry(page);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
   await context.unroute('**/rest/v1/**');
   await login(page, a.email);
   await synced(page);
@@ -423,6 +426,7 @@ test('late backup read from A is discarded after switching to B in the same docu
     .toBe('function');
   await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
   await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue('');

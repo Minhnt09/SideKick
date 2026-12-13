@@ -94,6 +94,7 @@ for (const width of [1280, 390]) {
       await openAccountMenu(page);
       await expect(page.getByRole('navigation', { name: 'Menu tài khoản' }).getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+      await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
       await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
       await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
       await expect(page.getByText(/LEAK/)).toHaveCount(0);
@@ -164,6 +165,7 @@ test('OAuth browser rehearsal: minimal intent survives redirect, resumes once; c
     await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
     await openAccountMenu(page);
     await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
     await context.route('**/auth/v1/authorize?**', (r) =>
       r.fulfill({
         status: 200,
