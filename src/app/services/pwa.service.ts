@@ -1,5 +1,11 @@
 import { Injectable, DestroyRef, inject, signal } from '@angular/core';
-import { type CacheProgress, inspectCache, warmCache } from './offline-cache';
+import {
+  CACHE_STALL_MS,
+  type CacheProgress,
+  cacheProbeDelay,
+  inspectCache,
+  warmCache,
+} from './offline-cache';
 import { SwUpdate } from '@angular/service-worker';
 @Injectable({ providedIn: 'root' })
 export class PwaService {
@@ -34,7 +40,7 @@ export class PwaService {
     void this.refresh(true);
   }
 
-  private async refresh(repair = false, attempt = 0): Promise<void> {
+  private async refresh(repair = false, started = performance.now()): Promise<void> {
     if (this.destroyed) return;
     const id = ++this.generation;
     window.clearTimeout(this.timer);
@@ -67,11 +73,13 @@ export class PwaService {
         return;
       }
       // Keep checking slow installs even after offering a manual retry.
-      const stalled = attempt >= 45;
+      const elapsed = performance.now() - started;
+      const stalled = elapsed >= CACHE_STALL_MS;
+      const waiting = !!navigator.serviceWorker.controller && !snapshot;
       this.offline.set(stalled ? 'failed' : 'loading');
       this.timer = window.setTimeout(
-        () => void this.refresh(false, attempt + 1),
-        stalled ? 10000 : attempt < 3 ? 150 : 1000,
+        () => void this.refresh(false, started),
+        cacheProbeDelay(elapsed, waiting),
       );
     } catch {
       if (id !== this.generation) return;
