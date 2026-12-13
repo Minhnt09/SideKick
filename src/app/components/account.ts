@@ -76,18 +76,6 @@ import { PwaService } from '../services/pwa.service';
         </nav>
       }
       <section class="account-panel" aria-label="Tài khoản">
-        @if (auth.feedback()) {
-          <div class="account-feedback">
-            <p role="status">✓ {{ auth.feedback() }}</p>
-            <button
-              type="button"
-              aria-label="Đóng thông báo tài khoản"
-              (click)="auth.feedback.set('')"
-            >
-              ×
-            </button>
-          </div>
-        }
         @if (!auth.user()) {
           <dialog
             #dialog
@@ -323,19 +311,17 @@ import { PwaService } from '../services/pwa.service';
               </button>
             </details>
           </details>
-          @if (data.status() !== 'synced') {
-            <p
-              class="sync-status"
-              [class.sync-ok]="data.status() === 'synced'"
-              aria-live="polite"
-              aria-label="Trạng thái đồng bộ"
-            >
-              {{ labels[data.status()] }}
-              @if (data.pendingCount()) {
-                · {{ data.pendingCount() }} lệnh chờ
-              }
-            </p>
-          }
+          <p
+            class="sync-status"
+            [class.sync-ok]="data.status() === 'synced'"
+            aria-live="polite"
+            aria-label="Trạng thái đồng bộ"
+          >
+            {{ labels[data.status()] }}
+            @if (data.pendingCount()) {
+              · {{ data.pendingCount() }} lệnh chờ
+            }
+          </p>
           @if (data.status() === 'auth') {
             <p role="alert">
               Phiên đã hết hạn. Bản sửa vẫn ở trên máy; đăng xuất rồi đăng nhập lại để gửi tiếp.
@@ -494,14 +480,15 @@ export class Account {
     this.focusMenu();
   }
   private focusMenu(): void {
-    this.host.nativeElement.querySelector<HTMLButtonElement>('[aria-label="Menu"]')?.focus();
+    this.host.nativeElement.querySelector<HTMLButtonElement>('.account-menu-toggle')?.focus();
   }
   @HostListener('document:click', ['$event']) outside(event: MouseEvent): void {
     if (this.menu() && !event.composedPath().includes(this.host.nativeElement))
       this.menu.set(false);
   }
-  @HostListener('document:keydown.escape') escapeMenu(): void {
+  @HostListener('keydown.escape', ['$event']) escapeMenu(event: Event): void {
     if (this.menu()) {
+      event.stopPropagation();
       this.menu.set(false);
       this.focusMenu();
     }

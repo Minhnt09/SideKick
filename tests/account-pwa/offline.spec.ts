@@ -1,3 +1,4 @@
+import { openAccountMenu } from '../account-menu';
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
@@ -25,7 +26,7 @@ test('installed production shell: write with real offline network, reload offlin
   if (error) throw error;
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await openAccountMenu(page);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
@@ -57,7 +58,7 @@ test('installed production shell: write with real offline network, reload offlin
     const fresh = await browser.newContext();
     const second = await fresh.newPage();
     await second.goto('/');
-    await second.getByRole('button', { name: 'Menu', exact: true }).click();
+    await openAccountMenu(second);
     await second.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await second.getByLabel('Email', { exact: true }).fill(email);
     await second.getByLabel('Mật khẩu', { exact: true }).fill(password);

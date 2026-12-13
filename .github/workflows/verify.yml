@@ -48,6 +48,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # Avoid ephemeral outbound connections taking a port before Docker binds it.
+      - name: Reserve local Supabase ports on the runner
+        run: |
+          reserved=$(sysctl -n net.ipv4.ip_local_reserved_ports)
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
       - uses: supabase/setup-cli@v1
         with:
           version: latest

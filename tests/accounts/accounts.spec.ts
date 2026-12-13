@@ -1,3 +1,4 @@
+import { openSettings, openAccountMenu, openAccountDetails } from '../account-menu';
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
@@ -41,7 +42,7 @@ async function configure(context: BrowserContext) {
 }
 async function login(page: Page, email: string) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
@@ -55,13 +56,7 @@ async function synced(page: Page) {
   });
 }
 async function retry(page: Page) {
-  const details = page
-    .getByRole('region', { name: 'Tài khoản', exact: true })
-    .locator('details')
-    .first();
-  await details.evaluate((el) => {
-    (el as HTMLDetailsElement).open = true;
-  });
+  await openAccountDetails(page);
   await page.getByRole('button', { name: 'Thử đồng bộ lại' }).click();
 }
 async function addNote(page: Page, title: string, body = 'Nội dung thử') {
@@ -212,7 +207,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   page.on('dialog', (dialog) => dialog.accept());
   await retry(page);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
+  await expect(page.locator('.account-menu-toggle')).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
   await context.unroute('**/rest/v1/**');
   await login(page, b.email);
@@ -254,6 +249,7 @@ test('two devices retain both conflict versions, remote deletion arrives, explic
   await expect(second.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   await synced(second);
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await openSettings(page);
   await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toBeVisible();
   await page.getByText('Bản trên máy chủ', { exact: true }).click();
   await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toContainText('Bản sửa B');
@@ -266,6 +262,7 @@ test('two devices retain both conflict versions, remote deletion arrives, explic
   await synced(page);
   await retry(second);
   await synced(second);
+  await second.getByRole('button', { name: 'Cài đặt', exact: true }).click();
   await second.getByRole('button', { name: 'Chọn', exact: true }).click();
   await second.getByRole('checkbox', { name: 'Chọn ghi chú Chung', exact: true }).check();
   await second.getByRole('button', { name: 'Xóa 1 ghi chú', exact: true }).click();
@@ -383,13 +380,7 @@ test('account draft resumes on the right screen after reload and navigation from
   await page.getByLabel('Nội dung', { exact: true }).fill('Chưa gửi lên máy chủ');
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
-  await page
-    .getByRole('region', { name: 'Tài khoản', exact: true })
-    .locator('details')
-    .first()
-    .evaluate((el) => {
-      (el as HTMLDetailsElement).open = true;
-    });
+  await openAccountDetails(page);
   await page.getByRole('button', { name: 'Mở bản nháp đã giữ', exact: true }).click();
   await expect(page).toHaveURL(/\/note$/);
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp cần khôi phục');
@@ -398,6 +389,7 @@ test('account draft resumes on the right screen after reload and navigation from
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
   await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   await synced(page);
+  await openAccountDetails(page);
   await expect(
     page.getByRole('button', { name: 'Mở bản nháp đã giữ', exact: true }),
   ).toBeDisabled();
@@ -429,9 +421,9 @@ test('late backup read from A is discarded after switching to B in the same docu
       ),
     )
     .toBe('function');
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue('');
   await page.getByLabel('Email', { exact: true }).fill(b.email);

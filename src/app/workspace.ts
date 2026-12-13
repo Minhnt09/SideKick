@@ -51,7 +51,7 @@ export class Workspace {
     sessionStorage.removeItem('sidekick-account-intent');
     (this.accountTrigger?.isConnected
       ? this.accountTrigger
-      : document.querySelector<HTMLElement>('[aria-label="Menu"]')
+      : document.querySelector<HTMLElement>('.account-menu-toggle')
     )?.focus({ preventScroll: true });
   }
   requireAccount(action: () => void, intent?: AccountIntent): boolean {

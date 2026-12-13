@@ -1,3 +1,4 @@
+import { openAccountMenu, openAccountDetails } from '../account-menu';
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
@@ -58,7 +59,7 @@ test('public rehearsal: real local confirmation and resend, password recovery on
   await context.route('**/account-config.json', (route) => route.fulfill({ json: config }));
   try {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await openAccountMenu(page);
     await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
@@ -89,15 +90,10 @@ test('public rehearsal: real local confirmation and resend, password recovery on
     await page.goto(confirmation);
     await page.getByRole('button', { name: 'Xác nhận liên kết email', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
-    await page
-      .getByRole('region', { name: 'Tài khoản', exact: true })
-      .locator('details')
-      .first()
-      .evaluate((el) => {
-        (el as HTMLDetailsElement).open = true;
-      });
+    await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', `Đã đăng nhập: ${email}`);
+    await openAccountDetails(page);
     await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
-    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await openAccountMenu(page);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByRole('button', { name: 'Quên mật khẩu', exact: true }).click();
@@ -114,19 +110,13 @@ test('public rehearsal: real local confirmation and resend, password recovery on
     const api = createClient(env.API_URL, env.ANON_KEY, { auth: { persistSession: false } });
     expect((await api.auth.signInWithPassword({ email, password })).error).toBeTruthy();
     expect((await api.auth.signInWithPassword({ email, password: next })).error).toBeNull();
-    await second
-      .getByRole('region', { name: 'Tài khoản', exact: true })
-      .locator('details')
-      .first()
-      .evaluate((el) => {
-        (el as HTMLDetailsElement).open = true;
-      });
+    await openAccountDetails(second);
     await second.getByText('Xóa tài khoản', { exact: true }).click();
     await second.getByLabel('Mật khẩu để xác nhận', { exact: true }).fill(next);
     await second.getByLabel('Tôi xác nhận xóa tài khoản và dữ liệu', { exact: true }).check();
     second.on('dialog', (dialog) => dialog.accept());
     await second.getByRole('button', { name: 'Xóa vĩnh viễn tài khoản', exact: true }).click();
-    await expect(second.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
+    await expect(second.locator('.account-menu-toggle')).toBeVisible();
     await expect(second.getByLabel('Mật khẩu để xác nhận', { exact: true })).toHaveCount(0);
     expect((await api.rpc('account_snapshot')).error).toBeTruthy();
     await fresh.close();
