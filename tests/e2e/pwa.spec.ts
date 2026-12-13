@@ -322,3 +322,51 @@ test('nhận diện biểu tượng SVG có fragment, vẫn phát hiện tệp b
   await page.evaluate(() => Reflect.get(window, 'restoreIcon')());
   await controlled(page);
 });
+
+test('chẩn đoán hiển thị tài nguyên thật, giữ mốc sẵn sàng và sao chép ngoại tuyến', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await controlled(page);
+  await page.getByRole('button', { name: 'Cài đặt', exact: true }).click();
+  const open = page.getByRole('button', { name: 'Chẩn đoán PWA' });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'Chẩn đoán PWA' });
+  const timing = dialog.locator('dd').first();
+  await expect(timing).toHaveText(/^\d+,\d+ giây$/);
+  const first = await timing.innerText();
+  const total = await page.evaluate(async () => {
+    const manifest = await (await fetch('/ngsw.json')).json();
+    return Object.keys(manifest.hashTable).length;
+  });
+  await expect(dialog.locator('b')).toHaveText(total + ' / ' + total);
+  const version = await dialog.locator('dd').nth(1).innerText();
+  expect(version).toMatch(/^\d+\.\d+\.\d+ · [\w-]+$/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await context.setOffline(true);
+  await open.click();
+  await expect(timing).toHaveText(first);
+  await dialog.getByRole('button', { name: 'Sao chép báo cáo' }).click();
+  await expect(dialog).toContainText('Đã sao chép báo cáo.');
+  const report = await page.evaluate(() => navigator.clipboard.readText());
+  for (const text of [first, version, total + ' / ' + total, 'Sẵn sàng ngoại tuyến']) {
+    expect(report).toContain(text);
+  }
+});
+
+test('chẩn đoán cho phép sao chép thủ công khi trình duyệt chặn clipboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('/');
+  await controlled(page);
+  await page.locator('.settings-toggle').click();
+  await page.getByRole('button', { name: 'Chẩn đoán PWA' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Chẩn đoán PWA' });
+  await dialog.getByRole('button', { name: 'Sao chép báo cáo' }).click();
+  await expect(dialog.getByRole('textbox')).toHaveValue(/SideKick PWA/);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});

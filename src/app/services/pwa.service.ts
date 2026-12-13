@@ -1,5 +1,5 @@
 import { Injectable, DestroyRef, inject, signal } from '@angular/core';
-import { inspectCache, warmCache } from './offline-cache';
+import { type CacheProgress, inspectCache, warmCache } from './offline-cache';
 import { SwUpdate } from '@angular/service-worker';
 @Injectable({ providedIn: 'root' })
 export class PwaService {
@@ -9,6 +9,8 @@ export class PwaService {
   private readonly updates = inject(SwUpdate, { optional: true });
   readonly offline = signal<'loading' | 'ready' | 'paused' | 'failed' | 'unsupported'>('loading');
   readonly online = signal(navigator.onLine);
+  readonly resources = signal<CacheProgress | null>(null);
+  readonly firstReadyMs = signal<number | null>(null);
   private timer?: number;
   private generation = 0;
   private destroyed = false;
@@ -37,9 +39,12 @@ export class PwaService {
     const id = ++this.generation;
     window.clearTimeout(this.timer);
     try {
-      const state = await inspectCache(this.prefetch);
+      let snapshot: CacheProgress | null = null;
+      const state = await inspectCache((value) => (snapshot = value), this.prefetch);
       if (id !== this.generation) return;
+      this.resources.set(snapshot);
       if (state === 'ready') {
+        if (this.firstReadyMs() === null) this.firstReadyMs.set(Math.round(performance.now()));
         const controller = navigator.serviceWorker.controller;
         if (controller) this.warmed.add(controller);
         this.offline.set('ready');
@@ -69,7 +74,9 @@ export class PwaService {
         stalled ? 10000 : attempt < 3 ? 150 : 1000,
       );
     } catch {
-      if (id === this.generation) this.offline.set(navigator.onLine ? 'failed' : 'paused');
+      if (id !== this.generation) return;
+      this.resources.set(null);
+      this.offline.set(navigator.onLine ? 'failed' : 'paused');
     }
   }
 
