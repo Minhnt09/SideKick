@@ -24,7 +24,9 @@ export async function inspectCache(): Promise<CacheState> {
     const name = `ngsw:/:${hash}:assets:${group.name}:cache`;
     if (!(await caches.has(name))) return 'loading';
     const keys = await (await caches.open(name)).keys();
-    const urls = new Set(keys.map((key) => key.url));
+    // Cache.keys() can preserve SVG fragments such as #tab-0. Cache.match()
+    // ignores fragments, but the origin, path and query must still match.
+    const urls = new Set(keys.map((key) => key.url.split('#')[0]));
     if (!group.urls.every((path) => urls.has(new URL(path, location.origin).href)))
       return 'loading';
     if (group.urls.includes(manifest.index)) hasIndex = true;
