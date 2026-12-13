@@ -2,7 +2,7 @@ import { ExpensesPage } from './pages/expenses';
 import { Unscheduled } from './components/unscheduled';
 import { Account } from './components/account';
 import { PwaService } from './services/pwa.service';
-import { computed, signal, afterEveryRender, DestroyRef } from '@angular/core';
+import { computed, effect, signal, afterEveryRender, DestroyRef } from '@angular/core';
 import { Calendar } from './components/calendar';
 import { RecordList } from './components/record-list';
 import { RecordForm } from './components/record-form';
@@ -31,6 +31,9 @@ import { Workspace } from './workspace';
   templateUrl: './app.html',
 })
 export class App {
+  reloadPage(): void {
+    location.reload();
+  }
   readonly settingsOpen = signal(false);
   @HostListener('document:click', ['$event'])
   closeSettings(event: MouseEvent): void {
@@ -46,6 +49,10 @@ export class App {
   readonly pwa = inject(PwaService);
   readonly updateBottom = signal(16);
   constructor() {
+    effect(() => {
+      const auth = this.state.service.auth;
+      if (auth.user() && (auth.confirmation() || auth.recovery())) this.settingsOpen.set(true);
+    });
     const measure = () => {
       if (!this.pwa.ready()) return;
       const notice = document.querySelector<HTMLElement>('.notice');

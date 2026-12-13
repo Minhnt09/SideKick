@@ -13,6 +13,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { ClockService } from '../services/clock.service';
 import { CalendarState } from '../services/calendar-state.service';
 import type { Task } from '../../core/db/schemas';
 import { HOUR_HEIGHT, DAY_HEIGHT } from '../../core/calendar-view';
@@ -127,19 +128,11 @@ export class Calendar {
       width: (event.mode === 'resize' ? origin : target)?.clientWidth ?? 0,
       valid:
         !!lane &&
-        event.y >= Math.max(0, viewport.top) &&
-        event.y < Math.min(window.innerHeight, viewport.bottom),
+        event.y >= viewport.top &&
+        event.y < viewport.bottom,
     });
   }
-  private visibleBounds(
-    scroll: HTMLElement,
-    clipToGrid = true,
-  ): {
-    top: number;
-    bottom: number;
-    left: number;
-    right: number;
-  } {
+  private visibleBounds(scroll: HTMLElement) {
     const rect = scroll.getBoundingClientRect();
     const overlays = Array.from(
       document.querySelectorAll<HTMLElement>('.quick-panel,.notice,.mobile-tabs,.quick-toggle'),
@@ -153,12 +146,13 @@ export class Calendar {
           box.top > Math.max(0, rect.top),
       );
     return {
+      grid: rect,
       left: rect.left,
       right: rect.right,
       top: Math.max(0, rect.top),
       bottom: Math.min(
         window.innerHeight,
-        clipToGrid ? rect.bottom : window.innerHeight,
+        rect.bottom,
         ...overlays.map((box) => box.top),
       ),
     };
@@ -175,21 +169,27 @@ export class Calendar {
       if (
         event.x < rect.left ||
         event.x >= rect.right ||
-        event.y < Math.max(0, rect.top) ||
-        event.y >= Math.min(window.innerHeight, rect.bottom)
+        event.y < rect.top ||
+        event.y >= rect.bottom
       )
         return;
-      const direction =
-        event.y < Math.max(0, rect.top) + 24
-          ? -1
-          : event.y > Math.min(window.innerHeight, rect.bottom) - 24
-            ? 1
-            : 0;
-      if (direction) {
-        window.scrollBy(0, direction * 6);
-        this.preview();
-        this.frame = requestAnimationFrame(tick);
+
+      // Only reveal hidden rows. Scrolling past the grid would move a valid
+      // drop target away from a stationary pointer between preview and release.
+      const edge = 24;
+      const step = 6;
+      let delta = 0;
+      if (event.y < rect.top + edge && event.y < event.startY) {
+        delta = -Math.min(step, Math.floor(rect.top - rect.grid.top));
+      } else if (event.y > rect.bottom - edge && event.y > event.startY) {
+        delta = Math.min(step, Math.floor(rect.grid.bottom - rect.bottom));
       }
+      if (!delta) return;
+      const before = window.scrollY;
+      window.scrollBy(0, delta);
+      if (window.scrollY === before) return;
+      this.preview();
+      this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
   }
@@ -209,24 +209,38 @@ export class Calendar {
   );
   readonly toggle = output<Task>();
   readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
-  readonly hours = Array.from({ length: 25 - this.startHour }, (_, index) => index + this.startHour);
+  readonly hours = Array.from(
+    { length: 25 - this.startHour },
+    (_, index) => index + this.startHour,
+  );
   readonly dayHeight = DAY_HEIGHT - this.startHour * HOUR_HEIGHT;
   readonly hourHeight = HOUR_HEIGHT;
   readonly time = formatTime;
   readonly date = formatDate;
-  readonly placed = computed(() =>
-    this.state.days().map((day) => {
-      const rows = layoutTasks(
-        this.tasks().filter((task) => task.date === day && (task.end ?? 0) > this.startMinute),
-        this.state.wide() ? 3 : 2,
-      );
+  readonly placed = computed(() => {
+    const days = this.state.wide() ? this.state.days() : [this.state.selectedDate()];
+    const byDay = new Map(days.map((day) => [day, [] as Task[]]));
+    for (const task of this.tasks()) {
+      if (task.date && (task.end ?? 0) > this.startMinute) byDay.get(task.date)?.push(task);
+    }
+    return days.map((day) => {
+      const rows = layoutTasks(byDay.get(day) ?? [], this.state.wide() ? 3 : 2);
       return {
         day,
-        tasks: rows.filter((row) => !row.hidden).map((row) => ({
-          ...row.task, ...row,
-          top: Math.max(0, this.timeTop(row.task.start ?? this.startMinute)),
-          height: Math.max(20, minutesToPixels((row.task.end ?? this.startMinute) - Math.max(this.startMinute, row.task.start ?? this.startMinute))),
-        })),
+        tasks: rows
+          .filter((row) => !row.hidden)
+          .map((row) => ({
+            ...row.task,
+            ...row,
+            top: Math.max(0, this.timeTop(row.task.start ?? this.startMinute)),
+            height: Math.max(
+              20,
+              minutesToPixels(
+                (row.task.end ?? this.startMinute) -
+                  Math.max(this.startMinute, row.task.start ?? this.startMinute),
+              ),
+            ),
+          })),
         groups: rows
           .filter((row) => row.groupFirst && row.hiddenCount > 0)
           .map((row) => ({
@@ -235,8 +249,8 @@ export class Calendar {
             hidden: row.hiddenCount,
           })),
       };
-    }),
-  );
+    });
+  });
   selectDay(day: string): void {
     this.state.select(day);
     this.showDay.emit(day);
@@ -249,12 +263,20 @@ export class Calendar {
     if (!lane) return;
     return {
       date: day,
-      start: Math.min(1435, Math.max(this.startMinute,
-        this.startMinute + Math.floor(((event.clientY - lane.getBoundingClientRect().top) / HOUR_HEIGHT) * 12) * 5)),
+      start: Math.min(
+        1435,
+        Math.max(
+          this.startMinute,
+          this.startMinute +
+            Math.floor(((event.clientY - lane.getBoundingClientRect().top) / HOUR_HEIGHT) * 12) * 5,
+        ),
+      ),
     };
   }
   hover(event: PointerEvent, day: string): void {
-    this.hoverSlot.set(event.pointerType === 'touch' || this.session ? undefined : this.slotAt(event, day));
+    this.hoverSlot.set(
+      event.pointerType === 'touch' || this.session ? undefined : this.slotAt(event, day),
+    );
   }
   blank(event: MouseEvent, day: string): void {
     const slot = this.slotAt(event, day);
@@ -263,8 +285,21 @@ export class Calendar {
       this.create.emit(slot);
     }
   }
+  private readonly clock = inject(ClockService).now;
+  private minute() {
+    const now = this.clock();
+    return now.getHours() * 60 + now.getMinutes();
+  }
+  readonly now = signal(this.minute());
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.stopDrag());
+    const refresh = () => this.now.set(this.minute());
+    const timer = window.setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    inject(DestroyRef).onDestroy(() => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      this.stopDrag();
+    });
   }
   isSunday(date: string): boolean {
     return new Date(date + 'T12:00:00Z').getUTCDay() === 0;

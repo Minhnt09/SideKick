@@ -1,3 +1,4 @@
+import { openAccountMenu } from '../account-menu';
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
@@ -77,10 +78,10 @@ for (const width of [1280, 390])
       await page.getByLabel('Nội dung', { exact: true }).fill('No confirmation email required');
       await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
       await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toHaveText('Đã đồng bộ');
-      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await openAccountMenu(page);
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
       await expect(page.getByText('✓ Đã đăng xuất.', { exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await openAccountMenu(page);
       await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
       await page.getByLabel('Email', { exact: true }).fill(email);
       await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
@@ -93,7 +94,7 @@ for (const width of [1280, 390])
         await fresh.route('**/api/supabase/**', proxy);
         const second = await fresh.newPage();
         await second.goto('/note');
-        await second.getByRole('button', { name: 'Menu', exact: true }).click();
+        await openAccountMenu(second);
         await second.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
         await second.getByLabel('Email', { exact: true }).fill(email);
         await second.getByLabel('Mật khẩu', { exact: true }).fill(password);

@@ -43,8 +43,9 @@ test('production: manifest/token/icon, headers/CSP và route con không 404', as
   await page.goto('/note');
   await expect(page.getByRole('heading', { name: 'Ghi chú', exact: true })).toBeVisible();
   await controlled(page);
-  for (const theme of ['light', 'dark'] as const) {
-    await page.getByRole('button', { name: theme === 'dark' ? 'Tối' : 'Sáng', exact: true }).click();
+  await page.locator('.settings-toggle').click();
+  for (const theme of ['dark', 'light'] as const) {
+    await page.getByRole('button', { name: theme === 'dark' ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng', exact: true }).click();
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
       'href',
       '/manifest-' + theme + '.webmanifest',
@@ -123,6 +124,7 @@ test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông 
   await page.reload();
   await expect(page.locator('.note-row')).toContainText('Note offline');
   await page.goto('/chi-tieu');
+  await page.locator('.month-day[aria-pressed=true]').click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText('Chi offline');
   await page.goto('/chua-xep-lich');
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(

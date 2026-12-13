@@ -21,7 +21,16 @@ import { Workspace } from '../workspace';
       <tbody>
         @for (row of state.expenseTotals().groups; track row.category; let i = $index) {
           <tr [attr.data-category]="row.category">
-            <th scope="row">{{ state.categoryLabels[i] }}</th>
+            <th scope="row">
+              {{ state.categoryLabels[i] }}
+              @if (row.amount && state.monthTotal()) {
+                <span
+                  aria-hidden="true"
+                  class="expense-share"
+                  [style.width.%]="(100 * row.amount) / state.monthTotal()"
+                ></span>
+              }
+            </th>
             <td>{{ state.money(row.amount) }}</td>
           </tr>
         }

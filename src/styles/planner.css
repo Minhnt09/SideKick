@@ -1,0 +1,791 @@
+:root {
+  --accent: #087564;
+  --soft: #dff4eb;
+  --line: #dce6e4;
+  --paper: #fff;
+  --wash: #f4f8f7;
+  --focus-ring: var(--accent);
+}
+:root[data-theme='dark'] {
+  --accent: #76dcc3;
+  --soft: #193f39;
+  --line: #364848;
+  --paper: #202e31;
+  --wash: #142125;
+  --focus-ring: var(--accent);
+}
+body {
+  background: var(--wash);
+}
+.startup {
+  text-align: center;
+  padding: 20vh 16px;
+  color: var(--accent);
+}
+.shell {
+  max-width: 1560px;
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.symbol {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+button,
+input,
+textarea,
+select {
+  border-radius: 10px;
+  border-color: color-mix(in srgb, var(--text-secondary) 38%, var(--paper));
+}
+button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      box-shadow 0.15s;
+  }
+  .settings-open,
+  .date-picker {
+    animation: arrive 0.16s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+}
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    box-shadow: inset 0 0 0 40rem color-mix(in srgb, var(--accent) 9%, transparent);
+  }
+}
+.app-header {
+  position: relative;
+  padding-bottom: 14px;
+  border: 0;
+  gap: 12px;
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: -1px;
+  gap: 10px;
+}
+.settings-control {
+  order: 4;
+}
+.settings-toggle {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.main-navigation {
+  margin-left: 26px;
+  gap: 4px;
+}
+.main-navigation button,
+.calendar-actions button,
+.panel-heading button,
+.expense-entry-pane > button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+}
+.main-navigation button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 5px;
+  text-decoration-color: transparent;
+}
+#selected-date-editor {
+  margin-left: auto;
+  position: relative;
+}
+#selected-date-editor .date-field {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 0;
+}
+#selected-date-editor label {
+  font-size: 0;
+  display: flex;
+  margin: 0;
+}
+#selected-date-editor input {
+  width: 112px;
+  padding-right: 0;
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+}
+.date-field button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#selected-date-editor button[aria-expanded] {
+  border: 0;
+  width: 44px;
+  padding: 12px;
+  background: transparent;
+  color: var(--accent);
+}
+#selected-date-editor button span {
+  display: none;
+}
+#selected-date-editor .date-picker,
+#selected-date-editor [role='alert'] {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 32;
+  width: min(388px, calc(100vw - 32px));
+  max-height: 75dvh;
+  overflow: auto;
+  box-shadow: 0 10px 40px #082d3026;
+}
+#selected-date-editor [role='alert'] {
+  background: var(--paper);
+  padding: 14px;
+  color: var(--sunday-small-text);
+}
+#selected-date-editor:has(.date-picker) [role='alert'] {
+  position: static;
+  width: 150px;
+}
+.date-picker {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.date-picker .actions {
+  justify-content: space-between;
+  font-size: 12px;
+}
+.picker-grid {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.picker-grid button {
+  border: 0;
+}
+.picker-grid button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.date-line {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  align-items: center;
+  margin: 0 0 20px;
+  padding: 16px 28px;
+  border-radius: 20px;
+  background: #e1f3ec;
+  color: #12463e;
+}
+.date-line:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/icons/valley.svg') right center / min(100%, 1100px) 100% no-repeat;
+  border-radius: inherit;
+}
+[data-theme='dark'] .date-line {
+  background: #173338;
+  color: #f1fffc;
+}
+[data-theme='dark'] .date-line:before {
+  filter: brightness(0.52) hue-rotate(30deg);
+  mask-image: linear-gradient(90deg, transparent 15%, black 74%);
+}
+.date-number {
+  font-size: 68px;
+  line-height: 76px;
+  letter-spacing: -4px;
+}
+.selected-date-label {
+  white-space: pre-line;
+  font-size: 15px;
+  line-height: 26px;
+  max-width: none;
+}
+.selected-date-label:first-line {
+  font-size: 21px;
+  font-weight: 700;
+}
+.week-controls {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  width: fit-content;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  border-radius: 12px;
+  color: var(--text-primary);
+}
+.week-controls button {
+  background: transparent;
+  border: 0;
+  padding: 0 14px;
+  color: var(--accent);
+}
+.week-controls button:last-child {
+  position: relative;
+  font-size: 13px;
+}
+.week-controls button:last-child:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 20px;
+  background: var(--line);
+  width: 1px;
+}
+.week-range {
+  font-size: 13px;
+}
+.planner-wide {
+  grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 388px);
+  grid-template-areas: 'calendar tools' 'expenses tools';
+  grid-template-rows: auto 1fr;
+}
+.planner-wide .calendar-pane,
+.planner-card,
+.note-editor,
+.notes-sidebar {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 2px 5px #0d463c05;
+}
+.planner-wide .calendar-pane {
+  padding: 0 20px 16px;
+}
+.planner-card h2,
+.quick-form label,
+.calendar-progress h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.35px;
+  line-height: 26px;
+  margin: 0;
+}
+.planner-card h2 .symbol,
+.calendar-progress .symbol,
+.quick-form label .symbol {
+  color: var(--accent);
+  width: 22px;
+  height: 22px;
+}
+.quick-pane .quick-form {
+  gap: 14px;
+}
+.quick-form label .symbol {
+  fill: #fbd87a;
+  stroke: #a16309;
+}
+.quick-form input {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  min-height: 48px;
+}
+.quick-form input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+  font-size: 13px;
+}
+.quick-form button[type='submit'],
+.quick-toggle,
+.note-create {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #087564;
+  color: white;
+  border: 0;
+}
+.quick-pane .quick-form button {
+  justify-self: stretch;
+}
+.quick-pane .quick-limit {
+  text-align: right;
+  font-size: 11px;
+  margin-top: 8px;
+}
+.quick-pane:has(.quick-form input:placeholder-shown) .quick-limit {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.panel-heading button,
+.expense-entry-pane > button {
+  border: 1px solid var(--line);
+  color: var(--accent);
+  background: var(--surface-background);
+  font-size: 13px;
+}
+.writing-placeholder {
+  text-align: center;
+  font-size: 13px;
+  padding: 16px 0 4px;
+}
+.writing-placeholder svg {
+  width: 118px;
+  margin: 0 auto 10px;
+  color: var(--accent);
+}
+.writing-placeholder strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.writing-placeholder p {
+  margin-top: 4px;
+}
+.daily-overview {
+  border-color: var(--line);
+  padding-top: 6px;
+}
+.daily-overview > summary {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.expense-entry-pane > p {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+  margin: 16px 0;
+  font-size: 13px;
+}
+.expense-entry-pane strong {
+  font-size: 24px;
+  line-height: 32px;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.expense-entry-pane > button {
+  width: 100%;
+  background: var(--soft);
+  border: 0;
+}
+.expense-report,
+.daily-overview summary {
+  scroll-margin-top: 20px;
+}
+@media (min-width: 1024px) {
+  .shell {
+    padding-inline: clamp(24px, 3.3vw, 54px);
+    padding-top: 18px;
+  }
+  .app-header {
+    padding-bottom: 18px;
+  }
+  .app-header:not(:has(app-date-field)) .settings-control {
+    margin-left: auto;
+  }
+}
+@media (max-width: 1023px) {
+  .app-header {
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+  #selected-date-editor {
+    position: static;
+  }
+  #selected-date-editor .date-picker,
+  #selected-date-editor [role='alert'] {
+    top: 48px;
+  }
+  #selected-date-editor input {
+    width: 101px;
+    font-size: 13px;
+    padding: 6px;
+  }
+  .date-line {
+    padding: 10px 12px;
+    gap: 9px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+  }
+  .date-number {
+    font-size: 44px;
+    line-height: 52px;
+    letter-spacing: -2px;
+  }
+  .selected-date-label {
+    white-space: pre-line;
+    font-size: 12px;
+    line-height: 20px;
+  }
+  .selected-date-label:first-line {
+    font-size: 16px;
+  }
+  .date-line:before {
+    background-size: 760px 100%;
+    background-position: 63% center;
+    mask-image: linear-gradient(90deg, transparent 26%, black 66%);
+  }
+  .week-controls {
+    width: 100%;
+    max-width: 328px;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .week-controls button:last-child {
+    margin: 0;
+    padding-inline: 10px;
+  }
+  .calendar-pane {
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 0 10px 14px;
+  }
+  .mobile-tabs button[aria-pressed='true'] {
+    color: var(--accent);
+    background: var(--soft);
+  }
+  .quick-toggle {
+    border-radius: 28px;
+    box-shadow: 0 5px 16px #06433d33;
+  }
+}
+@media (max-width: 374px) {
+  #selected-date-editor label {
+    position: absolute;
+    clip-path: inset(50%);
+    right: 0;
+  }
+  #selected-date-editor label:focus-within {
+    clip-path: none;
+    z-index: 40;
+    background: var(--paper);
+  }
+  .week-range {
+    font-size: 11px;
+  }
+  .week-controls button:last-child {
+    padding-inline: 6px;
+  }
+}
+.date-number {
+  font-weight: 700;
+}
+.week-controls button[aria-label] {
+  font-size: 24px;
+  width: 44px;
+  padding: 0;
+}
+.week-controls {
+  justify-content: space-between;
+}
+@media (min-width: 1024px) {
+  .mobile-note-create {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .week-controls button[aria-label] {
+    width: 40px;
+  }
+  .date-line {
+    padding-inline: 7px;
+  }
+}
+.planner-tools .record-editor,
+.planner-tools .task-details {
+  scroll-margin-top: 18px;
+}
+.planner-tools .record-editor label:not(.checkbox) {
+  font-size: 13px;
+  font-weight: 600;
+}
+.planner-tools .record-editor input:not([type='checkbox']),
+.planner-tools .record-editor textarea,
+.planner-tools .record-editor select {
+  background: var(--wash);
+  font-size: 14px;
+  font-weight: 400;
+}
+.planner-tools .record-editor .date-field label {
+  flex: 1;
+  min-width: 120px;
+}
+.planner-tools .record-editor p {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.record-editor button[type='submit'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.planner-tools .daily-tasks {
+  padding: 0;
+  margin: 12px 0 0;
+  border: 0;
+  max-height: 330px;
+  overflow: auto;
+  scroll-margin: 18px;
+}
+.planner-tools .daily-tasks h2,
+.planner-tools :is(.record-editor, .task-details) ~ app-record-list .writing-placeholder,
+.writing-pane:has(.record-editor) .writing-placeholder {
+  display: none;
+}
+.planner-tools .daily-tasks .record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 6px 0;
+  border-color: var(--line);
+}
+.planner-tools .day-task-row {
+  display: grid;
+  gap: 2px;
+  padding: 6px 2px;
+  background: transparent;
+}
+.planner-tools .day-task-row strong {
+  min-width: 0;
+}
+.planner-tools .day-task-row span {
+  color: var(--text-secondary);
+}
+.planner-tools .day-task-row span:last-child {
+  display: none;
+}
+.row-tools {
+  display: flex;
+}
+.row-tools button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 44px;
+  border: 0;
+  color: var(--text-secondary);
+  background: transparent;
+}
+.row-tools .symbol {
+  width: 17px;
+  height: 17px;
+}
+.row-tools button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.row-tools button:last-child:hover {
+  color: var(--sunday-small-text);
+}
+@media (min-width: 1024px) and (max-width: 1299px) {
+  .planner-tools .daily-tasks .record {
+    grid-template-columns: 1fr;
+  }
+  .planner-tools .day-task-row {
+    display: flex;
+  }
+}
+.standalone-page {
+  padding: 24px;
+  background: var(--paper);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.standalone-page h2 {
+  margin-top: 0;
+  font-weight: 600;
+}
+.standalone-page p {
+  max-width: 78ch;
+  margin-bottom: 12px;
+}
+.standalone-page .expense-week {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.standalone-page .expense-create,
+.standalone-page .unscheduled-add button {
+  color: white;
+  background: #087564;
+  border: none;
+}
+@media (min-width: 1024px) {
+  .shell > .planner-layout:not(.planner-wide) ~ app-record-form .record-editor {
+    position: fixed;
+    right: 24px;
+    top: 5vh;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 70px #082d3038;
+    z-index: 42;
+    max-height: 88vh;
+    overflow: auto;
+    max-width: 530px;
+    transform: none;
+    padding: 24px;
+  }
+  .standalone-page .expense-summary {
+    max-width: none;
+  }
+}
+.guest-tip {
+  margin-bottom: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.quick-pane .quick-toggle {
+  width: 100%;
+}
+.expense-summary th {
+  position: relative;
+}
+.expense-share {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border-radius: 4px;
+  height: 3px;
+  background: var(--accent);
+}
+.expense-summary thead th:last-child {
+  text-align: right;
+}
+.expense-summary tfoot {
+  font-weight: 600;
+  color: var(--accent);
+}
+.expense-week .selected-expense-day:not(.drop-target) {
+  background: var(--soft);
+}
+.expense-week .expense-day {
+  border-color: var(--line);
+  font-size: 13px;
+}
+.expense-day .muted {
+  font-size: 12px;
+}
+.expense-totals {
+  gap: 20px;
+}
+.expense-totals p {
+  padding: 12px;
+  background: var(--wash);
+  border-radius: 10px;
+  font-weight: 600;
+}
+.expense-heading h2 {
+  font-weight: 600;
+}
+.planner-tools .daily-tasks:focus {
+  outline-offset: 2px;
+}
+@media (min-width: 1024px) {
+  .calendar-task:not(.short-task) .task-open {
+    padding: 4px 6px;
+  }
+  .calendar-task:not(.short-task) .task-check {
+    padding: 6px;
+  }
+  .calendar-task:not(.short-task) {
+    border-block-color: transparent;
+    border-right-color: transparent;
+    box-shadow: inset -2px -2px var(--paper);
+  }
+  .calendar-task .task-open {
+    background: transparent;
+  }
+  .calendar-task .move-handle,
+  .calendar-task .resize-handle {
+    opacity: 0.65;
+  }
+}
+.notice {
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: auto;
+  box-shadow: 0 6px 28px #092e3521;
+  border-color: var(--line);
+  padding: 8px 12px 8px 18px;
+}
+.notice span {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.notice .primary {
+  border: none;
+}
+.shell > .error:not(.notice) {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 72;
+  width: min(480px, calc(100% - 32px));
+  max-height: 25dvh;
+  overflow: auto;
+}
+@media (max-width: 1023px) {
+  .shell:has(.planner-content app-unscheduled) .record-editor {
+    position: static;
+    max-height: none;
+    margin: 12px 0;
+    box-shadow: none;
+  }
+  .planner-content app-unscheduled {
+    display: block;
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .planner-content app-unscheduled h2 {
+    font-weight: 600;
+    margin-top: 0;
+  }
+  .unscheduled-add button {
+    color: white;
+    background: #087564;
+    border: 0;
+  }
+}
+
+app-quick-entry {
+  display: block;
+}

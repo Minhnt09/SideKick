@@ -7,8 +7,8 @@ test('câu rõ lưu ngay, có ngày giờ và Hoàn tác; Note ẩn nhập nhanh
   const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await input.fill('7h30 mai đi học');
   await input.press('Enter');
-  await expect(page.getByRole('status')).toContainText('28/11/2026');
-  await expect(page.getByRole('status')).toContainText('07:30–08:30');
+  await expect(page.locator('.notice').getByRole('status')).toContainText('28/11/2026');
+  await expect(page.locator('.notice').getByRole('status')).toContainText('07:30–08:30');
   await page.getByLabel('Ngày đang chọn').fill('28/11/2026');
   await expect(page.locator('.task-time')).toHaveText('07:30–08:30');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
@@ -45,7 +45,7 @@ test('hỏi ý định bằng nút, hỏi giờ giữ câu và chưa ghi; gợi 
   await expect(panel.getByRole('alert')).toContainText('Lỗi:');
   await panel.getByRole('button', { name: 'Thêm việc gửi báo giá', exact: true }).click();
   await expect(input).toHaveValue('Thêm việc gửi báo giá');
-  await expect(page.getByRole('status')).toContainText('Đã thêm việc “họp”');
+  await expect(page.locator('.notice').getByRole('status')).toContainText('Đã thêm việc “họp”');
 });
 test('nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và một Hoàn tác đảo cả nhóm', async ({
   page,
@@ -94,7 +94,7 @@ test('trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 10
   await expect(choices.first()).toContainText('Chưa xếp lịch');
   await choices.last().focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('status')).toContainText('Đã đánh dấu xong');
+  await expect(page.locator('.notice').getByRole('status')).toContainText('Đã đánh dấu xong');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Nhập nhanh', exact: true }).click();
   await expect(input).toBeFocused();
@@ -157,7 +157,7 @@ test('cả tuần đi làm trừ cuối tuần tạo năm việc và Hoàn tác 
   const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await input.fill('thêm cho tôi cả tuần đi làm từ 8h sáng đến 5h chiều  trừ thứ 7 và chủ nhật');
   await input.press('Enter');
-  await expect(page.getByRole('status')).toContainText('Đã thêm 5 việc');
+  await expect(page.locator('.notice').getByRole('status')).toContainText('Đã thêm 5 việc');
   await expect(input).toHaveValue('');
   await expect(page.locator('.calendar-task')).toHaveCount(5);
   for (const day of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27']) {

@@ -18,6 +18,7 @@ describe('App', () => {
             user: signal(null),
             config: signal({ enabled: false }),
             error: signal(''),
+            feedback: signal(''),
             oauthCancelled: signal(false),
           },
         },

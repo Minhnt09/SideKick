@@ -12,34 +12,34 @@ import type { Expense } from '../../core/db/schemas';
         <div
           class="expense-day"
           [attr.data-expense-date]="day"
+          [class.selected-expense-day]="day === calendar.selectedDate()"
           [class.drop-target]="target() === day"
         >
-          <h3><time [attr.datetime]="day" [attr.title]="date(day)">{{ date(day).slice(0,5) }}</time></h3>
-          @for (row of expenses(); track row.id) {
-            @if (row.date === day) {
-              <article
-                class="expense-card"
-                appPointerDrag
-                (gesture)="drag($event, row)"
-                [class.drag-origin]="dragged()?.id === row.id"
+          <h3>
+            <time [attr.datetime]="day" [attr.title]="date(day)">{{ date(day).slice(0, 5) }}</time>
+          </h3>
+          @for (row of weekRows().get(day); track row.id) {
+            <article
+              class="expense-card"
+              appPointerDrag
+              (gesture)="drag($event, row)"
+              [class.drag-origin]="dragged()?.id === row.id"
+            >
+              <button type="button" class="task-open" (click)="edit.emit(row)">
+                <strong>{{ row.text }}</strong><span>{{ money(row.amount) }}</span>
+              </button>
+              <button
+                type="button"
+                class="expense-handle"
+                data-drag-mode="move"
+                title="Kéo để đổi ngày"
+                [attr.aria-label]="'Đổi ngày ' + row.text"
+                (click)="edit.emit(row)"
               >
-                <button type="button" class="task-open" (click)="edit.emit(row)">
-                  <strong>{{ row.text }}</strong><span>{{ money(row.amount) }}</span>
-                </button>
-                <button
-                  type="button"
-                  class="expense-handle"
-                  data-drag-mode="move"
-                  title="Kéo để đổi ngày"
-                  [attr.aria-label]="'Đổi ngày ' + row.text"
-                  (click)="edit.emit(row)"
-                >
-                  ⠿
-                </button>
-              </article>
-            }
-          }
-          @if (!dates().has(day)) {
+                ⠿
+              </button>
+            </article>
+          } @empty {
             <p class="muted">Chưa có khoản chi</p>
           }
         </div>
@@ -62,7 +62,11 @@ export class ExpenseWeek {
   readonly reschedule = output<{ expense: Expense; date: string }>();
   readonly dragged = signal<Expense | undefined>(undefined);
   readonly target = signal<string | undefined>(undefined);
-  readonly dates = computed(() => new Set(this.expenses().map((row) => row.date)));
+  readonly weekRows = computed(() => {
+    const byDay = new Map(this.calendar.days().map((day) => [day, [] as Expense[]]));
+    for (const expense of this.expenses()) byDay.get(expense.date)?.push(expense);
+    return byDay;
+  });
   readonly date = formatDate;
   readonly money = (amount: number) => new Intl.NumberFormat('vi-VN').format(amount) + ' đ';
   drag(event: PointerGesture, row: Expense): void {

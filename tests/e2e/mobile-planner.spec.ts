@@ -60,6 +60,10 @@ test('khách mở tài khoản từ cài đặt và từ thao tác thêm việc 
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Tài khoản SideKick' })).toBeVisible();
   await expect(page.getByLabel('Email', { exact: true })).toBeInViewport();
+  await page.getByRole('button', { name: 'Đóng tài khoản', exact: true }).click();
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.locator('.quick-pane .quick-toggle').click();
+  await expect(page.getByRole('dialog', { name: 'Tài khoản SideKick' })).toBeVisible();
 });
 
 test('thêm khoản chi mở ngay ô nhập; thông báo trạng thái và hoàn tác biến mất sau một giây', async ({

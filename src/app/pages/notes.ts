@@ -143,20 +143,20 @@ export class NotesPage {
       void this.flush();
     }, 900);
   }
-  async flush(): Promise<void> {
+  async flush(explicit = false): Promise<void> {
     clearTimeout(this.timer);
     if (this.deleting() || this.state.noteAction() || this.state.leaveFor()) return;
     if (this.pendingSave) {
       await this.pendingSave;
       if (this.state.error()) return;
-      return this.flush();
+      return this.flush(explicit);
     }
     if (!this.state.editing() || this.state.formScreen() !== 'Note' || !this.state.hasChanges())
       return;
     if (!this.state.title.trim() && !this.state.body.trim()) return;
     if (!this.state.title.trim())
       this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
-    this.pendingSave = this.state.save(true);
+    this.pendingSave = this.state.save(true, explicit);
     try {
       await this.pendingSave;
     } finally {

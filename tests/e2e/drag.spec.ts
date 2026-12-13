@@ -131,3 +131,30 @@ test('khoản chi có đủ bảy đích ngày, kéo đổi ngày và Hoàn tác
     'Ăn trưa',
   );
 });
+
+test('giữ chuột sát mép trên cuộn tới 06:00 rồi dừng mà vẫn thả được', async ({ page }) => {
+  await create(page, 'Giữ ở đầu lịch', '07:00', '08:00');
+  const grid = page.locator('.calendar-scroll');
+  await grid.evaluate((el) => {
+    el.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, 17);
+  });
+  expect(await grid.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(-15);
+  const { y } = await drag(page, '.task-open', 0, -31, false);
+  expect(y).toBeGreaterThan(0);
+  expect(y).toBeLessThan(24);
+  // Hold through multiple auto-scroll frames, including the last partial step.
+  const positions = await grid.evaluate(async (el) => {
+    const samples: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      await new Promise(requestAnimationFrame);
+      samples.push(el.getBoundingClientRect().top);
+    }
+    return samples;
+  });
+  expect(positions.slice(-3)).toEqual([0, 0, 0]);
+  await expect(page.locator('.drag-preview')).toContainText('06:00–07:00');
+  await expect(page.locator('.drag-preview')).not.toHaveClass(/invalid-drop/);
+  await page.mouse.up();
+  await expect(page.locator('.task-time')).toHaveText('06:00–07:00');
+});

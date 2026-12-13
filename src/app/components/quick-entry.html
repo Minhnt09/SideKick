@@ -1,5 +1,10 @@
 @if (!visible()) {
-  <button type="button" class="quick-toggle" aria-label="Nhập nhanh" (click)="toggle()">Nhập nhanh</button>
+  @if (state.calendar.wide() && state.guest()) {
+    <p class="guest-tip">Đăng nhập để lưu lịch, chi tiêu và ghi chú trên các thiết bị.</p>
+  }
+  <button type="button" class="quick-toggle" aria-label="Nhập nhanh" (click)="toggle()">
+    Nhập nhanh
+  </button>
 }
 @if (visible()) {
   <section
@@ -47,7 +52,12 @@
       class="quick-form"
       (submit)="$event.preventDefault(); submit()"
     >
-      <label for="quick-command">Nhập nhanh</label>
+      <label for="quick-command"
+        ><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 2 3 14h7l-1 8 12-13h-8Z" />
+        </svg>
+        Nhập nhanh</label
+      >
       <input
         #command
         id="quick-command"
@@ -60,7 +70,12 @@
         autocomplete="off"
         placeholder="7h mai đi học hoặc ăn cơm 40k"
       />
-      <button type="submit" [disabled]="state.busy()">Thực hiện</button>
+      <button type="submit" [disabled]="state.busy()">
+        Thực hiện
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+      </button>
       @if (!state.calendar.wide()) {
         <button type="button" aria-label="Đóng Nhập nhanh" (click)="toggle()">Đóng</button>
       }

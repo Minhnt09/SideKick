@@ -1,3 +1,4 @@
+import { openSettings, openAccountMenu } from '../account-menu';
 import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
@@ -51,13 +52,14 @@ for (const width of [1280, 390]) {
       await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
       await expect(page.getByRole('dialog')).not.toBeVisible();
       await expect(page.getByText(/LEAK/)).toHaveCount(0);
-      await page.getByRole('button', { name: 'Tối', exact: true }).click();
-      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await openSettings(page);
+      await page.getByRole('button', { name: 'Chuyển sang giao diện tối', exact: true }).click();
+      await openAccountMenu(page);
       await expect(page.getByRole('button', { name: 'Đăng ký', exact: true })).toHaveCount(0);
       await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Tiếp tục với Google' })).toHaveCount(0);
       await cancel(page);
-      await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
+      await expect(page.locator('.account-menu-toggle')).toBeFocused();
       // All forms and quick-entry affordances must gate before they accept content.
       for (const [path, name] of [
         ['/', '+ Thêm việc'],
@@ -68,8 +70,6 @@ for (const width of [1280, 390]) {
         ['/chua-xep-lich', 'Thêm nhanh việc chưa xếp lịch'],
       ] as const) {
         await page.goto(path);
-        if (name === 'Thêm nhanh việc chưa xếp lịch' && width >= 1024)
-          await page.getByText('Việc trong ngày và chưa xếp lịch', { exact: true }).click();
         const trigger = page.getByRole('button', { name, exact: true }).first();
         await trigger.click();
         await cancel(page);
@@ -91,9 +91,10 @@ for (const width of [1280, 390]) {
       await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await page.getByRole('button', { name: width >= 1024 ? 'Đóng' : 'Bỏ thay đổi', exact: true }).click();
-      await page.getByRole('button', { name: 'Menu', exact: true }).click();
-      await expect(page.getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
+      await openAccountMenu(page);
+      await expect(page.getByRole('navigation', { name: 'Menu tài khoản' }).getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+      await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
       await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
       await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
       await expect(page.getByText(/LEAK/)).toHaveCount(0);
@@ -110,7 +111,7 @@ test('public guest menu selects registration mode and OAuth stays closed in unve
     r.fulfill({ json: { ...config, registration: 'public' } }),
   );
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Đăng ký SideKick' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Tạo tài khoản', exact: true })).toBeVisible();
@@ -118,7 +119,7 @@ test('public guest menu selects registration mode and OAuth stays closed in unve
     r.fulfill({ json: { ...config, googleEnabled: true } }),
   );
   await page.reload();
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Tiếp tục với Google' })).toHaveCount(0);
 });
@@ -162,8 +163,9 @@ test('OAuth browser rehearsal: minimal intent survives redirect, resumes once; c
     await page.reload();
     await expect(page.getByRole('button', { name: '+ Ghi chú', exact: true })).toBeVisible();
     await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
-    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await openAccountMenu(page);
     await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
     await context.route('**/auth/v1/authorize?**', (r) =>
       r.fulfill({
         status: 200,
@@ -193,7 +195,7 @@ test('OAuth browser rehearsal: minimal intent survives redirect, resumes once; c
         body: '<script>location.replace("http://127.0.0.1:43179/?code=browser-fixture-code")</script>',
       }),
     );
-    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await openAccountMenu(page);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await page.getByRole('button', { name: 'Tiếp tục với Google' }).click();
     await expect(page.getByRole('region', { name: 'Lịch kế hoạch' })).toBeVisible();

@@ -1,10 +1,7 @@
-@if (
-  state.screen() === 'Chưa xếp lịch' ||
-  (state.calendar.wide() && state.sidebarTab() === 'Chưa xếp lịch')
-) {
-  <app-unscheduled />
-} @else if (state.calendar.wide()) {
+@if (state.screen() === 'Chưa xếp lịch') {
   @defer (on immediate) {
-    <app-expenses />
+    <app-unscheduled />
+  } @placeholder {
+    <p role="status">Đang mở danh sách…</p>
   }
 }

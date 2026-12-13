@@ -1,3 +1,4 @@
+import { openAccountMenu } from '../account-menu';
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
@@ -51,23 +52,23 @@ for (const width of [1280, 390]) {
       );
       await expect(page.locator('.account-avatar')).toHaveClass(/signed-in/);
       await expect(page.locator('.account-details')).not.toBeVisible();
-      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await openAccountMenu(page);
       await expect(page.getByRole('navigation', { name: 'Menu tài khoản' })).toContainText(email);
       await page.screenshot({
         path: `tmp/playwright/account-ux-${test.info().project.name}-${width}-signed-in.png`,
       });
       await page.keyboard.press('Escape');
       await expect(page.getByRole('navigation', { name: 'Menu tài khoản' })).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
-      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await expect(page.locator('.account-menu-toggle')).toBeFocused();
+      await openAccountMenu(page);
       await page.getByRole('heading', { name: 'SideKick', exact: true }).click();
       await expect(page.getByRole('navigation', { name: 'Menu tài khoản' })).toHaveCount(0);
-      await page.getByRole('button', { name: 'Menu', exact: true }).click();
-      await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+      await openAccountMenu(page);
+      await page.getByRole('navigation', { name: 'Menu tài khoản' }).getByRole('button', { name: 'Tài khoản', exact: true }).click();
       await expect(page.locator('.account-details')).toBeVisible();
       await page.getByRole('button', { name: 'Đóng tài khoản', exact: true }).click();
       await expect(page.locator('.account-details')).not.toBeVisible();
-      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await openAccountMenu(page);
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
       await expect(page.getByText('✓ Đã đăng xuất.', { exact: true })).toBeVisible();
       await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
@@ -94,7 +95,7 @@ test('registration clearly ends with email instructions, cooldown and return to 
   });
   await page.clock.install();
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
   await expect(page.getByLabel('Mật khẩu', { exact: true })).toHaveAttribute(
     'autocomplete',
@@ -146,7 +147,7 @@ test('failed signup stays actionable and retry only shows completion after serve
         });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill('retry@example.test');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('UI-Fixture-Only-394!');
@@ -177,7 +178,7 @@ test('invalid credentials stay in the form, explain minimum password and clear s
     return r.fulfill({ status: 500, json: { code: 'unexpected_failure' } });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng ký', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill('ui@example.test');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('123');
