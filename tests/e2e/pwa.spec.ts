@@ -370,3 +370,50 @@ test('chẩn đoán cho phép sao chép thủ công khi trình duyệt chặn cl
   await expect(dialog.getByRole('textbox')).toHaveValue(/SideKick PWA/);
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
+
+test('đo CDN bỏ qua service worker, đổi mạng và sao chép kết quả mới nhất', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/');
+  await controlled(page);
+  let probes = 0;
+  await page.route('**/pwa-theme.js', async (route) => {
+    if (route.request().method() !== 'HEAD') return route.continue();
+    expect(route.request().headers()['ngsw-bypass']).toBe('true');
+    probes++;
+    if (probes === 3) return route.fulfill({ status: 503 });
+    await route.fulfill({
+      status: 200,
+      headers: {
+        'x-vercel-id': (probes === 1 ? 'hkg1' : 'sin1') + '::private-id',
+        'x-vercel-cache': probes === 1 ? 'HIT' : 'MISS',
+      },
+    });
+  });
+  await page.locator('.settings-toggle').click();
+  await page.getByRole('button', { name: 'Chẩn đoán PWA' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Chẩn đoán PWA' });
+  const result = dialog.locator('.cdn-result');
+  await expect(result).toContainText('hkg1');
+  await expect(result).toContainText('HIT');
+  await dialog.getByLabel('Mạng đang thử').selectOption('5G');
+  await expect(result).toContainText('sin1');
+  await expect(result).toContainText('MISS');
+  const copy = dialog.getByRole('button', { name: 'Sao chép báo cáo' });
+  await copy.click();
+  await expect(dialog).toContainText('Đã sao chép báo cáo.');
+  const report = await page.evaluate(() => navigator.clipboard.readText());
+  expect(report).toContain('Vùng CDN · sin1');
+  expect(report).toContain('Cache CDN · MISS');
+  expect(report).toContain('Mạng tự chọn · 5G');
+  expect(report).not.toMatch(/private-id|hkg1/);
+  await dialog.getByRole('button', { name: 'Đo lại' }).click();
+  await expect(result).toContainText('Không đo được CDN');
+  await expect(result).not.toContainText('MISS');
+  await expect(copy).toBeEnabled();
+  await expect(dialog.locator('strong')).toHaveText('Sẵn sàng ngoại tuyến');
+  expect(probes).toBe(3);
+});
