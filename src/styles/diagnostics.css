@@ -125,3 +125,62 @@ app-pwa-diagnostics {
     outline-offset: 2px;
   }
 }
+app-pwa-diagnostics {
+  summary {
+    cursor: pointer;
+    padding: 10px 0;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .cdn-panel label {
+    font-weight: 400;
+  }
+  .cdn-panel button:disabled {
+    opacity: 0.65;
+  }
+  .cdn-panel {
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin: 12px 0;
+    padding: 4px 14px 12px;
+  }
+  .cdn-panel h3 {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  button.retest {
+    margin: 0 -8px 0 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cdn-result {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+  }
+  .cdn-result em {
+    font-style: normal;
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+  .cdn-result .hit {
+    color: var(--accent);
+  }
+  .cdn-panel select {
+    font-size: 16px;
+    min-width: 0;
+    padding: 6px;
+  }
+  .cdn-panel small {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+}
