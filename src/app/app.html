@@ -79,6 +79,7 @@
               }
               @case ('unsupported') { Trình duyệt này chưa hỗ trợ lưu ứng dụng ngoại tuyến. }
             }
+            <app-pwa-diagnostics />
           </div>
           @defer (when state.service.auth.config()?.enabled) {
             <app-account />

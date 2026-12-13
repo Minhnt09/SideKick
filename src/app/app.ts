@@ -1,3 +1,4 @@
+import { PwaDiagnostics } from './components/pwa-diagnostics';
 import { ExpensesPage } from './pages/expenses';
 import { Unscheduled } from './components/unscheduled';
 import { Account } from './components/account';
@@ -17,6 +18,7 @@ import { Workspace } from './workspace';
   selector: 'app-root',
   imports: [
     Account,
+    PwaDiagnostics,
     ExpensesPage,
     Unscheduled,
     Calendar,
