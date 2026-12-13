@@ -4,7 +4,9 @@ type AssetGroup = { name: string; installMode: string; urls: string[] };
 type Manifest = { index: string; assetGroups: AssetGroup[] };
 export type CacheState = 'loading' | 'ready' | 'degraded' | 'unavailable';
 
-export async function inspectCache(): Promise<CacheState> {
+export async function inspectCache(
+  onMissing: (worker: ServiceWorker, paths: string[]) => void,
+): Promise<CacheState> {
   const worker = navigator.serviceWorker.controller;
   if (!worker) return 'loading';
   // Auth initialization can finish after controllerchange on a first visit.
@@ -27,9 +29,32 @@ export async function inspectCache(): Promise<CacheState> {
     // Cache.keys() can preserve SVG fragments such as #tab-0. Cache.match()
     // ignores fragments, but the origin, path and query must still match.
     const urls = new Set(keys.map((key) => key.url.split('#')[0]));
-    if (!group.urls.every((path) => urls.has(new URL(path, location.origin).href)))
+    const missing = group.urls.filter((path) => !urls.has(new URL(path, location.origin).href));
+    if (missing.length) {
+      onMissing(worker, missing);
       return 'loading';
+    }
     if (group.urls.includes(manifest.index)) hasIndex = true;
   }
   return hasIndex && worker === navigator.serviceWorker.controller ? 'ready' : 'loading';
+}
+
+// Let Angular handle integrity checks and cache writes. These requests only
+// bring forward work otherwise queued serially by the worker's idle scheduler.
+export async function warmCache(worker: ServiceWorker, paths: string[]): Promise<void> {
+  const queue = paths.values();
+  async function consume() {
+    for (const path of queue) {
+      if (!navigator.onLine || navigator.serviceWorker.controller !== worker) return;
+      try {
+        const response = await fetch(path, { mode: 'same-origin', priority: 'low' });
+        if (!response.ok) return;
+        await response.arrayBuffer();
+      } catch {
+        // The worker still owns retries and fallback. Never infer readiness here.
+        return;
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, paths.length) }, consume));
 }
