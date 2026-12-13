@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { warmCache } from './offline-cache';
+import { cacheProbeDelay, warmCache } from './offline-cache';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -47,4 +47,11 @@ it('stops scheduling on worker replacement and skips offline requests', async ()
   browser.onLine = true;
   await warmCache(worker, ['/a', '/b', '/c', '/d', '/e']);
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('keeps probing for a delayed manifest without polling active downloads at high frequency', () => {
+  expect(cacheProbeDelay(550, true)).toBe(150);
+  expect(cacheProbeDelay(550, false)).toBe(1000);
+  expect(cacheProbeDelay(1500, true)).toBe(1000);
+  expect(cacheProbeDelay(45000, true)).toBe(10000);
 });

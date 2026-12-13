@@ -6,6 +6,15 @@ export type CacheState = 'loading' | 'ready' | 'degraded' | 'unavailable';
 
 export type CacheProgress = { loaded: number; total: number; hash: string };
 
+export const CACHE_STALL_MS = 45000;
+
+// A slow manifest must not leave the prefetch queue idle for a full second.
+// Once downloads begin, warmCache already triggers an immediate recheck on completion.
+export function cacheProbeDelay(elapsedMs: number, waitingForManifest: boolean): number {
+  if (elapsedMs >= CACHE_STALL_MS) return 10000;
+  return elapsedMs < (waitingForManifest ? 1500 : 450) ? 150 : 1000;
+}
+
 export async function inspectCache(
   progress: (value: CacheProgress) => void,
   onMissing: (worker: ServiceWorker, paths: string[]) => void,
