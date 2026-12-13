@@ -39,7 +39,7 @@ npx playwright test --project=chromium --workers=2 tests/e2e/{manual,axe,expense
 
 [Axe](axe.json) ghi danh sách mã vi phạm cho mỗi trạng thái ở 390 và 1440 px, cả sáng lẫn tối. Mảng rỗng nghĩa là công cụ không phát hiện vi phạm. Kiểm tra tự động chưa thay thế kiểm thử trình đọc màn hình và điện thoại thật. Chưa dùng Supabase thật, chưa kiểm tra đồng bộ giữa thiết bị thật và chưa triển khai production.
 
-## Tối ưu bundle ngày 13/12/2026
+## Đo trước và sau khi tách Dexie, trước bản sửa kéo thả
 
 Đo bằng `npm run build -- --stats-json` trên cùng máy với cùng cấu hình Angular production. Giữ cả ngưỡng cảnh báo và lỗi ở 500 kB.
 
@@ -55,10 +55,24 @@ DataService chỉ tải Dexie khi mở dữ liệu cục bộ hoặc tài khoả
 
 Khi đổi phiên, ứng dụng đóng kho cũ và bỏ qua kết quả tải trễ. Đã thêm kiểm thử đổi sang khách khi đang mở kho cục bộ. Đã thử chặn yêu cầu tải tệp database lần đầu trên Chrome, sau đó chọn “Tải lại trang” và xác nhận lịch mở thành công.
 
-## Kết quả trên bản cuối
-
-Build và lint đạt. Core đạt 141/141, Angular đạt 26/26. Bộ phát hành đạt 86/86 trên Chromium, WebKit và máy chủ PWA cục bộ trong 1,5 phút. Lần đầu có hai bài WebKit gặp đồng thời hai vùng thông báo. Đã giới hạn truy vấn vào vùng kết quả lưu của nhập nhanh, giữ nguyên nội dung kỳ vọng và chạy lại toàn bộ 86 bài.
-
-Sau khi tách Dexie, đã chạy lại cả hai nhóm trên cùng bản build `main-F42LQVMR.js`. Kết quả [131/131 bài Playwright](playwright-131.txt) đạt ngay lần chạy này, gồm 45 bài Chromium bổ sung (1,4 phút) và 86 bài phát hành (1,5 phút). Không có bài lỗi hoặc bị bỏ qua. SHA-256 của 61 tệp build khớp sau từng nhóm. Cả hai máy chủ đều dùng chế độ thử nghiệm cục bộ.
-
 So sánh ảnh của hai bản build trên Chrome với cùng dữ liệu kiểm thử, thời điểm cố định và chế độ giảm chuyển động. Cả 11 cặp ảnh khớp từng pixel, gồm [desktop](bundle/desktop.png), [mobile 390](bundle/screen390.png), 320, 1024, giao diện tối, lịch trống, Chi tiêu, Chưa xếp lịch, Note, phiên khách và bộ chọn ngày. CSS biên dịch giống nhau từng byte.
+
+## Kết quả tại `0f2bb20`
+
+**[132/132 bài Playwright đạt](playwright-132.txt)** trên worktree riêng với Node 24.22.3. Đã đối chiếu tên bài, vị trí và trình duyệt với [131 bài trước](playwright-131.txt). Cả 131 bài đều có mặt và thêm một bài giữ chuột sát mép trên lịch. Không bỏ qua bài nào.
+
+| Nhóm | Chromium | WebKit | PWA cục bộ | Tổng |
+| --- | ---: | ---: | ---: | ---: |
+| Phát hành | 54 | 26 | 7 | 87/87 |
+| Bổ sung | 45 | 0 | 0 | 45/45 |
+| Tổng | 99 | 26 | 7 | 132/132 |
+
+Build và lint đạt. Core đạt 141/141, Angular đạt 26/26. Hai nhóm Playwright lần lượt mất 1,5 và 1,4 phút với hai worker. SHA-256 của 61 tệp build khớp sau từng nhóm. Angular báo gói ban đầu 399,63 kB, gồm 338.689 byte JS và 60.946 byte CSS. Dung lượng truyền ước tính 102,23 kB. Ngưỡng 500 kB giữ nguyên.
+
+### Hồi quy kéo thả
+
+Trên bản cũ, khi giữ chuột ở 13 px, mép trên lịch tự cuộn tới 19 px nên lần thả bị hủy. Bản sửa giới hạn bước cuộn theo phần lịch còn khuất ở cả hai đầu. Bài mới kiểm tra vị trí qua nhiều khung hình, trạng thái xem trước và giờ đã lưu. Bài gốc kiểm tra cả 06:00 và 24:00. Mỗi bài đạt 12/12 lượt trước khi chạy toàn bộ. 24 lượt này tính riêng.
+
+```sh
+npx playwright test -c playwright.release.config.ts --project=chromium -g 'giữ chuột sát|kéo bám biên' --repeat-each=12 --workers=2
+```
