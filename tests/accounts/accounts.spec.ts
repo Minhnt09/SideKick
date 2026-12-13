@@ -202,14 +202,20 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await expect(page.getByText('Offline còn nguyên', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
-  await page.clock.install();
+  // Exercise an unsaved draft. On slow WebKit runners the account menu and
+  // logout can otherwise take longer than the note's 900 ms autosave delay.
+  const now = Date.now();
+  await page.clock.install({ time: now - 5000 });
+  await page.clock.pauseAt(now);
   await page.getByLabel('Tên', { exact: true }).fill('Nháp riêng của A');
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp riêng của A');
   page.on('dialog', (dialog) => dialog.accept());
   await retry(page);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
   await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
   await expect(page.locator('.account-menu-toggle')).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
+  await page.clock.resume();
   await context.unroute('**/rest/v1/**');
   await login(page, b.email);
   await page.getByRole('button', { name: 'Note', exact: true }).click();
