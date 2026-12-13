@@ -23,6 +23,7 @@ async function controlled(page: Page) {
       timeout: 30000,
     })
     .toContain('/ngsw-worker.js');
+  await expect(page.locator('.offline-state')).toHaveText('Sẵn sàng ngoại tuyến', { timeout: 30000 });
 }
 async function save(page: Page) {
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
@@ -122,6 +123,7 @@ test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông 
   await page.setViewportSize({ width: 390, height: 844 });
   await context.setOffline(true);
   await page.reload();
+  await controlled(page);
   await expect(page.locator('.note-row')).toContainText('Note offline');
   await page.goto('/chi-tieu');
   await page.locator('.month-day[aria-pressed=true]').click();
@@ -252,4 +254,47 @@ test('persist sau lần ghi đầu, không hỏi lại khi bị từ chối; Sao
   expect(await page.evaluate(() => Reflect.get(window, 'persistCalls'))).toBe(1);
   await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   await expect(page.getByLabel('Trạng thái lưu trữ')).toHaveText('Chưa được trình duyệt giữ bền');
+});
+
+test('không báo sẵn sàng khi tải dở và phục hồi sau khi mất kết nối', async ({ page, context }) => {
+  test.setTimeout(60000);
+  // Start the real worker after first render so its initial prefetch cannot
+  // block the lazy route being used to observe the interruption.
+  await page.addInitScript(() => {
+    if (location.pathname !== '/') return;
+    const sw = navigator.serviceWorker;
+    const register = sw.register.bind(sw);
+    sw.register = async (...args) => {
+      while (!document.querySelector('.day-heading')) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      return register(...args);
+    };
+  });
+  let blocked = false;
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => (resume = resolve));
+  await context.route('**/icons/dark-512.png*', async (route) => {
+    blocked = true;
+    await gate;
+    await route.fulfill({ status: 503 });
+  });
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => blocked, { timeout: 20000 }).toBe(true);
+    const badge = page.locator('.offline-state');
+    await expect(badge).toHaveAttribute('data-state', 'loading');
+    await context.setOffline(true);
+    resume();
+    await expect(badge).toHaveText('Chờ kết nối');
+    await context.unroute('**/icons/dark-512.png*');
+    await context.setOffline(false);
+    await controlled(page);
+    await context.setOffline(true);
+    await page.goto('/note');
+    await controlled(page);
+  } finally {
+    resume();
+    await context.setOffline(false);
+  }
 });

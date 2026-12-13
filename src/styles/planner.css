@@ -789,3 +789,52 @@ select:focus-visible {
 app-quick-entry {
   display: block;
 }
+
+.brand-block {
+  display: grid;
+  gap: 2px;
+}
+.brand-block .brand {
+  line-height: 1.2;
+}
+.offline-state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.offline-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.offline-state[data-state='ready'] {
+  color: var(--accent);
+}
+.offline-state:is([data-state='failed'], [data-state='paused'])::before {
+  background: var(--task-orange-border);
+}
+.offline-info {
+  grid-column: 1 / -1;
+  order: 3;
+  border-top: 1px solid var(--divider);
+  padding: 10px 4px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.offline-info button {
+  display: block;
+  margin-top: 6px;
+}
+@media (max-width: 1023px) {
+  .brand-block {
+    flex: 1;
+  }
+}

@@ -1,4 +1,5 @@
 import { Injectable, DestroyRef, inject, signal } from '@angular/core';
+import { inspectCache } from './offline-cache';
 import { SwUpdate } from '@angular/service-worker';
 @Injectable({ providedIn: 'root' })
 export class PwaService {
@@ -6,9 +7,92 @@ export class PwaService {
   readonly updating = signal(false);
   readonly error = signal('');
   private readonly updates = inject(SwUpdate, { optional: true });
+  readonly offline = signal<'loading' | 'ready' | 'paused' | 'failed' | 'unsupported'>('loading');
+  readonly online = signal(navigator.onLine);
+  private timer?: number;
+  private generation = 0;
+  private destroyed = false;
+  private readonly monitor = () => {
+    this.online.set(navigator.onLine);
+    void this.refresh();
+  };
+
+  retry(): void {
+    this.offline.set('loading');
+    void this.refresh(true);
+  }
+
+  private async refresh(repair = false, attempt = 0): Promise<void> {
+    if (this.destroyed) return;
+    const id = ++this.generation;
+    window.clearTimeout(this.timer);
+    try {
+      const state = await inspectCache();
+      if (id !== this.generation) return;
+      if (state === 'ready') {
+        this.offline.set('ready');
+        return;
+      }
+      if (!navigator.onLine) {
+        this.offline.set('paused');
+        return;
+      }
+      if (repair && (state === 'degraded' || !navigator.serviceWorker.controller)) {
+        // A failed first prefetch can leave Angular serving existing tabs only.
+        // Restart the same worker without unregistering it or clearing user data.
+        const url = navigator.serviceWorker.controller?.scriptURL;
+        await navigator.serviceWorker.register(
+          url?.endsWith('?retry') ? '/ngsw-worker.js' : '/ngsw-worker.js?retry',
+        );
+        if (id !== this.generation) return;
+      } else if (state !== 'loading') {
+        this.offline.set('failed');
+        return;
+      }
+      // Keep checking slow installs even after offering a manual retry.
+      const stalled = attempt >= 45;
+      this.offline.set(stalled ? 'failed' : 'loading');
+      this.timer = window.setTimeout(
+        () => void this.refresh(false, attempt + 1),
+        stalled ? 10000 : 1000,
+      );
+    } catch {
+      if (id === this.generation) this.offline.set(navigator.onLine ? 'failed' : 'paused');
+    }
+  }
+
   constructor() {
+    const destroy = inject(DestroyRef);
+    if (this.updates?.isEnabled && navigator.serviceWorker && 'caches' in window) {
+      const reconnect = () => {
+        this.online.set(true);
+        void this.refresh(true);
+      };
+      this.monitor();
+      const onVisible = () => {
+        if (!document.hidden) this.monitor();
+      };
+      window.addEventListener('online', reconnect);
+      window.addEventListener('offline', this.monitor);
+      document.addEventListener('visibilitychange', onVisible);
+      window.addEventListener('focus', this.monitor);
+      navigator.serviceWorker.addEventListener('controllerchange', this.monitor);
+      destroy.onDestroy(() => {
+        this.destroyed = true;
+        ++this.generation;
+        window.clearTimeout(this.timer);
+        window.removeEventListener('online', reconnect);
+        window.removeEventListener('offline', this.monitor);
+        document.removeEventListener('visibilitychange', onVisible);
+        window.removeEventListener('focus', this.monitor);
+        navigator.serviceWorker.removeEventListener('controllerchange', this.monitor);
+      });
+    } else this.offline.set('unsupported');
     const subscription = this.updates?.versionUpdates.subscribe((event) => {
-      if (event.type === 'VERSION_READY') this.ready.set(true);
+      if (event.type === 'VERSION_READY') {
+        this.ready.set(true);
+        if (this.offline() !== 'unsupported') this.monitor();
+      }
     });
     const check = () => {
       if (this.updates?.isEnabled && navigator.onLine)
