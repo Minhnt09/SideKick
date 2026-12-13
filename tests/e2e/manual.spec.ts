@@ -43,18 +43,23 @@ test('sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn 
   await page.getByLabel('Tên', { exact: true }).fill('Họp nhóm');
   await page.getByLabel('Nội dung', { exact: true }).fill('Đọc báo cáo');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await page.getByRole('button', {name: 'Quay lại danh sách'}).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Đọc báo cáo', { exact: true })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.locator('.note-search-tools summary').click();
   await page.getByLabel('Tìm ghi chú').fill('doc bao');
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Họp nhóm', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
+  await page.locator('.note-open').click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Đọc báo cáo đã cập nhật');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Đọc báo cáo đã cập nhật', { exact: true })).toBeVisible();
+  await page.getByRole('button', {name: 'Quay lại danh sách'}).click();
   await page.locator('.note-menu summary').click();
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await page.getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Họp nhóm', { exact: true })).toBeVisible();
 });
@@ -128,6 +133,7 @@ test('khoản chi và Note có Hoàn tác sau mỗi lần ghi', async ({ page })
     await page.getByLabel(screen === 'Note' ? 'Tên' : 'Nội dung',{exact:true}).fill('Mục kiểm tra');
     await page.getByRole('button',{name:/^(Lưu thay đổi|Lưu ngay)$/}).click();
     await expect(page.getByRole('button',{name:'Hoàn tác',exact:true})).toBeEnabled();
+    if (screen === 'Note') await page.locator('.note-menu summary').click();
     await page.getByRole('button',{name:'Sửa',exact:true}).click();
     await page.getByLabel(screen === 'Note' ? 'Tên' : 'Nội dung',{exact:true}).fill('Mục đã sửa');
     await page.getByRole('button',{name:/^(Lưu thay đổi|Lưu ngay)$/}).click();
@@ -135,6 +141,7 @@ test('khoản chi và Note có Hoàn tác sau mỗi lần ghi', async ({ page })
     await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Mục kiểm tra',{exact:true})).toBeVisible();
     if (screen === 'Note') await page.locator('.note-menu summary').click();
     await page.getByRole('button',{name:'Xóa',exact:true}).click();
+    if (screen === 'Note') await page.getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
     await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
     await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Mục kiểm tra',{exact:true})).toBeVisible();
   }
@@ -159,7 +166,7 @@ test('bộ chọn ngày cập nhật form và lưu ngày đúng', async ({page})
   const form = page.locator('form.form-panel');
   await form.getByRole('button',{name:'Chọn ngày, mở bộ chọn lịch'}).click();
   const picker=form.getByRole('group',{name:'Bộ chọn Ngày',exact:true});
-  await picker.getByRole('button',{name:'15',exact:true}).click();
+  await picker.getByRole('button',{name:/^15\/\d{2}\/\d{4}$/}).click();
   await expect(form.getByLabel('Ngày',{exact:true})).toHaveValue(/15\/\d{2}\/\d{4}/);
   await page.getByRole('button',{name:/^(Lưu thay đổi|Lưu ngay)$/}).click();
   await expect(form).toHaveCount(0);

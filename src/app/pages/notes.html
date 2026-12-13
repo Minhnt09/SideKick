@@ -24,7 +24,7 @@
     @if (state.editing()) {
       <form
         class="form-panel note-composer"
-        (ngSubmit)="flush()"
+        (ngSubmit)="flush(true)"
         (keydown.escape)="state.closeNote()"
         novalidate
       >
@@ -187,10 +187,10 @@
             }
           </button>
           @if (!selecting() && note.rev > 0) {
-            <details class="note-menu">
+            <details class="note-menu" #menu>
               <summary aria-label="Tùy chọn ghi chú">···</summary>
               <div class="note-menu-actions">
-                <button type="button" (click)="openNote(note)" [disabled]="state.busy()">
+                <button type="button" (click)="menu.open = false; openNote(note)" [disabled]="state.busy()">
                   Sửa
                 </button>
                 <button type="button" [disabled]="state.busy()" (click)="askDelete([note])">

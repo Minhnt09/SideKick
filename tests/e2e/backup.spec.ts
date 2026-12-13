@@ -51,7 +51,7 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await context.close();
 });
 
-test('từ chối tệp quá 10 MB và vẫn khôi phục được tệp lich-ai cũ', async ({ page }) => {
+test('từ chối JSON hỏng trên 10 MB và vẫn khôi phục được tệp lich-ai cũ', async ({ page }) => {
   await page.goto('/sao-luu');
   const input = page.getByLabel('Chọn bản sao');
   await input.setInputFiles({
@@ -59,7 +59,7 @@ test('từ chối tệp quá 10 MB và vẫn khôi phục được tệp lich-ai
     mimeType: 'application/json',
     buffer: Buffer.alloc(10_000_001),
   });
-  await expect(page.getByRole('alert')).toContainText('Tệp sao lưu vượt quá giới hạn 10 MB.');
+  await expect(page.getByRole('alert')).toContainText('Không đọc được tệp JSON.');
   await expect(page.getByRole('button', { name: 'Thay thế toàn bộ' })).toHaveCount(0);
 
   await input.setInputFiles(

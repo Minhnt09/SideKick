@@ -134,11 +134,10 @@ export class Workspace {
 
   readonly screens: Screen[] = ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu'];
   readonly screen = signal<Screen>('Việc có lịch');
-  readonly sidebarTab = signal<'Chi tiêu' | 'Chưa xếp lịch'>('Chi tiêu');
   readonly quickUnscheduled = signal('');
   readonly formScreen = signal<Screen>('Việc có lịch');
   readonly inPlanner = computed(() =>
-    ['Việc có lịch', 'Chi tiêu', 'Chưa xếp lịch'].includes(this.screen()),
+    this.screen() === 'Việc có lịch',
   );
   readonly calendar = inject(CalendarState);
   readonly selectedDate = this.calendar.selectedDate;
@@ -268,8 +267,6 @@ export class Workspace {
           (Object.keys(this.paths) as Screen[]).find((key) => this.paths[key] === path) ??
             'Việc có lịch',
         );
-        const screen = this.screen();
-        if (screen === 'Chi tiêu' || screen === 'Chưa xếp lịch') this.sidebarTab.set(screen);
       }
     });
     inject(DestroyRef).onDestroy(() => {
@@ -618,9 +615,9 @@ export class Workspace {
     clearTimeout(this.timer);
     this.notice.set(message);
     this.undoEntry.set(entry);
-    this.timer = setTimeout(() => this.notice.set(''), 1000);
+    this.timer = setTimeout(() => this.notice.set(''), entry && this.calendar.wide() ? 4500 : 1000);
   }
-  async save(keepNoteOpen = false): Promise<void> {
+  async save(keepNoteOpen = false, explicit = false): Promise<void> {
     await this.perform(async () => {
       const scope = this.service.scope();
       const version = this.formVersion;
@@ -670,7 +667,10 @@ export class Workspace {
         this.id = saved.id;
         this.draft.set('expectedRev', saved.rev);
         this.original = savedForm;
-        if (this.formState() === savedForm) this.draft.markSaved();
+        if (this.formState() === savedForm) {
+          this.draft.markSaved();
+          if (explicit) this.success('Đã lưu ghi chú.', entry);
+        }
       } else {
         this.editing.set(false);
         this.draft.markSaved();
@@ -803,6 +803,10 @@ export class Workspace {
     if (!entry) return;
     await this.perform(async () => {
       await this.service.operations.undo(entry.id);
+      if (this.editing() && this.formScreen() === 'Note' && !this.hasChanges() &&
+        entry.images.some(image => image.table === 'notes' && image.id === this.id && image.after)) {
+        this.cancel();
+      }
       this.success('Đã hoàn tác.');
     });
   }

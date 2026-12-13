@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('bảng chi tiêu dưới lịch, cột nhập bên phải và lưu dữ liệu', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto('/chi-tieu');
+  await page.goto('/');
   const calendar = page.locator('.calendar-pane');
   const quick = page.locator('.quick-pane');
   const writing = page.locator('.writing-pane');
@@ -15,7 +15,8 @@ test('bảng chi tiêu dưới lịch, cột nhập bên phải và lưu dữ li
   expect(w.x).toBe(q.x);
   expect(w.y).toBeGreaterThan(q.y + q.height);
   expect(e.x).toBe(q.x);
-  expect(e.y).toBe(r.y);
+  expect(e.y).toBeGreaterThan(w.y + w.height);
+  expect(e.y).toBeLessThan(r.y);
   expect(r.x).toBe(c.x);
   expect(r.y).toBeGreaterThan(c.y + c.height);
   expect(r.width).toBe(c.width);
@@ -83,5 +84,27 @@ for (const width of [1024, 1440]) {
     })));
     expect(days.every(day => day.width >= 79 && day.dateFits)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
+for (const width of [390, 1440]) {
+  test(`chọn đúng thứ trong tháng và chuyển đến tuần mới ở ${width}px`, async ({page}) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const field = page.getByLabel('Ngày đang chọn', {exact:true});
+    await field.fill('29/02/2024');
+    const picker = page.locator('#selected-date-editor');
+    await picker.locator('button[aria-expanded]').click();
+    const first = picker.getByRole('button', {name:'01/02/2024'});
+    await expect(first).toHaveCSS('grid-column-start','4');
+    await first.focus();
+    await page.keyboard.press('Escape');
+    await expect(picker.locator('button[aria-expanded]')).toBeFocused();
+    await picker.locator('button[aria-expanded]').click();
+    await picker.getByRole('button', {name:'Tháng sau'}).click();
+    await picker.getByRole('button', {name:'03/03/2024'}).click();
+    await expect(field).toHaveValue('03/03/2024');
+    await expect(page.locator('.day-heading.selected time')).toHaveAttribute('datetime','2024-03-03');
+    await expect(picker.locator('.date-picker')).toHaveCount(0);
   });
 }

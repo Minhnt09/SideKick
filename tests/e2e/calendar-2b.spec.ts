@@ -18,7 +18,7 @@ test('ô trống mở form điền sẵn, focus tên, lỗi giữ bản nháp v�
   const second = await context.newPage();
   await second.goto('/');
   const lane = page.locator('.calendar-lane:visible').last();
-  await lane.click({ position: { x: 30, y: 360 } });
+  await lane.click({ position: { x: 30, y: 72 } });
   await expect(page.getByLabel('Tên', { exact: true })).toBeFocused();
   await expect(page.getByLabel('Ngày', { exact: true })).toHaveValue('29/11/2026');
   await expect(page.getByLabel('Giờ bắt đầu')).toHaveValue('07:30');
