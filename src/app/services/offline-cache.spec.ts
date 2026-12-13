@@ -1,0 +1,50 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { warmCache } from './offline-cache';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function setup() {
+  const worker = {} as ServiceWorker;
+  const browser = { onLine: true, serviceWorker: { controller: worker } };
+  vi.stubGlobal('navigator', browser);
+  return { worker, browser };
+}
+
+it('limits warmup to four simultaneous requests and consumes every path once', async () => {
+  const { worker } = setup();
+  const paths = Array.from({ length: 13 }, (_, i) => '/chunk-' + i + '.js');
+  const seen: string[] = [];
+  let active = 0;
+  let peak = 0;
+  vi.stubGlobal('fetch', async (path: string) => {
+    seen.push(path);
+    peak = Math.max(peak, ++active);
+    return {
+      ok: true,
+      arrayBuffer: async () => {
+        await Promise.resolve();
+        active--;
+      },
+    };
+  });
+  await warmCache(worker, paths);
+  expect(peak).toBe(4);
+  expect(seen).toEqual(paths);
+});
+
+it('stops scheduling on worker replacement and skips offline requests', async () => {
+  const { worker, browser } = setup();
+  const request = vi.fn(async () => {
+    browser.serviceWorker.controller = {} as ServiceWorker;
+    return new Response('test');
+  });
+  vi.stubGlobal('fetch', request);
+  browser.onLine = false;
+  await warmCache(worker, ['/index.html']);
+  expect(request).not.toHaveBeenCalled();
+  browser.onLine = true;
+  await warmCache(worker, ['/a', '/b', '/c', '/d', '/e']);
+  expect(request).toHaveBeenCalledTimes(1);
+});
