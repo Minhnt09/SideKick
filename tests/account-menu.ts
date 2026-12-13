@@ -18,5 +18,6 @@ export async function openAccountDetails(page: Page) {
   await openAccountMenu(page);
   await page.getByRole('navigation', { name: 'Menu tài khoản' })
     .getByRole('button', { name: 'Tài khoản', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: 'Menu tài khoản' })).toHaveCount(0);
   await expect(page.locator('.account-details')).toBeVisible();
 }

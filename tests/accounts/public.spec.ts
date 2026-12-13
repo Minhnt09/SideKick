@@ -92,7 +92,7 @@ test('public rehearsal: real local confirmation and resend, password recovery on
     await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
     await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', `Đã đăng nhập: ${email}`);
     await openAccountDetails(page);
-    await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await page.locator('.account-details').getByRole('button', { name: 'Đăng xuất', exact: true }).click();
     await openAccountMenu(page);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await page.getByLabel('Email', { exact: true }).fill(email);
