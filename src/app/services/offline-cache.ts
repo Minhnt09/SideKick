@@ -56,14 +56,29 @@ export async function inspectCache(
 // Let Angular handle integrity checks and cache writes. These requests only
 // bring forward work otherwise queued serially by the worker's idle scheduler.
 export async function warmCache(worker: ServiceWorker, paths: string[]): Promise<void> {
+  const connection = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  const constrained =
+    connection?.saveData || (connection?.effectiveType && connection.effectiveType !== '4g');
+
   const queue = paths.values();
-  async function consume() {
+  const extra: Promise<void>[] = [];
+  let completed = 0;
+  async function consume(): Promise<void> {
     for (const path of queue) {
       if (!navigator.onLine || navigator.serviceWorker.controller !== worker) return;
       try {
         const response = await fetch(path, { mode: 'same-origin', priority: 'low' });
         if (!response.ok) return;
         await response.arrayBuffer();
+        // Leave capacity for the initial route during the first two waves.
+        // Expand only for a large install, without waiting on any one slow file.
+        if (++completed === 8 && paths.length >= 24 && !constrained) {
+          extra.push(consume(), consume());
+        }
       } catch {
         // The worker still owns retries and fallback. Never infer readiness here.
         return;
@@ -71,4 +86,5 @@ export async function warmCache(worker: ServiceWorker, paths: string[]): Promise
     }
   }
   await Promise.all(Array.from({ length: Math.min(4, paths.length) }, consume));
+  await Promise.all(extra);
 }

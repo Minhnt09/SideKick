@@ -55,3 +55,41 @@ it('keeps probing for a delayed manifest without polling active downloads at hig
   expect(cacheProbeDelay(1500, true)).toBe(1000);
   expect(cacheProbeDelay(45000, true)).toBe(10000);
 });
+
+it.each([
+  { connection: undefined, expected: 6 },
+  { connection: { effectiveType: '4g' }, expected: 6 },
+  { connection: { effectiveType: '3g' }, expected: 4 },
+  { connection: { saveData: true, effectiveType: '4g' }, expected: 4 },
+])(
+  'ramps up cold installs only after startup, respecting $connection',
+  async ({ connection, expected }) => {
+    const { browser, worker } = setup();
+    Object.assign(browser, { connection });
+    const paths = Array.from({ length: 54 }, (_, i) => '/chunk-' + i + '.js');
+    const seen: string[] = [];
+    let active = 0;
+    let completed = 0;
+    let earlyPeak = 0;
+    let peak = 0;
+    vi.stubGlobal('fetch', async (path: string) => {
+      seen.push(path);
+      active++;
+      if (completed < 8) earlyPeak = Math.max(earlyPeak, active);
+      peak = Math.max(peak, active);
+      return {
+        ok: true,
+        arrayBuffer: async () => {
+          await Promise.resolve();
+          active--;
+          completed++;
+        },
+      };
+    });
+    await warmCache(worker, paths);
+    expect(earlyPeak).toBe(4);
+    expect(peak).toBe(expected);
+    expect(seen).toEqual(paths);
+    expect(completed).toBe(paths.length);
+  },
+);
