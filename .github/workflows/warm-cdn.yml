@@ -1,0 +1,24 @@
+name: Warm production CDN
+on:
+  status:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  warm:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.context == 'Vercel' && github.event.state == 'success' &&
+      github.event.sender.login == 'vercel[bot]' && github.event.sha == github.sha))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: warm-sidekick-production
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node scripts/trigger-cdn.mjs
