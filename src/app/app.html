@@ -421,6 +421,10 @@
       </button>
     </nav>
   </main>
+} @else if (state.service.loadFailed()) {
+  <p class="startup" role="alert">
+    Không thể mở dữ liệu. <button type="button" (click)="reloadPage()">Tải lại trang</button>
+  </p>
 } @else if (!state.service.auth.error()) {
   <p class="startup" role="status">Đang mở SideKick…</p>
 }

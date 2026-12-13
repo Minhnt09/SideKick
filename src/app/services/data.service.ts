@@ -1,9 +1,8 @@
 import { ClockService } from './clock.service';
-import { Injectable, inject, signal, effect, DestroyRef } from '@angular/core';
-import { liveQuery } from 'dexie';
+import { Injectable, inject, signal, effect, DestroyRef, PendingTasks } from '@angular/core';
 import type { Subscription } from 'rxjs';
 import type { Clock } from '../../core/lib/time';
-import { Database } from '../../core/db/database';
+import type { Database } from '../../core/db/database';
 import { snapshot } from '../../core/db/queries';
 import { StorageService } from './storage.service';
 import { Operations, type Change, type UndoEntry } from '../../core/operations/operations';
@@ -42,8 +41,16 @@ export class DataService {
   readonly status = signal<SyncStatus>('local');
   readonly pendingCount = signal(0);
   readonly data = signal<Awaited<ReturnType<typeof snapshot>>>(empty());
-  db = new Database();
-  operations = new BrowserOperations(this.db, this.clock.now, this.storage, () => this.changed());
+  readonly loadFailed = signal(false);
+  private readonly pending = inject(PendingTasks);
+  private current?: BrowserOperations;
+  get operations(): BrowserOperations {
+    if (!this.current) throw new Error('Chưa mở dữ liệu cho phiên này.');
+    return this.current;
+  }
+  get db(): Database {
+    return this.operations.db;
+  }
   engine?: SyncEngine;
   private subscription?: { unsubscribe(): void } | Subscription;
   private queueSubscription?: { unsubscribe(): void };
@@ -54,7 +61,8 @@ export class DataService {
       if (!this.auth.ready()) return;
       const enabled = this.auth.config()?.enabled;
       const user = this.auth.user();
-      void this.select(enabled ? (user?.id ?? 'signed-out') : 'local');
+      const scope = enabled ? (user?.id ?? 'signed-out') : 'local';
+      if (this.scope() !== scope) this.pending.run(() => this.select(scope));
     });
     const online = () => {
       void this.sync();
@@ -64,22 +72,26 @@ export class DataService {
     inject(DestroyRef).onDestroy(() => {
       window.removeEventListener('online', online);
       clearInterval(this.timer);
-      this.engine?.stop();
-      this.subscription?.unsubscribe();
-      this.queueSubscription?.unsubscribe();
-      this.db.close();
+      ++this.generation;
+      this.disconnect();
     });
   }
-  private async select(scope: string): Promise<void> {
-    if (this.scope() === scope) return;
-    const generation = ++this.generation;
-    this.ready.set(false);
+  private disconnect(): void {
     this.engine?.stop();
     this.engine = undefined;
     this.subscription?.unsubscribe();
     this.queueSubscription?.unsubscribe();
-    this.db.writable = false;
-    this.db.close();
+    if (this.current) {
+      this.current.db.writable = false;
+      this.current.db.close();
+      this.current = undefined;
+    }
+  }
+  private async select(scope: string): Promise<void> {
+    const generation = ++this.generation;
+    this.ready.set(false);
+    this.loadFailed.set(false);
+    this.disconnect();
     this.data.set(empty());
     this.pendingCount.set(0);
     this.status.set('local');
@@ -88,21 +100,24 @@ export class DataService {
       this.ready.set(true);
       return;
     }
-    const db = new Database(
-      scope === 'local' ? 'lich-ai' : 'sidekick-account-' + scope,
-      scope === 'local' ? undefined : scope,
-    );
-    this.db = db;
-    const operations = new BrowserOperations(db, this.clock.now, this.storage, () =>
-      this.changed(),
-    );
-    let engine: SyncEngine | undefined;
     try {
+      const { Database, liveQuery } = await import('../../core/db/database');
+      if (generation !== this.generation) return;
+      const db = new Database(
+        scope === 'local' ? 'lich-ai' : 'sidekick-account-' + scope,
+        scope === 'local' ? undefined : scope,
+      );
+      const operations = new BrowserOperations(db, this.clock.now, this.storage, () => {
+        if (generation === this.generation) this.changed();
+      });
+      this.current = operations;
+      let engine: SyncEngine | undefined;
       if (db.accountId) {
         const [{ SyncEngine }, { AccountTransport }] = await Promise.all([
           import('../../core/sync/engine'),
           import('./account-transport'),
         ]);
+        if (generation !== this.generation) return;
         operations.history.push(
           ...(await db.undoEntries.orderBy('dataRev').reverse().limit(20).toArray()),
         );
@@ -123,7 +138,6 @@ export class DataService {
         db.close();
         return;
       }
-      this.operations = operations;
       this.engine = engine;
       db.writable = !this.auth.config()?.readOnly;
       this.subscription = liveQuery(() => snapshot(db)).subscribe((data) => {
@@ -135,11 +149,14 @@ export class DataService {
       this.ready.set(true);
       void this.sync();
     } catch {
-      if (generation === this.generation) this.status.set('error');
+      if (generation !== this.generation) return;
+      this.disconnect();
+      this.status.set('error');
+      this.loadFailed.set(true);
     }
   }
   changed(): void {
-    if (this.db.accountId) {
+    if (this.current?.db.accountId) {
       this.status.set('local');
       void this.sync();
     }
@@ -150,7 +167,7 @@ export class DataService {
     const run = () => engine.sync();
     if (navigator.locks) await navigator.locks.request('sidekick-sync-' + engine.db.accountId, run);
     else await run();
-    if (this.auth.config()?.readOnly) this.db.writable = false;
+    if (engine === this.engine && this.auth.config()?.readOnly) engine.db.writable = false;
   }
   async resolve(choice: 'local' | 'server'): Promise<void> {
     const engine = this.engine;
@@ -158,18 +175,22 @@ export class DataService {
     const run = () => engine.resolve(choice);
     if (navigator.locks) await navigator.locks.request('sidekick-sync-' + engine.db.accountId, run);
     else await run();
-    this.operations.history.length = 0;
+    if (engine === this.engine) this.operations.history.length = 0;
   }
   async preview(input: unknown): Promise<ImportPreview> {
+    const db = this.db;
     const { previewImport } = await import('../../core/backup/import');
-    return previewImport(this.db, input);
+    return previewImport(db, input);
   }
   async import(
     preview: ImportPreview,
     choices: Record<string, 'local' | 'incoming'>,
   ): Promise<void> {
+    const operations = this.operations;
     const { commitImport } = await import('../../core/backup/import');
-    await commitImport(this.db, preview, choices);
+    if (this.current !== operations) throw new Error('Phiên đã thay đổi. Hãy mở lại bản sao.');
+    await commitImport(operations.db, preview, choices);
+    if (this.current !== operations) return;
     void this.storage.afterWrite();
     this.operations.history.length = 0;
     this.changed();

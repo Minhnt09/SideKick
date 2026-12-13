@@ -52,3 +52,5 @@ export class Database extends Dexie {
     return value;
   }
 }
+
+export { liveQuery } from 'dexie';

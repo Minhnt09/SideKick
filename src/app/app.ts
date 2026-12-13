@@ -31,6 +31,9 @@ import { Workspace } from './workspace';
   templateUrl: './app.html',
 })
 export class App {
+  reloadPage(): void {
+    location.reload();
+  }
   readonly settingsOpen = signal(false);
   @HostListener('document:click', ['$event'])
   closeSettings(event: MouseEvent): void {
