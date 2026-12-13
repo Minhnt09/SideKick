@@ -9,6 +9,8 @@ test('bảng chi tiêu dưới lịch, cột nhập bên phải và lưu dữ li
   const expenses = page.locator('.expense-entry-pane');
   const report = page.locator('.expense-report');
   await expect(quick.getByRole('textbox', { name: 'Nhập nhanh', exact: true })).toBeVisible();
+  await expect(calendar.locator('.calendar-lane').first()).toBeVisible();
+  await expect(report.getByRole('region', { name: 'Chi tiêu trong tuần' })).toBeVisible();
   const boxes = await Promise.all([calendar, quick, writing, expenses, report].map(node => node.boundingBox()));
   const [c, q, w, e, r] = boxes.map(box => box!);
   expect(q.x).toBeGreaterThan(c.x + c.width);
