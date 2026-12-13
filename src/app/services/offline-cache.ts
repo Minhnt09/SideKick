@@ -7,7 +7,8 @@ export type CacheState = 'loading' | 'ready' | 'degraded' | 'unavailable';
 export async function inspectCache(): Promise<CacheState> {
   const worker = navigator.serviceWorker.controller;
   if (!worker) return 'loading';
-  if (!localStorage.getItem('sidekick-account-config')) return 'unavailable';
+  // Auth initialization can finish after controllerchange on a first visit.
+  if (!localStorage.getItem('sidekick-account-config')) return 'loading';
   // This diagnostic is served by the controlling worker even without a network.
   const state = await (await fetch('/ngsw/state', { cache: 'no-store' })).text();
   if (/^Driver state: (SAFE_MODE|EXISTING_CLIENTS_ONLY)/m.test(state)) return 'degraded';
