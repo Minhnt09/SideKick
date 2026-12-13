@@ -298,3 +298,27 @@ test('không báo sẵn sàng khi tải dở và phục hồi sau khi mất kế
     await context.setOffline(false);
   }
 });
+
+test('nhận diện biểu tượng SVG có fragment, vẫn phát hiện tệp bị thiếu', async ({ page }) => {
+  await page.goto('/');
+  await controlled(page);
+  await page.evaluate(async () => {
+    const name = (await caches.keys()).find((key) => key.endsWith(':assets:app-shell:cache'));
+    if (!name) throw new Error('Thiếu cache ứng dụng');
+    const cache = await caches.open(name);
+    const path = '/icons/mobile-navigation.svg';
+    const icon = await cache.match(path);
+    if (!icon) throw new Error('Thiếu biểu tượng');
+    await cache.delete(path);
+    await cache.put(path + '?other', icon.clone());
+    Reflect.set(window, 'restoreIcon', async () => {
+      await cache.put(path + '#tab-0', icon);
+      if (!(await cache.match(path))) throw new Error('Không đọc được biểu tượng');
+      window.dispatchEvent(new Event('focus'));
+    });
+    window.dispatchEvent(new Event('focus'));
+  });
+  await expect(page.locator('.offline-state')).toHaveAttribute('data-state', 'loading');
+  await page.evaluate(() => Reflect.get(window, 'restoreIcon')());
+  await controlled(page);
+});
