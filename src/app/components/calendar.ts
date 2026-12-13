@@ -128,19 +128,11 @@ export class Calendar {
       width: (event.mode === 'resize' ? origin : target)?.clientWidth ?? 0,
       valid:
         !!lane &&
-        event.y >= Math.max(0, viewport.top) &&
-        event.y < Math.min(window.innerHeight, viewport.bottom),
+        event.y >= viewport.top &&
+        event.y < viewport.bottom,
     });
   }
-  private visibleBounds(
-    scroll: HTMLElement,
-    clipToGrid = true,
-  ): {
-    top: number;
-    bottom: number;
-    left: number;
-    right: number;
-  } {
+  private visibleBounds(scroll: HTMLElement) {
     const rect = scroll.getBoundingClientRect();
     const overlays = Array.from(
       document.querySelectorAll<HTMLElement>('.quick-panel,.notice,.mobile-tabs,.quick-toggle'),
@@ -154,12 +146,13 @@ export class Calendar {
           box.top > Math.max(0, rect.top),
       );
     return {
+      grid: rect,
       left: rect.left,
       right: rect.right,
       top: Math.max(0, rect.top),
       bottom: Math.min(
         window.innerHeight,
-        clipToGrid ? rect.bottom : window.innerHeight,
+        rect.bottom,
         ...overlays.map((box) => box.top),
       ),
     };
@@ -176,21 +169,27 @@ export class Calendar {
       if (
         event.x < rect.left ||
         event.x >= rect.right ||
-        event.y < Math.max(0, rect.top) ||
-        event.y >= Math.min(window.innerHeight, rect.bottom)
+        event.y < rect.top ||
+        event.y >= rect.bottom
       )
         return;
-      const direction =
-        event.y < 24 && event.y < event.startY
-          ? -1
-          : event.y > Math.min(window.innerHeight, rect.bottom) - 24 && event.y > event.startY
-            ? 1
-            : 0;
-      if (direction) {
-        window.scrollBy(0, direction * 6);
-        this.preview();
-        this.frame = requestAnimationFrame(tick);
+
+      // Only reveal hidden rows. Scrolling past the grid would move a valid
+      // drop target away from a stationary pointer between preview and release.
+      const edge = 24;
+      const step = 6;
+      let delta = 0;
+      if (event.y < rect.top + edge && event.y < event.startY) {
+        delta = -Math.min(step, Math.floor(rect.top - rect.grid.top));
+      } else if (event.y > rect.bottom - edge && event.y > event.startY) {
+        delta = Math.min(step, Math.floor(rect.grid.bottom - rect.bottom));
       }
+      if (!delta) return;
+      const before = window.scrollY;
+      window.scrollBy(0, delta);
+      if (window.scrollY === before) return;
+      this.preview();
+      this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
   }
