@@ -10,7 +10,7 @@
       "destination": "https://fcnosvzmzwtqlufpbelr.supabase.co/:path*"
     },
     {
-      "source": "/:route([^.]*)",
+      "source": "/:route(chua-xep-lich|note|chi-tieu|sao-luu)",
       "destination": "/index.html"
     }
   ],
