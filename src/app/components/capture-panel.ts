@@ -1,0 +1,358 @@
+import { Component, inject, signal, DestroyRef, viewChild, ElementRef } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Workspace } from '../workspace';
+import { capture, plain, type Candidate } from '../../core/parser/capture';
+import { today } from '../../core/lib/time';
+import { isISODate } from '../../core/lib/date';
+import { Scanner } from './scan-image';
+import { incomeSources } from '../../core/db/schemas';
+
+type Item = { id: string; amount: number; time: string; bank: string; state: string };
+type Draft = Candidate & { origin: string; item?: Item; remember?: boolean; confirmed?: boolean };
+@Component({
+  selector: 'app-capture-panel',
+  imports: [FormsModule],
+  templateUrl: './capture-panel.html',
+})
+export class CapturePanel {
+  readonly state = inject(Workspace);
+  readonly scope = this.state.service.scope();
+  readonly auth = this.state.service.auth;
+  readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
+  readonly pattern = String.raw`[+-]\s*(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?=\s*(?:VND|₫|đ))`;
+  readonly banks = ['VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
+  readonly incomeSources = incomeSources;
+  readonly incomeLabels = ['Lương', 'Thưởng', 'Kinh doanh', 'Quà tặng', 'Khác'];
+  readonly queue = signal<Draft[]>([]);
+  readonly pending = signal<Item[]>([]);
+  readonly history = signal<Item[]>([]);
+  readonly connected = signal<string[]>([]);
+  readonly busy = signal(false);
+  readonly alert = signal('');
+  readonly info = signal('');
+  readonly progress = signal('');
+  readonly secret = signal('');
+  readonly tab = signal<'scan' | 'inbox' | 'setup'>('scan');
+  readonly status: Record<string, string> = {
+    expenses: 'Đã ghi chi',
+    incomes: 'Đã ghi thu',
+    skip: 'Đã bỏ qua',
+    internal: 'Chuyển nội bộ',
+    undone: 'Đã hoàn tác',
+  };
+  bank = 'VCB';
+  raw = '';
+  private serial = 0;
+  private scanner?: Scanner;
+  private destroyed = false;
+  private loadId = 0;
+  private rules = 'sidekick-capture-rules-' + this.scope;
+  get active() {
+    return !this.destroyed && this.scope === this.state.service.scope();
+  }
+  get remote() {
+    return !!this.auth.client && !this.state.guest();
+  }
+  get endpoint() {
+    const config = this.auth.config();
+    const base = config?.apiProxy ? location.origin + '/api/supabase' : config?.supabaseUrl;
+    return base + '/rest/v1/rpc/capture_receive';
+  }
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.cancel();
+    });
+    if (this.remote) {
+      void this.refresh();
+      const refresh = () => {
+        if (!document.hidden) void this.refresh();
+      };
+      document.addEventListener('visibilitychange', refresh);
+      inject(DestroyRef).onDestroy(() => document.removeEventListener('visibilitychange', refresh));
+    }
+  }
+  open(mode: 'scan' | 'inbox' | 'setup' = 'scan') {
+    if (!this.state.requireAccount(() => this.open(mode))) return;
+    if (!this.active) return;
+    this.change(mode);
+    this.panel().nativeElement.showModal();
+  }
+  change(mode: 'scan' | 'inbox' | 'setup') {
+    this.tab.set(mode);
+    this.secret.set('');
+    this.alert.set('');
+    this.info.set('');
+    if (mode !== 'scan') void this.refresh();
+  }
+  close() {
+    this.cancel();
+    this.raw = '';
+    this.secret.set('');
+    this.alert.set('');
+    this.info.set('');
+  }
+  cancel() {
+    this.serial++;
+    this.scanner?.stop();
+    this.scanner = undefined;
+    this.progress.set('');
+  }
+  private readRules(): Record<string, string> {
+    try {
+      const r = JSON.parse(localStorage.getItem(this.rules) ?? '{}');
+      return r && typeof r === 'object' && !Array.isArray(r) ? r : {};
+    } catch {
+      return {};
+    }
+  }
+  private add(raw: string, origin: string) {
+    if (this.queue().length >= 20) throw Error('Duyệt bớt giao dịch trước khi thêm.');
+    const row = capture(
+      raw,
+      today(() => new Date()),
+    );
+    const rule = this.readRules()[plain(row.text)];
+    if (row.direction === 'expense' && this.state.categories.some((x) => x === rule))
+      row.group = rule;
+    this.queue.update((q) => [...q, { ...row, origin }]);
+  }
+  parse() {
+    this.alert.set('');
+    this.info.set('');
+    try {
+      this.add(this.raw, 'Văn bản');
+    } catch (e) {
+      this.alert.set((e as Error).message);
+    } finally {
+      this.raw = '';
+    }
+  }
+  async scan(input: FileList | null) {
+    if (!input?.length || this.progress() || this.busy()) return;
+    const files = Array.from(input);
+    if (files.length > 10 || files.length + this.queue().length > 20) {
+      this.alert.set('Chọn tối đa 10 ảnh mỗi lần, hàng chờ tối đa 20 mục.');
+      return;
+    }
+    const id = ++this.serial;
+    this.scanner = new Scanner();
+    this.alert.set('');
+    this.info.set('');
+    const errors: string[] = [];
+    for (const [n, file] of files.entries()) {
+      if (id !== this.serial || !this.active) return;
+      this.progress.set('Đang đọc ảnh ' + (n + 1) + ' / ' + files.length);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const text = await Promise.race([
+          this.scanner.read(file),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(Error()), 60000);
+          }),
+        ]);
+        if (id !== this.serial || !this.active) return;
+        try {
+          this.add(text, 'Ảnh ' + (n + 1));
+        } catch (e) {
+          errors.push('Ảnh ' + (n + 1) + ' · ' + (e as Error).message);
+        }
+      } catch {
+        if (id !== this.serial || !this.active) return;
+        this.scanner.stop();
+        this.scanner = new Scanner();
+        errors.push(
+          'Ảnh ' +
+            (n + 1) +
+            ' · Không đọc được. Thử ảnh rõ hơn, kiểm tra mạng hoặc dán chữ từ Ảnh.',
+        );
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    if (id === this.serial) {
+      this.cancel();
+      this.alert.set(errors.join(' '));
+    }
+  }
+  files(el: HTMLInputElement) {
+    void this.scan(el.files);
+    el.value = '';
+  }
+  duplicate(row: Draft) {
+    const rows =
+      row.direction === 'income'
+        ? this.state.service.data().incomes
+        : this.state.service.data().expenses;
+    return rows.some((x) => x.amount === row.amount && x.date === row.date);
+  }
+  valid(row: Draft) {
+    return (
+      row.direction !== 'unknown' &&
+      isISODate(row.date) &&
+      row.amount &&
+      Number.isInteger(row.amount) &&
+      row.amount > 0 &&
+      row.amount <= 999999999 &&
+      row.text.trim().length > 0 &&
+      (!this.duplicate(row) || row.confirmed)
+    );
+  }
+  discard() {
+    this.queue.update((q) => q.slice(1));
+    this.alert.set('');
+  }
+  async save(row: Draft) {
+    if (this.busy() || !this.active || !this.valid(row) || this.state.busy()) return;
+    this.busy.set(true);
+    this.alert.set('');
+    this.info.set('');
+    try {
+      const income = row.direction === 'income';
+      if (row.item) {
+        await this.decide(row.item, 'save', { text: row.text.trim(), group: row.group });
+      } else {
+        const entry = await this.state.service.operations.applyBatch([
+          {
+            table: income ? 'incomes' : 'expenses',
+            patch: {
+              amount: row.amount,
+              text: row.text.trim(),
+              date: row.date,
+              createdBy: 'quick',
+              ...(income ? { source: row.group } : { category: row.group }),
+            },
+          },
+        ]);
+        if (!this.active) return;
+        this.state.success('Đã ghi giao dịch.', entry);
+        if (!income && row.remember) {
+          try {
+            localStorage.setItem(
+              this.rules,
+              JSON.stringify({ ...this.readRules(), [plain(row.text)]: row.group }),
+            );
+          } catch {
+            this.info.set('Đã lưu nhưng không thể nhớ nhóm trên máy.');
+          }
+        }
+      }
+      if (!this.active) return;
+      this.discard();
+      if (!this.queue().length) {
+        if (row.item) this.change('inbox');
+        else this.panel().nativeElement.close();
+      } else this.info.set('Đã lưu. Kiểm tra giao dịch tiếp theo.');
+    } catch {
+      this.alert.set(
+        'Chưa xác minh được kết quả. Kiểm tra mạng và tải lại hộp thư trước khi thử lại.',
+      );
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  async refresh() {
+    if (!this.remote || !this.active) return;
+    const load = ++this.loadId;
+    try {
+      const { data, error } = await this.auth.client!.rpc('capture_list');
+      if (!this.active || load !== this.loadId) return;
+      if (error) throw Error();
+      const rows = data.items as Item[];
+      this.pending.set(rows.filter((i) => i.state === 'pending'));
+      this.history.set(rows.filter((i) => i.state !== 'pending'));
+      this.connected.set(data.banks);
+    } catch {
+      if (load === this.loadId && this.tab() !== 'scan')
+        this.alert.set('Không tải được hộp thư. Kiểm tra kết nối rồi thử lại.');
+    }
+  }
+  review(i: Item) {
+    this.change('scan');
+    this.queue.update((q) => [
+      {
+        item: i,
+        origin: i.bank + ' · ' + i.time.slice(11),
+        amount: Math.abs(i.amount),
+        date: i.time.slice(0, 10),
+        text: 'Giao dịch ' + i.bank,
+        direction: i.amount > 0 ? 'income' : 'expense',
+        group: 'other',
+        warning: 'Nếu số tiền hoặc ngày chưa đúng, bỏ qua và nhập tay.',
+      },
+      ...q.filter((r) => r.item?.id !== i.id),
+    ]);
+  }
+  async decide(i: Item, decision: string, details: Record<string, string> = {}) {
+    if (!this.active || !this.remote || !navigator.onLine || !this.state.service.db.writable)
+      throw Error();
+    const { data, error } = await this.auth.client!.rpc('capture_decide', {
+      item_id: i.id,
+      decision,
+      details,
+    });
+    if (error || !data) throw Error();
+    if (!this.active) return;
+    await this.refresh();
+    if (decision === 'save' || decision === 'undo')
+      await this.state.service
+        .sync()
+        .catch(() => this.alert.set('Đã cập nhật trên máy chủ. Đợi đồng bộ.'));
+  }
+  async action(i: Item, decision: string) {
+    if (
+      this.busy() ||
+      !confirm(
+        decision === 'undo'
+          ? 'Hoàn tác giao dịch đã ghi?'
+          : 'Loại khỏi hàng chờ, không ghi vào sổ?',
+      )
+    )
+      return;
+    this.busy.set(true);
+    this.alert.set('');
+    try {
+      await this.decide(i, decision);
+      this.queue.update((q) => q.filter((r) => r.item?.id !== i.id));
+    } catch {
+      this.alert.set('Không thể cập nhật. Kiểm tra giao dịch và tải lại hộp thư.');
+      await this.refresh();
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  async pair(disconnect: boolean) {
+    if (!this.remote || !this.active || this.busy()) return;
+    if (
+      this.connected().includes(this.bank) &&
+      !confirm('Khóa hiện tại sẽ ngừng hoạt động. Tiếp tục?')
+    )
+      return;
+    this.busy.set(true);
+    this.secret.set('');
+    this.alert.set('');
+    try {
+      const { data, error } = await this.auth.client!.rpc('capture_pair', {
+        bank_code: this.bank,
+        disconnect,
+      });
+      if (error) throw Error();
+      if (!this.active) return;
+      if (!disconnect && this.panel().nativeElement.open && this.tab() === 'setup')
+        this.secret.set(data);
+      await this.refresh();
+    } catch {
+      this.alert.set('Chưa cập nhật được kết nối. Thử lại khi có mạng.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  async copy(value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      this.info.set('Đã sao chép. Chỉ dán vào Phím tắt riêng của bạn.');
+    } catch {
+      this.alert.set('Không thể sao chép. Kiểm tra quyền clipboard.');
+    }
+  }
+}

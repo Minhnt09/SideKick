@@ -366,7 +366,7 @@ test('chẩn đoán hiển thị tài nguyên thật, giữ mốc sẵn sàng v�
   const first = await timing.innerText();
   const total = await page.evaluate(async () => {
     const manifest = await (await fetch('/ngsw.json')).json();
-    return Object.keys(manifest.hashTable).length;
+    return manifest.assetGroups.filter((g: {installMode:string})=>g.installMode==='prefetch').reduce((n:number,g:{urls:string[]})=>n+g.urls.length,0);
   });
   await expect(dialog.locator('b')).toHaveText(total + ' / ' + total);
   const version = await dialog.locator('dd').nth(1).innerText();
@@ -442,4 +442,25 @@ test('đo CDN bỏ qua service worker, đổi mạng và sao chép kết quả m
   await expect(copy).toBeEnabled();
   await expect(dialog.locator('strong')).toHaveText('Sẵn sàng ngoại tuyến');
   expect(probes).toBe(3);
+});
+
+test('offline OCR models are requested only on demand and reused after reload',async({page,context})=>{
+ test.setTimeout(90000);
+ const models:string[]=[];
+ page.on('request',r=>{if(r.url().includes('/ocr-v6/'))models.push(r.url())});
+ await page.goto('/chi-tieu');
+ await controlled(page);
+ expect(models).toEqual([]);
+ const png=await page.evaluate(()=>{
+ const c=document.createElement('canvas');c.width=840;c.height=380;
+ const x=c.getContext('2d')!;x.fillStyle='white';x.fillRect(0,0,840,380);x.fillStyle='black';x.font='bold 48px sans-serif';
+ x.fillText('GIAO DICH THANH CONG',60,90);x.fillText('350.000 VND',60,195);x.fillText('NGUOI NHAN',60,295);
+ return c.toDataURL().split(',')[1];
+ });
+ for(const offline of [false,true]){
+ if(offline){await context.setOffline(true);await page.reload()}
+ await page.getByRole('button',{name:/Quét ảnh & dán chữ/}).click();
+ await page.locator('input[multiple]').setInputFiles({name:'bill.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await expect(page.getByLabel('Số tiền VND')).toHaveValue('350000',{timeout:30000});
+ }
 });

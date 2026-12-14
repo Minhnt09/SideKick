@@ -447,3 +447,27 @@ test('late backup read from A is discarded after switching to B in the same docu
   ).toHaveCount(0);
   expect((await b.api.rpc('account_snapshot')).data.tasks).toHaveLength(0);
 });
+
+test('Shortcuts inbox accepts signed amounts, confirms once and undoes across sync', async ({page,context})=>{
+ const a=await account();
+ await configure(context);
+ await login(page,a.email);
+ const receiver=createClient(env.API_URL,env.ANON_KEY,options);
+ const {data:device_key,error}=await a.api.rpc('capture_pair',{bank_code:'VCB',disconnect:false});
+ expect(error).toBeNull();
+ const local_time=new Date(Date.now()+7*3600000).toISOString().slice(0,19);
+ const movement={device_key,signed_vnd:'+215000',local_time};
+ expect((await receiver.rpc('capture_receive',movement)).data).toBe(true);
+ await page.goto('/chi-tieu');
+ await page.getByRole('button',{name:/Hộp thư\s*1/}).click();
+ const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+ await dialog.getByRole('button',{name:'Duyệt',exact:true}).click();
+ await expect(dialog.getByLabel('Số tiền VND')).toHaveValue('215000');
+ await dialog.getByRole('button',{name:'Lưu giao dịch'}).click();
+ const rows=async()=> (await a.api.rpc('account_snapshot_v2')).data.incomes;
+ await expect.poll(rows).toHaveLength(1);
+ page.once('dialog',d=>d.accept());
+ await dialog.getByRole('button',{name:'Hoàn tác giao dịch'}).click();
+ await expect.poll(rows).toHaveLength(0);
+ await expect(dialog.getByText(/Đã hoàn tác/)).toBeVisible();
+});

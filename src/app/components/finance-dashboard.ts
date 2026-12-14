@@ -1,3 +1,4 @@
+import { CapturePanel } from './capture-panel';
 import type { Change } from '../../core/operations/operations';
 import { Component, computed, inject, signal, linkedSignal } from '@angular/core';
 import { Workspace } from '../workspace';
@@ -20,7 +21,7 @@ const palette: Record<Group, string> = {
 
 @Component({
   selector: 'app-finance-dashboard',
-  imports: [ExpenseMonth, ExpenseWeek, RecordList],
+  imports: [CapturePanel, ExpenseMonth, ExpenseWeek, RecordList],
   templateUrl: './finance-dashboard.html',
 })
 export class FinanceDashboard {

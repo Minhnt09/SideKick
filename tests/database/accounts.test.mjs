@@ -68,6 +68,31 @@ test('Supabase API: ownership, atomic batches, revisions, receipts, constraints 
   try {
     const a = await account(),
       b = await account();
+    await t.test('iOS inbox is scoped, revocable and commits each decision once',async()=>{
+      const {client}=await account()
+      const pair={bank_code:'VCB',disconnect:false}
+      denied(await anonymous.rpc('capture_pair',pair))
+      const device_key=ok(await client.rpc('capture_pair',pair))
+      const local_time=new Date(Date.now()+7*3600000).toISOString().slice(0,19)
+      const payload={device_key,local_time,signed_vnd:'-35000'}
+      const receive=async data=>ok(await anonymous.rpc('capture_receive',data))
+      assert.equal(await receive({...payload,signed_vnd:'OTP 123456'}),false)
+      assert.equal(await receive(payload),true)
+      assert.equal(await receive(payload),true)
+      const list=async c=>ok(await c.rpc('capture_list')).items
+      const items=await list(client)
+      assert.equal(items.length,1)
+      assert.equal((await list(b.client)).length,0)
+      const args={item_id:items[0].id,decision:'save',details:{group:'food',text:'Fixture'}}
+      assert.equal(ok(await b.client.rpc('capture_decide',args)),false)
+      const results=await Promise.all([client.rpc('capture_decide',args),client.rpc('capture_decide',args)])
+      assert.deepEqual(results.map(ok).sort(),[false,true])
+      assert.equal(ok(await client.rpc('account_snapshot_v2')).expenses.length,1)
+      assert.equal(ok(await client.rpc('capture_decide',{...args,decision:'undo'})),true)
+      assert.equal(ok(await client.rpc('account_snapshot_v2')).expenses.length,0)
+      ok(await client.rpc('capture_pair',{...pair,disconnect:true}))
+      assert.equal(await receive(payload),false)
+    });
     await t.test('anonymous cannot read or write any table or RPC', async () => {
       for (const table of ['tasks', 'expenses', 'notes']) {
         denied(await anonymous.from(table).select('*'));

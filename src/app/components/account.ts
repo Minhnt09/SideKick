@@ -672,6 +672,7 @@ export class Account {
         localStorage.removeItem('sidekick-draft-' + id);
         localStorage.removeItem('sidekick-quick-' + id);
         localStorage.removeItem('sidekick-finance-v1-' + id);
+        localStorage.removeItem('sidekick-capture-rules-' + id);
       }
       this.password = '';
       this.deletePassword = '';

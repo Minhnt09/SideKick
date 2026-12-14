@@ -5,7 +5,8 @@ const staticFile =
   /^\/(?:index\.html|(?:main|chunk)-[\w-]+\.js|styles-[\w-]+\.css|data-policy\.css|pwa-theme\.js|manifest(?:-light|-dark)?\.webmanifest|icons\/[\w-]+\.(?:svg|png)|media\/[\w-]+\.woff2)$/;
 
 export function assetPaths(manifest) {
-  const paths = Object.keys(manifest.hashTable);
+  // OCR is opt-in. Its models must not compete with app startup.
+  const paths = Object.keys(manifest.hashTable).filter((p) => !/^\/ocr-v6\/[\w.-]+$/.test(p));
   if (
     !paths.includes('/index.html') ||
     !paths.some((p) => p.startsWith('/main-')) ||

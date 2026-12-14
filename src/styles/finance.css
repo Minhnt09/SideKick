@@ -628,3 +628,147 @@ app-finance-dashboard {
     min-height: 44px;
   }
 }
+.capture-bar,
+.capture-panel :is(header, nav, .buttons) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.capture-bar {
+  margin-top: 10px;
+}
+.capture-bar button,
+.capture-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: var(--surface-background);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.capture-bar button:first-child,
+.capture-panel nav button[aria-pressed='true'] {
+  background: var(--task-blue-background);
+  color: var(--task-blue-text);
+  border-color: transparent;
+}
+.capture-bar b {
+  background: var(--task-blue-text);
+  color: var(--task-blue-background);
+  padding: 0 6px;
+  border-radius: 20px;
+}
+.capture-panel {
+  margin: auto;
+  padding: 20px;
+  width: min(520px, 96vw);
+  max-height: 88dvh;
+  border: 1px solid var(--divider);
+  border-radius: 22px;
+  background: var(--surface-background);
+  color: var(--text-primary);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.capture-panel::backdrop {
+  background: rgb(10 22 40 / 42%);
+}
+.capture-panel header {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.capture-panel header button {
+  font-size: 22px;
+  min-width: 44px;
+}
+.capture-panel h2 {
+  font-size: 20px;
+  font-weight: 650;
+}
+.capture-panel h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.capture-panel nav {
+  margin: 14px 0;
+  gap: 4px;
+}
+.capture-panel nav button {
+  flex: 1;
+  padding-inline: 4px;
+}
+.capture-panel p,
+.capture-panel li {
+  margin: 10px 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.capture-panel ol {
+  list-style: decimal;
+  padding-left: 20px;
+}
+.capture-panel article {
+  border-top: 1px solid var(--divider);
+  padding-block: 14px;
+}
+.capture-panel label {
+  display: block;
+  font-weight: 500;
+  margin: 12px 0;
+}
+.capture-panel :is(select, textarea, input:not([type='checkbox'], [type='file'])) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  font-size: 16px;
+  margin-top: 4px;
+  background: var(--calendar-background);
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  color: inherit;
+  padding: 10px;
+}
+.capture-panel label.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.capture-panel :is(.caution, [role='alert']) {
+  color: var(--task-orange-text);
+  background: var(--task-orange-background);
+  border-radius: 10px;
+  padding: 10px;
+}
+.capture-panel button.primary {
+  color: var(--task-blue-background);
+  background: var(--task-blue-text);
+  border-color: transparent;
+}
+.capture-panel button:disabled {
+  opacity: 0.55;
+}
+.capture-panel .buttons button {
+  flex: auto;
+}
+@media (max-width: 600px) {
+  .capture-panel {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+}
