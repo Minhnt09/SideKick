@@ -196,10 +196,18 @@ test.describe('Khởi động khi mạng gián đoạn', () => {
   test.use({ serviceWorkers: 'block' });
 
   test('tải lại khi mã ứng dụng chưa khởi động được', async ({ page }) => {
-    await page.route('**/main-*.js', route => route.abort(), { times: 1 });
+    // WebKit may refetch the entry point before the user chooses to reload.
+    let blocked = 0;
+    await page.route('**/main-*.js', route => {
+      blocked++;
+      return route.abort();
+    });
     await page.goto('/');
     const retry = page.getByRole('button', { name: 'Tải lại trang' });
     await expect(retry).toBeVisible({ timeout: 9000 });
+    expect(blocked).toBeGreaterThan(0);
+    await expect(page.locator('.brand')).toHaveCount(0);
+    await page.unroute('**/main-*.js');
     await retry.click();
     await expect(page.locator('.brand')).toBeVisible();
   });
