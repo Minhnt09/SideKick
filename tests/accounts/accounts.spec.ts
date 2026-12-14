@@ -471,3 +471,25 @@ test('Shortcuts inbox accepts signed amounts, confirms once and undoes across sy
  await expect.poll(rows).toHaveLength(0);
  await expect(dialog.getByText(/Đã hoàn tác/)).toBeVisible();
 });
+
+test('iPhone pairing QR, fallback code and cancellation keep the inbox clean',async({page,context})=>{
+ const a=await account();
+ await configure(context);
+ await login(page,a.email);
+ await page.setViewportSize({width:1280,height:850});
+ await page.goto('/chi-tieu?shortcut=1');
+ const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+ await dialog.getByText('Mở trên iPhone bằng mã QR').click();
+ await expect(dialog.locator('img')).toHaveAttribute('src',/^data:image/);
+ await page.setViewportSize({width:320,height:720});
+ await dialog.getByText(/Tôi đã cài SideKick VCB/).click();
+ await dialog.getByRole('button',{name:'Tạo mã ghép nối'}).click();
+ await expect(dialog.getByRole('button',{name:'Sao chép mã dự phòng'})).toBeVisible();
+ await expect(dialog.getByRole('button',{name:'Kết nối với SideKick'})).toBeVisible();
+ expect(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBeTruthy();
+ await dialog.getByText('Hủy mã chờ').click();
+ await expect(dialog.getByText(/Đã hủy mã chờ/)).toBeVisible();
+ await expect.poll(async()=> (await a.api.rpc('capture_status')).data).toEqual({});
+ await dialog.getByText(/Thiết lập nâng cao/).click();
+ await expect(dialog.getByRole('button',{name:'Tạo khóa',exact:true})).toBeVisible();
+});

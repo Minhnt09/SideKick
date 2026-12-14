@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@angular/service-worker/config/schema.json",
   "index": "/index.html",
-  "appData": { "release": "0.4.0" },
+  "appData": { "release": "0.4.1" },
   "assetGroups": [
     {"name":"ocr","installMode":"lazy","updateMode":"lazy","resources":{"files":["/ocr-v6/**"]}},
     {

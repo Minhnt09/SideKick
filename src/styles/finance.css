@@ -811,3 +811,19 @@ app-finance-dashboard {
     padding-inline: 12px;
   }
 }
+.capture-panel details {
+  margin-block: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+}
+.capture-panel summary {
+  padding-block: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.capture-panel img {
+  display: block;
+  margin: 8px auto;
+  max-width: 100%;
+}

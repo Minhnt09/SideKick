@@ -1,6 +1,6 @@
 {
   "name": "lich-ai",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -45,6 +45,7 @@
     "@tesseract.js-data/vie": "1.0.0",
     "dexie": "^4.4.7",
     "jose": "^6.3.1",
+    "qrcode-generator": "2.0.4",
     "rxjs": "~7.8.0",
     "tesseract.js": "6.0.1",
     "tslib": "^2.3.0",

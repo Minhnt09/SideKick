@@ -68,6 +68,39 @@ test('Supabase API: ownership, atomic batches, revisions, receipts, constraints 
   try {
     const a = await account(),
       b = await account();
+    await t.test('one-time iPhone pairing preserves the old device until confirmation',async()=>{
+      const {client}=await account();
+      const bank_code='MB', args={bank_code};
+      const manual=async disconnect=>ok(await client.rpc('capture_pair',{bank_code,disconnect}));
+      const start=async()=>ok(await client.rpc('capture_start',args));
+      const exchange=async(pair_code,bank_code='MB')=>ok(await anonymous.rpc('capture_exchange',{pair_code,bank_code}));
+      const verify=async device_key=>ok(await anonymous.rpc('capture_verify',{device_key,bank_code}));
+      denied(await anonymous.rpc('capture_start',args));
+      denied(await anonymous.rpc('capture_status'));
+      const old=await manual(false);
+      const stale=await start(),code=await start();
+      assert.equal(await exchange(stale),null);
+      assert.equal(await exchange(code,'VCB'),null);
+      assert.deepEqual(ok(await b.client.rpc('capture_status')),{});
+      assert.ok(ok(await client.rpc('capture_status')).MB.pending);
+      const keys=await Promise.all([exchange(code),exchange(code)]);
+      assert.equal(keys.filter(Boolean).length,1);
+      const next=keys.find(Boolean);
+      assert.ok(await verify(old));
+      assert.ok(await verify(next));
+      assert.ok(await verify(next));
+      assert.equal(await verify(old),false);
+      assert.equal(ok(await client.rpc('capture_status')).MB.pending,null);
+      const candidate=await exchange(await start());
+      ok(await client.rpc('capture_start',{bank_code,cancel_only:true}));
+      assert.equal(await verify(candidate),false);
+      assert.ok(await verify(next));
+      const revoked=await exchange(await start());
+      await manual(true);
+      assert.equal(await verify(revoked),false);
+      assert.equal(await verify(next),false);
+      assert.deepEqual(ok(await client.rpc('capture_list')).items,[]);
+    });
     await t.test('iOS inbox is scoped, revocable and commits each decision once',async()=>{
       const {client}=await account()
       const pair={bank_code:'VCB',disconnect:false}

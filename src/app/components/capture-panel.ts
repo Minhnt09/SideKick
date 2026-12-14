@@ -40,6 +40,107 @@ export class CapturePanel {
     internal: 'Chuyển nội bộ',
     undone: 'Đã hoàn tác',
   };
+  readonly bankNames: Record<string, string> = {
+    VCB: 'Vietcombank',
+    TCB: 'Techcombank',
+    MB: 'MB Bank',
+    BIDV: 'BIDV',
+    ACB: 'ACB',
+    OTHER: 'Khác · SMS',
+  };
+  // Only publish clean templates after device verification. Never accept a URL from query parameters.
+  readonly templates: Partial<Record<string, string>> = {};
+  readonly details = signal<
+    Record<string, { expires: string | null; pending: string | null; received: string | null }>
+  >({});
+  readonly code = signal('');
+  readonly remaining = signal(0);
+  readonly qr = signal('');
+  readonly desktop = matchMedia('(min-width: 900px)').matches;
+  private ticker?: number;
+  get shortcutName() {
+    return 'SideKick ' + this.bank;
+  }
+  get template() {
+    const url = this.templates[this.bank] ?? '';
+    return /^https:\/\/www\.icloud\.com\/shortcuts\/[a-f0-9]{32}$/.test(url) ? url : '';
+  }
+  launchShortcut() {
+    if (this.code() && this.active) location.assign(this.launch);
+  }
+  get launch() {
+    return (
+      'shortcuts://run-shortcut?name=' +
+      encodeURIComponent(this.shortcutName) +
+      '&input=text&text=' +
+      encodeURIComponent(this.code())
+    );
+  }
+  formatTime(date: string) {
+    return new Date(date).toLocaleString('vi-VN', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+      timeZone: 'Asia/Ho_Chi_Minh',
+    });
+  }
+  resetCode() {
+    clearInterval(this.ticker);
+    this.code.set('');
+    this.remaining.set(0);
+    this.info.set('');
+  }
+  async showQr() {
+    try {
+      const { default: make } = await import('qrcode-generator');
+      const q = make(0, 'M');
+      q.addData(location.origin + '/chi-tieu?shortcut=1');
+      q.make();
+      this.qr.set(q.createDataURL(4, 16));
+    } catch {
+      this.alert.set('Mở Chi tiêu → Hộp thư → Phím tắt trên iPhone.');
+    }
+  }
+  async startPair(cancel = false) {
+    if (!this.remote || !this.active || this.busy()) return;
+    if (
+      !cancel &&
+      this.connected().includes(this.bank) &&
+      !confirm('Sau khi iPhone xác nhận khóa mới, khóa cũ sẽ ngừng hoạt động. Tiếp tục?')
+    )
+      return;
+    this.busy.set(true);
+    this.alert.set('');
+    this.resetCode();
+    const deadline = Date.now() + 120000;
+    try {
+      const { data, error } = await this.auth.client!.rpc('capture_start', {
+        bank_code: this.bank,
+        cancel_only: cancel,
+      });
+      if (error) throw Error();
+      if (!this.active || !this.panel().nativeElement.open || this.tab() !== 'setup') return;
+      if (cancel) this.info.set('Đã hủy mã chờ. Khóa đang hoạt động vẫn được giữ.');
+      else {
+        if (!new RegExp('^SK-' + this.bank + '-[a-f0-9]{32}$').test(data)) throw Error();
+        this.code.set(data);
+        const tick = () => {
+          const left = Math.ceil((deadline - Date.now()) / 1000);
+          if (left <= 0) {
+            this.resetCode();
+            this.info.set('Đã hết thời gian ghép nối. Kiểm tra trạng thái trước khi tạo mã mới.');
+            void this.refresh();
+          } else this.remaining.set(left);
+        };
+        this.ticker = window.setInterval(tick, 1000);
+        tick();
+      }
+      await this.refresh();
+    } catch {
+      this.alert.set('Không thể cập nhật mã. Kiểm tra mạng và thử lại.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
   bank = 'VCB';
   raw = '';
   private serial = 0;
@@ -61,10 +162,18 @@ export class CapturePanel {
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
+      this.resetCode();
       this.cancel();
     });
     if (this.remote) {
-      void this.refresh();
+      if (new URLSearchParams(location.search).get('shortcut') === '1') {
+        const url = new URL(location.href);
+        url.searchParams.delete('shortcut');
+        history.replaceState(history.state, '', url);
+        queueMicrotask(() => {
+          if (this.active) this.open('setup');
+        });
+      } else void this.refresh();
       const refresh = () => {
         if (!document.hidden) void this.refresh();
       };
@@ -79,6 +188,7 @@ export class CapturePanel {
     this.panel().nativeElement.showModal();
   }
   change(mode: 'scan' | 'inbox' | 'setup') {
+    this.resetCode();
     this.tab.set(mode);
     this.secret.set('');
     this.alert.set('');
@@ -86,6 +196,7 @@ export class CapturePanel {
     if (mode !== 'scan') void this.refresh();
   }
   close() {
+    this.resetCode();
     this.cancel();
     this.raw = '';
     this.secret.set('');
@@ -269,6 +380,16 @@ export class CapturePanel {
       this.pending.set(rows.filter((i) => i.state === 'pending'));
       this.history.set(rows.filter((i) => i.state !== 'pending'));
       this.connected.set(data.banks);
+      if (this.tab() === 'setup') {
+        const result = await this.auth.client!.rpc('capture_status');
+        if (!this.active || load !== this.loadId || this.tab() !== 'setup') return;
+        if (result.error) throw Error();
+        this.details.set(result.data);
+        if (this.code() && !result.data[this.bank]?.pending) {
+          this.resetCode();
+          this.info.set('Mã đã đóng. Kiểm tra hạn khóa và bật Tự động hóa trên iPhone.');
+        }
+      }
     } catch {
       if (load === this.loadId && this.tab() !== 'scan')
         this.alert.set('Không tải được hộp thư. Kiểm tra kết nối rồi thử lại.');
@@ -355,6 +476,7 @@ export class CapturePanel {
     )
       return;
     this.busy.set(true);
+    this.resetCode();
     this.secret.set('');
     this.alert.set('');
     try {
