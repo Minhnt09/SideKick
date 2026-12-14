@@ -482,7 +482,8 @@ test('iPhone pairing QR, fallback code and cancellation keep the inbox clean',as
  await dialog.getByText('Mở trên iPhone bằng mã QR').click();
  await expect(dialog.locator('img')).toHaveAttribute('src',/^data:image/);
  await page.setViewportSize({width:320,height:720});
- await dialog.getByText(/Tôi đã cài SideKick VCB/).click();
+ await expect(dialog.getByRole('link',{name:/Tải SideKick Auto/})).toHaveAttribute('href',/SideKick-Auto.shortcut$/);
+ await dialog.getByText(/Tôi đã cài SideKick Auto/).click();
  await dialog.getByRole('button',{name:'Tạo mã ghép nối'}).click();
  await expect(dialog.getByRole('button',{name:'Sao chép mã dự phòng'})).toBeVisible();
  await expect(dialog.getByRole('button',{name:'Kết nối với SideKick'})).toBeVisible();
@@ -490,6 +491,7 @@ test('iPhone pairing QR, fallback code and cancellation keep the inbox clean',as
  await dialog.getByText('Hủy mã chờ').click();
  await expect(dialog.getByText(/Đã hủy mã chờ/)).toBeVisible();
  await expect.poll(async()=> (await a.api.rpc('capture_status')).data).toEqual({});
+ await dialog.getByRole('combobox').selectOption('VCB');
  await dialog.locator('summary').filter({hasText:'Thiết lập nâng cao'}).click();
  await expect(dialog.getByRole('button',{name:'Tạo khóa',exact:true})).toBeVisible();
 });

@@ -20,7 +20,7 @@ export class CapturePanel {
   readonly auth = this.state.service.auth;
   readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   readonly pattern = String.raw`[+-]\s*(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?=\s*(?:VND|₫|đ))`;
-  readonly banks = ['VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
+  readonly banks = ['AUTO', 'VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
   readonly incomeSources = incomeSources;
   readonly incomeLabels = ['Lương', 'Thưởng', 'Kinh doanh', 'Quà tặng', 'Khác'];
   readonly queue = signal<Draft[]>([]);
@@ -41,6 +41,7 @@ export class CapturePanel {
     undone: 'Đã hoàn tác',
   };
   readonly bankNames: Record<string, string> = {
+    AUTO: 'SideKick Auto · Nhiều ngân hàng',
     VCB: 'Vietcombank',
     TCB: 'Techcombank',
     MB: 'MB Bank',
@@ -48,8 +49,6 @@ export class CapturePanel {
     ACB: 'ACB',
     OTHER: 'Khác · SMS',
   };
-  // Only publish clean templates after device verification. Never accept a URL from query parameters.
-  readonly templates: Partial<Record<string, string>> = {};
   readonly details = signal<
     Record<string, { expires: string | null; pending: string | null; received: string | null }>
   >({});
@@ -59,11 +58,15 @@ export class CapturePanel {
   readonly desktop = matchMedia('(min-width: 900px)').matches;
   private ticker?: number;
   get shortcutName() {
-    return 'SideKick ' + this.bank;
+    return this.bank === 'AUTO' ? 'SideKick Auto' : 'SideKick ' + this.bank;
   }
   get template() {
-    const url = this.templates[this.bank] ?? '';
-    return /^https:\/\/www\.icloud\.com\/shortcuts\/[a-f0-9]{32}$/.test(url) ? url : '';
+    if (!this.banks.includes(this.bank)) return '';
+    const asset =
+      this.bank === 'AUTO'
+        ? 'ios-0.4.1-beta.2/SideKick-Auto'
+        : 'ios-0.4.1-beta.1/SideKick-' + this.bank;
+    return 'https://github.com/Minhnt09/SideKick/releases/download/' + asset + '.shortcut';
   }
   launchShortcut() {
     if (this.code() && this.active) location.assign(this.launch);
@@ -141,7 +144,7 @@ export class CapturePanel {
       this.busy.set(false);
     }
   }
-  bank = 'VCB';
+  bank = 'AUTO';
   raw = '';
   private serial = 0;
   private scanner?: Scanner;

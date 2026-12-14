@@ -213,12 +213,12 @@
     <button (click)="clearRules()">Xóa nhóm đã ghi nhớ khi quét</button>
     <h3>Kết nối ngân hàng · iPhone</h3>
     <p>
-      Nhận biến động VND vào hộp thư, không tự cộng vào sổ. Mỗi ngân hàng có một khóa riêng, hết hạn
-      sau 90 ngày.
+      Nhận biến động VND vào hộp thư, không tự cộng vào sổ. Khóa Auto dùng chung cho các ngân hàng
+      đã chọn và độc lập với khóa từng ngân hàng. Mỗi khóa có hạn 90 ngày.
     </p>
     @if (remote) {
       <label
-        >Ngân hàng<select
+        >Phím tắt kết nối<select
           [(ngModel)]="bank"
           [disabled]="busy()"
           (ngModelChange)="secret.set(''); resetCode(); alert.set('')"
@@ -257,15 +257,36 @@
         <button [disabled]="busy()" (click)="pair(true)">Thu hồi khóa</button>
       }
       <h3>1. Thêm {{ shortcutName }} trên iPhone</h3>
-      @if (template) {
-        <a [href]="template" target="_blank" rel="noopener noreferrer">Thêm vào Phím tắt ↗</a>
-      } @else {
+      <a [href]="template" target="_blank" rel="noopener noreferrer"
+        >Tải {{ shortcutName }} · iOS 27+ ↗</a
+      >
+      <p>
+        Mở tệp trong Tải về, chọn Thêm phím tắt và đặt đúng tên <strong>{{ shortcutName }}</strong>.
+      </p>
+      @if (bank === 'AUTO') {
         <p>
-          Mẫu iCloud chưa được xác minh. Nếu chưa có Phím tắt tương thích v0.4.1, hãy dùng Thiết lập
-          nâng cao bên dưới.
+          Thử nghiệm với MB Bank, VCB Digibank, Techcombank, BIDV và ACB. Chỉ bật một nguồn cho mỗi
+          ngân hàng.
         </p>
+        <details>
+          <summary>Cách nối thông báo với Auto</summary>
+          <ol>
+            <li>Chọn Thông báo và các ứng dụng ngân hàng trong Tự động hóa.</li>
+            <li>
+              Thêm Text với hai dòng <code>App: [App]</code> và <code>Body: [Body]</code>. Chèn hai
+              thuộc tính của biến Notification vào vị trí trong ngoặc.
+            </li>
+            <li>
+              Thêm Run Shortcut → SideKick Auto. Chọn Text làm Input. Xóa Quick Look sau khi thử.
+            </li>
+          </ol>
+          <p>
+            Chỉ gửi ứng dụng, số tiền và thời gian cùng khóa. Mẫu không rõ có thể bị bỏ qua. Kiểm
+            tra Hộp thư khi mất mạng hoặc khi đi ngoài múi giờ Việt Nam.
+          </p>
+        </details>
       }
-      <details [open]="!!template">
+      <details>
         <summary>2. Tôi đã cài {{ shortcutName }} v0.4.1</summary>
         <p>Chỉ tiếp tục với Phím tắt tin cậy, đúng tên. Không chia sẻ mã ghép nối.</p>
         @if (code()) {
@@ -286,52 +307,54 @@
           sinh giao dịch đầu tiên.
         </p>
       </details>
-      <details>
-        <summary>Thiết lập nâng cao · Nhập thủ công</summary>
-        <div class="buttons">
-          <button (click)="pair(false)" [disabled]="busy()" class="primary">
-            {{ connected().includes(bank) ? 'Đổi khóa' : 'Tạo khóa' }}
-          </button>
-        </div>
-        @if (secret()) {
-          <p>Chỉ sao chép được trước khi đóng. Không chia sẻ khóa hoặc Phím tắt đã gắn khóa.</p>
-          <button (click)="copy(secret())">Sao chép khóa thiết bị</button>
-        }
-        <ol>
-          <li>
-            Trong Phím tắt → Tự động hóa, chọn Thông báo (iOS 27+) hoặc Tin nhắn. Chọn đúng ứng dụng
-            hoặc người gửi. Thử với thông báo mẫu trước khi bật chạy ngay.
-          </li>
-          <li>
-            Dừng nếu có OTP, số dư đơn thuần, giao dịch lỗi hoặc đang xử lý. Dùng Khớp văn bản trên
-            nội dung thông báo, sau đó dùng Đếm và Nếu để chỉ lấy đúng một số tiền có dấu. Không có
-            kết quả rõ ràng thì dừng.
-          </li>
-          <li>
-            <button (click)="copy(pattern)">Sao chép mẫu tìm số tiền</button> Xóa dấu chấm, dấu
-            phẩy, khoảng trắng và VND, giữ dấu + hoặc - chuẩn ASCII. Dùng ngày giờ thông báo theo
-            giờ Việt Nam.
-          </li>
-          <li>
-            Thêm Lấy nội dung của URL, chọn POST, nội dung JSON. Thêm tiêu đề
-            <code>apikey</code> với khóa công khai bên dưới.
-          </li>
-        </ol>
-        <div class="buttons">
-          <button (click)="copy(endpoint)">Sao chép URL</button
-          ><button (click)="copy(auth.config()!.publishableKey)">Sao chép apikey</button>
-        </div>
-        <p>Thêm ba trường văn bản sau</p>
-        <code
-          >device_key → khóa thiết bị<br />signed_vnd → -85000<br />local_time →
-          2026-12-14T12:35:20</code
-        >
-        <p>
-          Định dạng ngày giờ yyyy-MM-dd'T'HH:mm:ss, tối đa 7 ngày trước. Chỉ dùng giá trị mẫu để
-          hiểu định dạng. Chèn biến tương ứng, không gửi cả thông báo. Kết quả true là đã tiếp nhận
-          hoặc đã nhận trước đó. Nếu false, kiểm tra khóa, thời gian và số tiền.
-        </p>
-      </details>
+      @if (bank !== 'AUTO') {
+        <details>
+          <summary>Thiết lập nâng cao · Nhập thủ công</summary>
+          <div class="buttons">
+            <button (click)="pair(false)" [disabled]="busy()" class="primary">
+              {{ connected().includes(bank) ? 'Đổi khóa' : 'Tạo khóa' }}
+            </button>
+          </div>
+          @if (secret()) {
+            <p>Chỉ sao chép được trước khi đóng. Không chia sẻ khóa hoặc Phím tắt đã gắn khóa.</p>
+            <button (click)="copy(secret())">Sao chép khóa thiết bị</button>
+          }
+          <ol>
+            <li>
+              Trong Phím tắt → Tự động hóa, chọn Thông báo (iOS 27+) hoặc Tin nhắn. Chọn đúng ứng
+              dụng hoặc người gửi. Thử với thông báo mẫu trước khi bật chạy ngay.
+            </li>
+            <li>
+              Dừng nếu có OTP, số dư đơn thuần, giao dịch lỗi hoặc đang xử lý. Dùng Khớp văn bản
+              trên nội dung thông báo, sau đó dùng Đếm và Nếu để chỉ lấy đúng một số tiền có dấu.
+              Không có kết quả rõ ràng thì dừng.
+            </li>
+            <li>
+              <button (click)="copy(pattern)">Sao chép mẫu tìm số tiền</button> Xóa dấu chấm, dấu
+              phẩy, khoảng trắng và VND, giữ dấu + hoặc - chuẩn ASCII. Dùng ngày giờ thông báo theo
+              giờ Việt Nam.
+            </li>
+            <li>
+              Thêm Lấy nội dung của URL, chọn POST, nội dung JSON. Thêm tiêu đề
+              <code>apikey</code> với khóa công khai bên dưới.
+            </li>
+          </ol>
+          <div class="buttons">
+            <button (click)="copy(endpoint)">Sao chép URL</button
+            ><button (click)="copy(auth.config()!.publishableKey)">Sao chép apikey</button>
+          </div>
+          <p>Thêm ba trường văn bản sau</p>
+          <code
+            >device_key → khóa thiết bị<br />signed_vnd → -85000<br />local_time →
+            2026-12-14T12:35:20</code
+          >
+          <p>
+            Định dạng ngày giờ yyyy-MM-dd'T'HH:mm:ss, tối đa 7 ngày trước. Chỉ dùng giá trị mẫu để
+            hiểu định dạng. Chèn biến tương ứng, không gửi cả thông báo. Kết quả true là đã tiếp
+            nhận hoặc đã nhận trước đó. Nếu false, kiểm tra khóa, thời gian và số tiền.
+          </p>
+        </details>
+      }
     } @else {
       <p>Cần đăng nhập tài khoản có đồng bộ để kết nối iPhone.</p>
     }

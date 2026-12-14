@@ -101,6 +101,31 @@ test('Supabase API: ownership, atomic batches, revisions, receipts, constraints 
       assert.equal(await verify(next),false);
       assert.deepEqual(ok(await client.rpc('capture_list')).items,[]);
     });
+    await t.test('Auto maps apps without exposing the dedicated bank keys or posting transactions',async()=>{
+      const {client}=await account();
+      const bank_code='AUTO';
+      const old=ok(await client.rpc('capture_pair',{bank_code:'MB',disconnect:false}));
+      const pair_code=ok(await client.rpc('capture_start',{bank_code}));
+      const device_key=ok(await anonymous.rpc('capture_exchange',{pair_code,bank_code}));
+      assert.ok(ok(await anonymous.rpc('capture_verify',{device_key,bank_code})));
+      const local_time=new Date(Date.now()+7*3600000).toISOString().slice(0,19);
+      const bank_time=local_time.slice(0,10).split('-').reverse().join('/')+' '+local_time.slice(11,16);
+      const input={device_key,local_time,signed_vnd:'-5000'};
+      const send=async (changes={})=>ok(await anonymous.rpc('capture_auto',{...input,bank_time,source_app:'MB Bank',...changes}));
+      assert.equal(ok(await anonymous.rpc('capture_receive',input)),false);
+      for(const invalid of [{source_app:'Unknown'},{bank_time:'31/02/26 12:11'},{device_key:old},{signed_vnd:'0'},{bank_time:'01/01/01 00:00'}])
+        assert.equal(await send(invalid),false);
+      for(const name of ['MB Bank','MB Bank','VCB Digibank','Techcombank','ACB ONE','BIDV SmartBanking'])
+        assert.ok(await send({source_app:name}));
+      const items=ok(await client.rpc('capture_list')).items;
+      assert.deepEqual(items.map(i=>i.bank).sort(),['ACB','BIDV','MB','TCB','VCB']);
+      assert.ok(items.every(i=>i.state==='pending' && i.amount===-5000));
+      assert.ok(ok(await client.rpc('capture_status')).AUTO.received);
+      assert.equal(ok(await client.rpc('account_snapshot_v2')).expenses.length,0);
+      ok(await client.rpc('capture_pair',{bank_code,disconnect:true}));
+      assert.equal(await send(),false);
+      assert.ok(ok(await anonymous.rpc('capture_verify',{device_key:old,bank_code:'MB'})));
+    });
     await t.test('iOS inbox is scoped, revocable and commits each decision once',async()=>{
       const {client}=await account()
       const pair={bank_code:'VCB',disconnect:false}
