@@ -226,6 +226,9 @@ select:focus-visible {
   background-image: url('/icons/valley-dark.svg');
   mask-image: linear-gradient(90deg, transparent 15%, black 74%);
 }
+.date-number.sunday {
+  color: var(--sunday-large-text);
+}
 .date-number {
   color: var(--accent);
   font-size: 68px;
