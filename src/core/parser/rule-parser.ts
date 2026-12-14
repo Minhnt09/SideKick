@@ -355,6 +355,12 @@ function weeklyTask(text: string, today: string): ParseResult | undefined {
       '.',
   };
 }
+const completion = /^danh dau xong (.+)$/;
+
+export function needsTaskLookup(input: string): boolean {
+  return completion.test(normalize(input.trim().replace(/\s+/g, ' ')));
+}
+
 export function parseCommand(input: string, context: ParseContext): ParseResult {
   try {
     if (input.length > MAX_COMMAND_LENGTH)
@@ -373,7 +379,7 @@ export function parseCommand(input: string, context: ParseContext): ParseResult 
         'DATE_EXPLICIT',
         'Nhập ngày cụ thể theo dd/MM hoặc dd/MM/yyyy thay cho tuần này/sau/trước.',
       );
-    const done = /^danh dau xong (.+)$/.exec(normalized);
+    const done = completion.exec(normalized);
     if (done) {
       const candidates = context.tasks.filter(
         (row) => normalize(row.title.trim()) === done[1].trim(),

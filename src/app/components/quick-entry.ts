@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Workspace } from '../workspace';
-import { parseCommand, MAX_COMMAND_LENGTH, type ParseResult } from '../../core/parser/rule-parser';
+import { needsTaskLookup, parseCommand, MAX_COMMAND_LENGTH, type ParseResult } from '../../core/parser/rule-parser';
 import { formatTime } from '../../core/lib/time';
 import { formatDate } from '../../core/lib/date';
 @Component({ selector: 'app-quick-entry', templateUrl: './quick-entry.html' })
@@ -114,19 +114,28 @@ export class QuickEntry {
   }
   async submit(intent?: 'task' | 'expense', taskId?: string): Promise<void> {
     if (this.state.busy()) return;
-    const result = parseCommand(this.state.quickText(), {
-      today: this.state.calendar.today(),
-      tasks: this.state.service.data().tasks,
-      intent,
-      taskId,
-    });
-    this.result.set(result);
-    if (result.kind !== 'ready') return;
+    const command = this.state.quickText();
     await this.state.perform(async () => {
-      const entry = await this.state.service.operations.applyBatch(result.changes);
+      const operations = this.state.service.operations;
+      // A second commit may precede the liveQuery notification for the first.
+      // Resolve duplicate names against committed records, never a stale view.
+      const tasks = needsTaskLookup(command) ? await operations.db.tasks.toArray() : [];
+      if (this.state.service.operations !== operations || this.state.quickText() !== command) return;
+      const result = parseCommand(command, {
+        today: this.state.calendar.today(),
+        tasks,
+        intent,
+        taskId,
+      });
+      this.result.set(result);
+      if (result.kind !== 'ready') return;
+      const entry = await operations.applyBatch(result.changes);
+      if (this.state.service.operations !== operations) return;
       this.state.success(result.summary, entry);
-      this.state.quickText.set('');
-      this.result.set(undefined);
+      if (this.state.quickText() === command) {
+        this.state.quickText.set('');
+        this.result.set(undefined);
+      }
     });
     if (this.state.error()) {
       this.result.set({
