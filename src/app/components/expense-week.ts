@@ -88,7 +88,8 @@ export class ExpenseWeek {
     return byDay;
   });
   readonly date = formatDate;
-  readonly money = (amount: number) => new Intl.NumberFormat('vi-VN').format(amount) + ' đ';
+  readonly masked = input(false);
+  readonly money = (amount: number) => this.masked() ? '••••' : new Intl.NumberFormat('vi-VN').format(amount) + ' đ';
   drag(event: PointerGesture, row: Expense): void {
     if (event.phase === 'start') this.dragged.set({ ...row });
     if (!this.dragged()) return;

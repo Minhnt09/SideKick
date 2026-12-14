@@ -40,6 +40,7 @@ export class ExpenseMonth {
     });
   });
   compact(amount: number): string {
+    if(this.state.finance.hidden())return '••';
     if (!amount) return '0';
     if (amount < 1000) return this.state.money(amount).replace(' đ', '');
     const divisor = amount < 1_000_000 ? 1000 : 1_000_000;

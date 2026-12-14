@@ -70,7 +70,7 @@
         <app-date-field label="Ngày" [(value)]="state.date" />
         <label
           >Số tiền VND<input
-            type="text"
+            [type]="state.finance.hidden()?'password':'text'" autocomplete="off" enterkeyhint="done"
             inputmode="numeric"
             name="amount"
             [value]="formattedAmount"

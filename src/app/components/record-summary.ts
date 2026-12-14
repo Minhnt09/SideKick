@@ -98,7 +98,8 @@ export class RecordSummary {
       .map((key) => labels[key]);
   };
   readonly compare = input<RecordValue[]>();
-  readonly money = (value: number) => new Intl.NumberFormat('vi-VN').format(value);
+  readonly masked = input(false);
+  readonly money = (value: number) => this.masked() ? '••••' : new Intl.NumberFormat('vi-VN').format(value);
   readonly updated = (value: string) =>
     new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(
       new Date(value),

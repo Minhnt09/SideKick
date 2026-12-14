@@ -64,9 +64,9 @@
         <section>
           <h4>Chọn nội dung cần giữ</h4>
           <h5>Hiện tại</h5>
-          <app-record-summary [rows]="[conflict.local]" [compare]="[conflict.incoming]" />
+          <app-record-summary [masked]="state.finance.hidden()" [rows]="[conflict.local]" [compare]="[conflict.incoming]" />
           <h5>Bản nhập</h5>
-          <app-record-summary [rows]="[conflict.incoming]" [compare]="[conflict.local]" />
+          <app-record-summary [masked]="state.finance.hidden()" [rows]="[conflict.incoming]" [compare]="[conflict.local]" />
           <details><summary>Chi tiết kỹ thuật</summary>
             <pre>{{ conflict | json }}</pre>
           </details>

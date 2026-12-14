@@ -1,3 +1,4 @@
+import { FinancePreferences } from './services/finance-preferences';
 import { CalendarState } from './services/calendar-state.service';
 import { DraftService, type Draft } from './services/draft.service';
 import { Injectable, computed, inject, signal, DestroyRef, effect, untracked } from '@angular/core';
@@ -20,6 +21,8 @@ import { formatDate } from '../core/lib/date';
 import { expenseSummary } from '../core/lib/expense-summary';
 import { searchNotes } from '../core/db/queries';
 
+const dong = new Intl.NumberFormat('vi-VN');
+
 type AccountIntent = {
   kind: 'browse' | 'form' | 'slot' | 'quick' | 'unscheduled' | 'import';
   screen: Screen;
@@ -30,6 +33,7 @@ export type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 
 @Injectable({ providedIn: 'root' })
 export class Workspace {
   readonly service = inject(DataService);
+  readonly finance = new FinancePreferences(this.service.scope);
   readonly guest = computed(
     () => !!this.service.auth.config()?.enabled && !this.service.auth.user(),
   );
@@ -448,7 +452,7 @@ export class Workspace {
   private formVersion = 0;
   readonly time = formatTime;
   readonly formattedDate = formatDate;
-  readonly money = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
+  readonly money = (value: number) => this.finance.hidden() ? '••••' : dong.format(value) + ' đ';
   table(): TableName {
     if (this.formScreen() === 'Note') return 'notes';
     if (this.formScreen() === 'Chi tiêu') return this.incomeSource?'incomes':'expenses';
@@ -571,7 +575,7 @@ export class Workspace {
       : this.formScreen() === 'Việc có lịch';
     this.color = row && 'color' in row ? row.color : 'blue';
     this.incomeSource=row && 'source' in row ? row.source : undefined;
-    this.category = row && 'category' in row ? row.category : 'other';
+    this.category = row && 'category' in row ? row.category : this.finance.category();
     this.amount = row && 'amount' in row ? row.amount : 1;
     this.original = this.formState();
     this.editing.set(true);
@@ -667,6 +671,8 @@ export class Workspace {
         { table: this.table(), id: this.id, expectedRev: this.draft.value().expectedRev, patch },
       ]);
       if (scope !== this.service.scope() || version !== this.formVersion) return;
+      const savedExpense = entry.images[0]?.after;
+      if (savedExpense && 'category' in savedExpense) this.finance.set({ category: savedExpense.category });
       if (keepNoteOpen && this.formScreen() === 'Note' && this.editing()) {
         const saved = entry.images[0].after!;
         this.id = saved.id;

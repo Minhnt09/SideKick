@@ -542,3 +542,89 @@ app-finance-dashboard .finance .stats {
     }
   }
 }
+
+app-finance-dashboard {
+  .expense-heading {
+    gap: 6px;
+    background: var(--paper);
+    z-index: 6;
+  }
+  .privacy-toggle {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin-right: auto;
+    background: transparent;
+    border: 0;
+    color: var(--text-secondary);
+  }
+  .privacy-toggle:hover {
+    color: var(--accent);
+    background: var(--soft);
+  }
+  .expense-heading .expense-create {
+    min-height: 44px;
+  }
+  .finance :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .finance :is(button, input) {
+    scroll-margin-bottom: 155px;
+  }
+  @media (max-width: 1023px) {
+    .expense-heading {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      padding-block: 4px;
+      margin-bottom: 0;
+    }
+    .expense-heading h2 {
+      font-size: clamp(18px, 5vw, 22px);
+      white-space: nowrap;
+    }
+    .expense-heading .expense-create {
+      padding-inline: 8px;
+      font-size: 13px;
+    }
+    .finance :is(button, input) {
+      scroll-margin-top: 64px;
+    }
+    .finance :is(.switch button, .budget button, .bar .arrows button, .match) {
+      min-height: 44px;
+    }
+    .finance .bar .arrows button {
+      min-width: 44px;
+    }
+    .budget-form input[name='limit'] {
+      font-size: 16px;
+    }
+  }
+  @media (min-width: 1024px) and (min-height: 720px) {
+    .stats:not(:has(.budget-form, [aria-expanded='true'])) {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--paper);
+      padding-block: 6px;
+    }
+    .schedule button,
+    .details button {
+      scroll-margin-top: 270px;
+    }
+  }
+}
+@media (max-width: 1023px) {
+  .record-editor:has(input[name='amount']) {
+    max-height: min(
+      calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+      calc(var(--finance-height, 100dvh) - 32px - env(safe-area-inset-top))
+    );
+    top: calc(var(--finance-offset, 0px) + max(12px, env(safe-area-inset-top)));
+  }
+  .record-editor .finance-options button {
+    min-height: 44px;
+  }
+}

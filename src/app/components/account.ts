@@ -351,11 +351,11 @@ import { PwaService } from '../services/pwa.service';
                 <summary>Bản trên máy chủ</summary>
                 @if (data.engine?.server; as server) {
                   <h3>Việc</h3>
-                  <app-record-summary [rows]="server.tasks" [compare]="data.data().tasks" />
+                  <app-record-summary [masked]="state.finance.hidden()" [rows]="server.tasks" [compare]="data.data().tasks" />
                   <h3>Chi tiêu</h3>
-                  <app-record-summary [rows]="server.expenses" [compare]="data.data().expenses" />
+                  <app-record-summary [masked]="state.finance.hidden()" [rows]="server.expenses" [compare]="data.data().expenses" />
                   <h3>Ghi chú</h3>
-                  <app-record-summary [rows]="server.notes" [compare]="data.data().notes" />
+                  <app-record-summary [masked]="state.finance.hidden()" [rows]="server.notes" [compare]="data.data().notes" />
                   <details>
                     <summary>Chi tiết kỹ thuật</summary>
                     <pre>{{ server | json }}</pre>
@@ -365,17 +365,17 @@ import { PwaService } from '../services/pwa.service';
               <details>
                 <summary>Bản sửa trên thiết bị này</summary>
                 <h3>Việc</h3>
-                <app-record-summary
+                <app-record-summary [masked]="state.finance.hidden()"
                   [rows]="data.data().tasks"
                   [compare]="data.engine?.server?.tasks"
                 />
                 <h3>Chi tiêu</h3>
-                <app-record-summary
+                <app-record-summary [masked]="state.finance.hidden()"
                   [rows]="data.data().expenses"
                   [compare]="data.engine?.server?.expenses"
                 />
                 <h3>Ghi chú</h3>
-                <app-record-summary
+                <app-record-summary [masked]="state.finance.hidden()"
                   [rows]="data.data().notes"
                   [compare]="data.engine?.server?.notes"
                 />
@@ -671,6 +671,7 @@ export class Account {
         await accountDb.delete();
         localStorage.removeItem('sidekick-draft-' + id);
         localStorage.removeItem('sidekick-quick-' + id);
+        localStorage.removeItem('sidekick-finance-v1-' + id);
       }
       this.password = '';
       this.deletePassword = '';

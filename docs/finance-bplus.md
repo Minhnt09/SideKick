@@ -1,6 +1,8 @@
-# Chi tiêu B+ · v0.3 đợt 1
+# Chi tiêu B+ · v0.3.0
 
-Bản cơ sở 9f717c7. Chỉ trang Chi tiêu độc lập dùng bố cục mới. Bảng trong Lịch giữ nguyên. Tổng thu và ngân sách chưa có dữ liệu nên chưa hiển thị. Không có migration hay thay đổi giao thức đồng bộ.
+Dùng nút mắt bên cạnh tiêu đề Chi tiêu để che hoặc hiện số tiền. Thiết bị nhớ lựa chọn theo tài khoản, cùng tab, lịch và nhóm chi gần nhất đã lưu từ biểu mẫu. Dùng Esc để đóng trình chỉnh ngân sách hoặc bỏ lọc. Trên điện thoại, vuốt ngang để chuyển tab. Dữ liệu tự do, lệnh nhập nhanh và bản sao lưu vẫn có thể chứa số tiền.
+
+Đợt 2 đã thêm thu nhập, ngân sách, IndexedDB v3, backup V2 và giao thức đồng bộ V2. Đợt 3 giữ nguyên các phiên bản này. Khi nhập bản sao V1, không xóa dữ liệu thu nhập và ngân sách.
 
 ## Đối soát
 
@@ -12,4 +14,4 @@ Bản cơ sở 9f717c7. Chỉ trang Chi tiêu độc lập dùng bố cục mớ
 
 Mở trực tiếp /chi-tieu?finance=classic để dùng giao diện cũ. Nếu cần quay lui toàn bộ, dùng Vercel rollback về bản production đã xác minh ngay trước lần phát hành này, kiểm tra alias, tải lại và kiểm tra bản cập nhật PWA. Không xóa dữ liệu trang, hàng đợi hoặc phục hồi database cho lỗi giao diện.
 
-Bản gốc trước đợt 1 trên Vercel là dpl_C7m79UofjvKLjx3XVZdu5jswardt. Đã thử khôi phục bản sao chỉ đọc vào cơ sở dữ liệu cục bộ tạm và kiểm tra RLS. Bản sao máy chủ không bao gồm dữ liệu chưa đồng bộ của từng thiết bị. Cần cấu hình riêng workflow sao lưu hằng ngày theo tài liệu 11-backup-va-restore.md.
+Mốc quay lui của Đợt 3 là commit 918ba12 (Đợt 2), Vercel dpl_6vPdepSSZ2FAvLi3nPgJt6QTqwPP. Tránh quay về Đợt 1 do khác phiên bản IndexedDB. Khi quay lui, giao diện cũ có thể hiện lại số tiền. Đối chiếu hàng đợi và bản nháp trước khi kiểm thử. Bản sao máy chủ không chứa thay đổi chưa đồng bộ. Xem tài liệu 11-backup-va-restore.md.

@@ -1,4 +1,4 @@
-<div class="expense-dashboard">
+<div class="expense-dashboard" (keydown.escape)="escape()">
   @if (!wide()) {
     <div class="date-line">
       <span class="date-number" [class.sunday]="state.isSunday()">{{
@@ -9,6 +9,30 @@
   }
   <div class="expense-heading">
     <h2>Chi tiêu</h2>
+    <button
+      class="privacy-toggle"
+      type="button"
+      [attr.aria-label]="state.finance.hidden() ? 'Hiện số tiền' : 'Ẩn số tiền'"
+      [attr.title]="state.finance.hidden() ? 'Hiện số tiền' : 'Ẩn số tiền'"
+      (click)="togglePrivacy()"
+    >
+      <svg
+        aria-hidden="true"
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      >
+        <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+        @if (state.finance.hidden()) {
+          <path d="M3 3L21 21" />
+        }
+      </svg>
+    </button>
     <button type="button" class="expense-create" (click)="state.requestForm('Chi tiêu')">
       + Thêm khoản chi
     </button>
@@ -69,7 +93,7 @@
           </button>
         </div>
         @if (cap()) {
-          <div class="track" aria-hidden="true">
+          <div [hidden]="state.finance.hidden()" class="track" aria-hidden="true">
             <div
               [style.width.%]="percent() > 100 ? 100 : percent()"
               [class.warn]="percent() >= 70"
@@ -78,7 +102,9 @@
             ></div>
           </div>
           <div class="bar budget-text">
-            <span>Đã dùng {{ percentLabel() }}%</span>
+            @if (!state.finance.hidden()) {
+              <span>Đã dùng {{ percentLabel() }}%</span>
+            }
             @if (state.monthTotal() > cap()) {
               <b class="excess">Vượt {{ state.money(state.monthTotal() - cap()) }}</b>
             } @else if (state.monthTotal() === cap()) {
@@ -94,6 +120,9 @@
               >Hạn mức VND<input
                 name="limit"
                 inputmode="numeric"
+                enterkeyhint="done"
+                autocomplete="off"
+                [type]="state.finance.hidden() ? 'password' : 'text'"
                 maxlength="11"
                 [value]="amount()"
                 (input)="amount.set($any($event.target).value)"
@@ -138,13 +167,24 @@
           <div class="bar">
             <h3>Lịch chi tiêu</h3>
             <div class="switch">
-              <button [attr.aria-pressed]="!monthly()" (click)="monthly.set(false)">Tuần</button>
-              <button [attr.aria-pressed]="monthly()" (click)="monthly.set(true)">Tháng</button>
+              <button
+                [attr.aria-pressed]="!monthly()"
+                (click)="state.finance.set({ monthly: false })"
+              >
+                Tuần
+              </button>
+              <button
+                [attr.aria-pressed]="monthly()"
+                (click)="state.finance.set({ monthly: true })"
+              >
+                Tháng
+              </button>
             </div>
           </div>
         }
         @if (wide() && !monthly()) {
           <app-expense-week
+            [masked]="state.finance.hidden()"
             [expenses]="state.service.data().expenses"
             (edit)="state.open($event, 'Chi tiêu')"
             (reschedule)="state.moveExpense($event)"
@@ -247,8 +287,8 @@
         @for (row of incomeRows(); track row.id) {
           @if (row.date === state.selectedDate()) {
             <button class="match" (click)="state.open(row, 'Chi tiêu')">
-              <span>{{ sources[row.source] }}</span
-              >{{ row.text }}<b>+{{ state.money(row.amount) }}</b>
+              <span>{{ sources[row.source] }}</span>{{ row.text
+              }}<b>+{{ state.money(row.amount) }}</b>
             </button>
           }
         }

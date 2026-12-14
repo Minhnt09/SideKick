@@ -119,8 +119,8 @@ export class FinanceDashboard {
   readonly count = computed(() => new Set(this.rows().map((r) => r.date)).size);
   readonly days = computed(() => daysInMonth(+this.month().slice(0, 4), +this.month().slice(5)));
   readonly average = computed(() => Math.round(this.state.monthTotal() / this.days()));
-  readonly monthly = signal(false);
-  readonly byDay = signal(false);
+  readonly monthly = this.state.finance.monthly;
+  readonly byDay = this.state.finance.byDay;
   readonly filter = linkedSignal<Group | null>(() => {
     this.state.service.scope();
     this.state.selectedDate();
@@ -169,6 +169,14 @@ export class FinanceDashboard {
     this.choose(null);
     this.state.calendar.select(date);
   }
+  escape() {
+    if (this.editor()) this.editor.set(false);
+    else if (this.filter()) this.choose(null);
+    else this.incomeOpen.set(false);
+  }
+  togglePrivacy() {
+    this.state.finance.set({ hidden: !this.state.finance.hidden() });
+  }
   start: Touch | null = null;
   startSwipe(event: TouchEvent) {
     this.start = !this.wide() && event.touches.length === 1 ? event.touches[0] : null;
@@ -189,6 +197,6 @@ export class FinanceDashboard {
   }
   tab(day: boolean) {
     this.choose(null);
-    this.byDay.set(day);
+    this.state.finance.set({ byDay: day });
   }
 }

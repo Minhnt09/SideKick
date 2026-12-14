@@ -54,6 +54,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
     await expect(stats).toContainText('155.000 đ');
     await page.reload();
+    if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
     await expect(food).toContainText('120.000 đ');
     if (!desktop) {
       await page.getByRole('button', { name: 'Tháng trước', exact: true }).click();
@@ -113,5 +114,45 @@ for (const width of [390, 1366]) {
     await page.getByRole('button', { name: 'Tháng sau', exact: true }).click();
     await expect(stats).toContainText('Còn 150.000 đ');
     await expect(stats).toContainText('Chưa ghi thu');
+  });
+}
+
+for (const width of [390, 1366]) {
+  test('Ẩn số tiền kể cả nhãn và ghi nhớ chế độ lịch ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
+    await page.goto('/chi-tieu');
+    await expect(page.locator('.stats')).toBeVisible();
+    await seed(page);
+    await page.getByRole('button', { name: 'Thiết lập', exact: true }).click();
+    await page.getByLabel('Hạn mức VND').fill('345000');
+    await page.getByText('Lưu ngân sách', { exact: true }).click();
+    await expect(page.locator('.stats')).toContainText('345.000');
+    await page.getByRole('button', { name: 'Ẩn số tiền' }).click();
+    const masked = async () => {
+      await expect(page.locator('.stats')).toContainText('••••');
+      expect(await page.locator('app-finance-dashboard').innerHTML()).not.toMatch(
+        /(?:345|152|117|193|77|40|35|20|75)\.000|\d+\s*đ\b|\d+k\b/,
+      );
+    };
+    await masked();
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.locator('[data-category=food]').press('Enter');
+    await expect(page.locator('.match')).toHaveCount(3);
+    await masked();
+    await page.locator('[data-category=food]').press('Escape');
+    await expect(page.locator('.match')).toHaveCount(0);
+    expect(requests).toEqual([]);
+    await page
+      .getByRole('button', { name: width < 1024 ? 'Theo ngày' : 'Tháng', exact: true })
+      .click();
+    await expect(page.locator('.month-day')).toHaveCount(31);
+    await masked();
+    await page.reload();
+    await expect(page.locator('.month-day')).toHaveCount(31);
+    await masked();
+    await page.getByRole('button', { name: 'Hiện số tiền' }).click();
+    await expect(page.locator('.stats')).toContainText('152.000 đ');
   });
 }

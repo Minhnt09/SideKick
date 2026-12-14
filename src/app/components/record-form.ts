@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, DestroyRef, ElementRef } from '@angular/core';
 import { Workspace } from '../workspace';
 import { FormsModule } from '@angular/forms';
 import { DateField } from './date-field';
@@ -10,6 +10,36 @@ import { Autofocus } from './autofocus';
 })
 export class RecordForm {
   readonly state = inject(Workspace);
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const resize = () => {
+      host.style.setProperty('--finance-height', viewport.height + 'px');
+      host.style.setProperty('--finance-offset', viewport.offsetTop + 'px');
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        host.contains(active) &&
+        this.state.formScreen() === 'Chi tiêu' &&
+        !this.state.calendar.wide()
+      ) {
+        const rect = active.getBoundingClientRect();
+        if (
+          rect.bottom > viewport.offsetTop + viewport.height - 16 ||
+          rect.top < viewport.offsetTop + 16
+        )
+          active.scrollIntoView({ block: 'center' });
+      }
+    };
+    resize();
+    viewport.addEventListener('resize', resize);
+    viewport.addEventListener('scroll', resize);
+    inject(DestroyRef).onDestroy(() => {
+      viewport.removeEventListener('resize', resize);
+      viewport.removeEventListener('scroll', resize);
+    });
+  }
   get formattedAmount(): string {
     return this.state.amount ? this.state.amount.toLocaleString('vi-VN') : '';
   }

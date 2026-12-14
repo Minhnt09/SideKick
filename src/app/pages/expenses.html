@@ -42,7 +42,7 @@
         </p>
       </div>
       <div class="expense-overview">
-        <app-expense-week
+        <app-expense-week [masked]="state.finance.hidden()"
           [expenses]="state.service.data().expenses"
           (edit)="state.open($event, 'Chi tiêu')"
           (reschedule)="state.moveExpense($event)"

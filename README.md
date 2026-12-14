@@ -1,4 +1,4 @@
-# SideKick · v0.2.3
+# SideKick · v0.3.0
 
 Lịch cá nhân tiếng Việt, chi tiêu VND và Note, có Nhập nhanh theo mẫu câu. Production tại [sidekick-vn.vercel.app](https://sidekick-vn.vercel.app) sử dụng tài khoản Supabase, đăng ký bằng email và dùng ngay. Dữ liệu đồng bộ theo tài khoản; bản nháp và lệnh chờ gửi được giữ trên từng trình duyệt để làm việc offline.
 
