@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 test('bảng 7 nhóm đúng tháng/ngày, đổi tuần; sửa tiền/nhóm/ngày/xóa/Hoàn tác cập nhật', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  await page.goto('/chi-tieu?finance=classic');
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn cơm');
   await page.getByLabel('Số tiền VND').fill('40000');
@@ -60,6 +60,7 @@ test('bảng 7 nhóm đúng tháng/ngày, đổi tuần; sửa tiền/nhóm/ngà
   await expect(summary.getByRole('heading')).toContainText('11/2026');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.expense-week')).toHaveCount(0);
+  await page.locator(".month-day").first().click();
   const list = await page.getByRole('region', { name: 'Danh sách', exact: true }).boundingBox(),
     small = await summary.boundingBox();
   expect(list && small && small.y >= list.y + list.height).toBeTruthy();

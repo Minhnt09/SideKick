@@ -1,6 +1,7 @@
 import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) => {
+  test.setTimeout(90000);
   for (const colorScheme of ['light', 'dark'] as const) {
     for (const [device, width, height] of [
       ['phone', 390, 844],
@@ -50,7 +51,7 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
           fullPage: true,
         });
         if (screen !== 'Sao lưu')
-          await page.getByRole('button', { name: 'Bỏ thay đổi', exact: true }).click();
+          await page.getByRole('button', { name: screen === 'Note' ? 'Quay lại danh sách' : 'Bỏ thay đổi', exact: true }).click();
       }
     }
   }

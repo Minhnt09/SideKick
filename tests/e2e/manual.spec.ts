@@ -36,7 +36,7 @@ test('sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn 
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
   await page.getByLabel('Ngày', { exact: true }).fill('28/11/2026');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
-  await page.getByLabel('Ngày đang chọn').fill('28/11/2026');
+  await page.getByRole('textbox', { name: 'Ngày đang chọn', exact: true }).fill('28/11/2026');
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Ăn cơm', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByRole('button', { name: '+ Ghi chú' }).click();

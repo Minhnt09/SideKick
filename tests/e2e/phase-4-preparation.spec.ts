@@ -3,7 +3,7 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
   page,
   context,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 720 });
   await page.clock.install({ time: new Date('2026-11-23T12:00:00+07:00') });
   await page.goto('/');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
@@ -17,7 +17,7 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
   await page.clock.resume();
   const second = await context.newPage();
   await second.goto('/');
-  await second.getByLabel('Ngày đang chọn').fill('23/11/2026');
+  await second.getByRole('textbox', { name: 'Ngày đang chọn', exact: true }).fill('23/11/2026');
   await page.bringToFront();
   await expect(page.getByRole('status')).toHaveCount(0);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -27,19 +27,21 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
   if (!rect || !task) throw new Error('Không có lưới');
   await page.mouse.move(task.x + task.width / 2, task.y + 12);
   await page.mouse.down();
-  const panel = await page.locator('.quick-panel').boundingBox();
-  const lower = Math.min(rect.y + rect.height, panel?.y ?? 900) - 10;
+  // The calendar now scrolls with the document. The quick panel sits beside it.
+  const lower = 710;
+  const bounds = () =>
+    grid.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return { top: Math.round(box.top), bottom: Math.round(box.bottom - window.innerHeight) };
+    });
+  expect((await bounds()).bottom).toBeGreaterThan(288);
   await page.mouse.move(task.x + task.width / 2, lower, { steps: 10 });
-  await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBeGreaterThan(288);
-  const bottom = await grid.evaluate((el) => el.scrollTop);
-  expect(bottom).toBeGreaterThan(288);
-  await page.mouse.move(task.x + task.width / 2, rect.y + 10, { steps: 10 });
-  await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBeLessThan(bottom);
-  await expect.poll(() => grid.evaluate((el) => el.scrollTop)).toBe(0);
+  await expect.poll(async () => (await bounds()).bottom).toBe(0);
+  expect((await bounds()).top).toBeLessThan(0);
+  await page.mouse.move(task.x + task.width / 2, 10, { steps: 10 });
+  await expect.poll(async () => (await bounds()).top).toBe(0);
   await page.mouse.move(task.x + task.width / 2, lower, { steps: 10 });
-  await expect
-    .poll(() => grid.evaluate((el) => el.scrollTop))
-    .toBe(await grid.evaluate((el) => el.scrollHeight - el.clientHeight));
+  await expect.poll(async () => (await bounds()).bottom).toBe(0);
   await expect(second.locator('.task-time')).toHaveText('07:00–09:00');
   await page.keyboard.press('Escape');
   await page.mouse.up();
@@ -47,7 +49,7 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
 });
 test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiếp và quay lại', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Ngày đang chọn').fill('28/11/2026');
+  await page.getByRole('textbox', { name: 'Ngày đang chọn', exact: true }).fill('28/11/2026');
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await expect(page).toHaveURL(/\/note$/);
   await page.getByRole('button', { name: '+ Ghi chú' }).click();
@@ -64,7 +66,9 @@ test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiế
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await expect(page).toHaveURL(/\/chi-tieu$/);
-  await expect(page.getByLabel('Ngày đang chọn')).toHaveValue('28/11/2026');
+  await expect(page.getByRole('textbox', { name: 'Ngày đang chọn', exact: true })).toHaveValue(
+    '28/11/2026',
+  );
   await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/sao-luu$/);
   await page.reload();

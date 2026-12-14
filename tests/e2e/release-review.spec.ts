@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { reviewPath } from './review-output';
 for (const width of [390, 1440])
   for (const theme of ['light', 'dark'] as const)
-    test(`ảnh v0.2 ${width} ${theme}`, async ({ page }) => {
+    test(`ảnh v0.3 ${width} ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       await page.clock.setFixedTime(new Date('2026-11-30T12:00:00+07:00'));
@@ -22,13 +22,13 @@ for (const width of [390, 1440])
       await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
-        path: reviewPath(`v0.2/${width}-${theme}-calendar.png`),
+        path: reviewPath(`v0.3/${width}-${theme}-calendar.png`),
         fullPage: false,
       });
       if (width === 1440)
         await page
-          .getByRole('region', { name: 'Vùng phụ lịch' })
-          .screenshot({ path: reviewPath(`v0.2/${theme}-sidebar.png`) });
+          .getByRole('region', { name: 'Bảng chi tiêu' })
+          .screenshot({ path: reviewPath(`v0.3/${theme}-finance.png`) });
       if (width === 390)
         await page.getByRole('button', { name: 'Nhập nhanh', exact: true }).click();
       await page
@@ -39,7 +39,7 @@ for (const width of [390, 1440])
         'Bạn muốn',
       );
       await page.screenshot({
-        path: reviewPath(`v0.2/${width}-${theme}-quick.png`),
+        path: reviewPath(`v0.3/${width}-${theme}-quick.png`),
         fullPage: false,
       });
     });
