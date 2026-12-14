@@ -167,7 +167,7 @@ export class Workspace {
     'Sức khỏe',
     'Khác',
   ];
-  readonly colorLabels = ['Xanh dương', 'Xanh lá', 'Cam hổ phách', 'Tím', 'Xanh lơ', 'Xám đá'];
+  readonly colorLabels = ['Bạc', 'Xanh lá', 'Cam hổ phách', 'Tím', 'Xanh lơ', 'Xám đá'];
   readonly quickText = signal('');
   readonly quickRequested = signal(false);
   readonly noticeInset = signal(16);

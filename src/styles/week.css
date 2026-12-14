@@ -64,8 +64,8 @@
   color: var(--accent);
 }
 .day-heading.selected time {
-  background: #087564;
-  color: white;
+  background: var(--accent);
+  color: var(--paper);
   border-radius: 50%;
   text-decoration: none;
 }

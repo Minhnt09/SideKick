@@ -1,18 +1,16 @@
 :root {
-  --accent: #087564;
-  --soft: #dff4eb;
-  --line: #dce6e4;
-  --paper: #fff;
-  --wash: #f4f8f7;
+  --accent: #222222;
+  --soft: var(--selected-date-background);
+  --line: var(--divider);
+  --paper: var(--surface-background);
+  --wash: var(--calendar-background);
   --focus-ring: var(--accent);
 }
 :root[data-theme='dark'] {
-  --accent: #76dcc3;
-  --soft: #193f39;
-  --line: #364848;
-  --paper: #202e31;
-  --wash: #142125;
-  --focus-ring: var(--accent);
+  --accent: #eeeeee;
+}
+[data-theme='dark'] .brand img {
+  filter: invert(1);
 }
 body {
   background: var(--wash);
@@ -167,7 +165,7 @@ select:focus-visible {
   width: min(388px, calc(100vw - 32px));
   max-height: 75dvh;
   overflow: auto;
-  box-shadow: 0 10px 40px #082d3026;
+  box-shadow: 0 10px 40px #00000026;
 }
 #selected-date-editor [role='alert'] {
   background: var(--paper);
@@ -209,8 +207,8 @@ select:focus-visible {
   margin: 0 0 20px;
   padding: 16px 28px;
   border-radius: 20px;
-  background: #e1f3ec;
-  color: #12463e;
+  background: #eaeaea;
+  color: #2a2a2a;
 }
 .date-line:before {
   content: '';
@@ -221,14 +219,15 @@ select:focus-visible {
   border-radius: inherit;
 }
 [data-theme='dark'] .date-line {
-  background: #173338;
-  color: #f1fffc;
+  background: var(--soft);
+  color: #e5e5e5;
 }
 [data-theme='dark'] .date-line:before {
-  filter: brightness(0.52) hue-rotate(30deg);
+  background-image: url('/icons/valley-dark.svg');
   mask-image: linear-gradient(90deg, transparent 15%, black 74%);
 }
 .date-number {
+  color: var(--accent);
   font-size: 68px;
   line-height: 76px;
   letter-spacing: -4px;
@@ -287,7 +286,7 @@ select:focus-visible {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: 0 2px 5px #0d463c05;
+  box-shadow: 0 2px 5px #00000005;
 }
 .planner-wide .calendar-pane {
   padding: 0 20px 16px;
@@ -335,8 +334,8 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: #087564;
-  color: white;
+  background: var(--accent);
+  color: var(--paper);
   border: 0;
 }
 .quick-pane .quick-form button {
@@ -487,7 +486,7 @@ select:focus-visible {
   }
   .quick-toggle {
     border-radius: 28px;
-    box-shadow: 0 5px 16px #06433d33;
+    box-shadow: 0 5px 16px #00000033;
   }
 }
 @media (max-width: 374px) {
@@ -644,8 +643,8 @@ select:focus-visible {
 }
 .standalone-page .expense-create,
 .standalone-page .unscheduled-add button {
-  color: white;
-  background: #087564;
+  color: var(--paper);
+  background: var(--accent);
   border: none;
 }
 @media (min-width: 1024px) {
@@ -655,7 +654,7 @@ select:focus-visible {
     top: 5vh;
     background: var(--paper);
     border: 1px solid var(--line);
-    box-shadow: 0 8px 70px #082d3038;
+    box-shadow: 0 8px 70px #00000038;
     z-index: 42;
     max-height: 88vh;
     overflow: auto;
@@ -742,7 +741,7 @@ select:focus-visible {
   width: fit-content;
   max-width: calc(100% - 32px);
   margin: auto;
-  box-shadow: 0 6px 28px #092e3521;
+  box-shadow: 0 6px 28px #00000021;
   border-color: var(--line);
   padding: 8px 12px 8px 18px;
 }
@@ -780,8 +779,8 @@ select:focus-visible {
     margin-top: 0;
   }
   .unscheduled-add button {
-    color: white;
-    background: #087564;
+    color: var(--paper);
+    background: var(--accent);
     border: 0;
   }
 }

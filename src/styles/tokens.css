@@ -1,18 +1,18 @@
 :root {
   color-scheme: light;
-  --calendar-background: #f5f6f7;
+  --calendar-background: #f5f5f5;
   --surface-background: #ffffff;
-  --text-primary: #1c252d;
-  --text-secondary: #51606c;
-  --divider: #d2d8de;
-  --sunday-small-text: #a12835;
+  --text-primary: #1c1c1c;
+  --text-secondary: #5a5a5a;
+  --divider: #e2e2e2;
+  --sunday-small-text: #af3844;
   --sunday-large-text: var(--sunday-small-text);
-  --selected-date-background: #e2e8ed;
-  --drop-background: #ebeef1;
+  --selected-date-background: #e2e2e2;
+  --drop-background: #e2e2e2;
 
-  --task-blue-background: #e7f0ff;
-  --task-blue-text: #153b71;
-  --task-blue-border: #4a6ea6;
+  --task-blue-background: #e2e2e2;
+  --task-blue-text: #2a2a2a;
+  --task-blue-border: #222222;
   --task-green-background: #e7f4ea;
   --task-green-text: #17472e;
   --task-green-border: #487856;
@@ -25,9 +25,9 @@
   --task-cyan-background: #e3f4f6;
   --task-cyan-text: #13434d;
   --task-cyan-border: #387480;
-  --task-slate-background: #ebedf0;
-  --task-slate-text: #363b44;
-  --task-slate-border: #626b77;
+  --task-slate-background: #ebebeb;
+  --task-slate-text: #1c1c1c;
+  --task-slate-border: #5a5a5a;
 
   --today-underline: var(--text-primary);
   --focus-ring: var(--text-primary);
@@ -44,19 +44,19 @@
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --calendar-background: #1b2026;
-    --surface-background: #232a31;
-    --text-primary: #f0f3f5;
-    --text-secondary: #aeb9c3;
-    --divider: #434e59;
-    --sunday-small-text: #ff9aa1;
-    --sunday-large-text: #ff6b76;
-    --selected-date-background: #353f49;
-    --drop-background: #2a323a;
+    --calendar-background: #171717;
+    --surface-background: #242424;
+    --text-primary: #f5f5f5;
+    --text-secondary: #c0c0c0;
+    --divider: #3b3b3b;
+    --sunday-small-text: #ff9a94;
+    --sunday-large-text: var(--sunday-small-text);
+    --selected-date-background: #303030;
+    --drop-background: #303030;
 
-    --task-blue-background: #202f47;
-    --task-blue-text: #d5e5ff;
-    --task-blue-border: #86abef;
+    --task-blue-background: #303030;
+    --task-blue-text: #e5e5e5;
+    --task-blue-border: #eeeeee;
     --task-green-background: #22382b;
     --task-green-text: #ccf1d6;
     --task-green-border: #81c899;
@@ -69,9 +69,9 @@
     --task-cyan-background: #19363d;
     --task-cyan-text: #c9eff5;
     --task-cyan-border: #73c4d3;
-    --task-slate-background: #30343d;
-    --task-slate-text: #e2e7ee;
-    --task-slate-border: #a7afbc;
+    --task-slate-background: #373737;
+    --task-slate-text: #f5f5f5;
+    --task-slate-border: #c0c0c0;
 }
 
 @theme {

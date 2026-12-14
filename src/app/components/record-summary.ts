@@ -66,7 +66,7 @@ export class RecordSummary {
   };
   readonly time = formatTime;
   readonly colors = {
-    blue: 'Xanh dương',
+    blue: 'Bạc',
     green: 'Xanh lá',
     orange: 'Cam hổ phách',
     purple: 'Tím',

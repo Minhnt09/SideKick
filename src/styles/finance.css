@@ -252,8 +252,8 @@ app-finance-dashboard {
       min-height: 40px;
     }
     .expense-create {
-      background: #087564;
-      color: white;
+      background: var(--accent);
+      color: var(--paper);
     }
   }
   @media (min-width: 1024px) {
