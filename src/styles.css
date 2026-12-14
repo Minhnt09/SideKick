@@ -3,6 +3,7 @@
 @import './styles/fonts.css';
 @import './styles/planner.css';
 @import './styles/week.css';
+@import './styles/finance.css';
 @import './styles/diagnostics.css';
 
 @source './app';

@@ -1,0 +1,65 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { seed } from './seed-expenses';
+
+for (const width of [320, 390, 768, 1024, 1440]) {
+  test('B+ · tổng, lọc, lịch và lưu dữ liệu ' + width, async ({ page }) => {
+    const desktop = width >= 1024;
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error' && m.text().includes('Content Security Policy'))
+        errors.push(m.text());
+    });
+    await page.setViewportSize({ width, height: 900 });
+    await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
+    await page.emulateMedia({ colorScheme: [390, 1024].includes(width) ? 'dark' : 'light' });
+    await page.goto('/chi-tieu');
+    await expect(page.locator('.empty')).toContainText('Chưa có khoản chi');
+    await seed(page);
+    const stats = page.locator('.stats');
+    await expect(stats).toContainText('152.000 đ');
+    await expect(stats).toContainText('4.903 đ');
+    await expect(stats).toContainText('3/31');
+    await expect(page.locator('.finance')).toHaveCSS('display', desktop ? 'grid' : 'flex');
+    await expect(page.locator('circle[stroke-dasharray]')).toHaveCount(2);
+    const food = page.locator('[data-category="food"]');
+    await expect(food).toContainText('117.000 đ');
+    await expect(food).toContainText('77%');
+    await expect(page.locator('.legend button')).toHaveCount(7);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    if (width === 390 || width === 1440) {
+      const audit = await new AxeBuilder({ page }).analyze();
+      expect(
+        audit.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+      ).toEqual([]);
+    }
+    await food.press('Enter');
+    await expect(page.locator('.match')).toHaveCount(3);
+    await expect(page.locator('.finance-ring b')).toHaveText('117.000 đ');
+    await page.getByText('Bỏ lọc ×').click();
+    if (desktop) await expect(page.locator('.expense-day')).toHaveCount(7);
+    await page.getByRole('button', { name: desktop ? 'Tháng' : 'Theo ngày', exact: true }).click();
+    await expect(page.locator('.month-day')).toHaveCount(31);
+    await page.locator('[data-month-date="2026-12-01"]').click();
+    await expect(page.locator('.details')).toContainText('77.000 đ');
+    await page
+      .locator('.details')
+      .getByRole('button', { name: 'Sửa', exact: true })
+      .first()
+      .click();
+    await page.getByLabel('Số tiền VND').fill('23000');
+    await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+    await expect(stats).toContainText('155.000 đ');
+    await page.reload();
+    await expect(food).toContainText('120.000 đ');
+    if (!desktop) {
+      await page.getByRole('button', { name: 'Tháng trước', exact: true }).click();
+      await expect(stats).toContainText('400.000 đ');
+      await expect(page.locator('.finance-ring circle')).toHaveCount(1);
+    }
+    expect(errors).toEqual([]);
+  });
+}

@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import base from './playwright.config';
 // Current release journeys. Historical layout snapshots remain in test:e2e.
-const journeys = ['app.spec.ts', 'calendar-hours.spec.ts', 'draft-discard.spec.ts',
+const journeys = ['finance-dashboard.spec.ts', 'app.spec.ts', 'calendar-hours.spec.ts', 'draft-discard.spec.ts',
   'readiness-regressions.spec.ts', 'notes-live.spec.ts', 'notes-redesign.spec.ts', 'planner-layout.spec.ts',
   'drag.spec.ts', 'drag-touch.spec.ts', 'quick.spec.ts', 'pwa.spec.ts'];
 export default defineConfig({

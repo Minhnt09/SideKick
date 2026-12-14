@@ -1,0 +1,399 @@
+app-finance-dashboard {
+  display: block;
+  min-width: 0;
+
+  .finance {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
+    grid-template-areas: 'stats chart' 'schedule chart' 'details chart';
+    grid-template-rows: auto auto 1fr;
+    margin-top: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr 1fr;
+    gap: 8px;
+  }
+  .stats > div,
+  .switch {
+    background: var(--wash);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .stats > div:first-child,
+  .switch button[aria-pressed='true'],
+  .legend button[aria-pressed='true'] {
+    background: var(--soft);
+    color: var(--accent);
+  }
+  .stats strong {
+    display: block;
+    font-size: clamp(16px, 1.4vw, 22px);
+    line-height: 1.4;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+  }
+  .stats span,
+  .match span,
+  .legend span,
+  .finance-ring span {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .panel {
+    padding: 16px;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper);
+  }
+  .schedule {
+    grid-area: schedule;
+  }
+  .breakdown {
+    grid-area: chart;
+    align-self: start;
+  }
+  .details {
+    grid-area: details;
+    align-self: start;
+  }
+  .bar,
+  .arrows,
+  .switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .bar h3 {
+    margin: 0;
+    font-size: 15px;
+  }
+  .switch {
+    padding: 3px;
+  }
+  .switch button,
+  .arrows button,
+  .legend button,
+  .match {
+    background: none;
+    border: none;
+    padding: 4px 12px;
+    min-height: 38px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+  .switch button {
+    flex: 1;
+  }
+  .arrows button {
+    font-size: 22px;
+    color: var(--accent);
+  }
+  .finance-ring {
+    position: relative;
+    max-width: 240px;
+    margin: 12px auto;
+    container-type: inline-size;
+  }
+  .finance-ring svg {
+    display: block;
+    width: 100%;
+  }
+  .finance-ring circle {
+    cursor: pointer;
+  }
+  .finance-ring circle:hover {
+    stroke-width: 35;
+  }
+  .finance-ring div {
+    position: absolute;
+    inset: 20%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    pointer-events: none;
+    overflow-wrap: anywhere;
+  }
+  .finance-ring b {
+    font-size: clamp(11px, 7.3cqw, 18px);
+  }
+  .legend button,
+  .match {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    gap: 7px;
+    padding: 7px 3px;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    font-weight: 400;
+  }
+  .legend button:hover,
+  .match:hover {
+    background: var(--wash);
+  }
+  .legend b,
+  .match b {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .empty {
+    padding: 30px 0;
+    text-align: center;
+  }
+  @media (max-width: 1023px) {
+    .finance {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 0;
+    }
+    .stats {
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .stats > div {
+      padding: 10px;
+      background: var(--paper);
+    }
+    .stats > div:last-child {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 5px;
+    }
+    .stats strong {
+      font-size: 15px;
+      margin: 0;
+    }
+    .stats span,
+    .legend span {
+      font-size: 11px;
+    }
+    .modes {
+      background: var(--paper);
+    }
+    .panel {
+      padding: 12px;
+    }
+    .schedule {
+      padding: 0;
+      border: none;
+    }
+    .bar h3 {
+      font-size: 13px;
+    }
+    .chart {
+      display: grid;
+      grid-template-columns: 46% 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .legend button {
+      font-size: 12px;
+      gap: 4px;
+      min-height: 36px;
+      border: none;
+      padding: 4px 0;
+    }
+    .legend span {
+      margin-left: auto;
+    }
+    .finance-ring {
+      width: 100%;
+    }
+    .finance-ring span {
+      font-size: 11px;
+    }
+    .details {
+      width: 100%;
+      scroll-margin-top: 12px;
+    }
+    .arrows {
+      font-size: 12px;
+      gap: 0;
+    }
+    .arrows button {
+      padding: 0 9px;
+    }
+    .match {
+      flex-wrap: wrap;
+    }
+  }
+
+  .stats > div:first-child,
+  .stats > div:last-child {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  @media (max-width: 1023px) {
+    .stats > div:last-child {
+      flex-direction: row;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .legend button {
+      min-height: 40px;
+    }
+    .expense-create {
+      background: #087564;
+      color: white;
+    }
+  }
+  @media (min-width: 1024px) {
+    .stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .stats small {
+      font-size: 11px;
+    }
+  }
+}
+app-finance-dashboard .expense-week {
+  margin-top: 12px;
+}
+app-finance-dashboard .expense-day {
+  min-width: 0;
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+app-finance-dashboard .expense-day .pick-date {
+  padding: 0;
+  width: 100%;
+  font-size: 12px;
+  background: none;
+  border: 0;
+}
+app-finance-dashboard .expense-card {
+  grid-template-columns: minmax(0, 1fr) 24px;
+}
+app-finance-dashboard .expense-card .task-open {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+app-finance-dashboard .month-calendar-card {
+  background: var(--paper);
+  border-color: var(--line);
+}
+@media (min-width: 1024px) {
+  app-finance-dashboard .month-calendar-card {
+    border: none;
+    padding: 0;
+  }
+  app-finance-dashboard .month-calendar-heading h3 {
+    display: none;
+  }
+  app-finance-dashboard .month-calendar-heading {
+    justify-content: flex-end;
+  }
+}
+app-finance-dashboard {
+  .breakdown {
+    width: 100%;
+  }
+  .expense-card {
+    position: relative;
+    display: block;
+  }
+  .expense-card .task-open {
+    font-size: 12px;
+    padding: 0;
+    line-height: 18px;
+  }
+  .expense-card .task-open strong {
+    padding-right: 21px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .expense-card .task-open span {
+    font-size: 11px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .expense-handle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    min-height: 24px;
+  }
+  .expense-day h3 {
+    margin: 0 0 5px;
+  }
+  .stats > div {
+    min-width: 0;
+  }
+  .finance-ring b {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 1023px) {
+    .schedule,
+    .breakdown {
+      align-self: stretch;
+    }
+    .stats > div:last-child {
+      font-size: 12px;
+    }
+    .details {
+      margin: 0;
+    }
+    .bar .arrows button {
+      min-width: 34px;
+    }
+  }
+}
+
+app-finance-dashboard {
+  .date-line {
+    padding: 4px 12px;
+    margin: 0;
+  }
+  .date-line::before {
+    background-size: 135% 100%;
+    background-position: right;
+    mask-image: linear-gradient(90deg, transparent 26%, black 82%);
+  }
+  .expense-heading {
+    margin-top: 12px;
+  }
+  .finance-ring div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .long-sum .finance-ring b {
+    font-size: clamp(10px, 6cqw, 16px);
+  }
+  @media (max-width: 374px) {
+    .long-sum {
+      display: block;
+    }
+    .long-sum .finance-ring {
+      max-width: 180px;
+    }
+    .long-sum .legend b {
+      display: block;
+    }
+  }
+  @media (min-width: 1024px) and (min-height: 825px) {
+    .breakdown {
+      position: sticky;
+      top: 14px;
+    }
+  }
+}

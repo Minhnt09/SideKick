@@ -140,6 +140,7 @@ test('amount groups thousands while typing, pasting and editing, and saves a num
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.reload();
+  await page.getByRole('button', {name: 'Theo ngày', exact: true}).click();
   await page.locator('.month-day[aria-pressed=true]').click();
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
   await expect(amount).toHaveValue('1.234.567');

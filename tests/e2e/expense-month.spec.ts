@@ -1,46 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-async function seed(page: Page) {
-  await page.evaluate(async () => {
-    const request = indexedDB.open('lich-ai');
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    try {
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(['expenses', 'settings'], 'readwrite');
-        const rows = [
-          { id: 'breakfast', date: '2026-12-01', text: 'Ăn sáng', amount: 20000, category: 'food' },
-          { id: 'lunch', date: '2026-12-01', text: 'Ăn trưa', amount: 57000, category: 'food' },
-          { id: 'bus', date: '2026-12-02', text: 'Đi xe', amount: 35000, category: 'transport' },
-          { id: 'dinner', date: '2026-12-31', text: 'Ăn tối', amount: 40000, category: 'food' },
-          {
-            id: 'previous',
-            date: '2026-11-30',
-            text: 'Tháng trước',
-            amount: 400000,
-            category: 'other',
-          },
-        ];
-        for (const row of rows)
-          tx.objectStore('expenses').put({
-            ...row,
-            createdBy: 'manual',
-            rev: 1,
-            createdAt: '2026-12-01T01:00:00Z',
-            updatedAt: '2026-12-01T01:00:00Z',
-          });
-        tx.objectStore('settings').put({ key: 'dataRev', value: 100 });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    } finally {
-      db.close();
-    }
-  });
-  await page.reload();
-}
+import { seed } from './seed-expenses';
 for (const width of [320, 390, 430]) {
   test(`tổng quan tháng ${width}px: đủ ngày, tổng từng ngày và nhóm ngay bên dưới`, async ({
     page,
@@ -48,7 +8,7 @@ for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
-    await page.goto('/chi-tieu');
+    await page.goto('/chi-tieu?finance=classic');
     await expect(page.locator('.month-day')).toHaveCount(31);
     await seed(page);
     await expect(page.locator('.month-total-card strong')).toHaveText('152.000 đ');
@@ -94,7 +54,7 @@ test('chạm ngày để sửa khoản chi, tổng ngày/tháng/nhóm cùng cậ
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
-  await page.goto('/chi-tieu');
+  await page.goto('/chi-tieu?finance=classic');
   await expect(page.locator('.month-day')).toHaveCount(31);
   await seed(page);
   await page.locator('[data-month-date="2026-12-01"]').click();
@@ -120,7 +80,7 @@ test('chạm ngày để sửa khoản chi, tổng ngày/tháng/nhóm cùng cậ
 test('đổi tháng qua năm, tháng trống và tháng hai năm nhuận', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
-  await page.goto('/chi-tieu');
+  await page.goto('/chi-tieu?finance=classic');
   await expect(page.locator('.month-day')).toHaveCount(31);
   await seed(page);
   await page.getByRole('button', { name: 'Tháng trước', exact: true }).click();
@@ -153,7 +113,7 @@ test('giao diện sáng, tháng sáu hàng và số tiền triệu vẫn rõ tr�
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/chi-tieu');
+  await page.goto('/chi-tieu?finance=classic');
   await expect(page.locator('.month-day')).toHaveCount(31);
   for (let i = 0; i < 4; i++)
     await page.getByRole('button', { name: 'Tháng trước', exact: true }).click();

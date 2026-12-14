@@ -126,6 +126,7 @@ test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông 
   await controlled(page);
   await expect(page.locator('.note-row')).toContainText('Note offline');
   await page.goto('/chi-tieu');
+  await page.getByRole('button', {name: 'Theo ngày', exact: true}).click();
   await page.locator('.month-day[aria-pressed=true]').click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText('Chi offline');
   await page.goto('/chua-xep-lich');

@@ -1,0 +1,162 @@
+<div class="expense-dashboard">
+  @if (!wide()) {
+    <div class="date-line">
+      <span class="date-number" [class.sunday]="state.isSunday()">{{
+        state.selectedDate().slice(8)
+      }}</span>
+      <p class="selected-date-label">{{ state.selectedLabel() }}</p>
+    </div>
+  }
+  <div class="expense-heading">
+    <h2>Chi tiêu</h2>
+    <button type="button" class="expense-create" (click)="state.requestForm('Chi tiêu')">
+      + Thêm khoản chi
+    </button>
+  </div>
+  <div
+    class="finance"
+    (touchstart)="startSwipe($event)"
+    (touchend)="finishSwipe($event)"
+    (touchcancel)="start = null"
+  >
+    <div class="stats">
+      <div>
+        <span>Tháng {{ label() }} · {{ rows().length }} khoản chi</span
+        ><strong>{{ state.money(state.monthTotal()) }}</strong>
+      </div>
+      <div>
+        <span>Ngày {{ state.formattedDate(state.selectedDate()) }}</span
+        ><strong>{{ state.money(state.dayTotal()) }}</strong>
+      </div>
+      <div>
+        <span
+          >Ngày có chi <b>{{ count() }}/{{ days() }}</b></span
+        ><small>TB/ngày {{ state.money(average()) }}</small>
+      </div>
+    </div>
+    @if (!wide()) {
+      <div class="switch modes">
+        <button [attr.aria-pressed]="!byDay()" (click)="tab(false)">Theo nhóm</button>
+        <button [attr.aria-pressed]="byDay()" (click)="tab(true)">Theo ngày</button>
+      </div>
+    }
+    @if (wide() || byDay()) {
+      <section class="schedule panel">
+        @if (wide()) {
+          <div class="bar">
+            <h3>Lịch chi tiêu</h3>
+            <div class="switch">
+              <button [attr.aria-pressed]="!monthly()" (click)="monthly.set(false)">Tuần</button>
+              <button [attr.aria-pressed]="monthly()" (click)="monthly.set(true)">Tháng</button>
+            </div>
+          </div>
+        }
+        @if (wide() && !monthly()) {
+          <app-expense-week
+            [expenses]="state.service.data().expenses"
+            (edit)="state.open($event, 'Chi tiêu')"
+            (reschedule)="state.moveExpense($event)"
+            [selectable]="true"
+            (pick)="select($event)"
+          />
+        } @else {
+          <app-expense-month
+            [calendarOnly]="true"
+            (selectDay)="select($event)"
+            (monthChange)="choose(null)"
+          />
+        }
+      </section>
+    }
+    @if (wide() || !byDay()) {
+      <section class="panel breakdown" aria-label="Tổng chi theo nhóm">
+        <div class="bar">
+          <h3>Chi theo nhóm</h3>
+          @if (!wide()) {
+            <div class="arrows">
+              <button aria-label="Tháng trước" (click)="move(-1)">‹</button><b>{{ label() }}</b
+              ><button aria-label="Tháng sau" (click)="move(1)">›</button>
+            </div>
+          } @else {
+            <span>{{ label() }}</span>
+          }
+        </div>
+        @if (state.monthTotal()) {
+          <div class="chart" [class.long-sum]="state.monthTotal() >= 10000000">
+            <div class="finance-ring">
+              <svg viewBox="0 0 220 220" aria-hidden="true">
+                @for (g of groups(); track g.category) {
+                  @if (g.amount) {
+                    <circle
+                      cx="110"
+                      cy="110"
+                      r="90"
+                      fill="none"
+                      pathLength="100"
+                      [attr.stroke]="g.color"
+                      [attr.stroke-width]="filter() === g.category ? 35 : 30"
+                      [attr.stroke-dasharray]="g.dash"
+                      [attr.stroke-dashoffset]="g.offset"
+                      transform="rotate(-90 110 110)"
+                      [attr.opacity]="filter() && filter() !== g.category ? 0.32 : 1"
+                      (click)="choose(g.category)"
+                    >
+                      <title>{{ g.label }} · {{ state.money(g.amount) }} · {{ g.percent }}</title>
+                    </circle>
+                  }
+                }
+              </svg>
+              <div aria-live="polite">
+                <span>{{ selected()?.label ?? 'Tổng chi' }}</span><b>{{
+                  state.money(selected()?.amount ?? state.monthTotal())
+                }}</b>
+              </div>
+            </div>
+            <div class="legend">
+              @for (g of groups(); track g.category) {
+                <button
+                  [attr.data-category]="g.category"
+                  [attr.aria-pressed]="filter() === g.category"
+                  (click)="choose(g.category)"
+                >
+                  <i [style.background]="g.color"></i>{{ g.label }}<span>{{ g.percent }}</span
+                  ><b [class.sr-only]="!wide()">{{ state.money(g.amount) }}</b>
+                </button>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="empty">Chưa có khoản chi trong tháng {{ label() }}.</p>
+        }
+      </section>
+    }
+    <section class="panel details expense-day-details" aria-label="Khoản chi ngày đang chọn">
+      @if (selected(); as group) {
+        <div class="bar">
+          <h3>{{ group.label }} · {{ label() }} ({{ matches().length }})</h3>
+          <button (click)="choose(null)">Bỏ lọc ×</button>
+        </div>
+        @for (row of matches().slice(0, limit()); track row.id) {
+          <button class="match" (click)="state.open(row, 'Chi tiêu')">
+            <span>{{ state.formattedDate(row.date) }}</span>{{ row.text
+            }}<b>{{ state.money(row.amount) }}</b>
+          </button>
+        } @empty {
+          <p>Chưa có khoản chi thuộc nhóm này.</p>
+        }
+        @if (matches().length > limit()) {
+          <button (click)="limit.set(limit() + 30)">Xem thêm</button>
+        }
+      } @else {
+        <div class="bar">
+          <h3>Ngày {{ state.formattedDate(state.selectedDate()) }}</h3>
+          <b>{{ state.money(state.dayTotal()) }}</b>
+        </div>
+        <app-record-list context="Chi tiêu" />
+        @if (!wide() && byDay()) {
+          <button (click)="state.requestForm('Chi tiêu')">+ Thêm khoản chi ngày này</button>
+        }
+      }
+    </section>
+  </div>
+</div>

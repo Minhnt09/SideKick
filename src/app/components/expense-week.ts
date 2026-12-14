@@ -16,7 +16,20 @@ import type { Expense } from '../../core/db/schemas';
           [class.drop-target]="target() === day"
         >
           <h3>
-            <time [attr.datetime]="day" [attr.title]="date(day)">{{ date(day).slice(0, 5) }}</time>
+            @if (selectable()) {
+              <button
+                class="pick-date"
+                type="button"
+                [attr.aria-pressed]="calendar.selectedDate() === day"
+                (click)="pick.emit(day)"
+              >
+                {{ date(day).slice(0, 5) }}
+              </button>
+            } @else {
+              <time [attr.datetime]="day" [attr.title]="date(day)">{{
+                date(day).slice(0, 5)
+              }}</time>
+            }
           </h3>
           @for (row of weekRows().get(day); track row.id) {
             <article
@@ -25,7 +38,12 @@ import type { Expense } from '../../core/db/schemas';
               (gesture)="drag($event, row)"
               [class.drag-origin]="dragged()?.id === row.id"
             >
-              <button type="button" class="task-open" (click)="edit.emit(row)">
+              <button
+                type="button"
+                class="task-open"
+                [attr.title]="selectable() ? row.text + ' · ' + money(row.amount) : null"
+                (click)="edit.emit(row)"
+              >
                 <strong>{{ row.text }}</strong><span>{{ money(row.amount) }}</span>
               </button>
               <button
@@ -57,6 +75,8 @@ import type { Expense } from '../../core/db/schemas';
 })
 export class ExpenseWeek {
   readonly calendar = inject(CalendarState);
+  readonly selectable = input(false);
+  readonly pick = output<string>();
   readonly expenses = input<Expense[]>([]);
   readonly edit = output<Expense>();
   readonly reschedule = output<{ expense: Expense; date: string }>();

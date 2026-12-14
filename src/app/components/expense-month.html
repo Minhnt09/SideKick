@@ -1,19 +1,21 @@
 <section class="expense-month" aria-label="Chi tiêu cả tháng">
-  <div class="month-total-card">
-    <div class="month-total-heading">
-      <p class="muted">Tổng chi {{ label().toLocaleLowerCase('vi-VN') }}</p>
-      <span class="muted">{{ monthRows().length }} khoản chi</span>
+  @if (!calendarOnly()) {
+    <div class="month-total-card">
+      <div class="month-total-heading">
+        <p class="muted">Tổng chi {{ label().toLocaleLowerCase('vi-VN') }}</p>
+        <span class="muted">{{ monthRows().length }} khoản chi</span>
+      </div>
+      <strong>{{ state.money(state.monthTotal()) }}</strong>
+      <div class="month-statistics">
+        <span
+          >Ngày có chi <b>{{ spendingDays() }}/{{ dayCount() }}</b></span
+        >
+        <span title="Tổng chi chia cho số ngày trong tháng"
+          >TB/ngày <b>{{ state.money(dailyAverage()) }}</b></span
+        >
+      </div>
     </div>
-    <strong>{{ state.money(state.monthTotal()) }}</strong>
-    <div class="month-statistics">
-      <span
-        >Ngày có chi <b>{{ spendingDays() }}/{{ dayCount() }}</b></span
-      >
-      <span title="Tổng chi chia cho số ngày trong tháng"
-        >TB/ngày <b>{{ state.money(dailyAverage()) }}</b></span
-      >
-    </div>
-  </div>
+  }
   <section class="month-calendar-card" aria-label="Lịch chi tiêu">
     <div class="month-calendar-heading">
       <h3>Lịch chi tiêu</h3>

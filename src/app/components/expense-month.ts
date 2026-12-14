@@ -1,4 +1,4 @@
-import { Component, computed, inject, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Workspace } from '../workspace';
 import { dayOfWeek, daysInMonth, formatDate } from '../../core/lib/date';
 
@@ -7,6 +7,7 @@ import { dayOfWeek, daysInMonth, formatDate } from '../../core/lib/date';
   templateUrl: './expense-month.html',
 })
 export class ExpenseMonth {
+  readonly calendarOnly = input(false);
   readonly state = inject(Workspace);
   readonly selectDay = output<string>();
   readonly monthChange = output<void>();
@@ -49,19 +50,20 @@ export class ExpenseMonth {
     );
   }
   changeMonth(delta: number): void {
-    const current = this.state.selectedDate();
-    const serial = Number(current.slice(0, 4)) * 12 + Number(current.slice(5, 7)) - 1 + delta;
-    const year = Math.floor(serial / 12),
-      month = (serial % 12) + 1;
-    if (year < 1 || year > 9999) return;
-    const day = Math.min(Number(current.slice(8)), daysInMonth(year, month));
-    this.state.calendar.select(
-      `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-    );
+    this.state.calendar.select(shiftMonth(this.state.selectedDate(), delta));
     this.monthChange.emit();
   }
   currentMonth(): void {
     this.state.calendar.goToday();
     this.monthChange.emit();
   }
+}
+
+export function shiftMonth(current: string, delta: number) {
+  const serial = Number(current.slice(0, 4)) * 12 + Number(current.slice(5, 7)) - 1 + delta;
+  const year = Math.floor(serial / 12),
+    month = (serial % 12) + 1;
+  if (year < 1 || year > 9999) return current;
+  const day = Math.min(Number(current.slice(8)), daysInMonth(year, month));
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }

@@ -1,3 +1,4 @@
+import { FinanceDashboard } from '../components/finance-dashboard';
 import { Component, inject, input, signal, afterEveryRender } from '@angular/core';
 import { Workspace } from '../workspace';
 import { RecordList } from '../components/record-list';
@@ -6,11 +7,12 @@ import { ExpenseMonth } from '../components/expense-month';
 import { ExpenseWeek } from '../components/expense-week';
 @Component({
   selector: 'app-expenses',
-  imports: [ExpenseSummary, ExpenseWeek, ExpenseMonth, RecordList],
+  imports: [FinanceDashboard, ExpenseSummary, ExpenseWeek, ExpenseMonth, RecordList],
   templateUrl: './expenses.html',
 })
 export class ExpensesPage {
   readonly state = inject(Workspace);
+  readonly financeDashboardV3 = new URLSearchParams(location.search).get('finance') !== 'classic';
   readonly showCreate = input(true);
   readonly dayDetailsOpen = signal(false);
   selectDay(date: string): void {
