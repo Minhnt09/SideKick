@@ -1,7 +1,6 @@
-name: Daily database backup
+name: Optional R2 database backup
 on:
-  schedule:
-    - cron: '23 19 * * *' # 02:23 Asia/Ho_Chi_Minh, following day
+  # The daily timer and encrypted remote copy are documented in docs/11-backup-va-restore.md.
   workflow_dispatch:
 permissions:
   contents: read

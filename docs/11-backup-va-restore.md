@@ -1,6 +1,16 @@
 # Backup máy chủ và restore
 
-Cấu hình đã chọn ngày 02/12/2026: GitHub Actions chạy hằng ngày, lưu ngoài Supabase vào **Cloudflare R2**, giữ **7 bản ngày + 4 bản tuần**, báo lỗi bằng email GitHub Actions. Workflow: [backup.yml](../.github/workflows/backup.yml); chương trình: [daily.py](../scripts/backup/daily.py).
+## Lịch hiện hành từ 14/12/2026
+
+Máy vận hành chạy systemd user timer `sidekick-backup.timer` lúc 02:23 giờ Việt Nam, chạy bù khi máy hoạt động lại. Kiểm tra với `systemctl --user list-timers sidekick-backup.timer`, xem kết quả bằng `journalctl --user -u sidekick-backup.service`. Chạy ngay bằng `systemctl --user start sidekick-backup.service`. Khi lỗi, dịch vụ thử lại sau 20 phút, tối đa 4 lần chạy trong 3 giờ.
+
+Bản sao PostgreSQL gồm auth, public, private và extensions. Giữ 7 bản ngày, 4 bản tuần trong thư mục riêng tư của người vận hành và thêm bản mã hóa AES-256-GCM trong bucket riêng tư sidekick-archive-v1 trên Supabase. Tải lại, xác thực và đối chiếu trước khi dọn các bản cũ. Bucket dùng cùng dự án với database nên không độc lập khi tài khoản gặp sự cố.
+
+Thư mục vận hành là `~/.local/share/sidekick-backups/`. Chìa giải mã là `~/.config/sidekick/backup.key`, cần giữ thêm ở kho bí mật độc lập. Không gửi khóa vào chat, Git, CI hoặc bucket. Khi khôi phục trên máy đã đăng nhập CLI, dùng hàm get(name) của bin/cloud.py ở chế độ chỉ tải xuống, sau đó kiểm tra bằng restore-drill.py như bên dưới. Không chạy đồng bộ ngược lên production. Timer phụ thuộc máy này, phiên Supabase CLI và dung lượng Storage.
+
+## Phương án R2 bổ sung
+
+Chưa có repository secrets. Workflow R2 chỉ chạy thủ công đến khi được cấu hình. Cấu hình gốc ngày 02/12/2026: GitHub Actions, lưu ngoài Supabase vào **Cloudflare R2**, giữ **7 bản ngày + 4 bản tuần**, báo lỗi bằng email GitHub Actions. Workflow: [backup.yml](../.github/workflows/backup.yml); chương trình: [daily.py](../scripts/backup/daily.py).
 
 ## Bật workflow
 
@@ -15,7 +25,7 @@ Cấu hình đã chọn ngày 02/12/2026: GitHub Actions chạy hằng ngày, l�
    | `R2_ACCESS_KEY_ID` | Access key của token R2 |
    | `R2_SECRET_ACCESS_KEY` | Secret key của token R2 |
 
-3. Đưa workflow lên default branch. Vào Actions → **Daily database backup** → **Run workflow**. Job thiếu secrets sẽ thất bại rõ ràng; không tự bỏ qua. Không đưa connection string, dump hay token vào Git, issue, log hoặc artifact CI.
+3. Đưa workflow lên default branch. Vào Actions → **Optional R2 database backup** → **Run workflow**. Job thiếu secrets sẽ thất bại rõ ràng; không tự bỏ qua. Không đưa connection string, dump hay token vào Git, issue, log hoặc artifact CI.
 4. Kiểm tra R2 có `sidekick-production/daily/YYYY-MM-DD.dump` và `sidekick-production/weekly/YYYY-Www.dump`. Job tải lại từng object mới để so SHA-256 trước khi dọn các bản cũ.
 5. GitHub cá nhân → Settings → Notifications → Actions: bật **Email**, **Send notifications for failed workflows only**; xác nhận email hợp lệ. Với lịch chạy, thông báo gắn với người tạo/thay đổi lịch. Thử một lần bằng cách đặt `R2_BUCKET` thành một bucket không tồn tại, chạy thủ công, xác nhận email thất bại rồi khôi phục secret và chạy lại thành công. Không giả định email được bật sẵn.
 
