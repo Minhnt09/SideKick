@@ -10,7 +10,7 @@
       "destination": "https://fcnosvzmzwtqlufpbelr.supabase.co/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/:route([^.]*)",
       "destination": "/index.html"
     }
   ],

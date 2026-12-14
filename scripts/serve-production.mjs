@@ -112,6 +112,10 @@ const server = createServer(async (req, res) => {
     try {
       if (!(await stat(file)).isFile()) file = resolve(root, 'index.html');
     } catch {
+      if (pathname.includes('.')) {
+        res.writeHead(404, { 'Cache-Control': 'no-store' }).end();
+        return;
+      }
       file = resolve(root, 'index.html');
     }
     res.setHeader('Content-Type', mime[extname(file)] ?? 'application/octet-stream');

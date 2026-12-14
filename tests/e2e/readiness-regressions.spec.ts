@@ -195,6 +195,22 @@ test('stale revision never overwrites another edit; saving a copy retains both v
 test.describe('Khởi động khi mạng gián đoạn', () => {
   test.use({ serviceWorkers: 'block' });
 
+  test('HTML cũ tự lấy phiên bản mới một lần và giữ đường dẫn', async ({ page, request }) => {
+    const missing = await request.get('/main-retired.js');
+    expect(missing.status()).toBe(404);
+    let documents = 0;
+    await page.route('**/note', async route => {
+      if (++documents > 1) return route.continue();
+      const response = await route.fetch();
+      const html = await response.text();
+      await route.fulfill({ response, body: html.replace(/main-[\w-]+\.js/, 'main-retired.js') });
+    });
+    await page.goto('/note');
+    await expect(page.locator('.brand')).toBeVisible({ timeout: 12000 });
+    await expect(page).toHaveURL(/\/note$/);
+    expect(documents).toBe(2);
+  });
+
   test('tải lại khi mã ứng dụng chưa khởi động được', async ({ page }) => {
     // WebKit may refetch the entry point before the user chooses to reload.
     let blocked = 0;
