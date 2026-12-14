@@ -35,4 +35,20 @@
 
 // Overlap the existing configuration read with the app bundle. AuthService
 // consumes this once and retains sole responsibility for offline fallback.
-window.sidekickConfigRequest = fetch('/account-config.json', { cache: 'no-store' }).catch(() => null);
+const configController = new AbortController();
+window.sidekickConfigStart = {
+  controller: configController,
+  response: fetch('/account-config.json', { cache: 'no-store', signal: configController.signal })
+    .catch(() => null),
+};
+
+// A stalled module download can leave the static shell on screen before Angular starts.
+setTimeout(() => {
+  if (!document.querySelector('app-root .startup')) return;
+  const retry = document.getElementById('startup-retry');
+  if (retry) {
+    retry.onclick = () => location.reload();
+    retry.hidden = false;
+  }
+  document.documentElement.setAttribute('data-slow-start', '');
+}, 5000);

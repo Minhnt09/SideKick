@@ -13,6 +13,22 @@ export type AccountConfig = {
   emailConfirmationRequired?: boolean;
   apiProxy?: boolean;
 };
+type ConfigStart = { controller: AbortController; response: Promise<Response | null> };
+
+async function readConfig(start?: ConfigStart): Promise<AccountConfig> {
+  const controller = start?.controller ?? new AbortController();
+  // Keep the deadline through body consumption, including a stalled JSON stream.
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await (start?.response ??
+      fetch('/account-config.json', { cache: 'no-store', signal: controller.signal }));
+    if (!response?.ok) throw new Error('config');
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly router = inject(Router);
@@ -73,21 +89,23 @@ export class AuthService {
     try {
       let config: AccountConfig;
       try {
-        const startup = window as Window & { sidekickConfigRequest?: Promise<Response | null> };
-        const pending = startup.sidekickConfigRequest;
-        delete startup.sidekickConfigRequest;
-        const response = await (pending ?? fetch('/account-config.json', { cache: 'no-store' }));
-        if (!response?.ok) throw new Error('config');
-        config = await response.json();
-        try {
-          localStorage.setItem('sidekick-account-config', JSON.stringify(config));
-        } catch {
-          /* Online startup also works when storage is denied. */
-        }
+        const startup = window as Window & { sidekickConfigStart?: ConfigStart };
+        const pending = startup.sidekickConfigStart;
+        delete startup.sidekickConfigStart;
+        config = await readConfig(pending);
       } catch {
-        const cached = localStorage.getItem('sidekick-account-config');
-        if (!cached) throw new Error('config');
-        config = JSON.parse(cached);
+        let cached: string | null = null;
+        try {
+          cached = localStorage.getItem('sidekick-account-config');
+        } catch {
+          // Private browsing may deny storage even while online.
+        }
+        if (cached) config = JSON.parse(cached);
+        else {
+          if (!navigator.onLine) throw new Error('offline');
+          // Cold start: one fresh request only. Never guess a data scope.
+          config = await readConfig();
+        }
       }
       if (
         typeof config.enabled !== 'boolean' ||
@@ -164,6 +182,11 @@ export class AuthService {
         if (hash && (type === 'email' || type === 'recovery' || type === 'invite')) {
           this.confirmation.set({ hash, type });
         }
+      }
+      try {
+        localStorage.setItem('sidekick-account-config', JSON.stringify(config));
+      } catch {
+        // Storage is optional for online startup.
       }
       this.ready.set(true);
     } catch {

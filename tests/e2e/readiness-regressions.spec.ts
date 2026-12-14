@@ -191,3 +191,52 @@ test('stale revision never overwrites another edit; saving a copy retains both v
   await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   expect((await savedBodies(page)).sort()).toEqual(['Bản cập nhật khác', 'Bản nháp riêng của tôi'].sort());
 });
+
+test.describe('Khởi động khi mạng gián đoạn', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('tải lại khi mã ứng dụng chưa khởi động được', async ({ page }) => {
+    await page.route('**/main-*.js', route => route.abort(), { times: 1 });
+    await page.goto('/');
+    const retry = page.getByRole('button', { name: 'Tải lại trang' });
+    await expect(retry).toBeVisible({ timeout: 9000 });
+    await retry.click();
+    await expect(page.locator('.brand')).toBeVisible();
+  });
+
+  test('lần đầu tự thử lại đúng một lần khi yêu cầu cấu hình bị treo', async ({ page }) => {
+    let attempts = 0;
+    await page.route('**/account-config.json', route => {
+      if (++attempts === 2) return route.continue();
+    });
+    await page.goto('/');
+    await expect(page.locator('.startup-help')).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('.brand')).toBeVisible({ timeout: 8000 });
+    expect(attempts).toBe(2);
+  });
+
+  test('thiếu cấu hình không mở dữ liệu và có thể phục hồi bằng nút tải lại', async ({ page }) => {
+    let attempts = 0;
+    await page.route('**/account-config.json', () => { attempts++; });
+    await page.goto('/');
+    await expect(page.getByRole('alert')).toContainText('Không tải được cấu hình', { timeout: 16000 });
+    expect(attempts).toBe(2);
+    await expect(page.locator('.brand')).toHaveCount(0);
+    await page.unroute('**/account-config.json');
+    await page.getByRole('button', { name: 'Tải lại trang' }).click();
+    await expect(page.locator('.brand')).toBeVisible();
+  });
+
+  test('có cấu hình đã lưu thì mở lại được khi mất kết nối', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.brand')).toBeVisible();
+    let attempts = 0;
+    await page.route('**/account-config.json', route => {
+      attempts++;
+      return route.abort();
+    });
+    await page.reload();
+    await expect(page.locator('.brand')).toBeVisible();
+    expect(attempts).toBe(1);
+  });
+});

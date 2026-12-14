@@ -1,5 +1,10 @@
 @if (state.service.auth.error()) {
-  <p role="alert">{{ state.service.auth.error() }}</p>
+  <p role="alert">
+    {{ state.service.auth.error() }}
+    @if (!state.service.auth.ready()) {
+      <button type="button" (click)="reloadPage()">Tải lại trang</button>
+    }
+  </p>
 }
 @if (state.service.ready()) {
   <main class="shell">
@@ -465,5 +470,10 @@
     Không thể mở dữ liệu. <button type="button" (click)="reloadPage()">Tải lại trang</button>
   </p>
 } @else if (!state.service.auth.error()) {
-  <p class="startup" role="status">Đang mở SideKick…</p>
+  <p class="startup" role="status">Đang mở SideKick…
+    <span class="startup-help">
+      Quá trình mở ứng dụng lâu hơn dự kiến.
+      <button type="button" (click)="reloadPage()">Tải lại trang</button>
+    </span>
+  </p>
 }
