@@ -33,6 +33,31 @@ async function save(page: Page) {
   }
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
+test('startup reuses a single config request and preloads only versioned offline modules', async ({ page, request }) => {
+  const configs: string[] = [];
+  page.on('request', r => {
+    if (new URL(r.url()).pathname === '/account-config.json') configs.push(r.url());
+  });
+  await page.goto('/chi-tieu');
+  await expect(page.locator('.stats')).toBeVisible();
+  const manifest = await (await request.get('/ngsw.json')).json();
+  const paths = await page.locator('link[rel=modulepreload]').evaluateAll(links =>
+    links.map(link => link.getAttribute('href')!),
+  );
+  expect(paths.length).toBeGreaterThan(0);
+  expect(new Set(paths).size).toBe(paths.length);
+  for (const path of paths) {
+    expect(path).toMatch(/^\/chunk-[\w-]+\.js$/);
+    expect(manifest.hashTable[path]).toBeTruthy();
+  }
+  expect(manifest.hashTable['/account-config.json']).toBeUndefined();
+  expect(configs).toHaveLength(1);
+  await controlled(page);
+  await page.reload();
+  await expect(page.locator('.stats')).toBeVisible();
+  expect(configs).toHaveLength(2);
+});
+
 test('production: manifest/token/icon, headers/CSP và route con không 404', async ({
   page,
   request,

@@ -101,7 +101,13 @@ export class DataService {
       return;
     }
     try {
-      const { Database, liveQuery } = await import('../../core/db/database');
+      // Load code concurrently, but only open the database for the active scope.
+      const [{ Database, liveQuery }, sync] = await Promise.all([
+        import('../../core/db/database'),
+        scope === 'local'
+          ? undefined
+          : Promise.all([import('../../core/sync/engine'), import('./account-transport')]),
+      ]);
       if (generation !== this.generation) return;
       const db = new Database(
         scope === 'local' ? 'lich-ai' : 'sidekick-account-' + scope,
@@ -113,11 +119,8 @@ export class DataService {
       this.current = operations;
       let engine: SyncEngine | undefined;
       if (db.accountId) {
-        const [{ SyncEngine }, { AccountTransport }] = await Promise.all([
-          import('../../core/sync/engine'),
-          import('./account-transport'),
-        ]);
-        if (generation !== this.generation) return;
+        if (!sync) throw new Error('Missing account modules');
+        const [{ SyncEngine }, { AccountTransport }] = sync;
         operations.history.push(
           ...(await db.undoEntries.orderBy('dataRev').reverse().limit(20).toArray()),
         );

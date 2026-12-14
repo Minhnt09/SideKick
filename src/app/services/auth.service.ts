@@ -73,8 +73,11 @@ export class AuthService {
     try {
       let config: AccountConfig;
       try {
-        const response = await fetch('/account-config.json', { cache: 'no-store' });
-        if (!response.ok) throw new Error('config');
+        const startup = window as Window & { sidekickConfigRequest?: Promise<Response | null> };
+        const pending = startup.sidekickConfigRequest;
+        delete startup.sidekickConfigRequest;
+        const response = await (pending ?? fetch('/account-config.json', { cache: 'no-store' }));
+        if (!response?.ok) throw new Error('config');
         config = await response.json();
         try {
           localStorage.setItem('sidekick-account-config', JSON.stringify(config));

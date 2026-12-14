@@ -32,3 +32,7 @@
   document.addEventListener('DOMContentLoaded', applyTheme, { once: true });
   applyTheme();
 })();
+
+// Overlap the existing configuration read with the app bundle. AuthService
+// consumes this once and retains sole responsibility for offline fallback.
+window.sidekickConfigRequest = fetch('/account-config.json', { cache: 'no-store' }).catch(() => null);

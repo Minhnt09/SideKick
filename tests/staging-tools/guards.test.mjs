@@ -163,6 +163,7 @@ test('staging package is isolated, private and excludes checkout credentials', a
     await writeFile(join(dir, '.env'), 'SECRET=must-never-ship');
     await writeFile(join(dir, '.vercel/auth.json'), '{"token":"must-never-ship"}');
     await writeFile(join(dir, 'scripts/generate-pwa.mjs'), '// fixture');
+    await writeFile(join(dir, 'scripts/build.mjs'), '// fixture');
     await writeFile(
       join(dir, 'scripts/configure-accounts.mjs'),
       await readFile('scripts/configure-accounts.mjs'),
