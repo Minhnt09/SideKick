@@ -459,9 +459,9 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
  .settings-control { position:relative; }
  .settings-toggle,.theme-toggle { display:grid; place-items:center; width:44px; height:44px; padding:10px; border:1px solid var(--divider); border-radius:14px; }
  .settings-toggle svg,.theme-toggle svg { width:22px; height:22px; }
- .settings-menu { position:absolute; top:calc(100% + 8px); right:0; z-index:45; width:280px; max-width:calc(100vw - 32px); display:grid; grid-template-columns:minmax(0,1fr) 44px; align-items:start; gap:12px; padding:12px; border:1px solid var(--divider); border-radius:18px; background:var(--surface-background); box-shadow:0 8px 32px rgb(0 0 0 / 18%); }
+ .settings-menu { position:absolute; top:calc(100% + 8px); right:0; z-index:45; width:280px; max-width:calc(100vw - 32px); display:grid; grid-template-columns:minmax(0,1fr) 48px; align-items:start; gap:12px; padding:12px; border:1px solid var(--divider); border-radius:18px; background:var(--surface-background); box-shadow:0 8px 32px rgb(0 0 0 / 18%); }
  .settings-menu .account-menu-toggle { justify-content:flex-start; border:0; background:transparent; font-size:14px; padding:6px; }
- .settings-menu .theme-toggle { grid-column:2; grid-row:1; }
+ .settings-menu .theme-toggle { grid-column:2; grid-row:1; width:48px; height:48px; }
  .settings-menu .account-menu,.settings-menu .account-panel { grid-column:1 / -1; margin:0; max-width:none; }
  .settings-menu .account-menu { display:grid; border:0; padding:8px 0 0; border-top:1px solid var(--divider); }
  .settings-menu .account-panel:not(:has(dialog[open])) { order:2; }
