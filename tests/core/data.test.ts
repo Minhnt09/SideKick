@@ -59,6 +59,7 @@ test('khôi phục cùng ID và rev vẫn chặn hoàn tác cũ, settings không
   expect(Object.keys(backup).sort()).toEqual([
     'expenses',
     'exportedAt',
+    'incomes','monthlyBudgets',
     'notes',
     'tasks',
     'version',
@@ -156,7 +157,7 @@ test('sao lưu sai phiên bản hoặc sai kiểu không ghi và không tải b�
   const backup = await exportBackup(db, fixedClock);
   let downloads = 0;
   for (const input of [
-    { ...backup, version: 2 },
+    { ...backup, version: 3 },
     { ...backup, notes: 'sai' },
     { ...backup, exportedAt: 12 },
   ]) {

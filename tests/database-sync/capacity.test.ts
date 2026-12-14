@@ -319,30 +319,102 @@ test('large import resumes after a lost response and restores every row on a bla
   const f = await fixture();
   const blank = new Database('import-blank-' + randomUUID(), f.id);
   try {
-    const notes = Array.from({ length: 2001 }, (_, i) => note(i, i < 210 ? 'ấ'.repeat(50000) : 'small'));
+    const notes = Array.from({ length: 2001 }, (_, i) =>
+      note(i, i < 210 ? 'ấ'.repeat(50000) : 'small'),
+    );
     const data = { version: 1, exportedAt: now, tasks: [], expenses: [], notes };
     const text = JSON.stringify(data);
     expect(Buffer.byteLength(text)).toBeGreaterThan(10_000_000);
-    await commitImport(f.db, await previewImport(f.db, await readBackup({ size: Buffer.byteLength(text), text: async () => text })), {});
+    await commitImport(
+      f.db,
+      await previewImport(
+        f.db,
+        await readBackup({ size: Buffer.byteLength(text), text: async () => text }),
+      ),
+      {},
+    );
     const queued = await f.db.outbox.orderBy('sequence').toArray();
     expect(queued.length).toBeGreaterThan(1);
     const send = f.transport.send.bind(f.transport);
     let lost = false;
-    f.transport.send = async command => {
+    f.transport.send = async (command) => {
       await send(command);
-      if (!lost) { lost = true; throw new SyncError('network'); }
+      if (!lost) {
+        lost = true;
+        throw new SyncError('network');
+      }
     };
     await f.engine.sync();
     expect(await f.db.outbox.count()).toBe(queued.length);
     await f.engine.sync();
     expect(f.states.at(-1)).toBe('synced');
     expect(await f.db.outbox.count()).toBe(0);
-    expect(sql(`select count(*) from private.commands where user_id='${f.id}'`)).toBe(String(queued.length));
+    expect(sql(`select count(*) from private.commands where user_id='${f.id}'`)).toBe(
+      String(queued.length),
+    );
     const receiver = new SyncEngine(blank, f.transport, () => new Date(now));
     await receiver.sync();
     expect(await blank.notes.count()).toBe(notes.length);
     expect((await blank.notes.get(notes[0].id))?.body).toBe(notes[0].body);
     expect((await blank.notes.get(notes.at(-1)!.id))?.body).toBe('small');
     receiver.stop();
-  } finally { await blank.delete(); await f.close(); }
+  } finally {
+    await blank.delete();
+    await f.close();
+  }
+});
+
+test('finance: offline queue, two-device conflict and explicit rebase preserve V1 data', async () => {
+  const f = await fixture();
+  const peer = new Database('peer-' + randomUUID(), f.id);
+  const statuses: SyncStatus[] = [];
+  const second = new SyncEngine(
+    peer,
+    f.transport,
+    () => new Date(now),
+    (s) => statuses.push(s),
+  );
+  try {
+    const ops = new Operations(f.db, () => new Date(now)),
+      other = new Operations(peer, () => new Date(now));
+    const month = '2026-12';
+    const income = {
+      amount: 12000000,
+      source: 'salary',
+      date: '2026-12-01',
+      text: 'Lương',
+      createdBy: 'manual',
+    };
+    await ops.applyBatch([{ table: 'notes', patch: { title: 'Note V1', body: '' } }]);
+    await ops.applyBatch([
+      { table: 'incomes', patch: income },
+      { table: 'monthlyBudgets', id: month, expectedRev: 0, patch: { cap: 5000000 } },
+    ]);
+    expect(await f.db.outbox.count()).toBe(2);
+    await f.engine.sync();
+    expect(f.states.at(-1)).toBe('synced');
+    await second.sync();
+    expect(await peer.incomes.count()).toBe(1);
+    expect(await peer.notes.count()).toBe(1);
+    await other.applyBatch([
+      { table: 'monthlyBudgets', id: month, expectedRev: 1, patch: { cap: 7000000 } },
+    ]);
+    await ops.applyBatch([
+      { table: 'monthlyBudgets', id: month, expectedRev: 1, patch: { cap: 6000000 } },
+    ]);
+    await f.engine.sync();
+    await second.sync();
+    expect(statuses.at(-1)).toBe('conflict');
+    expect((await peer.monthlyBudgets.get(month))?.cap).toBe(7000000);
+    expect(await peer.outbox.count()).toBe(1);
+    await second.resolve('local');
+    await f.engine.sync();
+    expect(await f.db.monthlyBudgets.get(month)).toMatchObject({ cap: 7000000, rev: 3 });
+    expect(await peer.outbox.count()).toBe(0);
+    expect((await f.client.rpc('account_snapshot')).data.notes).toHaveLength(1);
+  } finally {
+    second.stop();
+    await peer.delete();
+    await f.close();
+  }
 });

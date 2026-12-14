@@ -14,7 +14,14 @@ import { previewImport, commitImport } from '../../src/core/backup/import';
 import { exportBackup } from '../../src/core/backup/backup';
 import { fixedClock } from './test-clock';
 class Server implements Transport {
-  data: RemoteSnapshot = { tasks: [], expenses: [], notes: [], readOnly: false };
+  data: RemoteSnapshot = {
+    tasks: [],
+    expenses: [],
+    notes: [],
+    incomes: [],
+    monthlyBudgets: [],
+    readOnly: false,
+  };
   receipts = new Set<string>();
   lostReply = false;
   offline = false;
@@ -291,11 +298,17 @@ test('conflict recreation uses server tombstone revision even when local edit is
 });
 
 test.each([{ id: 'a'.repeat(513) }, { rev: 2147483648 }, { body: 'invalid\u0000text' }])(
-  'invalid imported metadata/content cannot write any records or block later sync: %j', async (patch) => {
-    const server = new Server(), source = client(server), target = client(server);
+  'invalid imported metadata/content cannot write any records or block later sync: %j',
+  async (patch) => {
+    const server = new Server(),
+      source = client(server),
+      target = client(server);
     await source.operations.applyBatch([{ table: 'notes', patch: note }]);
     const backup = await exportBackup(source.db, fixedClock);
-    const invalid = { ...backup, notes: [...backup.notes, { ...backup.notes[0], id: 'bad', ...patch }] };
+    const invalid = {
+      ...backup,
+      notes: [...backup.notes, { ...backup.notes[0], id: 'bad', ...patch }],
+    };
     await expect(previewImport(target.db, invalid)).rejects.toThrow();
     expect(await target.db.notes.count()).toBe(0);
     expect(await target.db.outbox.count()).toBe(0);
@@ -311,15 +324,27 @@ test.each([{ id: 'a'.repeat(513) }, { rev: 2147483648 }, { body: 'invalid\u0000t
 );
 
 test('rejected legacy queue remains exportable, invalid rebase rolls back, explicit server choice recovers', async () => {
-  const server = new Server(), a = client(server);
+  const server = new Server(),
+    a = client(server);
   const timestamp = fixedClock().toISOString();
-  const invalid = { ...note, id: 'a'.repeat(513), rev: 1, createdAt: timestamp, updatedAt: timestamp };
+  const invalid = {
+    ...note,
+    id: 'a'.repeat(513),
+    rev: 1,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
   await a.db.notes.put(invalid);
-  await a.db.outbox.add({ id: crypto.randomUUID(), sequence: await a.db.advance(), state: 'pending', images: [{ table: 'notes', id: invalid.id, after: invalid }] });
+  await a.db.outbox.add({
+    id: crypto.randomUUID(),
+    sequence: await a.db.advance(),
+    state: 'pending',
+    images: [{ table: 'notes', id: invalid.id, after: invalid }],
+  });
   await a.operations.applyBatch([{ table: 'notes', patch: { title: 'Valid later', body: '' } }]);
   const originalSend = server.send.bind(server);
   server.send = async (command) => {
-    if (command.images.some(image => image.id.length > 512)) throw new SyncError('invalid');
+    if (command.images.some((image) => image.id.length > 512)) throw new SyncError('invalid');
     await originalSend(command);
   };
   await a.engine.sync();

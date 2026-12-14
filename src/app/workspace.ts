@@ -320,7 +320,7 @@ export class Workspace {
   readonly scheduledCount = computed(
     () => this.pending()?.tasks.filter((task) => task.date).length ?? 0,
   );
-  recordsFor(screen: Screen): RecordValue[] {
+  recordsFor(screen: Screen): Exclude<RecordValue,{cap:number}|{source:string}>[] {
     const data = this.service.data();
     if (screen === 'Note') return searchNotes(data.notes, this.query());
     if (screen === 'Chi tiêu')
@@ -429,6 +429,8 @@ export class Workspace {
   set category(value: Draft['category']) {
     this.draft.set('category', value);
   }
+  get incomeSource(){return this.draft.value().source;}
+  set incomeSource(value:Draft['source']){this.draft.set('source',value);}
   get amount(): number {
     return this.draft.value().amount;
   }
@@ -449,7 +451,7 @@ export class Workspace {
   readonly money = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
   table(): TableName {
     if (this.formScreen() === 'Note') return 'notes';
-    if (this.formScreen() === 'Chi tiêu') return 'expenses';
+    if (this.formScreen() === 'Chi tiêu') return this.incomeSource?'incomes':'expenses';
     return 'tasks';
   }
   formState(): string {
@@ -460,7 +462,7 @@ export class Workspace {
       this.start,
       this.end,
       this.color,
-      this.category,
+      this.category,this.incomeSource,
       this.amount,
       this.scheduled,
     ]);
@@ -511,12 +513,13 @@ export class Workspace {
   }
   open(row?: RecordValue, origin: Screen = this.screen(), configure?: () => void): void {
     if (this.busy()) return;
+    if (row && 'cap' in row) return;
     if (this.hasChanges()) {
       const scope = this.service.scope();
       const db = this.service.db;
       this.noteAction.set(() => {
         if (!row) { this.open(undefined, origin, configure); return; }
-        const table = 'body' in row ? 'notes' : 'amount' in row ? 'expenses' : 'tasks';
+        const table = 'body' in row ? 'notes' : 'source' in row?'incomes':'amount' in row ? 'expenses' : 'tasks';
         // Saving the current form may have advanced this record's revision.
         void db.records(table).get(row.id).then(current => {
           if (scope !== this.service.scope()) return;
@@ -567,6 +570,7 @@ export class Workspace {
       ? 'date' in row && row.date !== undefined
       : this.formScreen() === 'Việc có lịch';
     this.color = row && 'color' in row ? row.color : 'blue';
+    this.incomeSource=row && 'source' in row ? row.source : undefined;
     this.category = row && 'category' in row ? row.category : 'other';
     this.amount = row && 'amount' in row ? row.amount : 1;
     this.original = this.formState();
@@ -632,12 +636,13 @@ export class Workspace {
       )
         throw new Error('Giờ kết thúc phải sau giờ bắt đầu. Tạo hai việc riêng nếu qua nửa đêm.');
       if (
-        this.table() === 'expenses' &&
+        this.formScreen() === 'Chi tiêu' &&
         (!Number.isInteger(this.amount) || this.amount < 1 || this.amount > 999999999)
       )
         throw new Error('Nhập số tiền nguyên từ 1 đến 999.999.999 đồng.');
       let patch: Record<string, unknown>;
       if (this.table() === 'notes') patch = { title: this.title, body: this.body };
+      else if(this.table()==='incomes') patch={text:this.title,date:this.date,amount:this.amount,source:this.incomeSource,createdBy:'manual'};
       else if (this.table() === 'expenses')
         patch = {
           text: this.title,
@@ -690,7 +695,8 @@ export class Workspace {
     });
   }
   async removeEditingExpense(): Promise<void> {
-    const row = this.service.data().expenses.find((row) => row.id === this.id);
+    const row=(this.incomeSource?this.service.data().incomes:this.service.data().expenses).find(r=>r.id===this.id);
+    if(row && row.rev!==this.draft.value().expectedRev){this.error.set('Giao dịch đã đổi. Vui lòng mở lại trước khi xóa.');return;}
     if (row) await this.remove(row);
   }
   async moveExpense(change: { expense: Expense; date: string }): Promise<void> {
@@ -736,18 +742,19 @@ export class Workspace {
     });
   }
   async remove(row: RecordValue): Promise<void> {
+    if('cap' in row)return;
     const scope = this.service.scope();
     await this.perform(async () => {
       const entry = await this.service.operations.applyBatch([
         {
-          table: 'body' in row ? 'notes' : 'amount' in row ? 'expenses' : 'tasks',
+          table: 'body' in row ? 'notes' : 'source' in row?'incomes':'amount' in row ? 'expenses' : 'tasks',
           id: row.id,
           remove: true,
           expectedRev: row.rev,
         },
       ]);
       if (scope !== this.service.scope()) return;
-      if (this.id === row.id && this.table() === ('body' in row ? 'notes' : 'amount' in row ? 'expenses' : 'tasks')) {
+      if (this.id === row.id && this.table() === ('body' in row ? 'notes' : 'source' in row?'incomes':'amount' in row ? 'expenses' : 'tasks')) {
         this.formVersion++;
         this.draft.discard();
         this.editing.set(false);

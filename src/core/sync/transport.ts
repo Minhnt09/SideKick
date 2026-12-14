@@ -1,7 +1,7 @@
 import { validate, type RecordValue, type TableName } from '../db/schemas';
 import type { Command } from '../db/database';
 
-export const tables: TableName[] = ['tasks', 'expenses', 'notes'];
+export const tables: TableName[] = ['tasks', 'expenses', 'notes', 'incomes', 'monthlyBudgets'];
 export type RemoteSnapshot = Record<TableName, RecordValue[]> & {
   readOnly: boolean;
   cursor?: string;

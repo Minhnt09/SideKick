@@ -397,3 +397,148 @@ app-finance-dashboard {
     }
   }
 }
+.finance-options {
+  display: flex;
+  gap: 6px;
+  margin-block: 8px;
+  flex-wrap: wrap;
+}
+.finance-options button {
+  flex: 1;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.finance-options button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+app-finance-dashboard .finance .stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  .numbers,
+  .daily-meta {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .numbers > * {
+    text-align: left;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--wash);
+    border: none;
+    min-width: 0;
+  }
+  .numbers .income-total {
+    font-weight: 400;
+  }
+  .numbers .income-total:hover {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .numbers strong {
+    font-weight: 600;
+    font-size: clamp(15px, 1.25vw, 21px);
+  }
+  .numbers > :last-child {
+    background: var(--soft);
+    color: var(--accent);
+  }
+  .daily-meta,
+  .budget-text {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .daily-meta small {
+    font-size: 12px;
+  }
+  .budget {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 8px 14px;
+  }
+  .budget-edit,
+  .add-income {
+    color: var(--accent);
+    font-size: 13px;
+    padding: 4px 6px;
+    background: none;
+    border: none;
+  }
+  .budget-form {
+    display: grid;
+    gap: 10px;
+    padding-top: 10px;
+  }
+  .budget-form button,
+  .budget-form label {
+    font-size: 13px;
+  }
+  .budget-form .copy {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .copy input {
+    width: 20px;
+    flex-shrink: 0;
+  }
+  .track {
+    height: 8px;
+    background: var(--wash);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 4px 0 9px;
+  }
+  .track div {
+    height: 100%;
+    background: var(--accent);
+  }
+  .track .warn {
+    background: #d6a331;
+  }
+  .track .near {
+    background: #e28533;
+  }
+  .track .over {
+    background: #d84c57;
+  }
+  .excess {
+    color: var(--sunday-small-text);
+  }
+  @media (max-width: 1023px) {
+    .numbers {
+      grid-template-columns: 1fr 1fr;
+    }
+    .numbers > * {
+      background: var(--paper);
+      padding: 8px;
+    }
+    .numbers > :last-child {
+      grid-column: 1/-1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .budget {
+      padding: 6px 10px;
+    }
+    .budget-text,
+    .budget-edit {
+      font-size: 11px;
+    }
+  }
+}

@@ -30,7 +30,7 @@ class BrowserOperations extends Operations {
     this.changed();
   }
 }
-const empty = () => ({ tasks: [], expenses: [], notes: [], dataRev: 0, lastRestoreRev: 0 });
+const empty = () => ({ tasks: [], expenses: [], incomes:[],monthlyBudgets:[], notes: [], dataRev: 0, lastRestoreRev: 0 });
 @Injectable({ providedIn: 'root' })
 export class DataService {
   readonly clock = inject(ClockService);

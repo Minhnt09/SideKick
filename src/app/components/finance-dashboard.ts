@@ -1,3 +1,4 @@
+import type { Change } from '../../core/operations/operations';
 import { Component, computed, inject, signal, linkedSignal } from '@angular/core';
 import { Workspace } from '../workspace';
 import { ExpenseMonth, shiftMonth } from './expense-month';
@@ -23,10 +24,95 @@ const palette: Record<Group, string> = {
   templateUrl: './finance-dashboard.html',
 })
 export class FinanceDashboard {
+  readonly setIncome = () => {
+    this.state.incomeSource = 'salary';
+    this.incomeOpen.set(true);
+  };
   readonly state = inject(Workspace);
   readonly wide = this.state.calendar.wide;
   readonly month = computed(() => this.state.selectedDate().slice(0, 7));
   readonly label = computed(() => this.month().slice(5) + '/' + this.month().slice(0, 4));
+  readonly incomeRows = computed(() =>
+    this.state.service
+      .data()
+      .incomes.filter((r) => r.date.startsWith(this.month() + '-'))
+      .sort((a, b) => b.date.localeCompare(a.date)),
+  );
+  readonly income = computed(() => this.incomeRows().reduce((a, r) => a + r.amount, 0));
+  readonly incomeOpen = linkedSignal(() => {
+    this.month();
+    this.state.service.scope();
+    return false;
+  });
+  readonly incomeLimit = signal(20);
+  readonly sources = {
+    salary: 'Lương',
+    bonus: 'Thưởng',
+    business: 'Kinh doanh',
+    gift: 'Quà tặng',
+    other: 'Khác',
+  };
+  readonly currentBudget = computed(() => this.budgetFor(this.month()));
+  readonly cap = computed(() => this.currentBudget()?.cap ?? 0);
+  readonly percent = computed(() =>
+    this.cap() ? (this.state.monthTotal() * 100) / this.cap() : 0,
+  );
+  readonly percentLabel = computed(() =>
+    this.percent() > 100 && this.percent() < 101
+      ? '>100'
+      : Math.floor(this.percent()).toLocaleString('vi-VN'),
+  );
+  readonly previous = computed(
+    () => this.budgetFor(shiftMonth(this.state.selectedDate(), -1).slice(0, 7))?.cap,
+  );
+  readonly editor = linkedSignal(() => {
+    this.month();
+    this.state.service.scope();
+    return false;
+  });
+  readonly amount = signal('');
+  readonly copy = signal(false);
+  private firstRev = 0;
+  private nextRev = 0;
+  readonly next = computed(() => shiftMonth(this.state.selectedDate(), 1).slice(0, 7));
+  private budgetFor(month: string) {
+    return this.state.service.data().monthlyBudgets.find((b) => b.id === month);
+  }
+  beginBudget() {
+    if (!this.state.requireAccount(() => this.beginBudget())) return;
+    this.firstRev = this.currentBudget()?.rev ?? 0;
+    this.nextRev = this.budgetFor(this.next())?.rev ?? 0;
+    this.amount.set(this.cap() ? String(this.cap()) : '');
+    this.copy.set(false);
+    this.editor.set(true);
+  }
+  async saveBudget(clear = false) {
+    if (!this.editor() || this.state.guest()) return;
+    const value = this.amount().trim();
+    const cap = clear ? 0 : Number(value.replaceAll('.', ''));
+    if (!clear && (!/^(?:[0-9]{1,9}|[0-9]{1,3}(?:\.[0-9]{3}){1,2})$/.test(value) || cap < 1)) {
+      this.state.error.set('Nhập hạn mức từ 1 đến 999.999.999 đồng.');
+      return;
+    }
+    const scope = this.state.service.scope(),
+      month = this.month();
+    const changes: Change[] = [
+      { table: 'monthlyBudgets', id: month, expectedRev: this.firstRev, patch: { cap } },
+    ];
+    if (!clear && this.copy() && this.next() !== month)
+      changes.push({
+        table: 'monthlyBudgets',
+        id: this.next(),
+        expectedRev: this.nextRev,
+        patch: { cap },
+      });
+    await this.state.perform(async () => {
+      const entry = await this.state.service.operations.applyBatch(changes);
+      if (scope !== this.state.service.scope()) return;
+      if (month === this.month()) this.editor.set(false);
+      this.state.success(clear ? 'Đã bỏ ngân sách tháng.' : 'Đã lưu ngân sách.', entry);
+    });
+  }
   readonly rows = computed(() =>
     this.state.service.data().expenses.filter((r) => r.date.startsWith(this.month() + '-')),
   );

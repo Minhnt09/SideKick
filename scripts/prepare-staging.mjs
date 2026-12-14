@@ -50,6 +50,7 @@ const migrationNames = [
   '202611300002_sync_controls.sql',
   '202612010003_oauth_reauthentication.sql',
   '202612010004_sync_capacity.sql',
+  '202612140005_finance.sql',
 ];
 const migrations = [];
 for (const name of migrationNames)

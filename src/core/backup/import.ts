@@ -27,30 +27,38 @@ function content(row: RecordValue): string {
 }
 export async function previewImport(db: Database, input: unknown): Promise<ImportPreview> {
   const backup = backupSchema.parse(input);
-  return db.transaction('r', db.tasks, db.expenses, db.notes, db.settings, async () => {
-    const images: Command['images'] = [],
-      conflicts: ImportConflict[] = [];
-    let identical = 0;
-    for (const table of tables)
-      for (const row of backup[table]) {
-        const before = await db.records(table).get(row.id);
-        if (!before) images.push({ table, id: row.id, after: row });
-        else if (content(before) === content(row)) identical++;
-        else conflicts.push({ table, id: row.id, local: before, incoming: row });
-      }
-    return {
-      images,
-      conflicts,
-      identical,
-      revision: await db.revision(),
-      counts: {
-        scheduled: backup.tasks.filter((t) => t.date).length,
-        unscheduled: backup.tasks.filter((t) => !t.date).length,
-        expenses: backup.expenses.length,
-        notes: backup.notes.length,
-      },
-    };
-  });
+  return db.transaction(
+    'r',
+    [db.tasks, db.expenses, db.notes, db.incomes, db.monthlyBudgets, db.settings],
+    async () => {
+      const images: Command['images'] = [],
+        conflicts: ImportConflict[] = [];
+      let identical = 0;
+      for (const table of tables)
+        for (const row of table === 'incomes' || table === 'monthlyBudgets'
+          ? backup.version === 2
+            ? backup[table]
+            : []
+          : backup[table]) {
+          const before = await db.records(table).get(row.id);
+          if (!before) images.push({ table, id: row.id, after: row });
+          else if (content(before) === content(row)) identical++;
+          else conflicts.push({ table, id: row.id, local: before, incoming: row });
+        }
+      return {
+        images,
+        conflicts,
+        identical,
+        revision: await db.revision(),
+        counts: {
+          scheduled: backup.tasks.filter((t) => t.date).length,
+          unscheduled: backup.tasks.filter((t) => !t.date).length,
+          expenses: backup.expenses.length,
+          notes: backup.notes.length,
+        },
+      };
+    },
+  );
 }
 /** Never replace data silently. A choice is required for every differing ID. */
 export async function commitImport(
@@ -61,7 +69,16 @@ export async function commitImport(
   db.writeGuard();
   await db.transaction(
     'rw',
-    [db.tasks, db.expenses, db.notes, db.settings, db.outbox, db.undoEntries],
+    [
+      db.tasks,
+      db.expenses,
+      db.notes,
+      db.settings,
+      db.incomes,
+      db.monthlyBudgets,
+      db.outbox,
+      db.undoEntries,
+    ],
     async () => {
       if ((await db.revision()) !== preview.revision)
         throw new Error('Dữ liệu đã đổi. Xem lại bản nhập trước khi xác nhận.');
@@ -91,7 +108,12 @@ export async function commitImport(
       // Sync sends groups in sequence and keeps unsent groups across outages.
       for (const image of images) if (image.after) await db.records(image.table).put(image.after);
       for (const group of groups)
-        await db.outbox.add({ id: createId(), sequence: await db.advance(), images: group, state: 'pending' });
+        await db.outbox.add({
+          id: createId(),
+          sequence: await db.advance(),
+          images: group,
+          state: 'pending',
+        });
       const sequence = await db.advance();
       await db.undoEntries.clear();
       await db.settings.put({ key: 'lastRestoreRev', value: sequence });

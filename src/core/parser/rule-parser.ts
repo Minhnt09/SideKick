@@ -319,10 +319,13 @@ function weeklyTask(text: string, today: string): ParseResult | undefined {
   if (exception) {
     let days = normalize(rest.slice(exception.index + exception[0].length));
     const weekdays: Record<string, number> = { hai: 1, ba: 2, tu: 3, nam: 4, sau: 5, bay: 6 };
-    days = days.replace(/\b(?:thu ([2-7]|hai|ba|tu|nam|sau|bay)|chu nhat|cn)\b/g, (_match, day: string | undefined) => {
-      excluded.add(day ? (Number(day) ? Number(day) - 1 : weekdays[day]) : 0);
-      return '';
-    });
+    days = days.replace(
+      /\b(?:thu ([2-7]|hai|ba|tu|nam|sau|bay)|chu nhat|cn)\b/g,
+      (_match, day: string | undefined) => {
+        excluded.add(day ? (Number(day) ? Number(day) - 1 : weekdays[day]) : 0);
+        return '';
+      },
+    );
     if (days.replace(/\bva\b|[,;\s]/g, ''))
       fail('clarify', 'WEEKDAYS', 'Nêu ngày cần bỏ như “trừ thứ 7 và chủ nhật”.');
     rest = rest.slice(0, exception.index);
@@ -339,7 +342,18 @@ function weeklyTask(text: string, today: string): ParseResult | undefined {
       changes.push({ ...result.changes[0], patch: { ...result.changes[0].patch, date } });
   }
   if (!changes.length) fail('clarify', 'WEEKDAYS', 'Không còn ngày nào để thêm việc.');
-  return { kind: 'ready', changes, summary: 'Đã thêm ' + changes.length + ' việc trong tuần ' + formatDate(monday) + '–' + formatDate(shiftDate(monday, 6)) + '.' };
+  return {
+    kind: 'ready',
+    changes,
+    summary:
+      'Đã thêm ' +
+      changes.length +
+      ' việc trong tuần ' +
+      formatDate(monday) +
+      '–' +
+      formatDate(shiftDate(monday, 6)) +
+      '.',
+  };
 }
 export function parseCommand(input: string, context: ParseContext): ParseResult {
   try {
@@ -409,7 +423,46 @@ export function parseCommand(input: string, context: ParseContext): ParseResult 
         summary: 'Đã thêm việc “' + title + '”, Chưa xếp lịch.',
       };
     }
-    if (hasMoney) return expenses(text, today);
+    if (hasMoney) {
+      const input = normalize(datePart(text, today).text);
+      const source = /^(?:nhan luong\b|luong\s+\d)/.test(input)
+        ? 'salary'
+        : /^(?:nhan thuong\b|thuong\s+\d)/.test(input)
+          ? 'bonus'
+          : /^(?:thu nhap|nhan tien)\b/.test(input)
+            ? 'other'
+            : undefined;
+      if (source) {
+        const result = expenses(text, today);
+        if (result.kind !== 'ready') return result;
+        if (result.changes.length !== 1)
+          fail('clarify', 'INCOME_BATCH', 'Nhập riêng từng khoản thu để tránh ghi nhầm.');
+        const patch = result.changes[0].patch!;
+        return {
+          kind: 'ready',
+          changes: [
+            {
+              table: 'incomes',
+              patch: {
+                text: patch['text'],
+                amount: patch['amount'],
+                date: patch['date'],
+                createdBy: 'quick',
+                source,
+              },
+            },
+          ],
+          summary: 'Đã ghi khoản thu ' + Number(patch['amount']).toLocaleString('vi-VN') + ' đ.',
+        };
+      }
+      if (/^chuyen khoan\b/.test(input))
+        fail(
+          'clarify',
+          'TRANSFER',
+          'Bạn muốn ghi thu hay chi? Dùng “nhận tiền” hoặc “chi” trước số tiền.',
+        );
+      return expenses(text, today);
+    }
     fail('error', 'UNKNOWN', 'Chưa hiểu câu này. Chọn một câu gợi ý rồi sửa nội dung.');
   } catch (error: unknown) {
     const result: Failure =

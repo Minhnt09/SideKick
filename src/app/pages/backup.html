@@ -53,6 +53,9 @@
     <p>Việc chưa xếp lịch: {{ backup.tasks.length - state.scheduledCount() }}</p>
     <p>Khoản chi: {{ backup.expenses.length }}</p>
     <p>Ghi chú: {{ backup.notes.length }}</p>
+    @if(backup.version===2){
+      <p>Khoản thu: {{backup.incomes.length}} · Ngân sách: {{backup.monthlyBudgets.length}}</p>
+    }@else{<p>Bản cũ V1. Giữ nguyên khoản thu và ngân sách hiện có.</p>}
     @if (state.importPreview(); as preview) {
       <p>
         Bản giống hệt được bỏ qua: {{ preview.identical }}. ID mới: {{ preview.images.length }}.

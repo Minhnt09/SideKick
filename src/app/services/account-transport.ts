@@ -54,23 +54,30 @@ export class AccountTransport implements Transport {
   async send(command: Command): Promise<void> {
     const authorization = await this.authorization();
     const { error } = await this.client
-      .rpc('apply_command', {
-        command_id: command.id,
-        changes: commandChanges(command.images),
-      })
+      .rpc(
+        command.images.some((i) => i.table === 'incomes' || i.table === 'monthlyBudgets')
+          ? 'apply_command_v2'
+          : 'apply_command',
+        {
+          command_id: command.id,
+          changes: commandChanges(command.images),
+        },
+      )
       .setHeader('Authorization', authorization);
     if (error) failure(error);
   }
   async pull(): Promise<RemoteSnapshot> {
     const authorization = await this.authorization();
     const { data, error } = await this.client
-      .rpc('account_snapshot')
+      .rpc('account_snapshot_v2')
       .setHeader('Authorization', authorization);
     if (error) failure(error);
     const result: RemoteSnapshot = {
       tasks: [],
       expenses: [],
       notes: [],
+      incomes: [],
+      monthlyBudgets: [],
       readOnly: data.readOnly === true,
       versions: data.versions,
       cursor: data.cursor,

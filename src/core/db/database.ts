@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { Task, Expense, Note, RecordValue, TableName } from './schemas';
+import type { Task, Expense, Income, MonthlyBudget, Note, RecordValue, TableName } from './schemas';
 import type { UndoEntry } from '../operations/operations';
 
 export type Command = {
@@ -14,6 +14,8 @@ export type Revision = { key: string; value: number };
 export class Database extends Dexie {
   tasks!: Table<Task, string>;
   expenses!: Table<Expense, string>;
+  incomes!: Table<Income, string>;
+  monthlyBudgets!: Table<MonthlyBudget, string>;
   notes!: Table<Note, string>;
   settings!: Table<Revision, string>;
   outbox!: Table<Command, string>;
@@ -36,6 +38,7 @@ export class Database extends Dexie {
       undoEntries: 'id,dataRev',
       localState: 'key',
     });
+    this.version(3).stores({ incomes: 'id,date', monthlyBudgets: 'id' });
   }
   writeGuard(): void {
     if (!this.writable) throw new Error('Chế độ chỉ đọc. Bạn vẫn có thể xem và xuất bản sao.');

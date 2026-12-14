@@ -285,3 +285,58 @@ test('Supabase API: ownership, atomic batches, revisions, receipts, constraints 
     for (const id of users) await admin.auth.admin.deleteUser(id);
   }
 });
+
+test('finance V2 isolates owners, shares receipts, and leaves the V1 shape intact', async () => {
+  const a = await account(),
+    b = await account();
+  try {
+    const receipt = randomUUID();
+    const common = { created_at: timestamp, updated_at: timestamp, rev: 1 };
+    const income = {
+      ...common,
+      id: 'salary',
+      amount: 18000000,
+      source: 'salary',
+      date: '2026-12-14',
+      created_by: 'manual',
+      text: 'Lương',
+    };
+    const budget = { ...common, id: '2026-12', cap: 9000000 };
+    const changes = [change('incomes', income), change('monthlyBudgets', budget)];
+    const write = (id, changes) => a.client.rpc('apply_command_v2', { command_id: id, changes });
+    denied(await anonymous.rpc('account_snapshot_v2'));
+    denied(await send(a.client, changes));
+    ok(await write(receipt, changes));
+    ok(await write(receipt, changes));
+    denied(await write(randomUUID(), changes));
+    denied(
+      await write(randomUUID(), [change('incomes', { ...income, id: 'bad', user_id: b.user.id })]),
+    );
+    denied(
+      await write(randomUUID(), [
+        change('notes', row('notes')),
+        change('monthlyBudgets', { ...budget, id: '2026-13' }),
+      ]),
+    );
+    const old = ok(await a.client.rpc('account_snapshot'));
+    assert.equal(old.incomes, undefined);
+    assert.equal(old.monthlyBudgets, undefined);
+    assert.equal(old.versions.length, 0);
+    assert.equal(old.notes.length, 0);
+    const legacy = change('expenses', row('expenses'));
+    const legacyId = randomUUID();
+    ok(await send(a.client, [legacy], legacyId));
+    ok(await write(legacyId, [legacy]));
+    const full = ok(await a.client.rpc('account_snapshot_v2'));
+    assert.equal(full.incomes.length, 1);
+    assert.equal(full.monthlyBudgets[0].cap, 9000000);
+    assert.equal(full.expenses.length, 1);
+    for (const table of ['incomes', 'monthlyBudgets']) {
+      assert.deepEqual(ok(await b.client.from(table).select('*')), []);
+      assert.deepEqual(ok(await b.client.rpc('account_snapshot_v2'))[table], []);
+      denied(await a.client.from(table).delete().eq('user_id', a.user.id));
+    }
+  } finally {
+    for (const u of [a, b]) await admin.auth.admin.deleteUser(u.user.id);
+  }
+});

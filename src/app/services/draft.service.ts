@@ -1,6 +1,6 @@
 import { ClockService } from './clock.service';
 import { Injectable, signal, inject } from '@angular/core';
-import { type Task, type Expense } from '../../core/db/schemas';
+import { type Task, type Expense, type Income } from '../../core/db/schemas';
 import { today } from '../../core/lib/time';
 export type Draft = {
   id?: string;
@@ -12,6 +12,7 @@ export type Draft = {
   start: string;
   end: string;
   color: Task['color'];
+  source?:Income['source'];
   category: Expense['category'];
   amount: number;
   scheduled: boolean;

@@ -63,3 +63,55 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     expect(errors).toEqual([]);
   });
 }
+for (const width of [390, 1366]) {
+  test('Thu nhập và ngân sách tách biệt với chi tiêu ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 920 });
+    await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
+    await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' });
+    await page.goto('/chi-tieu');
+    await expect(page.locator('.stats')).toBeVisible();
+    await seed(page);
+    const stats = page.locator('.stats');
+    await expect(stats).toContainText('152.000 đ');
+    await page.getByRole('button', { name: 'Thiết lập', exact: true }).click();
+    await page.getByLabel('Hạn mức VND').fill('150.000');
+    await page.getByLabel(/Áp dụng cả/).check();
+    await page.getByText('Lưu ngân sách', { exact: true }).click();
+    await expect(stats).toContainText('Vượt 2.000 đ');
+    await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
+    await page.getByRole('button', { name: 'Thu nhập', exact: true }).click();
+    await page.getByLabel('Nội dung', { exact: true }).fill('Lương tháng 12');
+    await page.getByLabel('Số tiền VND').fill('18000000');
+    await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    await expect(stats).toContainText('17.848.000 đ');
+    await expect(page.locator('.finance-ring b')).toHaveText('152.000 đ');
+    await page.reload();
+    await expect(stats).toContainText('Vượt 2.000 đ');
+    await expect(stats).toContainText('17.848.000 đ');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    await page.screenshot({ path: 'tmp/wave2-' + width + '.png', fullPage: true });
+    const audit = await new AxeBuilder({ page }).analyze();
+    expect(
+      audit.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+    ).toEqual([]);
+    await page.locator('.income-total').click();
+    await page.locator('.stats .match').first().click();
+    await page.getByLabel('Số tiền VND').fill('12000000');
+    await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    await expect(stats).toContainText('11.848.000 đ');
+    await page.locator('.stats .match').first().click();
+    await page.locator('form.record-editor').getByText('Xóa', { exact: true }).click();
+    await expect(stats).toContainText('Chưa ghi thu');
+    await page.getByText('Hoàn tác', { exact: true }).click();
+    await expect(stats).toContainText('11.848.000 đ');
+    await page.locator('.budget-edit').click();
+    await page.getByText('Bỏ hạn mức', { exact: true }).click();
+    await expect(stats).toContainText('Thiết lập');
+    if (width > 1023) await page.getByRole('button', { name: 'Tháng', exact: true }).click();
+    await page.getByRole('button', { name: 'Tháng sau', exact: true }).click();
+    await expect(stats).toContainText('Còn 150.000 đ');
+    await expect(stats).toContainText('Chưa ghi thu');
+  });
+}

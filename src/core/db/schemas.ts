@@ -23,12 +23,20 @@ export const dateSchema = string().check(
   }, 'Ngày không tồn tại.'),
 );
 const metadata = {
-  id: string().check(minLength(1), maxLength(512), refine((value) => !value.includes('\u0000'), 'ID không được chứa ký tự rỗng.')),
+  id: string().check(
+    minLength(1),
+    maxLength(512),
+    refine((value) => !value.includes('\u0000'), 'ID không được chứa ký tự rỗng.'),
+  ),
   createdAt: iso.datetime().check(refine((value) => !value.startsWith('0000-'))),
   updatedAt: iso.datetime().check(refine((value) => !value.startsWith('0000-'))),
   rev: int().check(minimum(1), maximum(2147483647)),
 };
-const noNull = () => refine((value) => typeof value === 'string' && !value.includes('\u0000'), 'Nội dung không được chứa ký tự rỗng.');
+const noNull = () =>
+  refine(
+    (value) => typeof value === 'string' && !value.includes('\u0000'),
+    'Nội dung không được chứa ký tự rỗng.',
+  );
 const title = string().check(trim(), minLength(1), maxLength(120), noNull());
 export const colors = ['blue', 'green', 'orange', 'purple', 'cyan', 'slate'] as const;
 export const categories = [
@@ -72,10 +80,30 @@ export const noteSchema = strictObject({
 export type Task = Infer<typeof taskSchema>;
 export type Expense = Infer<typeof expenseSchema>;
 export type Note = Infer<typeof noteSchema>;
-export type RecordValue = Task | Expense | Note;
-export type TableName = 'tasks' | 'expenses' | 'notes';
+export const incomeSources = ['salary', 'bonus', 'business', 'gift', 'other'] as const;
+export const incomeSchema = strictObject({
+  ...metadata,
+  date: dateSchema,
+  text: title,
+  amount: int().check(minimum(1), maximum(999999999)),
+  source: enumeration(incomeSources),
+  createdBy: enumeration(['manual', 'quick']),
+});
+// The month itself is the per-account primary key. Zero disables the limit
+// without discarding the revision needed for conflict checks on reactivation.
+export const budgetSchema = strictObject({
+  ...metadata,
+  id: string().check(regex(/^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$/)),
+  cap: int().check(minimum(0), maximum(999999999)),
+});
+export type Income = Infer<typeof incomeSchema>;
+export type MonthlyBudget = Infer<typeof budgetSchema>;
+export type RecordValue = Task | Expense | Note | Income | MonthlyBudget;
+export type TableName = 'tasks' | 'expenses' | 'notes' | 'incomes' | 'monthlyBudgets';
 export function validate(table: TableName, value: unknown): RecordValue {
   if (table === 'tasks') return taskSchema.parse(value);
   if (table === 'expenses') return expenseSchema.parse(value);
+  if (table === 'incomes') return incomeSchema.parse(value);
+  if (table === 'monthlyBudgets') return budgetSchema.parse(value);
   return noteSchema.parse(value);
 }

@@ -25,6 +25,8 @@ export class Operations {
       [
         this.db.tasks,
         this.db.expenses,
+        this.db.incomes,
+        this.db.monthlyBudgets,
         this.db.notes,
         this.db.settings,
         this.db.outbox,
@@ -36,9 +38,16 @@ export class Operations {
           const table = this.db.records(change.table);
           const id = change.id ?? createId();
           const before = await table.get(id);
-          if (change.id && !before) throw new Error('Bản ghi gốc không còn tồn tại. Nội dung đang nhập vẫn được giữ lại.');
-          if (change.expectedRev !== undefined && before?.rev !== change.expectedRev)
-            throw new Error('Bản ghi đã thay đổi từ khi mở. Nội dung đang nhập vẫn được giữ lại; mở lại bản mới nhất hoặc lưu thành bản mới.');
+          if (
+            change.id &&
+            !before &&
+            !(change.table === 'monthlyBudgets' && change.expectedRev === 0 && !change.remove)
+          )
+            throw new Error('Bản ghi gốc không còn tồn tại. Nội dung đang nhập vẫn được giữ lại.');
+          if (change.expectedRev !== undefined && (before?.rev ?? 0) !== change.expectedRev)
+            throw new Error(
+              'Bản ghi đã thay đổi từ khi mở. Nội dung đang nhập vẫn được giữ lại; mở lại bản mới nhất hoặc lưu thành bản mới.',
+            );
           if (images.some((image) => image.table === change.table && image.id === id))
             throw new Error('Một nhóm chỉ được thay đổi mỗi bản ghi một lần.');
           let after: RecordValue | undefined;
@@ -76,6 +85,8 @@ export class Operations {
       [
         this.db.tasks,
         this.db.expenses,
+        this.db.incomes,
+        this.db.monthlyBudgets,
         this.db.notes,
         this.db.settings,
         this.db.outbox,
@@ -100,8 +111,10 @@ export class Operations {
                 rev: (image.after?.rev ?? image.before.rev) + 1,
                 updatedAt: this.clock().toISOString(),
               }
-            : undefined;
-          if (!image.before) await table.delete(image.id);
+            : image.table === 'monthlyBudgets' && current && 'cap' in current
+              ? { ...current, cap: 0, rev: current.rev + 1, updatedAt: this.clock().toISOString() }
+              : undefined;
+          if (!restored) await table.delete(image.id);
           else await table.put(restored!);
           inverse.push({ table: image.table, id: image.id, before: current, after: restored });
         }

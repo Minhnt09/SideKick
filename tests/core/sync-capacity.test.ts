@@ -55,9 +55,13 @@ test('large import atomically stores records and partitions the durable outbox',
     expect(await db.notes.count()).toBe(notes.length);
     const queue = await db.outbox.orderBy('sequence').toArray();
     expect(queue.length).toBeGreaterThan(1);
-    expect(queue.flatMap(command => command.images.map(image => image.id))).toEqual(notes.map(note => note.id));
+    expect(queue.flatMap((command) => command.images.map((image) => image.id))).toEqual(
+      notes.map((note) => note.id),
+    );
     for (const command of queue)
-      expect(new TextEncoder().encode(JSON.stringify(commandChanges(command.images))).length).toBeLessThanOrEqual(MAX_COMMAND_BYTES);
+      expect(
+        new TextEncoder().encode(JSON.stringify(commandChanges(command.images))).length,
+      ).toBeLessThanOrEqual(MAX_COMMAND_BYTES);
   } finally {
     await db.delete();
   }
@@ -72,7 +76,15 @@ test('unchanged cursor skips snapshot; cursor change or read-only toggle is obse
     send: async () => {},
     pull: async () => {
       pulls++;
-      return { tasks: [], expenses: [], notes: [row(0)], readOnly, cursor };
+      return {
+        incomes: [],
+        monthlyBudgets: [],
+        tasks: [],
+        expenses: [],
+        notes: [row(0)],
+        readOnly,
+        cursor,
+      };
     },
     probe: async () => {
       probes++;
@@ -104,6 +116,8 @@ test('failed local snapshot transaction is retried rather than cached as applied
   const db = new Database('capacity-pull-' + randomUUID(), 'A');
   let pulls = 0;
   const snapshot: RemoteSnapshot = {
+    incomes: [],
+    monthlyBudgets: [],
     tasks: [],
     expenses: [],
     notes: [row(0)],
@@ -139,13 +153,23 @@ test('failed local snapshot transaction is retried rather than cached as applied
 test('a failure enqueuing a later import group rolls back all records and groups', async () => {
   const db = new Database('capacity-rollback-' + randomUUID(), 'A');
   try {
-    const preview = await previewImport(db, { version: 1, exportedAt: stamp, tasks: [], expenses: [], notes: Array.from({ length: 2001 }, (_, i) => row(i)) });
+    const preview = await previewImport(db, {
+      version: 1,
+      exportedAt: stamp,
+      tasks: [],
+      expenses: [],
+      notes: Array.from({ length: 2001 }, (_, i) => row(i)),
+    });
     let inserted = 0;
-    db.outbox.hook('creating', () => { if (++inserted === 2) throw new Error('disk full'); });
+    db.outbox.hook('creating', () => {
+      if (++inserted === 2) throw new Error('disk full');
+    });
     await expect(commitImport(db, preview, {})).rejects.toThrow('disk full');
     expect(await db.notes.count()).toBe(0);
     expect(await db.outbox.count()).toBe(0);
     expect(await db.revision()).toBe(0);
     expect(await db.revision('lastRestoreRev')).toBe(0);
-  } finally { await db.delete(); }
+  } finally {
+    await db.delete();
+  }
 });

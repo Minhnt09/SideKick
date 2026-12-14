@@ -12,10 +12,31 @@
         state.formScreen() === 'Note'
           ? 'ghi chú'
           : state.formScreen() === 'Chi tiêu'
-            ? 'khoản chi'
+            ? state.incomeSource
+              ? 'khoản thu'
+              : 'khoản chi'
             : 'việc'
       }}
     </h2>
+    @if (state.formScreen() === 'Chi tiêu' && !state.id) {
+      <div class="finance-options">
+        <button
+          type="button"
+          aria-label="Chi tiêu · loại giao dịch"
+          [attr.aria-pressed]="!state.incomeSource"
+          (click)="state.incomeSource = undefined"
+        >
+          Chi tiêu
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="!!state.incomeSource"
+          (click)="state.incomeSource = 'salary'"
+        >
+          Thu nhập
+        </button>
+      </div>
+    }
     <label
       >{{ state.formScreen() === 'Chi tiêu' ? 'Nội dung' : 'Tên'
       }}<input appAutofocus name="title" [(ngModel)]="state.title" maxlength="120"
@@ -57,13 +78,30 @@
             (input)="amountInput($event)"
         /></label>
       </div>
-      <label
-        >Nhóm<select aria-label="Nhóm" name="category" [(ngModel)]="state.category">
-          @for (value of state.categories; track value; let i = $index) {
-            <option [value]="value">{{ state.categoryLabels[i] }}</option>
-          }
-        </select></label
-      >
+      <div class="finance-options presets">
+        @for (value of [50000, 100000, 200000, 500000]; track value) {
+          <button type="button" (click)="state.amount = value">{{ value / 1000 }}k</button>
+        }
+      </div>
+      @if (state.incomeSource) {
+        <label
+          >Nguồn thu<select name="source" [(ngModel)]="state.incomeSource">
+            <option value="salary">Lương</option>
+            <option value="bonus">Thưởng</option>
+            <option value="business">Kinh doanh</option>
+            <option value="gift">Quà tặng</option>
+            <option value="other">Khác</option>
+          </select></label
+        >
+      } @else {
+        <label
+          >Nhóm<select aria-label="Nhóm" name="category" [(ngModel)]="state.category">
+            @for (value of state.categories; track value; let i = $index) {
+              <option [value]="value">{{ state.categoryLabels[i] }}</option>
+            }
+          </select></label
+        >
+      }
     } @else {
       <label
         >{{ state.formScreen() === 'Note' ? 'Nội dung' : 'Mô tả'
