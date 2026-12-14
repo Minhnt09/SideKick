@@ -43,24 +43,28 @@ window.sidekickConfigStart = {
 };
 
 // During a rollout the document may refer to an entry that no longer exists.
-// Only recover an unmounted shell, never reload an active workspace or auth callback.
+// Angular may already be mounted when a lazy account chunk disappears.
+function stillStarting() {
+  return !document.querySelector('app-root main') &&
+    document.querySelector('app-root > .startup, app-root > p[role="alert"]');
+}
+
 async function recoverStaleEntry() {
-  const shell = document.querySelector('app-root:not([ng-version]) .startup');
   const entry = document.querySelector('script[type="module"][src^="main-"]');
-  if (!shell || !entry || location.search || location.hash || !navigator.onLine) return;
+  if (!entry || location.search || location.hash || !navigator.onLine) return;
   const key = 'sidekick-entry-retry';
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
     const path = new URL(entry.src).pathname;
     if (sessionStorage.getItem(key) === path) return;
-    const response = await fetch('/ngsw.json?ngsw-bypass=true', {
+    const response = await fetch('/ngsw.json?ngsw-bypass=true&ngsw-cache-bust=' + Date.now(), {
       cache: 'no-store', signal: controller.signal,
     });
     if (!response.ok) return;
     const { hashTable } = await response.json();
     const entries = Object.keys(hashTable).filter(name => /^\/main-[\w-]+\.js$/.test(name));
-    if (entries.length !== 1 || entries[0] === path || !shell.isConnected) return;
+    if (entries.length !== 1 || entries[0] === path || !stillStarting() || location.search || location.hash) return;
     sessionStorage.setItem(key, path);
     location.reload();
   } catch {
@@ -72,7 +76,7 @@ async function recoverStaleEntry() {
 
 // A stalled module download can leave the static shell on screen before Angular starts.
 setTimeout(() => {
-  if (!document.querySelector('app-root .startup')) return;
+  if (!stillStarting()) return;
   void recoverStaleEntry();
   const retry = document.getElementById('startup-retry');
   if (retry) {

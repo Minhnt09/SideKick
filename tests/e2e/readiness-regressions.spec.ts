@@ -211,6 +211,25 @@ test.describe('Khởi động khi mạng gián đoạn', () => {
     expect(documents).toBe(2);
   });
 
+  test('phục hồi khi Angular đã chạy nhưng phiên bản cũ lỗi trước khi mở lịch', async ({ page }) => {
+    let documents = 0;
+    await page.route('**/note', async route => {
+      documents++;
+      return route.continue();
+    });
+    await page.route('**/account-config.json', route => documents === 1
+      ? route.fulfill({ json: {} })
+      : route.continue());
+    await page.route('**/ngsw.json?*', route =>
+      route.fulfill({ json: { hashTable: { '/main-replacement.js': 'new' } } }),
+    );
+    await page.goto('/note');
+    await expect(page.locator('app-root[ng-version] > p[role="alert"]')).toBeVisible();
+    await expect(page.locator('.brand')).toBeVisible({ timeout: 12000 });
+    expect(documents).toBe(2);
+    await expect(page).toHaveURL(/\/note$/);
+  });
+
   test('tải lại khi mã ứng dụng chưa khởi động được', async ({ page }) => {
     // WebKit may refetch the entry point before the user chooses to reload.
     let blocked = 0;
