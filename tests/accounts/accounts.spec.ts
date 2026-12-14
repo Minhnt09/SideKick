@@ -490,6 +490,6 @@ test('iPhone pairing QR, fallback code and cancellation keep the inbox clean',as
  await dialog.getByText('Hủy mã chờ').click();
  await expect(dialog.getByText(/Đã hủy mã chờ/)).toBeVisible();
  await expect.poll(async()=> (await a.api.rpc('capture_status')).data).toEqual({});
- await dialog.getByText(/Thiết lập nâng cao/).click();
+ await dialog.locator('summary').filter({hasText:'Thiết lập nâng cao'}).click();
  await expect(dialog.getByRole('button',{name:'Tạo khóa',exact:true})).toBeVisible();
 });
