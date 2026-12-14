@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "angular",
+  "framework": null,
   "functions": { "api/warm-cdn.mjs": { "regions": ["hkg1"], "maxDuration": 60 } },
   "buildCommand": "npm run build",
   "outputDirectory": "dist/lich-ai/browser",
