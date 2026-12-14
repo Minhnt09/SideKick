@@ -49,8 +49,8 @@
     --text-primary: #f5f5f5;
     --text-secondary: #c0c0c0;
     --divider: #3b3b3b;
-    --sunday-small-text: #ff9a94;
-    --sunday-large-text: var(--sunday-small-text);
+    --sunday-small-text: #ff9aa1;
+    --sunday-large-text: #ff6b76;
     --selected-date-background: #303030;
     --drop-background: #303030;
 
