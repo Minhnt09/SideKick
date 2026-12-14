@@ -1,0 +1,58 @@
+#include 'actions/text'
+#include 'actions/storage'
+#include 'actions/web'
+#include 'actions/calendar'
+#define name SideKick BANKID
+@raw = getText(ShortcutInput)
+if !@raw {
+    @raw = prompt("Dán mã ghép nối BANKID từ SideKick")
+}
+@pair = matchText('^SK-BANKID-[a-f0-9]{32}$', @raw)
+if @pair {
+    confirm("Chỉ tiếp tục nếu bạn vừa tạo mã trong SideKick của mình. Kết nối lại sẽ thay khóa BANKID.", "SideKick BANKID")
+    @result = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_exchange", "POST", {"bank_code":"BANKID","pair_code":"{raw}"}, {"apikey":"PUBLICKEY"})
+    @secret = matchText('^["]?([a-f0-9]{64})["]?$', "{result}")
+    if !@secret {
+        alert("Mã không hợp lệ hoặc đã hết hạn. Tạo mã mới trong SideKick.")
+        stop()
+    }
+    @candidate = getMatchGroup(@secret, 1)
+    storeValue("candidate", @candidate)
+    @testKey = getStoredValue("candidate")
+    @verified = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_verify", "POST", {"bank_code":"BANKID","device_key":"{testKey}"}, {"apikey":"PUBLICKEY"})
+    @verifiedText = "{verified}"
+    if @verifiedText == "true" {
+        storeValue("active", @testKey)
+        deleteStoredValue("candidate")
+        alert("Đã kết nối BANKID. Bật Tự động hóa và kiểm tra Hộp thư SideKick.")
+    } else {
+        alert("Chưa xác nhận được. Kiểm tra trạng thái trên SideKick.")
+    }
+    stop()
+}
+@deny = matchText('(?i)(?:số dư|so du|sd|balance)\s*[:=]?\s*[+-]|otp|pin\b|mã (xác thực|bảo mật)|verification|unsuccessful|failed|pending|khong thanh cong|that bai|tu choi|dang xu ly|hoan tien|ma xac thuc|thất bại|không thành công|từ chối|đang xử lý|hoàn tiền|refund|usd|eur|jpy|cny|gbp', @raw)
+if @deny {
+    stop()
+}
+@matches = matchText('(?i)(?<![0-9+.,-])[+-]\s*(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d*)(?=\s*(?:VND|₫|đ)(?:\s|$|[.,;]))', @raw)
+@n = count(@matches)
+if @n != 1 {
+    stop()
+}
+@movement = replaceText('[.,\s]', "", "{matches}", true, true)
+@valid = matchText('^[+-][1-9][0-9]{0,8}$', @movement)
+if !@valid {
+    stop()
+}
+@key = getStoredValue("active")
+if !@key {
+    alert("Đã nhận dạng {movement} VND. Chưa ghép nối nên chưa gửi dữ liệu.", "Thử SideKick BANKID")
+    stop()
+}
+@zone = formatDate(CurrentDate, "Custom", "XXX")
+if @zone != "+07:00" {
+    stop()
+}
+@stamp = formatDate(CurrentDate, "Custom", "yyyy-MM-dd'T'HH:mm:ss")
+@sent = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_receive", "POST", {"device_key":"{key}","signed_vnd":"{movement}","local_time":"{stamp}"}, {"apikey":"PUBLICKEY"})
+stop()
