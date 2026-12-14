@@ -10,6 +10,10 @@
       "destination": "https://fcnosvzmzwtqlufpbelr.supabase.co/:path*"
     },
     {
+      "source": "/:asset((?:main|chunk|styles)-[a-zA-Z0-9_-]+[.](?:js|css))",
+      "destination": "/api/missing-asset"
+    },
+    {
       "source": "/:route([^.]*)",
       "destination": "/index.html"
     }
