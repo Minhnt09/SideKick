@@ -85,8 +85,8 @@
             autocomplete="off"
             [disabled]="!!row.item || busy()"
             [ngModel]="row.amount"
-            (ngModelChange)="row.amount = +$event; row.confirmed = false"
-            maxlength="9"
+            (ngModelChange)="amountInput(row, $event)"
+            maxlength="11"
         /></label>
         <label
           >Ngày giao dịch<input
@@ -184,6 +184,9 @@
         <strong>{{ i.bank }} · {{ i.amount > 0 ? '+' : '' }}{{ state.money(i.amount) }}</strong>
         <p>{{ i.time.replace('T', ' · ') }}</p>
         <div class="buttons">
+          @if (transfer(i)) {
+            <p>Có thể là chuyển nội bộ. Kiểm tra khoản đối ứng trong 5 phút.</p>
+          }
           <button class="primary" [disabled]="busy()" (click)="review(i)">Duyệt</button
           ><button [disabled]="busy()" (click)="action(i, 'internal')">Nội bộ</button
           ><button [disabled]="busy()" (click)="action(i, 'skip')">Bỏ qua</button>
@@ -207,6 +210,7 @@
     }
     <p>Hộp thư hiển thị tối đa 200 mục trong 30 ngày. Chỉ khoản đã lưu mới tính vào báo cáo.</p>
   } @else {
+    <button (click)="clearRules()">Xóa nhóm đã ghi nhớ khi quét</button>
     <h3>Phím tắt iPhone · Thử nghiệm</h3>
     <p>
       Nhận biến động VND vào hộp thư, không tự cộng vào sổ. Mỗi ngân hàng có một khóa riêng, hết hạn
@@ -240,8 +244,9 @@
           hoặc người gửi. Thử với thông báo mẫu trước khi bật chạy ngay.
         </li>
         <li>
-          Dừng nếu có OTP, số dư đơn thuần, giao dịch lỗi hoặc đang xử lý. Dùng Khớp văn bản để lấy
-          đúng một số tiền có dấu. Không có kết quả rõ ràng thì dừng.
+          Dừng nếu có OTP, số dư đơn thuần, giao dịch lỗi hoặc đang xử lý. Dùng Khớp văn bản trên
+          nội dung thông báo, sau đó dùng Đếm và Nếu để chỉ lấy đúng một số tiền có dấu. Không có
+          kết quả rõ ràng thì dừng.
         </li>
         <li>
           <button (click)="copy(pattern)">Sao chép mẫu tìm số tiền</button> Xóa dấu chấm, dấu phẩy,

@@ -35,7 +35,11 @@ const merchants = [
 export function capture(raw: string, today: string): Candidate {
   if (!raw.trim() || raw.length > 6000)
     throw Error('Chọn vùng chứa tổng tiền hoặc dán tối đa 6.000 ký tự.');
-  const s = plain(raw).replace(/[−–]/g, '-').replace(/₫/g, 'd');
+  const s = plain(raw)
+    .replace(/[−–]/g, '-')
+    .replace(/₫/g, 'd')
+    .replace(/:(?=[+-])/g, ': ')
+    .replace(/(so tien|total|thanh toan|tong cong|tong tien):(?=\d)/g, '$1: ');
   if (
     /\b(otp|passcode|password|ma (?:xac thuc|bao mat|xac nhan|dang nhap)|mat khau|cvv|pin|verification code)\b/.test(
       s,

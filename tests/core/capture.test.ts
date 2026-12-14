@@ -30,3 +30,12 @@ it('refuses secrets, failure and foreign currency', () => {
   for (const s of ['OTP 123456', 'Mã xác thực 123456', '10 USD', 'Giao dịch thất bại', 'pending'])
     expect(() => parse(s)).toThrow();
 });
+
+it('parses signs next to the separator without treating a clock as money', () => {
+  expect(parse('MB GD:-100,000VND 13:25 SD 300,000VND')).toMatchObject({
+    amount: 100000,
+    direction: 'expense',
+  });
+  expect(parse('TCB GD:+40000 VND 20:00')).toMatchObject({ amount: 40000, direction: 'income' });
+  expect(parse('Thanh toán:125.000')).toMatchObject({ amount: 125000, direction: 'expense' });
+});

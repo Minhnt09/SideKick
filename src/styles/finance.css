@@ -772,3 +772,42 @@ app-finance-dashboard {
     padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
   }
 }
+
+.capture-panel form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.capture-panel form > * {
+  grid-column: 1/-1;
+  min-width: 0;
+  margin: 0;
+}
+.capture-panel form label:has(:is([name='direction'], [name='amount'])) {
+  grid-column: span 1;
+}
+.capture-panel form .buttons {
+  background: var(--surface-background);
+  padding: 8px 0;
+  position: sticky;
+  bottom: 0;
+}
+.capture-panel form input[type='checkbox'] {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 1023px) {
+  .capture-bar {
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .capture-bar button {
+    padding: 7px;
+    font-size: 13px;
+  }
+  .capture-panel {
+    padding-inline: 12px;
+  }
+}

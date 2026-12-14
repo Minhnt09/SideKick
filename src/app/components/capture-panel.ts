@@ -179,6 +179,13 @@ export class CapturePanel {
     void this.scan(el.files);
     el.value = '';
   }
+  amountInput(row: Draft, text: string) {
+    const value = text.trim();
+    row.amount = /^(?:[0-9]{1,9}|[0-9]{1,3}(?:[.,][0-9]{3}){1,2})$/.test(value)
+      ? Number(value.replace(/[.,]/g, ''))
+      : null;
+    row.confirmed = false;
+  }
   duplicate(row: Draft) {
     const rows =
       row.direction === 'income'
@@ -267,6 +274,23 @@ export class CapturePanel {
         this.alert.set('Không tải được hộp thư. Kiểm tra kết nối rồi thử lại.');
     }
   }
+  transfer(i: Item) {
+    return this.pending().some(
+      (other) =>
+        other.bank !== i.bank &&
+        other.amount === -i.amount &&
+        Math.abs(Date.parse(other.time + '+07:00') - Date.parse(i.time + '+07:00')) <= 300000,
+    );
+  }
+  clearRules() {
+    if (!confirm('Xóa các nhóm đã ghi nhớ khi quét trên trình duyệt này?')) return;
+    try {
+      localStorage.removeItem(this.rules);
+      this.info.set('Đã xóa nhóm ghi nhớ khi quét.');
+    } catch {
+      this.alert.set('Không thể xóa. Kiểm tra quyền lưu trữ.');
+    }
+  }
   review(i: Item) {
     this.change('scan');
     this.queue.update((q) => [
@@ -278,7 +302,9 @@ export class CapturePanel {
         text: 'Giao dịch ' + i.bank,
         direction: i.amount > 0 ? 'income' : 'expense',
         group: 'other',
-        warning: 'Nếu số tiền hoặc ngày chưa đúng, bỏ qua và nhập tay.',
+        warning:
+          (this.transfer(i) ? 'Có thể là chuyển nội bộ. ' : '') +
+          'Nếu số tiền hoặc ngày chưa đúng, bỏ qua và nhập tay.',
       },
       ...q.filter((r) => r.item?.id !== i.id),
     ]);
