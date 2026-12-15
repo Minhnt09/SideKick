@@ -76,3 +76,20 @@ for (const width of [390, 1440]) {
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   });
 }
+
+test.describe('Silver Multicolor', () => {
+  test.use({ timezoneId: 'Asia/Ho_Chi_Minh' });
+  test('chỉ nhấn màu việc đang diễn ra và chuyển sang Mint khi hoàn thành', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+07:00'));
+    await page.goto('/');
+    await create(page, 'Việc trước', '09:00', '10:00');
+    await create(page, 'Đang họp', '10:00', '11:00');
+    const active = page.locator('.calendar-task.in-progress');
+    await expect(active).toHaveCount(1);
+    await expect(active).toContainText('Đang họp');
+    await expect(active).toHaveCSS('border-left-color', 'rgb(245, 158, 11)');
+    await active.locator('.task-check').click();
+    await expect(active).toHaveCount(0);
+    await expect(page.locator('.calendar-task.completed')).toHaveCSS('border-left-color', 'rgb(52, 188, 142)');
+  });
+});

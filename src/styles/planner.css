@@ -33,8 +33,8 @@ body {
   margin: 16px auto;
   min-height: 48px;
   padding: 0 20px;
-  background: var(--accent);
-  color: var(--paper);
+  background: var(--amber);
+  color: var(--on-amber);
   border-radius: 14px;
 }
 .shell {
@@ -129,9 +129,9 @@ select:focus-visible {
   border: 0;
 }
 .main-navigation button[aria-pressed='true'] {
-  color: var(--accent);
-  background: var(--soft);
-  border-bottom: 3px solid var(--accent);
+  color: var(--amber-ink);
+  background: var(--amber-tint);
+  border-bottom: 3px solid var(--amber-ink);
   padding-bottom: 5px;
   text-decoration-color: transparent;
 }
@@ -247,7 +247,7 @@ select:focus-visible {
   color: var(--sunday-large-text);
 }
 .date-number {
-  color: var(--accent);
+  color: var(--amber-ink);
   font-size: 68px;
   line-height: 76px;
   letter-spacing: -4px;
@@ -354,8 +354,8 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: var(--accent);
-  color: var(--paper);
+  background: var(--amber);
+  color: var(--on-amber);
   border: 0;
 }
 .quick-pane .quick-form button {
@@ -501,12 +501,12 @@ select:focus-visible {
     padding: 0 10px 14px;
   }
   .mobile-tabs button[aria-pressed='true'] {
-    color: var(--accent);
-    background: var(--soft);
+    color: var(--amber-ink);
+    background: var(--amber-tint);
   }
   .quick-toggle {
     border-radius: 28px;
-    box-shadow: 0 5px 16px #00000033;
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--amber) 25%, transparent);
   }
 }
 @media (max-width: 374px) {
@@ -663,8 +663,8 @@ select:focus-visible {
 }
 .standalone-page .expense-create,
 .standalone-page .unscheduled-add button {
-  color: var(--paper);
-  background: var(--accent);
+  color: var(--on-amber);
+  background: var(--amber);
   border: none;
 }
 @media (min-width: 1024px) {
@@ -799,8 +799,8 @@ select:focus-visible {
     margin-top: 0;
   }
   .unscheduled-add button {
-    color: var(--paper);
-    background: var(--accent);
+    color: var(--on-amber);
+    background: var(--amber);
     border: 0;
   }
 }
@@ -835,6 +835,9 @@ app-quick-entry {
 }
 .offline-state[data-state='ready'] {
   color: var(--accent);
+}
+.offline-state[data-state='ready']::before {
+  background: var(--mint);
 }
 .offline-state:is([data-state='failed'], [data-state='paused'])::before {
   background: var(--task-orange-border);

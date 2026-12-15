@@ -9,14 +9,14 @@
  <path id="bird" d="M0 0q5 0 8 4 2-5 8-6" fill="none" stroke="#393939" stroke-width="1.6" stroke-linecap="round"/>
 </defs>
 <path fill="url(#sky)" d="M0 0H1100V160H0z"/>
-<circle cx="733" cy="64" r="53" fill="#fff8cc" opacity=".36"/>
-<circle cx="733" cy="64" r="37" fill="#9a9a9a"/>
+<circle cx="733" cy="64" r="53" fill="#f59e0b" opacity=".24"/>
+<circle cx="733" cy="64" r="37" fill="#f59e0b"/>
 <path fill="#fffdf0" opacity=".72" d="M397 43q12-6 34-5 19-21 42-2 19-3 28 5l55 2zm365-15q16-5 32-4 15-15 33-1 18-2 21 3l38 2zM603 66l53-3q14-10 26-3l52 6z"/>
 <path fill="#bcbcbc" d="M0 100L362 53 460 87 524 61 555 71 612 49 651 71 677 66 719 82 784 58 808 61 870 35 894 45 932 30 1100 68V127H0Z"/>
 <path fill="#a4a4a4" d="M0 103L410 75 480 97 568 69 605 79 625 76 708 100 782 79 821 70 846 60 881 73 955 43 1100 85V133H0Z"/>
 <path fill="#828282" d="M0 92Q270 38 429 86T675 105Q760 112 854 84T1100 58V134H0Z"/>
 <path fill="url(#lake)" d="M352 106H1100V160H352z"/>
-<path stroke="#fff6d4" stroke-width="2" stroke-linecap="round" d="M701 110h61m-42 5h27m-49 5h33m6 0h15m-43 7h33m-42 5h24m12 4h12m-39 3h29m-15 7h30m-138-20h38m121-11h32m-169 25h36"/>
+<path stroke="#f59e0b" stroke-width="2" stroke-linecap="round" d="M701 110h61m-42 5h27m-49 5h33m6 0h15m-43 7h33m-42 5h24m12 4h12m-39 3h29m-15 7h30m-138-20h38m121-11h32m-169 25h36"/>
 <path fill="url(#hill)" d="M0 78Q232 48 351 77T552 101Q604 118 661 119L0 130ZM1100 13Q1049 24 987 63T865 94L768 107H1100Z"/>
 <g fill="#676767"><use href="#grove" transform="translate(906 70) scale(.6)"/><use href="#grove" transform="translate(935 54) scale(.84)"/><use href="#grove" transform="translate(974 46)"/><use href="#grove" transform="translate(998 27)"/><use href="#grove" transform="translate(489 84) scale(.5)"/></g>
 <path fill="#373737" d="M1100 59Q1001 62 944 90T817 118L1100 121ZM0 65Q156 62 316 95T569 123L620 135H0Z"/>

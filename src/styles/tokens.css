@@ -1,5 +1,13 @@
 :root {
   color-scheme: light;
+  --amber: #f59e0b;
+  --amber-ink: #884200;
+  --on-amber: #1c1917;
+  --amber-tint: color-mix(in srgb, var(--amber) 16%, var(--surface-background));
+  --mint: #34bc8e;
+  --positive: #066747;
+  --negative: #b7342c;
+  --coral: #ff8076;
   --calendar-background: #f5f5f5;
   --surface-background: #ffffff;
   --text-primary: #1c1c1c;
@@ -19,9 +27,9 @@
   --task-orange-background: #fff2d5;
   --task-orange-text: #543400;
   --task-orange-border: #956000;
-  --task-purple-background: #f1e9fa;
-  --task-purple-text: #472b65;
-  --task-purple-border: #795498;
+  --task-purple-background: #efe7fd;
+  --task-purple-text: #593397;
+  --task-purple-border: #9771d2;
   --task-cyan-background: #e3f4f6;
   --task-cyan-text: #13434d;
   --task-cyan-border: #387480;
@@ -44,6 +52,11 @@
 
 :root[data-theme="dark"] {
     color-scheme: dark;
+    --amber: #ffb545;
+    --amber-ink: #ffbd58;
+    --amber-tint: color-mix(in srgb, var(--amber) 18%, var(--surface-background));
+    --positive: #54d6a1;
+    --negative: var(--coral);
     --calendar-background: #171717;
     --surface-background: #242424;
     --text-primary: #f5f5f5;
@@ -63,9 +76,9 @@
     --task-orange-background: #412f15;
     --task-orange-text: #ffe4a8;
     --task-orange-border: #f6ba62;
-    --task-purple-background: #362943;
-    --task-purple-text: #ecdafc;
-    --task-purple-border: #c09ae2;
+    --task-purple-background: #40354f;
+    --task-purple-text: #dacaff;
+    --task-purple-border: #b69cff;
     --task-cyan-background: #19363d;
     --task-cyan-text: #c9eff5;
     --task-cyan-border: #73c4d3;

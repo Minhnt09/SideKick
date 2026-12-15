@@ -24,7 +24,7 @@
   width: 88px;
 }
 .calendar-progress progress::-webkit-progress-value {
-  background: var(--accent);
+  background: var(--mint);
 }
 .calendar-actions button {
   border: 1px solid var(--line);
@@ -57,15 +57,15 @@
   line-height: 1;
 }
 .day-heading.selected {
-  background: var(--soft);
+  background: var(--amber-tint);
   box-shadow: none;
 }
 .day-heading.selected .weekday {
-  color: var(--accent);
+  color: var(--amber-ink);
 }
 .day-heading.selected time {
-  background: var(--accent);
-  color: var(--paper);
+  background: var(--amber);
+  color: var(--on-amber);
   border-radius: 50%;
   text-decoration: none;
 }
@@ -95,7 +95,7 @@ button.hour-line {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 2px solid #e95a4c;
+  border-top: 2px solid var(--amber);
   z-index: 3;
   pointer-events: none;
 }
@@ -106,7 +106,7 @@ button.hour-line {
   left: -4px;
   width: 8px;
   height: 8px;
-  background: #e95a4c;
+  background: var(--amber);
   border-radius: 50%;
 }
 .calendar-hour {
@@ -192,13 +192,13 @@ button.hour-line {
   background: var(--line);
   border-radius: 6px;
   overflow: hidden;
-  accent-color: var(--accent);
+  accent-color: var(--mint);
 }
 .calendar-progress progress::-webkit-progress-bar {
   background: var(--line);
 }
 .calendar-progress progress::-moz-progress-bar {
-  background: var(--accent);
+  background: var(--mint);
 }
 
 /* On narrow lanes the accessible name and detail view retain the entire interval. */
@@ -210,4 +210,23 @@ button.hour-line {
   .calendar-task:not(.short-task):not(.stacked-time) .task-time span:not(:first-child) {
     display: none;
   }
+}
+
+.calendar-progress .symbol {
+  color: var(--amber-ink);
+}
+.calendar-task.in-progress {
+  --task-background: color-mix(in srgb, var(--amber) 30%, var(--paper));
+  --task-text: var(--text-primary);
+  --task-border: var(--amber);
+  box-shadow: inset 0 0 0 1px var(--amber);
+}
+.calendar-task.completed {
+  --task-done-background: color-mix(in srgb, var(--mint) 16%, var(--paper));
+  --task-done-text: var(--positive);
+  --task-border: var(--mint);
+}
+.calendar-task.completed .task-check span {
+  background: var(--paper);
+  color: var(--positive);
 }

@@ -114,6 +114,10 @@
               (gesture)="gesture($event, task)"
               [class.drag-origin]="dragging()?.id === task.id"
               [attr.data-color]="task.color"
+              [class.in-progress]="
+                task.status !== 'done' && lane.day === state.today() &&
+                (task.start ?? 0) <= now() && now() < (task.end ?? 0)
+              "
               [class.completed]="task.status === 'done'"
               [class.short-task]="task.height < 36"
               [class.tall-task]="task.height >= 88"

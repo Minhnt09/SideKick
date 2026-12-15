@@ -56,11 +56,11 @@
         </button>
         <div>
           <span>Đã chi · {{ rows().length }} khoản</span
-          ><strong>{{ state.money(state.monthTotal()) }}</strong>
+          ><strong class="spent">{{ state.money(state.monthTotal()) }}</strong>
         </div>
         <div>
           <span>Thu trừ chi</span
-          ><strong>{{ income() ? state.money(income() - state.monthTotal()) : '—' }}</strong>
+          ><strong [class.spent]="income() > 0 && income() < state.monthTotal()">{{ income() ? state.money(income() - state.monthTotal()) : '—' }}</strong>
         </div>
       </div>
       <div class="daily-meta">
