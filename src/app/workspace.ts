@@ -140,7 +140,9 @@ export class Workspace {
   readonly screen = signal<Screen>('Việc có lịch');
   readonly quickUnscheduled = signal('');
   readonly formScreen = signal<Screen>('Việc có lịch');
-  readonly inPlanner = computed(() => this.screen() === 'Việc có lịch');
+  readonly inPlanner = computed(() =>
+    this.screen() === 'Việc có lịch',
+  );
   readonly calendar = inject(CalendarState);
   readonly selectedDate = this.calendar.selectedDate;
   readonly isSunday = computed(() => new Date(this.selectedDate() + 'T12:00:00').getDay() === 0);
@@ -322,7 +324,7 @@ export class Workspace {
   readonly scheduledCount = computed(
     () => this.pending()?.tasks.filter((task) => task.date).length ?? 0,
   );
-  recordsFor(screen: Screen): Exclude<RecordValue, { cap: number } | { source: string }>[] {
+  recordsFor(screen: Screen): Exclude<RecordValue,{cap:number}|{source:string}>[] {
     const data = this.service.data();
     if (screen === 'Note') return searchNotes(data.notes, this.query());
     if (screen === 'Chi tiêu')
@@ -431,12 +433,8 @@ export class Workspace {
   set category(value: Draft['category']) {
     this.draft.set('category', value);
   }
-  get incomeSource() {
-    return this.draft.value().source;
-  }
-  set incomeSource(value: Draft['source']) {
-    this.draft.set('source', value);
-  }
+  get incomeSource(){return this.draft.value().source;}
+  set incomeSource(value:Draft['source']){this.draft.set('source',value);}
   get amount(): number {
     return this.draft.value().amount;
   }
@@ -454,10 +452,10 @@ export class Workspace {
   private formVersion = 0;
   readonly time = formatTime;
   readonly formattedDate = formatDate;
-  readonly money = (value: number) => (this.finance.hidden() ? '••••' : dong.format(value) + ' đ');
+  readonly money = (value: number) => this.finance.hidden() ? '••••' : dong.format(value) + ' đ';
   table(): TableName {
     if (this.formScreen() === 'Note') return 'notes';
-    if (this.formScreen() === 'Chi tiêu') return this.incomeSource ? 'incomes' : 'expenses';
+    if (this.formScreen() === 'Chi tiêu') return this.incomeSource?'incomes':'expenses';
     return 'tasks';
   }
   formState(): string {
@@ -468,8 +466,7 @@ export class Workspace {
       this.start,
       this.end,
       this.color,
-      this.category,
-      this.incomeSource,
+      this.category,this.incomeSource,
       this.amount,
       this.scheduled,
     ]);
@@ -516,9 +513,7 @@ export class Workspace {
     this.open(undefined, screen);
   }
   schedule(row: RecordValue): void {
-    this.open(row, 'Việc có lịch', () => {
-      this.scheduled = true;
-    });
+    this.open(row, 'Việc có lịch', () => { this.scheduled = true; });
   }
   open(row?: RecordValue, origin: Screen = this.screen(), configure?: () => void): void {
     if (this.busy()) return;
@@ -527,30 +522,16 @@ export class Workspace {
       const scope = this.service.scope();
       const db = this.service.db;
       this.noteAction.set(() => {
-        if (!row) {
-          this.open(undefined, origin, configure);
-          return;
-        }
-        const table =
-          'body' in row
-            ? 'notes'
-            : 'source' in row
-              ? 'incomes'
-              : 'amount' in row
-                ? 'expenses'
-                : 'tasks';
+        if (!row) { this.open(undefined, origin, configure); return; }
+        const table = 'body' in row ? 'notes' : 'source' in row?'incomes':'amount' in row ? 'expenses' : 'tasks';
         // Saving the current form may have advanced this record's revision.
-        void db
-          .records(table)
-          .get(row.id)
-          .then((current) => {
-            if (scope !== this.service.scope()) return;
-            if (current) this.open(current, origin, configure);
-            else this.error.set('Bản ghi đã bị xóa. Chọn lại từ danh sách.');
-          })
-          .catch(() => {
-            if (scope === this.service.scope()) this.error.set('Không mở được bản ghi. Thử lại.');
-          });
+        void db.records(table).get(row.id).then(current => {
+          if (scope !== this.service.scope()) return;
+          if (current) this.open(current, origin, configure);
+          else this.error.set('Bản ghi đã bị xóa. Chọn lại từ danh sách.');
+        }).catch(() => {
+          if (scope === this.service.scope()) this.error.set('Không mở được bản ghi. Thử lại.');
+        });
       });
       return;
     }
@@ -593,7 +574,7 @@ export class Workspace {
       ? 'date' in row && row.date !== undefined
       : this.formScreen() === 'Việc có lịch';
     this.color = row && 'color' in row ? row.color : 'blue';
-    this.incomeSource = row && 'source' in row ? row.source : undefined;
+    this.incomeSource=row && 'source' in row ? row.source : undefined;
     this.category = row && 'category' in row ? row.category : this.finance.category();
     this.amount = row && 'amount' in row ? row.amount : 1;
     this.original = this.formState();
@@ -706,14 +687,7 @@ export class Workspace {
         throw new Error('Nhập số tiền nguyên từ 1 đến 999.999.999 đồng.');
       let patch: Record<string, unknown>;
       if (this.table() === 'notes') patch = { title: this.title, body: this.body };
-      else if (this.table() === 'incomes')
-        patch = {
-          text: this.title,
-          date: this.date,
-          amount: this.amount,
-          source: this.incomeSource,
-          createdBy: 'manual',
-        };
+      else if(this.table()==='incomes') patch={text:this.title,date:this.date,amount:this.amount,source:this.incomeSource,createdBy:'manual'};
       else if (this.table() === 'expenses')
         patch = {
           text: this.title,
@@ -739,8 +713,7 @@ export class Workspace {
       ]);
       if (scope !== this.service.scope() || version !== this.formVersion) return;
       const savedExpense = entry.images[0]?.after;
-      if (savedExpense && 'category' in savedExpense)
-        this.finance.set({ category: savedExpense.category });
+      if (savedExpense && 'category' in savedExpense) this.finance.set({ category: savedExpense.category });
       if (keepNoteOpen && this.formScreen() === 'Note' && this.editing()) {
         const saved = entry.images[0].after!;
         this.id = saved.id;
@@ -769,13 +742,8 @@ export class Workspace {
     });
   }
   async removeEditingExpense(): Promise<void> {
-    const row = (
-      this.incomeSource ? this.service.data().incomes : this.service.data().expenses
-    ).find((r) => r.id === this.id);
-    if (row && row.rev !== this.draft.value().expectedRev) {
-      this.error.set('Giao dịch đã đổi. Vui lòng mở lại trước khi xóa.');
-      return;
-    }
+    const row=(this.incomeSource?this.service.data().incomes:this.service.data().expenses).find(r=>r.id===this.id);
+    if(row && row.rev!==this.draft.value().expectedRev){this.error.set('Giao dịch đã đổi. Vui lòng mở lại trước khi xóa.');return;}
     if (row) await this.remove(row);
   }
   async moveExpense(change: { expense: Expense; date: string }): Promise<void> {
@@ -821,36 +789,19 @@ export class Workspace {
     });
   }
   async remove(row: RecordValue): Promise<void> {
-    if ('cap' in row) return;
+    if('cap' in row)return;
     const scope = this.service.scope();
     await this.perform(async () => {
       const entry = await this.service.operations.applyBatch([
         {
-          table:
-            'body' in row
-              ? 'notes'
-              : 'source' in row
-                ? 'incomes'
-                : 'amount' in row
-                  ? 'expenses'
-                  : 'tasks',
+          table: 'body' in row ? 'notes' : 'source' in row?'incomes':'amount' in row ? 'expenses' : 'tasks',
           id: row.id,
           remove: true,
           expectedRev: row.rev,
         },
       ]);
       if (scope !== this.service.scope()) return;
-      if (
-        this.id === row.id &&
-        this.table() ===
-          ('body' in row
-            ? 'notes'
-            : 'source' in row
-              ? 'incomes'
-              : 'amount' in row
-                ? 'expenses'
-                : 'tasks')
-      ) {
+      if (this.id === row.id && this.table() === ('body' in row ? 'notes' : 'source' in row?'incomes':'amount' in row ? 'expenses' : 'tasks')) {
         this.formVersion++;
         this.draft.discard();
         this.editing.set(false);
@@ -862,16 +813,11 @@ export class Workspace {
     if (!rows.length) return;
     const scope = this.service.scope();
     await this.perform(async () => {
-      const entry = await this.service.operations.applyBatch(
-        rows.map((row) => ({
-          table: 'notes' as const,
-          id: row.id,
-          remove: true,
-          expectedRev: row.rev,
-        })),
-      );
+      const entry = await this.service.operations.applyBatch(rows.map(row => ({
+        table: 'notes' as const, id: row.id, remove: true, expectedRev: row.rev,
+      })));
       if (scope !== this.service.scope()) return;
-      if (this.formScreen() === 'Note' && rows.some((row) => row.id === this.id)) {
+      if (this.formScreen() === 'Note' && rows.some(row => row.id === this.id)) {
         this.formVersion++;
         this.draft.discard();
         this.editing.set(false);

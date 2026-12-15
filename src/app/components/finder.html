@@ -2,7 +2,6 @@
   #trigger
   class="find-trigger"
   type="button"
-  aria-label="Tìm kiếm toàn ứng dụng"
   aria-haspopup="dialog"
   aria-keyshortcuts="Control+k Meta+k"
   (click)="show('find')"
@@ -12,7 +11,7 @@
     <circle cx="10.5" cy="10.5" r="7" />
     <path d="m16 16 5 5" />
   </svg>
-  <span>Tìm kiếm</span><kbd>{{ shortcut }}</kbd>
+  <span>Tìm kiếm</span> <kbd>{{ shortcut }}</kbd>
 </button>
 <dialog
   #box

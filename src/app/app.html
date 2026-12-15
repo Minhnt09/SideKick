@@ -46,13 +46,13 @@
       <div class="settings-control" (keydown.escape)="settingsOpen.set(false)">
         @if (!state.guest()) {
           @for (scope of [state.service.scope()]; track scope) {
-          @defer (on immediate) {
-            <app-finder [requested]="finderRequested()" (opened)="finderRequested.set(false)" (click)="settingsOpen.set(false)" />
-          } @placeholder {
-            <span class="finder-space" aria-hidden="true"></span>
-          } @error {
-            <button type="button" (click)="reloadPage()" [disabled]="reloadBlocked()">Tải lại để tìm</button>
-          }
+            @defer (on immediate) {
+              <app-finder [requested]="finderRequested()" (opened)="finderRequested.set(false)" (click)="settingsOpen.set(false)" />
+            } @placeholder {
+              <span class="finder-space" aria-hidden="true"></span>
+            } @error {
+              <button type="button" (click)="reloadPage()" [disabled]="reloadBlocked()">Tải lại để tìm</button>
+            }
           }
         }
         <button

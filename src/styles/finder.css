@@ -422,3 +422,14 @@ app-finder .more {
   color: var(--amber-ink);
   padding-inline: 6px;
 }
+@media (max-width: 1209px) {
+  app-finder .find-trigger span {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
