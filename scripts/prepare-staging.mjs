@@ -55,6 +55,7 @@ const migrationNames = [
   '202612140007_shortcut.sql',
   '202612150008_bank_push.sql',
   '202612150009_push_test.sql',
+  '202612150010_push_diagnostics.sql',
 ];
 const migrations = [];
 for (const name of migrationNames)

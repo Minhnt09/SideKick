@@ -28,26 +28,49 @@ async function rpc(name: string, args: object) {
   if (!response.ok) throw Error('RPC unavailable');
   return response.status === 204 ? null : response.json();
 }
-export async function deliver(device: Device, test = false) {
-  const url = new URL(device.endpoint);
-  if (!['https://web.push.apple.com', 'https://fcm.googleapis.com'].includes(url.origin))
-    throw Error('provider');
-  const req = push.generateRequestDetails(device, message(test), {
-    TTL: test ? 60 : 300,
-    urgency: 'normal',
-    vapidDetails: { subject: origin, publicKey, privateKey: Deno.env.get('PUSH_PRIVATE')! },
-  });
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: req.headers,
-    body: req.body,
-    redirect: 'error',
-    signal: AbortSignal.timeout(6000),
-  });
-  await res.body?.cancel();
-  if (res.status === 410 || res.status === 404)
-    await rpc('bank_push_expired', { device_id: device.id });
-  else if (!res.ok) throw Error('delivery failed');
+async function report(job: string, target: string | null, result: string) {
+  // Telemetry failures must never retry an already accepted message.
+  await rpc('record_push_result', { job, target, result }).catch(() =>
+    console.warn('Push status unavailable'),
+  );
+}
+export async function deliver(device: Device, test = false, job?: string) {
+  let outcome = 'invalid';
+  try {
+    const url = new URL(device.endpoint);
+    if (!['https://web.push.apple.com', 'https://fcm.googleapis.com'].includes(url.origin))
+      throw Error('provider');
+    const req = push.generateRequestDetails(device, message(test), {
+      TTL: test ? 60 : 300,
+      urgency: 'normal',
+      vapidDetails: { subject: origin, publicKey, privateKey: Deno.env.get('PUSH_PRIVATE')! },
+    });
+    outcome = 'network';
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: req.headers,
+      body: req.body,
+      redirect: 'error',
+      signal: AbortSignal.timeout(6000),
+    });
+    outcome = res.ok
+      ? 'accepted'
+      : [404, 410].includes(res.status)
+        ? 'expired'
+        : [401, 403].includes(res.status)
+          ? 'auth'
+          : res.status === 429
+            ? 'limited'
+            : res.status >= 500
+              ? 'provider'
+              : 'rejected';
+    await res.body?.cancel().catch(() => {});
+    if (res.status === 410 || res.status === 404)
+      await rpc('bank_push_expired', { device_id: device.id });
+    else if (!res.ok) throw Error('delivery failed');
+  } finally {
+    if (job) await report(job, device.id, outcome);
+  }
 }
 export async function handler(req: Request) {
   const hook = Deno.env.get('PUSH_HOOK');
@@ -67,7 +90,8 @@ export async function handler(req: Request) {
     // pg_net owns this request after commit, independently of the browser.
     if (test) await new Promise((resolve) => setTimeout(resolve, 30000));
     const devices: Device[] = await rpc(test ? 'claim_push_test' : 'bank_push_targets', { item });
-    const results = await Promise.allSettled(devices.map((device) => deliver(device, test)));
+    if (!devices.length) await report(item, null, 'skipped');
+    const results = await Promise.allSettled(devices.map((device) => deliver(device, test, item)));
     return new Response(null, { status: results.some((x) => x.status === 'rejected') ? 502 : 204 });
   } catch {
     return new Response(null, { status: 503 });

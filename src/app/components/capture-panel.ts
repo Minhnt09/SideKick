@@ -216,6 +216,7 @@ export class CapturePanel {
     if (mode !== 'scan') void this.refresh();
   }
   close() {
+    if (this.tab() === 'inbox') this.tab.set('scan');
     this.resetCode();
     this.cancel();
     this.raw = '';

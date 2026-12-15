@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { PushDiagnostics } from './push-diagnostics';
+import { viewChild, Component, DestroyRef, inject, signal } from '@angular/core';
 import { Workspace } from '../workspace';
 
 const serverKey =
@@ -6,6 +7,7 @@ const serverKey =
 
 @Component({
   selector: 'app-bank-push',
+  imports: [PushDiagnostics],
   template: `
     <section class="bank-push" aria-label="Thông báo trên thiết bị">
       <div>
@@ -30,6 +32,7 @@ const serverKey =
           {{ busy() ? 'Đang xử lý…' : enabled() ? 'Tắt thông báo' : 'Bật thông báo' }}
         </button>
       }
+      <app-push-diagnostics />
     </section>
   `,
 })
@@ -92,6 +95,7 @@ export class BankPush {
   }
   readonly waiting = signal(false);
   readonly testHint = signal('Gửi sau 30 giây, chỉ tới thiết bị này.');
+  private readonly diagnostics = viewChild(PushDiagnostics);
   private timer?: number;
   private readonly destroy = inject(DestroyRef);
   constructor() {
@@ -117,6 +121,7 @@ export class BankPush {
       }
       if (this.destroy.destroyed) return;
       this.waiting.set(true);
+      void this.diagnostics()?.refresh();
       this.testHint.set('Đã hẹn gửi sau 30 giây. Bạn có thể đóng SideKick ngay bây giờ.');
       this.timer = window.setTimeout(() => {
         this.waiting.set(false);
@@ -163,6 +168,7 @@ export class BankPush {
         this.enabled.set(true);
       }
       this.describe();
+      void this.diagnostics()?.refresh();
     } catch {
       this.hint.set('Không thể đổi thông báo. Kiểm tra mạng và quyền thông báo rồi thử lại.');
     } finally {

@@ -908,3 +908,11 @@ app-finance-dashboard {
 .capture-panel .bank-push p { margin: 4px 0 0; line-height: 1.5; }
 .capture-panel .bank-push button { min-height: 44px; }
 .bank-push .push-test { flex-basis: 100%; order: 1; }
+.bank-push app-push-diagnostics { order: 2; flex: 1 0 100%; min-width: 0; }
+.push-check { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.push-check summary { padding-block: 14px 6px; cursor: pointer; font-weight: 650; }
+.push-check summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.push-check-body { display: grid; gap: 8px; margin-top: 12px; }
+.push-result { margin-block: 8px; padding: 4px 12px; border-inline-start: 3px solid #db8620; }
+.push-result[data-state='accepted'] { border-color: #21936b; }
+.push-result time { display: block; font-size: .8rem; }

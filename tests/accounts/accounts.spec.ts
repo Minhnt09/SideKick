@@ -574,6 +574,24 @@ test('private push opt-in, reopen inbox, disable and revoke on logout', async ({
   await sendTest.click();
   await expect(dialog.getByText(/Đã hẹn gửi sau 30 giây/)).toBeVisible();
   await expect(sendTest).toBeDisabled();
+  const check=dialog.locator('.push-check');
+  await check.locator('summary').click();
+  await expect(check).toContainText('Chưa có lượt gửi');
+  await expect(check).toContainText('Máy chủ đã liên kết');
+  let stage='queued';
+  await page.route('**/rpc/push_diagnostics',route=>route.fulfill({json:[
+    {kind:'test',provider:'Apple',stage,updated:new Date().toISOString()}
+  ]}));
+  const refresh=check.getByRole('button',{name:'Kiểm tra lại'});
+  await refresh.click();
+  await expect(check).toContainText('đang chờ kết quả');
+  stage='accepted';
+  await expect(check).toContainText('Dịch vụ đẩy đã chấp nhận',{timeout:10000});
+  await expect(check).toContainText('chưa có nghĩa là điện thoại đã hiển thị');
+  stage='expired';
+  await refresh.click();
+  await expect(check).toContainText('Đăng ký đã hết hạn');
+  await check.locator('summary').click();
   const status=async()=> (await a.api.rpc('bank_push_device',{action:'status',device})).data;
   // The API fixture has its own session, even for the same user.
   expect(await status()).toBe(false);

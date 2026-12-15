@@ -23,11 +23,18 @@ Deno.test(
     ].map((path) => ({ endpoint: 'https://' + path, id: crypto.randomUUID(), keys }));
     const signature = createHmac('sha256', hook).update(item).digest('hex');
     const saved = globalThis.fetch;
+    const reports: string[] = [];
     let testing = false;
     let delivered = 0,
       expired = 0;
     globalThis.fetch = async (input, init) => {
       const url = String(input);
+      if (url.endsWith('/record_push_result')) {
+        const body = JSON.parse(String(init?.body));
+        assert.deepEqual(Object.keys(body).sort(), ['job', 'result', 'target']);
+        reports.push(body.result);
+        return new Response(null, { status: 204 });
+      }
       if (url.endsWith('/claim_push_test')) return Response.json(devices.slice(0, 1));
       if (url.endsWith('/bank_push_targets')) return Response.json(devices);
       if (url.endsWith('/bank_push_expired')) {
@@ -69,6 +76,7 @@ Deno.test(
       assert.equal((await request(signature)).status, 502);
       assert.equal(delivered, 2);
       assert.equal(expired, 1);
+      assert.deepEqual(reports.sort(), ['accepted', 'expired', 'invalid']);
       devices.pop();
       assert.equal((await request(signature)).status, 204);
       testing = true;
@@ -80,6 +88,7 @@ Deno.test(
       assert.equal((await request(signedTest)).status, 204);
       assert.ok(performance.now() - start >= 29990);
       assert.equal(delivered, 5);
+      assert.equal(reports.at(-1), 'accepted');
     } finally {
       globalThis.fetch = saved;
     }

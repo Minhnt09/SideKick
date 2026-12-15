@@ -9,6 +9,9 @@ begin
  d:=jsonb_build_object('endpoint','https://fcm.googleapis.com/fcm/send/abc:abc_ABC','keys',jsonb_build_object('p256dh','B'||repeat('a',86),'auth',repeat('b',22)));
  assert public.bank_push_device('enable',d);
  assert public.bank_push_device('status',d);
+ assert public.push_diagnostics()='[]'::jsonb;
+ assert not has_function_privilege('authenticated','public.record_push_result(uuid,uuid,text)','execute');
+ assert not has_function_privilege('anon','public.push_diagnostics()','execute');
  assert not has_function_privilege('authenticated','public.bank_push_targets(uuid)','execute');
  assert not has_function_privilege('anon','public.bank_push_device(text,jsonb)','execute');
  perform vault.create_secret(repeat('a',64),'bank_push_hook');
@@ -19,6 +22,17 @@ begin
  assert not public.schedule_push_test(d->>'endpoint');
  select t.token into token from private.push_tests t where owner=u;
  assert public.claim_push_test(token)='[]'::jsonb;
+ assert public.push_diagnostics()#>>'{0,stage}'='queued';
+ assert public.push_diagnostics()#>>'{0,provider}'='Google';
+ assert public.push_diagnostics()#>>'{0,kind}'='test';
+ assert not (public.push_diagnostics()->0 ?| array['ticket','device','endpoint','owner']);
+ perform public.record_push_result(token,gen_random_uuid(),'accepted');
+ assert public.push_diagnostics()#>>'{0,stage}'='queued';
+ perform public.record_push_result(token,(select id from private.bank_push where owner=u),'limited');
+ assert public.push_diagnostics()#>>'{0,stage}'='limited';
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'session_id',gen_random_uuid())::text,true);
+ assert public.push_diagnostics()='[]'::jsonb;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'session_id',sid)::text,true);
  assert not exists(select from private.capture_inbox where owner=u);
  update private.push_tests set due=now() where owner=u;
  assert jsonb_array_length(public.claim_push_test(token))=1;
@@ -30,6 +44,11 @@ begin
  select ticket into token from private.push_tickets where item_id=i;
  select count(*) into n from net.http_request_queue where convert_from(body,'utf8')::jsonb=jsonb_build_object('item',token);
  assert n=1;
+ assert jsonb_array_length(public.push_diagnostics())=2;
+ perform public.record_push_result(token,(select id from private.bank_push where owner=u),'accepted');
+ assert public.push_diagnostics() @> '[{"stage":"accepted","kind":"review"}]'::jsonb;
+ update private.push_diagnostics set queued=now()-interval '91 seconds' where login=sid and kind='test';
+ assert public.push_diagnostics() @> '[{"stage":"unknown","kind":"test"}]'::jsonb;
  assert jsonb_array_length(public.bank_push_targets(token))=1;
  assert public.bank_push_targets(token)='[]'::jsonb;
  insert into private.push_tickets(item_id) values(i) returning ticket into token;
@@ -38,6 +57,7 @@ begin
  update private.push_tests set due=now() where owner=u returning push_tests.token into token;
  delete from auth.sessions where id=sid;
  assert public.claim_push_test(token)='[]'::jsonb;
+ assert not exists(select from private.push_diagnostics where login=sid);
  assert not exists(select from private.bank_push where owner=u);
 end $$;
 rollback;
