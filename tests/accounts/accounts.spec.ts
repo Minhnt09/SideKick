@@ -501,6 +501,8 @@ test('bank notice opens the inbox from Calendar, refreshes and clears after appr
   await configure(context);
   await login(page, a.email);
   await page.setViewportSize({ width: 390, height: 844 });
+  const settings = page.getByRole('button', { name: 'Cài đặt', exact: true });
+  if ((await settings.getAttribute('aria-expanded')) === 'true') await settings.click();
   const notice = page.locator('.bank-notice');
   await expect(notice).toHaveCount(0);
   const receiver = createClient(env.API_URL, env.ANON_KEY, options);
