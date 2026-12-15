@@ -1,3 +1,4 @@
+import { CapturePanel } from './components/capture-panel';
 import { PwaDiagnostics } from './components/pwa-diagnostics';
 import { ExpensesPage } from './pages/expenses';
 import { Unscheduled } from './components/unscheduled';
@@ -18,6 +19,7 @@ import { Workspace } from './workspace';
   selector: 'app-root',
   imports: [
     Account,
+    CapturePanel,
     PwaDiagnostics,
     ExpensesPage,
     Unscheduled,

@@ -1,4 +1,4 @@
-import { Component, inject, signal, DestroyRef, viewChild, ElementRef } from '@angular/core';
+import { Component, inject, input, signal, DestroyRef, viewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Workspace } from '../workspace';
 import { capture, plain, type Candidate } from '../../core/parser/capture';
@@ -15,6 +15,7 @@ type Draft = Candidate & { origin: string; item?: Item; remember?: boolean; conf
   templateUrl: './capture-panel.html',
 })
 export class CapturePanel {
+  readonly noticeOnly = input(false);
   readonly state = inject(Workspace);
   readonly scope = this.state.service.scope();
   readonly auth = this.state.service.auth;
@@ -155,7 +156,7 @@ export class CapturePanel {
     return !this.destroyed && this.scope === this.state.service.scope();
   }
   get remote() {
-    return !!this.auth.client && !this.state.guest();
+    return !!this.auth.client && this.auth.user()?.id === this.scope;
   }
   get endpoint() {
     const config = this.auth.config();
@@ -169,7 +170,24 @@ export class CapturePanel {
       this.cancel();
     });
     if (this.remote) {
-      if (new URLSearchParams(location.search).get('shortcut') === '1') {
+      const refresh = () => {
+        if (!document.hidden && navigator.onLine && this.active && !this.busy()) void this.refresh();
+      };
+      const timer = window.setInterval(() => {
+        if (this.connected().length || this.pending().length) refresh();
+      }, 60000);
+      document.addEventListener('visibilitychange', refresh);
+      window.addEventListener('online', refresh);
+      inject(DestroyRef).onDestroy(() => {
+        clearInterval(timer);
+        document.removeEventListener('visibilitychange', refresh);
+        window.removeEventListener('online', refresh);
+      });
+    }
+  }
+  ngOnInit() {
+    if (this.remote) {
+      if (!this.noticeOnly() && new URLSearchParams(location.search).get('shortcut') === '1') {
         const url = new URL(location.href);
         url.searchParams.delete('shortcut');
         history.replaceState(history.state, '', url);
@@ -177,11 +195,6 @@ export class CapturePanel {
           if (this.active) this.open('setup');
         });
       } else void this.refresh();
-      const refresh = () => {
-        if (!document.hidden) void this.refresh();
-      };
-      document.addEventListener('visibilitychange', refresh);
-      inject(DestroyRef).onDestroy(() => document.removeEventListener('visibilitychange', refresh));
     }
   }
   open(mode: 'scan' | 'inbox' | 'setup' = 'scan') {
@@ -377,7 +390,7 @@ export class CapturePanel {
     const load = ++this.loadId;
     try {
       const { data, error } = await this.auth.client!.rpc('capture_list');
-      if (!this.active || load !== this.loadId) return;
+      if (!this.active || !this.remote || load !== this.loadId) return;
       if (error) throw Error();
       const rows = data.items as Item[];
       this.pending.set(rows.filter((i) => i.state === 'pending'));
@@ -385,7 +398,7 @@ export class CapturePanel {
       this.connected.set(data.banks);
       if (this.tab() === 'setup') {
         const result = await this.auth.client!.rpc('capture_status');
-        if (!this.active || load !== this.loadId || this.tab() !== 'setup') return;
+        if (!this.active || !this.remote || load !== this.loadId || this.tab() !== 'setup') return;
         if (result.error) throw Error();
         this.details.set(result.data);
         if (this.code() && !result.data[this.bank]?.pending) {

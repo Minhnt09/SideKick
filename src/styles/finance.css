@@ -839,3 +839,56 @@ app-finance-dashboard {
     color: var(--amber-ink);
   }
 }
+
+.bank-notice {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  text-align: left;
+  background: var(--amber-tint);
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--amber) 65%, var(--line));
+  border-radius: 14px;
+}
+.bank-notice svg {
+  flex: none;
+  color: var(--amber-ink);
+}
+.bank-notice small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+.bank-notice b {
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+  background: var(--amber);
+  color: var(--on-amber);
+  font-size: 13px;
+}
+.bank-notice:hover {
+  border-color: var(--amber-ink);
+}
+@media (max-width: 520px) {
+  .bank-notice {
+    padding: 10px;
+    font-size: 13px;
+    line-height: 18px;
+    gap: 8px;
+  }
+  .bank-notice b {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .bank-notice svg {
+    display: none;
+  }
+}

@@ -1,27 +1,44 @@
-<div class="capture-bar">
-  <button (click)="open()">
-    <svg
-      width="19"
-      height="19"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      aria-hidden="true"
-    >
-      <path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5M3 12h18" /></svg
-    >Quét ảnh & dán chữ
-    @if (queue().length) {
-      · {{ queue().length }}
-    }
-  </button>
-  <button (click)="open('inbox')">
-    Hộp thư
-    @if (pending().length) {
-      <b>{{ pending().length }}</b>
-    }
-  </button>
+<div aria-live="polite" aria-atomic="true">
+  @if (remote && pending().length) {
+    <button type="button" class="bank-notice" (click)="open('inbox')" aria-haspopup="dialog">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 10h18M5 10v7m5-7v7m4-7v7m5-7v7M3 20h18M2 7l10-5 10 5H2Z" />
+      </svg>
+      <span>
+        <strong>{{ pending().length }} giao dịch ngân hàng chờ duyệt</strong>
+        <small>Chưa tính vào thu chi</small>
+      </span>
+      <b>Mở hộp thư <span aria-hidden="true">→</span></b>
+    </button>
+  }
 </div>
+@if (!noticeOnly()) {
+  <div class="capture-bar">
+    <button (click)="open()">
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5M3 12h18" /></svg
+      >Quét ảnh & dán chữ
+      @if (queue().length) {
+        · {{ queue().length }}
+      }
+    </button>
+    <button (click)="open('inbox')">
+      Hộp thư
+      @if (pending().length) {
+        <b>{{ pending().length }}</b>
+      }
+    </button>
+  </div>
+}
 <dialog
   #panel
   aria-labelledby="capture-title"
