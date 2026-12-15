@@ -44,7 +44,7 @@ for (const [path, chunk] of Object.entries(outputs)) {
   const entry = chunk.entryPoint ?? '';
   if (
     (config.enabled && entry.includes('@supabase/supabase-js/')) ||
-    /^src\/app\/components\/(account|quick-entry|calendar|record-list|date-field)\.ts$/.test(entry)
+    /^src\/app\/components\/(account|quick-entry|record-list|date-field)\.ts$/.test(entry)
   )
     hint(path);
 }

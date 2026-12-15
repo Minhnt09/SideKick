@@ -207,19 +207,15 @@
     <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
       @if (state.inPlanner()) {
         <section class="calendar-pane" aria-label="Lịch và việc">
-          @defer (on immediate) {
-            <app-calendar
-              [tasks]="state.service.data().tasks"
-              (edit)="state.showDetails($event)"
-              (toggle)="state.toggle($event)"
-              (create)="state.createAt($event)"
-              (showDay)="state.showDay($event)"
-              (reschedule)="state.moveTask($event)"
-              (adjust)="state.open($event)"
-            />
-          } @placeholder {
-            <p class="muted" role="status">Đang mở lịch…</p>
-          }
+          <app-calendar
+            [tasks]="state.service.data().tasks"
+            (edit)="state.showDetails($event)"
+            (toggle)="state.toggle($event)"
+            (create)="state.createAt($event)"
+            (showDay)="state.showDay($event)"
+            (reschedule)="state.moveTask($event)"
+            (adjust)="state.open($event)"
+          />
           @if (!state.calendar.wide()) {
             <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
             @defer (on immediate) {
