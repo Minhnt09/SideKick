@@ -85,3 +85,18 @@ setTimeout(() => {
   }
   document.documentElement.setAttribute('data-slow-start', '');
 }, 5000);
+
+// A failed stylesheet can leave a functioning inbox without layout during rollout.
+// Retry only the original same-origin build asset, without reloading user input.
+window.addEventListener('error', (event) => {
+  const link = event.target;
+  if (!(link instanceof HTMLLinkElement) || link.rel !== 'stylesheet' || link.dataset.retried) return;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || !/^\/styles-[\w-]+\.css$/.test(url.pathname)) return;
+  link.dataset.retried = 'true';
+  setTimeout(() => {
+    if (!link.isConnected) return;
+    url.searchParams.set('retry', '1');
+    link.href = url.href;
+  }, 500);
+}, true);

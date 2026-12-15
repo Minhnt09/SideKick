@@ -464,3 +464,23 @@ test('offline OCR models are requested only on demand and reused after reload',a
  await expect(page.getByLabel('Số tiền VND')).toHaveValue('350000',{timeout:30000});
  }
 });
+
+test.describe('stylesheet recovery', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('retries a cancelled inbox stylesheet once without reloading the document', async ({ page }) => {
+    let retries = 0;
+    let documents = 0;
+    page.on('request', (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
+    });
+    page.on('request', r => { if (r.url().includes('retry=1')) retries++; });
+    await page.route(/\/styles-[\w-]+\.css(\?.*)?$/, (route) =>
+      !route.request().url().includes('retry=1') ? route.abort('aborted') : route.continue(),
+    );
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/chi-tieu?inbox=1');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(23, 23, 23)');
+    expect(retries).toBe(1);
+    expect(documents).toBe(1);
+  });
+});
