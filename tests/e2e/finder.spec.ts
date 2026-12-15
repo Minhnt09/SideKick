@@ -102,3 +102,23 @@ for (const width of [320, 390, 1440])
     await page.keyboard.press('Escape');
     await expect(page.locator('.find-trigger')).toBeFocused();
   });
+test('an untouched note editor never blocks search after reload and navigation', async ({ page }) => {
+  await page.goto('/note');
+  const title = page.getByLabel('Tên', { exact: true });
+  await title.fill('Ghi chú riêng');
+  await page.getByLabel('Nội dung', { exact: true }).fill('Địa điểm họp');
+  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await page.reload();
+  await expect(title).toBeVisible();
+  await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
+  await page.locator('.find-trigger').click();
+  await box(page).getByRole('searchbox').fill('dia diem');
+  await box(page).locator('.result').click();
+  await expect(title).toHaveValue('Ghi chú riêng');
+  await historyView(page);
+  await box(page).locator('.result').first().click();
+  await box(page).getByText('Xác nhận hoàn tác').click();
+  await expect(box(page)).toBeHidden();
+  await expect(page.locator('.notes-sidebar')).not.toContainText('Ghi chú riêng');
+});

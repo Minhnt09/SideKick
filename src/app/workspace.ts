@@ -578,6 +578,8 @@ export class Workspace {
     this.category = row && 'category' in row ? row.category : this.finance.category();
     this.amount = row && 'amount' in row ? row.amount : 1;
     this.original = this.formState();
+    // Populating the editor writes through DraftService. Only subsequent edits are unsaved.
+    this.draft.markSaved();
     this.editing.set(true);
     configure?.();
   }
