@@ -21,7 +21,7 @@ for (const name of [
 ])
   await cp(name, join(destination, name), { recursive: true });
 await mkdir(join(destination, 'scripts'));
-for (const name of ['generate-pwa.mjs', 'build.mjs', 'configure-accounts.mjs'])
+for (const name of ['generate-pwa.mjs', 'build.mjs', 'push-receipt.js', 'configure-accounts.mjs'])
   await cp(join('scripts', name), join(destination, 'scripts', name));
 execFileSync(process.execPath, ['scripts/configure-accounts.mjs', '--hosting'], {
   cwd: destination,

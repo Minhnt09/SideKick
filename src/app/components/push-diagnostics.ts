@@ -19,6 +19,10 @@ type Entry = {
   provider: string;
   stage: keyof typeof messages;
   updated: string;
+  sent?: string | null;
+  received?: string | null;
+  confirmed?: string | null;
+  latencyMs?: number | null;
 };
 
 @Component({
@@ -43,8 +47,27 @@ type Entry = {
               <strong
                 >{{ row.kind === 'test' ? 'Gửi thử' : 'Nhắc duyệt' }} · {{ row.provider }}</strong
               >
-              <time [attr.datetime]="row.updated">{{ format(row.updated) }}</time>
+              <time [attr.datetime]="row.sent || row.updated"
+                >{{ row.sent ? 'Bắt đầu gửi' : 'Cập nhật' }} ·
+                {{ format(row.sent || row.updated) }}</time
+              >
               <p>{{ messages[row.stage] }}</p>
+              @if (row.confirmed && row.received) {
+                <div class="push-received">
+                  <strong>✓ Thiết bị đã nhận</strong>
+                  <time [attr.datetime]="row.received">{{ format(row.received) }}</time>
+                  @if (row.latencyMs != null) {
+                    <span>Độ trễ ước tính · {{ latency(row.latencyMs) }}</span>
+                  } @else {
+                    <span>Không đo được độ trễ do lệch đồng hồ. Hãy bật ngày giờ tự động.</span>
+                  }
+                </div>
+              } @else if (row.stage === 'accepted' || row.stage === 'network' || row.stage === 'unknown') {
+                <p>
+                  Chưa có xác nhận từ thiết bị. Có thể máy đang ngoại tuyến hoặc chưa cập nhật
+                  SideKick.
+                </p>
+              }
             </div>
           } @empty {
             @if (!loading()) {
@@ -56,6 +79,10 @@ type Entry = {
       <p>
         Hiển thị lần gần nhất của từng loại. Apple hoặc Google chấp nhận chưa có nghĩa là điện thoại
         đã hiển thị thông báo.
+      </p>
+      <p>
+        Thiết bị xác nhận khi nhận dữ liệu đẩy, trước khi bạn mở thông báo. Độ trễ tính từ lúc bắt
+        đầu gửi, không gồm 30 giây hẹn giờ.
       </p>
       <p>{{ advice }}</p>
     </div>
@@ -83,6 +110,11 @@ export class PushDiagnostics {
         : 'Kiểm tra quyền thông báo của trang web và trình duyệt trong hệ điều hành, cùng chế độ Không làm phiền.';
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stop());
+  }
+  latency(ms: number) {
+    return ms < 1000
+      ? ms + ' ms'
+      : (ms / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' giây';
   }
   format(iso: string) {
     return new Date(iso).toLocaleString('vi-VN');
@@ -147,7 +179,16 @@ export class PushDiagnostics {
       if (history.error || !Array.isArray(history.data)) throw Error();
       this.rows.set(history.data);
       this.error.set(false);
-      if (this.rows().some((x) => x.stage === 'queued'))
+      if (
+        this.rows().some(
+          (x) =>
+            x.stage === 'queued' ||
+            (!!x.sent &&
+              !x.confirmed &&
+              ['accepted', 'network'].includes(x.stage) &&
+              Date.now() - Date.parse(x.sent) < 90000),
+        )
+      )
         this.timer = window.setTimeout(() => void this.refresh(), 5000);
     } catch {
       if (id === this.version) {

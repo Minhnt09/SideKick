@@ -4,8 +4,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export const publicKey =
   'BNsLMXztRwF-UmnHf1WFUQj4hA7XadG2WmYjeHjJD9cCdT5MWr0xDH_aKFoHp-j7xn7xZK0ullqarbOfjosScO0';
 const origin = 'https://sidekick-vn.vercel.app';
-const message = (test: boolean) =>
+const message = (test: boolean, receipt?: string) =>
   JSON.stringify({
+    receipt,
     notification: {
       title: 'SideKick',
       body: test
@@ -40,7 +41,11 @@ export async function deliver(device: Device, test = false, job?: string) {
     const url = new URL(device.endpoint);
     if (!['https://web.push.apple.com', 'https://fcm.googleapis.com'].includes(url.origin))
       throw Error('provider');
-    const req = push.generateRequestDetails(device, message(test), {
+    // A diagnostics outage must not block the original notification.
+    const receipt = job
+      ? await rpc('begin_push_receipt', { job, target: device.id }).catch(() => null)
+      : null;
+    const req = push.generateRequestDetails(device, message(test, receipt ?? undefined), {
       TTL: test ? 60 : 300,
       urgency: 'normal',
       vapidDetails: { subject: origin, publicKey, privateKey: Deno.env.get('PUSH_PRIVATE')! },

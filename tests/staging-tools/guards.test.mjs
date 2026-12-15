@@ -164,6 +164,7 @@ test('staging package is isolated, private and excludes checkout credentials', a
     await writeFile(join(dir, '.vercel/auth.json'), '{"token":"must-never-ship"}');
     await writeFile(join(dir, 'scripts/generate-pwa.mjs'), '// fixture');
     await writeFile(join(dir, 'scripts/build.mjs'), '// fixture');
+    await writeFile(join(dir, 'scripts/push-receipt.js'), '// fixture');
     await writeFile(
       join(dir, 'scripts/configure-accounts.mjs'),
       await readFile('scripts/configure-accounts.mjs'),
@@ -179,6 +180,7 @@ test('staging package is isolated, private and excludes checkout credentials', a
   '202612150008_bank_push.sql',
   '202612150009_push_test.sql',
   '202612150010_push_diagnostics.sql',
+  '202612150011_push_receipts.sql',
     ])
       await writeFile(join(dir, 'supabase/migrations', name), '-- fixture ' + name);
     const output = execFileSync(process.execPath, [resolve('scripts/prepare-staging.mjs')], {
@@ -189,7 +191,7 @@ test('staging package is isolated, private and excludes checkout credentials', a
     });
     const release = JSON.parse(output);
     assert.ok(release.directory.startsWith(join(dir, 'tmp')));
-    assert.equal(release.migrations.length, 10);
+    assert.equal(release.migrations.length, 11);
     assert.equal(
       await readFile(join(dir, 'public/account-config.json'), 'utf8'),
       '{"enabled":false}',

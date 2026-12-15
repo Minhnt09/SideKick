@@ -579,8 +579,10 @@ test('private push opt-in, reopen inbox, disable and revoke on logout', async ({
   await expect(check).toContainText('Chưa có lượt gửi');
   await expect(check).toContainText('Máy chủ đã liên kết');
   let stage='queued';
+  let confirmed=false;
   await page.route('**/rpc/push_diagnostics',route=>route.fulfill({json:[
-    {kind:'test',provider:'Apple',stage,updated:new Date().toISOString()}
+    {kind:'test',provider:'Apple',stage,updated:new Date().toISOString(),
+      sent:new Date().toISOString(),...(confirmed?{received:new Date().toISOString(),confirmed:new Date().toISOString(),latencyMs:625}:{})}
   ]}));
   const refresh=check.getByRole('button',{name:'Kiểm tra lại'});
   await refresh.click();
@@ -588,6 +590,12 @@ test('private push opt-in, reopen inbox, disable and revoke on logout', async ({
   stage='accepted';
   await expect(check).toContainText('Dịch vụ đẩy đã chấp nhận',{timeout:10000});
   await expect(check).toContainText('chưa có nghĩa là điện thoại đã hiển thị');
+  await expect(check).toContainText('Chưa có xác nhận từ thiết bị');
+  confirmed=true;
+  await refresh.click();
+  await expect(check).toContainText('Thiết bị đã nhận');
+  await expect(check).toContainText('625 ms');
+  confirmed=false;
   stage='expired';
   await refresh.click();
   await expect(check).toContainText('Đăng ký đã hết hạn');

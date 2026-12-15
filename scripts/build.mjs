@@ -58,3 +58,9 @@ sw.hashTable['/index.html'] = sha1(updated);
 await writeFile(index, updated);
 await writeFile(manifest, JSON.stringify(sw, null, 2));
 console.log('Preloaded modules:', hints.size);
+
+// Keep the worker URL and registration stable for installed PWAs. The worker
+// itself is outside Angular's asset cache and updates via the browser.
+const worker = join(root, 'ngsw-worker.js');
+const receiptScript = await readFile(new URL('./push-receipt.js', import.meta.url), 'utf8');
+await writeFile(worker, (await readFile(worker, 'utf8')) + '\n;\n' + receiptScript);

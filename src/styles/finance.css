@@ -916,3 +916,12 @@ app-finance-dashboard {
 .push-result { margin-block: 8px; padding: 4px 12px; border-inline-start: 3px solid #db8620; }
 .push-result[data-state='accepted'] { border-color: #21936b; }
 .push-result time { display: block; font-size: .8rem; }
+.push-received {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #21936b 12%, transparent);
+}
+.push-received span { font-size: .86rem; }

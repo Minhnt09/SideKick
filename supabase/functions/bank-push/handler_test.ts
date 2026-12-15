@@ -23,12 +23,19 @@ Deno.test(
     ].map((path) => ({ endpoint: 'https://' + path, id: crypto.randomUUID(), keys }));
     const signature = createHmac('sha256', hook).update(item).digest('hex');
     const saved = globalThis.fetch;
+    const proofs = new Map<string, string>();
     const reports: string[] = [];
     let testing = false;
     let delivered = 0,
       expired = 0;
     globalThis.fetch = async (input, init) => {
       const url = String(input);
+      if (url.endsWith('/begin_push_receipt')) {
+        const args = JSON.parse(String(init?.body));
+        const proof = crypto.randomUUID();
+        proofs.set(devices.find((d) => d.id === args.target)!.endpoint, proof);
+        return Response.json(proof);
+      }
       if (url.endsWith('/record_push_result')) {
         const body = JSON.parse(String(init?.body));
         assert.deepEqual(Object.keys(body).sort(), ['job', 'result', 'target']);
@@ -50,7 +57,10 @@ Deno.test(
           version: 'aes128gcm',
         })
         .toString();
-      const notification = JSON.parse(decrypted).notification;
+      const { notification, receipt } = JSON.parse(decrypted);
+      assert.ok(typeof receipt === 'string');
+      assert.equal(proofs.get(url), receipt);
+      assert.ok(!JSON.stringify(notification).includes(receipt));
       assert.equal(notification.tag, testing ? 'sidekick-test' : 'sidekick-review');
       assert.equal(
         notification.body,

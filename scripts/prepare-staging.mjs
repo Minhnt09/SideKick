@@ -26,7 +26,7 @@ const files = [
 ];
 for (const file of files) await cp(join(root, file), join(destination, file), { recursive: true });
 await mkdir(join(destination, 'scripts'), { recursive: true });
-for (const file of ['generate-pwa.mjs', 'build.mjs', 'configure-accounts.mjs'])
+for (const file of ['generate-pwa.mjs', 'build.mjs', 'push-receipt.js', 'configure-accounts.mjs'])
   await cp(join(root, 'scripts', file), join(destination, 'scripts', file));
 execFileSync(process.execPath, ['scripts/configure-accounts.mjs', '--hosting'], {
   cwd: destination,
@@ -56,6 +56,7 @@ const migrationNames = [
   '202612150008_bank_push.sql',
   '202612150009_push_test.sql',
   '202612150010_push_diagnostics.sql',
+  '202612150011_push_receipts.sql',
 ];
 const migrations = [];
 for (const name of migrationNames)

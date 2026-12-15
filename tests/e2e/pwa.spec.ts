@@ -484,3 +484,45 @@ test.describe('stylesheet recovery', () => {
     expect(documents).toBe(1);
   });
 });
+
+test('closed app acknowledges push once with the original device time after a transient failure', async ({page,context})=>{
+  await context.grantPermissions(['notifications']);
+  await page.goto('/');
+  await controlled(page);
+  const worker=context.serviceWorkers()[0];
+  await page.close();
+  expect(context.pages()).toHaveLength(0);
+  const result=await worker.evaluate(async()=>{
+    const scope=globalThis as unknown as ServiceWorkerGlobalScope;
+    const original=scope.fetch;
+    const attempts:string[]=[];
+    const proof=crypto.randomUUID();
+    const started=Date.now();
+    scope.fetch=async(input,init)=>{
+      if(String(input)==='/account-config.json')
+        return Response.json({enabled:true,apiProxy:true,publishableKey:'test-public'});
+      if(String(input)==='/api/supabase/rest/v1/rpc/confirm_push_receipt'){
+        attempts.push(String(init?.body));
+        return new Response(null,{status:attempts.length===1?503:204});
+      }
+      return original.call(scope,input,init);
+    };
+    try{
+      const pending:Promise<unknown>[]=[];
+      const data=JSON.stringify({receipt:proof,notification:{tag:'sidekick-test',title:'SideKick'}});
+      const event=new PushEvent('push',{data});
+      event.waitUntil=(promise)=>{pending.push(promise)};
+      scope.dispatchEvent(event);
+      await Promise.all(pending);
+      const notices=await scope.registration.getNotifications();
+      notices.forEach(n=>n.close());
+      return {attempts,proof,started,count:notices.length};
+    } finally{scope.fetch=original;}
+  });
+  expect(result.count).toBe(1);
+  expect(result.attempts).toHaveLength(2);
+  expect(result.attempts[0]).toBe(result.attempts[1]);
+  const ack=JSON.parse(result.attempts[0]);
+  expect(ack).toEqual({proof:result.proof,received:expect.any(String)});
+  expect(Date.parse(ack.received)-result.started).toBeLessThan(1200);
+});

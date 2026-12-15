@@ -1,7 +1,7 @@
 -- Dedicated test database only. pg_net never dispatches a rolled-back request.
 begin;
 do $$
-declare u uuid:=gen_random_uuid(); sid uuid:=gen_random_uuid(); i uuid; token uuid; d jsonb; n int;
+declare u uuid:=gen_random_uuid(); sid uuid:=gen_random_uuid(); proof uuid; dest uuid; ts timestamptz; i uuid; token uuid; d jsonb; n int;
 begin
  insert into auth.users(id) values(u);
  insert into auth.sessions(id,user_id) values(sid,u);
@@ -10,6 +10,8 @@ begin
  assert public.bank_push_device('enable',d);
  assert public.bank_push_device('status',d);
  assert public.push_diagnostics()='[]'::jsonb;
+ assert not has_function_privilege('authenticated','public.begin_push_receipt(uuid,uuid)','execute');
+ assert has_function_privilege('anon','public.confirm_push_receipt(uuid,timestamptz)','execute');
  assert not has_function_privilege('authenticated','public.record_push_result(uuid,uuid,text)','execute');
  assert not has_function_privilege('anon','public.push_diagnostics()','execute');
  assert not has_function_privilege('authenticated','public.bank_push_targets(uuid)','execute');
@@ -45,13 +47,30 @@ begin
  select count(*) into n from net.http_request_queue where convert_from(body,'utf8')::jsonb=jsonb_build_object('item',token);
  assert n=1;
  assert jsonb_array_length(public.push_diagnostics())=2;
- perform public.record_push_result(token,(select id from private.bank_push where owner=u),'accepted');
+ select id into dest from private.bank_push where owner=u;
+ assert public.begin_push_receipt(token,gen_random_uuid()) is null;
+ proof:=public.begin_push_receipt(token,dest);
+ assert proof is not null;
+ assert public.begin_push_receipt(token,dest) is null;
+ perform public.confirm_push_receipt(gen_random_uuid(),clock_timestamp());
+ assert not exists(select from private.push_diagnostics where confirmed_at is not null and login=sid);
+ ts:=clock_timestamp();
+ perform public.confirm_push_receipt(proof,ts);
+ perform public.confirm_push_receipt(proof,ts+interval '10 seconds');
+ assert exists(select from private.push_diagnostics where login=sid and received_at=ts and proof_hash is null);
+ perform public.record_push_result(token,dest,'accepted');
+ assert exists(select from jsonb_array_elements(public.push_diagnostics()) x where x->>'kind'='review' and (x->>'latencyMs')::int>=0);
+ assert position(proof::text in public.push_diagnostics()::text)=0;
  assert public.push_diagnostics() @> '[{"stage":"accepted","kind":"review"}]'::jsonb;
  update private.push_diagnostics set queued=now()-interval '91 seconds' where login=sid and kind='test';
  assert public.push_diagnostics() @> '[{"stage":"unknown","kind":"test"}]'::jsonb;
  assert jsonb_array_length(public.bank_push_targets(token))=1;
  assert public.bank_push_targets(token)='[]'::jsonb;
  insert into private.push_tickets(item_id) values(i) returning ticket into token;
+ assert not exists(select from private.push_diagnostics where login=sid and received_at is not null);
+ proof:=public.begin_push_receipt(token,dest);
+ perform public.confirm_push_receipt(proof,now()-interval '5 minutes');
+ assert exists(select from jsonb_array_elements(public.push_diagnostics()) x where x->>'kind'='review' and x->>'confirmed' is not null and x->>'latencyMs' is null);
  update private.capture_inbox set state='skip' where id=i;
  assert public.bank_push_targets(token)='[]'::jsonb;
  update private.push_tests set due=now() where owner=u returning push_tests.token into token;
