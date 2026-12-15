@@ -528,7 +528,7 @@ test('bank notice opens the inbox from Calendar, refreshes and clears after appr
   expect((await send('-30000')).data).toBe(true);
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(notice).toBeVisible();
-  await openAccountDetails(page);
+  await openAccountMenu(page);
   page.once('dialog', d => d.accept());
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
   await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
