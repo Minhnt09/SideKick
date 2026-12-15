@@ -23,10 +23,12 @@ Deno.test(
     ].map((path) => ({ endpoint: 'https://' + path, id: crypto.randomUUID(), keys }));
     const signature = createHmac('sha256', hook).update(item).digest('hex');
     const saved = globalThis.fetch;
+    let testing = false;
     let delivered = 0,
       expired = 0;
     globalThis.fetch = async (input, init) => {
       const url = String(input);
+      if (url.endsWith('/claim_push_test')) return Response.json(devices.slice(0, 1));
       if (url.endsWith('/bank_push_targets')) return Response.json(devices);
       if (url.endsWith('/bank_push_expired')) {
         assert.equal(JSON.parse(String(init?.body)).device_id, devices[1].id);
@@ -42,7 +44,13 @@ Deno.test(
         })
         .toString();
       const notification = JSON.parse(decrypted).notification;
-      assert.equal(notification.body, 'Có mục mới cần bạn duyệt. Mở SideKick để xem.');
+      assert.equal(notification.tag, testing ? 'sidekick-test' : 'sidekick-review');
+      assert.equal(
+        notification.body,
+        testing
+          ? 'Đây là thông báo thử. Thiết bị này đã nhận được thông báo từ SideKick.'
+          : 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
+      );
       assert.equal(notification.data.onActionClick.default.url, '/chi-tieu?inbox=1');
       assert.ok(!decrypted.includes(item));
       delivered++;
@@ -53,7 +61,7 @@ Deno.test(
         new Request('https://example.invalid', {
           method: 'POST',
           headers: { 'x-push-hook': secret },
-          body: JSON.stringify({ item }),
+          body: JSON.stringify({ item, test: testing }),
         }),
       );
     try {
@@ -63,6 +71,15 @@ Deno.test(
       assert.equal(expired, 1);
       devices.pop();
       assert.equal((await request(signature)).status, 204);
+      testing = true;
+      assert.equal((await request(signature)).status, 403);
+      const start = performance.now();
+      const signedTest = createHmac('sha256', hook)
+        .update('test:' + item)
+        .digest('hex');
+      assert.equal((await request(signedTest)).status, 204);
+      assert.ok(performance.now() - start >= 29990);
+      assert.equal(delivered, 5);
     } finally {
       globalThis.fetch = saved;
     }

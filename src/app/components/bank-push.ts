@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Workspace } from '../workspace';
 
 const serverKey =
@@ -12,6 +12,19 @@ const serverKey =
         <strong>Nhắc duyệt khi đóng ứng dụng</strong>
         <p role="status">{{ hint() }}</p>
       </div>
+      @if (enabled()) {
+        <div class="push-test">
+          <button
+            type="button"
+            class="primary"
+            (click)="schedule()"
+            [disabled]="busy() || waiting()"
+          >
+            Gửi thông báo thử
+          </button>
+          <p role="status">{{ testHint() }}</p>
+        </div>
+      }
       @if (supported) {
         <button type="button" [disabled]="busy()" [class.primary]="!enabled()" (click)="toggle()">
           {{ busy() ? 'Đang xử lý…' : enabled() ? 'Tắt thông báo' : 'Bật thông báo' }}
@@ -77,6 +90,46 @@ export class BankPush {
       this.busy.set(false);
     }
   }
+  readonly waiting = signal(false);
+  readonly testHint = signal('Gửi sau 30 giây, chỉ tới thiết bị này.');
+  private timer?: number;
+  private readonly destroy = inject(DestroyRef);
+  constructor() {
+    this.destroy.onDestroy(() => clearTimeout(this.timer));
+  }
+  async schedule() {
+    if (this.busy() || this.waiting() || !this.enabled()) return;
+    this.busy.set(true);
+    this.testHint.set('Đang đặt lịch…');
+    try {
+      const sub = await this.registration?.pushManager.getSubscription();
+      if (!sub || this.owner !== this.auth.user()?.id || Notification.permission === 'denied')
+        throw Error();
+      const { data, error } = await this.auth.client!.rpc('schedule_push_test', {
+        endpoint_url: sub.endpoint,
+      });
+      if (error) throw Error();
+      if (!data) {
+        this.testHint.set(
+          'Chưa đặt được lịch. Mỗi tài khoản có thể thử 1 lần/phút. Hãy kiểm tra thiết bị và thử lại.',
+        );
+        return;
+      }
+      if (this.destroy.destroyed) return;
+      this.waiting.set(true);
+      this.testHint.set('Đã hẹn gửi sau 30 giây. Bạn có thể đóng SideKick ngay bây giờ.');
+      this.timer = window.setTimeout(() => {
+        this.waiting.set(false);
+        this.testHint.set(
+          'Bạn có thể thử lại. Nếu chưa nhận được, hãy kiểm tra quyền thông báo và chế độ Tập trung.',
+        );
+      }, 60000);
+    } catch {
+      this.testHint.set('Không thể xác nhận lịch gửi. Kiểm tra kết nối và quyền thông báo.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
   async toggle() {
     if (this.busy()) return;
     this.busy.set(true);
@@ -85,7 +138,7 @@ export class BankPush {
         this.describe();
         return;
       }
-      const reg = this.registration ?? (await navigator.serviceWorker.getRegistration());
+      const reg = (this.registration ??= await navigator.serviceWorker.getRegistration());
       if (!reg?.active) throw Error();
       const existing = await reg.pushManager.getSubscription();
       if (this.enabled()) {
@@ -93,6 +146,9 @@ export class BankPush {
           if (!(await this.device('disable', existing))) throw Error();
           await existing.unsubscribe().catch(() => false);
         }
+        clearTimeout(this.timer);
+        this.waiting.set(false);
+        this.testHint.set('Gửi sau 30 giây, chỉ tới thiết bị này.');
         this.enabled.set(false);
       } else {
         // Never reuse another login's endpoint on a shared browser.

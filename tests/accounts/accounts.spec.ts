@@ -550,7 +550,7 @@ test('private push opt-in, reopen inbox, disable and revoke on logout', async ({
   };
   await page.addInitScript((device) => {
     let subscribed=false;
-    const sub={toJSON:()=>device,unsubscribe:async()=>{subscribed=false;return true;}};
+    const sub={endpoint:device.endpoint,toJSON:()=>device,unsubscribe:async()=>{subscribed=false;return true;}};
     Object.defineProperty(window,'PushManager',{value:class {},configurable:true});
     Object.defineProperty(window,'Notification',{value:{permission:'default',requestPermission:async()=>'granted'},configurable:true});
     Object.defineProperty(navigator.serviceWorker,'getRegistration',{value:async()=>({
@@ -566,6 +566,14 @@ test('private push opt-in, reopen inbox, disable and revoke on logout', async ({
   const disable=dialog.getByRole('button',{name:'Tắt thông báo'});
   await enable.click({timeout:10000});
   await expect(disable).toBeVisible();
+  const sendTest=dialog.getByRole('button',{name:'Gửi thông báo thử'});
+  await page.route('**/rpc/schedule_push_test',route=>{
+    expect(route.request().postDataJSON()).toEqual({endpoint_url:device.endpoint});
+    return route.fulfill({json:true});
+  });
+  await sendTest.click();
+  await expect(dialog.getByText(/Đã hẹn gửi sau 30 giây/)).toBeVisible();
+  await expect(sendTest).toBeDisabled();
   const status=async()=> (await a.api.rpc('bank_push_device',{action:'status',device})).data;
   // The API fixture has its own session, even for the same user.
   expect(await status()).toBe(false);

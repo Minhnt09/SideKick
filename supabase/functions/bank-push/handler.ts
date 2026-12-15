@@ -4,15 +4,18 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export const publicKey =
   'BNsLMXztRwF-UmnHf1WFUQj4hA7XadG2WmYjeHjJD9cCdT5MWr0xDH_aKFoHp-j7xn7xZK0ullqarbOfjosScO0';
 const origin = 'https://sidekick-vn.vercel.app';
-const message = JSON.stringify({
-  notification: {
-    title: 'SideKick',
-    body: 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
-    icon: '/icons/dark-192.png',
-    tag: 'sidekick-review',
-    data: { onActionClick: { default: { operation: 'openWindow', url: '/chi-tieu?inbox=1' } } },
-  },
-});
+const message = (test: boolean) =>
+  JSON.stringify({
+    notification: {
+      title: 'SideKick',
+      body: test
+        ? 'Đây là thông báo thử. Thiết bị này đã nhận được thông báo từ SideKick.'
+        : 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
+      icon: '/icons/dark-192.png',
+      tag: test ? 'sidekick-test' : 'sidekick-review',
+      data: { onActionClick: { default: { operation: 'openWindow', url: '/chi-tieu?inbox=1' } } },
+    },
+  });
 type Device = { id: string; endpoint: string; keys: { p256dh: string; auth: string } };
 async function rpc(name: string, args: object) {
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -25,12 +28,12 @@ async function rpc(name: string, args: object) {
   if (!response.ok) throw Error('RPC unavailable');
   return response.status === 204 ? null : response.json();
 }
-export async function deliver(device: Device) {
+export async function deliver(device: Device, test = false) {
   const url = new URL(device.endpoint);
   if (!['https://web.push.apple.com', 'https://fcm.googleapis.com'].includes(url.origin))
     throw Error('provider');
-  const req = push.generateRequestDetails(device, message, {
-    TTL: 300,
+  const req = push.generateRequestDetails(device, message(test), {
+    TTL: test ? 60 : 300,
     urgency: 'normal',
     vapidDetails: { subject: origin, publicKey, privateKey: Deno.env.get('PUSH_PRIVATE')! },
   });
@@ -52,13 +55,19 @@ export async function handler(req: Request) {
   if (hook?.length !== 64 || req.method !== 'POST' || !/^[a-f0-9]{64}$/.test(provided))
     return new Response(null, { status: 403 });
   try {
-    const { item } = await req.json();
+    const { item, test = false } = await req.json();
+    if (typeof test !== 'boolean' || typeof item !== 'string')
+      return new Response(null, { status: 400 });
     if (!/^[a-f0-9-]{36}$/.test(item)) return new Response(null, { status: 400 });
-    const signature = createHmac('sha256', hook).update(item).digest('hex');
+    const signature = createHmac('sha256', hook)
+      .update(test ? 'test:' + item : item)
+      .digest('hex');
     if (!timingSafeEqual(bytes(provided), bytes(signature)))
       return new Response(null, { status: 403 });
-    const devices: Device[] = await rpc('bank_push_targets', { item });
-    const results = await Promise.allSettled(devices.map(deliver));
+    // pg_net owns this request after commit, independently of the browser.
+    if (test) await new Promise((resolve) => setTimeout(resolve, 30000));
+    const devices: Device[] = await rpc(test ? 'claim_push_test' : 'bank_push_targets', { item });
+    const results = await Promise.allSettled(devices.map((device) => deliver(device, test)));
     return new Response(null, { status: results.some((x) => x.status === 'rejected') ? 502 : 204 });
   } catch {
     return new Response(null, { status: 503 });

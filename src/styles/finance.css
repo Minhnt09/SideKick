@@ -907,3 +907,4 @@ app-finance-dashboard {
 .bank-push > div { flex: 1 1 230px; }
 .capture-panel .bank-push p { margin: 4px 0 0; line-height: 1.5; }
 .capture-panel .bank-push button { min-height: 44px; }
+.bank-push .push-test { flex-basis: 100%; order: 1; }
