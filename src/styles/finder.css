@@ -1,0 +1,424 @@
+app-finder {
+  display: block;
+}
+app-finder svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+app-finder button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  text-align: left;
+  transition: background-color 0.14s;
+}
+app-finder button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+app-finder button:focus-visible {
+  outline-offset: -2px;
+}
+app-finder button:hover:not(:disabled) {
+  background: var(--calendar-background);
+}
+app-finder .hint span {
+  display: none;
+}
+app-finder dialog {
+  position: fixed;
+  margin: auto;
+  width: min(652px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(82dvh, 730px);
+  border: 1px solid var(--divider);
+  padding: 0;
+  background: var(--surface-background);
+  color: var(--text-primary);
+  border-radius: 24px;
+  box-shadow: 0 16px 80px #0003;
+  overflow: hidden;
+}
+app-finder dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: arrive 0.15s ease-out;
+}
+app-finder dialog::backdrop {
+  background: #0c101966;
+  backdrop-filter: blur(4px);
+}
+@keyframes arrive {
+  from {
+    opacity: 0.65;
+    transform: translateY(5px);
+  }
+}
+app-finder .finder-top,
+app-finder .search,
+app-finder .filters,
+app-finder .hint,
+app-finder .confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+}
+app-finder .finder-top {
+  border-bottom: 1px solid var(--divider);
+}
+app-finder .finder-top button {
+  color: var(--text-secondary);
+}
+app-finder .finder-top button[aria-pressed='true'],
+app-finder .filters button[aria-pressed='true'] {
+  background: var(--text-primary);
+  color: var(--surface-background);
+  text-decoration: none;
+  border-color: transparent;
+}
+app-finder .close {
+  margin-left: auto;
+  width: 44px;
+  font-size: 25px;
+  font-weight: 400;
+}
+app-finder .search {
+  gap: 12px;
+  padding-block: 14px 4px;
+}
+app-finder .search svg {
+  width: 24px;
+  height: 24px;
+  color: var(--text-secondary);
+}
+app-finder .search input {
+  font-size: 19px;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 8px 4px;
+}
+app-finder .filters {
+  flex-wrap: wrap;
+  padding-block: 8px 14px;
+}
+app-finder .filters button {
+  font-size: 12px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--divider);
+  border-radius: 18px;
+}
+app-finder .listing {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 20px 18px;
+  min-height: 0;
+}
+app-finder .caption {
+  margin: 12px 0 6px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 12px;
+}
+app-finder .result {
+  width: 100%;
+  justify-content: start;
+  gap: 12px;
+  padding: 13px 6px;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+}
+app-finder .badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: var(--selected-date-background);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+app-finder [data-kind='notes'] .badge {
+  background: var(--task-purple-background);
+  color: var(--task-purple-text);
+}
+app-finder [data-kind='expenses'] .badge {
+  background: var(--amber-tint);
+  color: var(--amber-ink);
+}
+app-finder [data-kind='incomes'] .badge {
+  background: var(--task-green-background);
+  color: var(--task-green-text);
+}
+app-finder .content {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+app-finder .content > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+app-finder small,
+app-finder .date,
+app-finder .hint,
+app-finder .muted {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+app-finder .date {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+app-finder .hint,
+app-finder .confirm {
+  justify-content: space-between;
+  border-top: 1px solid var(--divider);
+}
+app-finder .confirm button {
+  margin-left: auto;
+  flex: none;
+  background: var(--amber);
+  color: var(--on-amber);
+}
+app-finder .confirm button:hover:not(:disabled) {
+  background: var(--amber);
+  filter: brightness(0.94);
+}
+app-finder .blank {
+  text-align: center;
+  padding: 38px 10px;
+  color: var(--text-secondary);
+}
+app-finder .blank strong {
+  font-size: 17px;
+  color: var(--text-primary);
+}
+app-finder .blank p,
+app-finder .listing > .muted {
+  margin: 6px 0 14px;
+}
+app-finder .preview section {
+  padding: 20px 0 6px;
+  border-top: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+app-finder .preview h2 {
+  font-size: 20px;
+  margin: 8px 0;
+}
+@media (min-width: 660px) {
+  app-finder .hint span {
+    display: block;
+  }
+}
+@media (max-width: 659px) {
+  app-finder dialog {
+    width: 100%;
+    max-height: 94dvh;
+    margin: auto auto 0;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  app-finder .finder-top,
+  app-finder .search,
+  app-finder .filters,
+  app-finder .listing,
+  app-finder .hint,
+  app-finder .confirm {
+    padding-inline: 14px;
+  }
+  app-finder .finder-top {
+    padding-block: 8px;
+  }
+  app-finder .search {
+    padding-block: 6px 0;
+  }
+  app-finder .filters {
+    gap: 5px;
+    padding-block: 6px;
+  }
+  app-finder .filters button {
+    padding: 5px 9px;
+  }
+  app-finder .result {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    padding: 12px 2px;
+  }
+  app-finder .badge {
+    justify-self: start;
+    padding: 2px 7px;
+  }
+  app-finder .content {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  app-finder .date {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  app-finder .search input {
+    font-size: 16px;
+  }
+  app-finder .confirm {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  app-finder dialog[open] {
+    animation: none;
+  }
+  app-finder button {
+    transition: none;
+  }
+}
+
+app-finder .search {
+  margin: 14px 20px 6px;
+  padding: 0 12px;
+  background: var(--calendar-background);
+  border-radius: 14px;
+}
+app-finder .search:focus-within {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+app-finder .search input:focus-visible {
+  outline: none;
+}
+app-finder .result:focus-visible {
+  background: var(--amber-tint);
+}
+app-finder .listing {
+  min-height: 88px;
+}
+app-finder .preview {
+  min-height: 120px;
+}
+@media (max-width: 659px) {
+  app-finder .search {
+    margin: 10px 14px 4px;
+  }
+  app-finder .filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  app-finder .filters button {
+    min-height: 36px;
+    padding: 4px;
+  }
+  app-finder .caption {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 510px) {
+  app-finder .hint {
+    display: none;
+  }
+  app-finder dialog {
+    max-height: 99dvh;
+  }
+  app-finder .filters {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  app-finder .filters button {
+    flex: none;
+    padding-inline: 8px;
+  }
+}
+.settings-control:has(app-finder, .finder-space) {
+  display: flex;
+  gap: 6px;
+}
+@media (max-width: 429px) {
+  .app-header:has(app-finder, .finder-space) .brand {
+    font-size: 17px;
+    gap: 3px;
+  }
+  .app-header:has(app-finder, .finder-space) .brand img {
+    width: 22px;
+    height: 22px;
+  }
+  .app-header:has(app-finder, .finder-space) .brand-block {
+    min-width: 0;
+  }
+  .app-header:has(app-finder, .finder-space) .offline-state {
+    font-size: 10px;
+    white-space: normal;
+    gap: 3px;
+  }
+  .app-header:has(app-finder, .finder-space) {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .app-header:has(app-finder, .finder-space) .settings-control {
+    gap: 4px;
+  }
+  .app-header:has(app-finder, .finder-space) #selected-date-editor input {
+    width: 87px;
+    padding-inline: 3px;
+  }
+}
+.finder-space {
+  width: 44px;
+}
+app-finder .find-trigger {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--divider);
+  background: var(--surface-background);
+}
+app-finder .find-trigger span,
+app-finder kbd {
+  display: none;
+}
+@media (min-width: 1210px) {
+  app-finder .find-trigger {
+    width: auto;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  app-finder .find-trigger span,
+  app-finder kbd {
+    display: block;
+  }
+  app-finder kbd {
+    border: 1px solid var(--divider);
+    border-radius: 6px;
+    padding: 0 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+}
+app-finder .warning,
+app-finder [role='alert'] {
+  color: var(--negative);
+  padding-block: 12px;
+}
+app-finder [role='alert'] {
+  padding-inline: 20px;
+}
+app-finder .more {
+  color: var(--amber-ink);
+  padding-inline: 6px;
+}

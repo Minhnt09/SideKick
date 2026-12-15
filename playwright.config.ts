@@ -13,7 +13,7 @@ export default defineConfig({
     },
     {
       name: 'webkit-data',
-      testMatch: ['capture.spec.ts', 'app.spec.ts', 'manual.spec.ts', 'backup.spec.ts', 'quick.spec.ts'],
+      testMatch: ['finder.spec.ts', 'capture.spec.ts', 'app.spec.ts', 'manual.spec.ts', 'backup.spec.ts', 'quick.spec.ts'],
       use: { browserName: 'webkit' },
     },
     {

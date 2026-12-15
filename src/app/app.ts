@@ -1,3 +1,4 @@
+import { Finder } from './components/finder';
 import { CapturePanel } from './components/capture-panel';
 import { PwaDiagnostics } from './components/pwa-diagnostics';
 import { ExpensesPage } from './pages/expenses';
@@ -19,6 +20,7 @@ import { Workspace } from './workspace';
   selector: 'app-root',
   imports: [
     Account,
+    Finder,
     CapturePanel,
     PwaDiagnostics,
     ExpensesPage,
@@ -37,6 +39,22 @@ import { Workspace } from './workspace';
 export class App {
   reloadPage(): void {
     location.reload();
+  }
+  readonly finderRequested = signal(false);
+  @HostListener('document:keydown', ['$event'])
+  shortcutKey(event: KeyboardEvent) {
+    if (
+      !this.state.guest() &&
+      (event.metaKey || event.ctrlKey) &&
+      event.key.toLowerCase() === 'k' &&
+      !event.altKey &&
+      !event.isComposing &&
+      !document.querySelector('dialog[open], [role="dialog"]')
+    ) {
+      event.preventDefault();
+      this.settingsOpen.set(false);
+      this.finderRequested.set(true);
+    }
   }
   readonly settingsOpen = signal(false);
   @HostListener('document:click', ['$event'])

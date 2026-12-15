@@ -12,6 +12,7 @@ afterEach(async () => {
   await db.expenses.clear();
   await db.notes.clear();
   await db.settings.clear();
+  await db.undoEntries.clear();
   ops.history.length = 0;
 });
 test('giao dịch nhóm rollback khi một bản ghi sai', async () => {
@@ -274,4 +275,23 @@ test('thả kéo dùng rev chụp lúc bắt đầu, xung đột rollback cả n
   expect(await db.revision()).toBe(rev);
   expect(ops.history.length).toBe(history);
   expect((await db.tasks.get(id))?.start).toBe(450);
+});
+test('hai phiên cùng khôi phục chỉ có một giao dịch thành công', async () => {
+  const { images } = await ops.applyBatch([{ table: 'tasks', patch: task }]);
+  const id = images[0].id;
+  const deletion = await ops.applyBatch([{ table: 'tasks', id, remove: true }]);
+  const attempts = await Promise.allSettled(
+    [1, 2].map(() => new Operations(db, fixedClock).undo(deletion.id)),
+  );
+  expect(attempts.filter(a => a.status === 'fulfilled')).toHaveLength(1);
+  expect((await db.tasks.get(id))?.title).toBe(task.title);
+  expect(await db.revision()).toBe(3);
+  expect(await db.outbox.count()).toBe(0);
+});
+test('giới hạn 20 thao tác kể cả khi mở lại', async () => {
+  const first = await ops.applyBatch([{ table: 'tasks', patch: task }]);
+  for (let i = 0; i < 20; i++) await ops.applyBatch([{ table: 'tasks', patch: task }]);
+  expect(await db.undoEntries.count()).toBe(20);
+  await expect(new Operations(db, fixedClock).undo(first.id)).rejects.toThrow();
+  expect(await db.tasks.count()).toBe(21);
 });

@@ -85,7 +85,7 @@ export async function restoreBackup(
   });
   await db.transaction(
     'rw',
-    [db.tasks, db.expenses, db.notes, db.incomes, db.monthlyBudgets, db.settings],
+    [db.tasks, db.expenses, db.notes, db.incomes, db.monthlyBudgets, db.settings, db.undoEntries],
     async () => {
       if ((await db.revision()) !== before.dataRev)
         throw new Error('Dữ liệu đã đổi. Hãy thử khôi phục lại.');
@@ -95,6 +95,7 @@ export async function restoreBackup(
         await db.incomes.bulkAdd(replacement.incomes);
         await db.monthlyBudgets.bulkAdd(replacement.monthlyBudgets);
       }
+      await db.undoEntries.clear();
       await db.tasks.clear();
       await db.expenses.clear();
       await db.notes.clear();

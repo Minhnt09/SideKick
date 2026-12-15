@@ -217,6 +217,11 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await context.unroute('**/rest/v1/**');
   await login(page, b.email);
   await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.locator('.find-trigger').click();
+  await expect(page.locator('app-finder dialog')).not.toContainText('Offline còn nguyên');
+  await page.locator('.finder-top').getByText('Lịch sử').click();
+  await expect(page.locator('app-finder dialog')).toContainText('Chưa có thao tác');
+  await page.keyboard.press('Escape');
   await expect(page.getByText('Offline còn nguyên', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Mất phản hồi', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
@@ -617,4 +622,25 @@ test('private push opt-in, reopen inbox, disable and revoke on logout', async ({
   const other=await account();
   const claim=async()=> (await other.api.rpc('bank_push_device',{action:'enable',device})).data;
   await expect.poll(claim).toBe(true);
+});
+test('finder reopens a synced note by body and undoes creation across reload', async ({ page, context }) => {
+  const a = await account();
+  await configure(context);
+  await login(page, a.email);
+  await addNote(page, 'Ghi chú riêng', 'Địa điểm họp');
+  await synced(page);
+  await page.reload();
+  await synced(page);
+  await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
+  await page.locator('.find-trigger').click();
+  const dialog = page.locator('app-finder dialog');
+  await dialog.getByRole('searchbox').fill('dia diem');
+  await dialog.locator('.result').click();
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Ghi chú riêng');
+  await page.locator('.find-trigger').click();
+  await dialog.getByText('Lịch sử', { exact: true }).click();
+  await dialog.locator('.result').filter({ hasText: 'Ghi chú riêng' }).first().click();
+  await dialog.getByText('Xác nhận hoàn tác').click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(async () => (await a.api.rpc('account_snapshot')).data.notes.length).toBe(0);
 });

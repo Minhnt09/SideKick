@@ -1,0 +1,181 @@
+<button
+  #trigger
+  class="find-trigger"
+  type="button"
+  aria-label="Tìm kiếm toàn ứng dụng"
+  aria-haspopup="dialog"
+  aria-keyshortcuts="Control+k Meta+k"
+  (click)="show('find')"
+  [title]="'Tìm kiếm · ' + shortcut"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="7" />
+    <path d="m16 16 5 5" />
+  </svg>
+  <span>Tìm kiếm</span><kbd>{{ shortcut }}</kbd>
+</button>
+<dialog
+  #box
+  (keydown.escape)="escape($event)"
+  aria-label="Tìm kiếm và lịch sử"
+  (close)="reset()"
+  (cancel)="back($event)"
+>
+  @if (visible()) {
+    <div class="finder-top">
+      <button [attr.aria-pressed]="mode() === 'find'" (click)="switchTo('find')">Tìm kiếm</button>
+      <button [attr.aria-pressed]="mode() === 'history'" (click)="switchTo('history')">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 5v6h6M3.5 11a9 9 0 1 1 2 7M12 7v5l3 2" /></svg
+        >Lịch sử
+      </button>
+      <button class="close" aria-label="Đóng tìm kiếm và lịch sử" (click)="close()">×</button>
+    </div>
+    @if (failure()) {
+      <p role="alert">{{ failure() }}</p>
+    }
+    @if (mode() === 'find') {
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="7" />
+          <path d="m16 16 5 5" />
+        </svg>
+        <input
+          #search
+          type="search"
+          aria-label="Từ khóa tìm kiếm"
+          autocomplete="off"
+          placeholder="Việc, ghi chú, thu chi…"
+          [value]="query()"
+          (input)="updateQuery(search.value)"
+          (keydown)="$event.key === 'Enter' && !$event.isComposing && first()"
+        />
+      </div>
+      <div class="filters" role="group" aria-label="Loại dữ liệu">
+        @for (type of filters; track type) {
+          <button [attr.aria-pressed]="filter() === type" (click)="choose(type)">
+            {{ labels[type] }}
+          </button>
+        }
+      </div>
+      <div class="listing">
+        <p class="caption" role="status">
+          {{ query().trim() ? results().length + ' kết quả' : 'Cập nhật gần đây' }}
+        </p>
+        @for (hit of results().slice(0, limit()); track hit.key) {
+          <button
+            class="result"
+            [attr.data-kind]="hit.table"
+            (click)="open(hit.table, hit.row.id)"
+            [disabled]="state.busy()"
+          >
+            <span class="badge">{{ kinds[hit.table] }}</span>
+            <span class="content"
+              ><strong>{{ hit.title }}</strong
+              ><small>{{ hit.description || 'Chưa có nội dung' }}</small></span
+            >
+            <span class="date">{{ hit.date }}</span>
+          </button>
+        } @empty {
+          <div class="blank">
+            <strong>{{ query().trim() ? 'Không tìm thấy kết quả' : 'Chưa có dữ liệu' }}</strong>
+            <p>
+              {{
+                query().trim()
+                  ? 'Thử tên ngắn hơn, ngày hoặc đổi bộ lọc.'
+                  : 'Các mục đã lưu sẽ xuất hiện ở đây.'
+              }}
+            </p>
+          </div>
+        }
+        @if (results().length > limit()) {
+          <button class="more" (click)="limit.set(limit() + 20)">Xem thêm kết quả</button>
+        }
+      </div>
+      <div class="hint">
+        {{ state.finance.hidden() ? 'Đang ẩn số tiền' : 'Tìm không dấu, theo ngày hoặc số tiền'
+        }}<span>Enter để mở · Esc để đóng</span>
+      </div>
+    } @else if (selection(); as entry) {
+      <div class="listing preview">
+        <button class="more" (click)="switchTo('history')">‹ Quay lại lịch sử</button>
+        <h2>{{ action(entry) }} · {{ entry.images.length }} mục</h2>
+        <p class="muted">{{ time(entry) }} · Hoàn tác áp dụng cho toàn bộ thao tác này.</p>
+        @for (image of entry.images; track $index) {
+          <section [attr.data-kind]="image.table">
+            <span class="badge">{{ kinds[image.table] }}</span>
+            @if (image.after; as row) {
+              <p class="caption">Sau thao tác</p>
+              <strong>{{ title(row) }}</strong>
+              <p>
+                {{ date(row) }} {{ description(row) }}
+                @if ('color' in row) {
+                  · {{ state.colorLabels[state.colors.indexOf(row.color)] }}
+                }
+              </p>
+            }
+            @if (image.before; as row) {
+              <p class="caption">Sẽ khôi phục</p>
+              <strong>{{ title(row) }}</strong>
+              <p>
+                {{ date(row) }} {{ description(row) }}
+                @if ('color' in row) {
+                  · {{ state.colorLabels[state.colors.indexOf(row.color)] }}
+                }
+              </p>
+            } @else {
+              <p class="warning">Hoàn tác sẽ xóa mục đã thêm.</p>
+            }
+          </section>
+        }
+      </div>
+      <div class="confirm">
+        @if (locked(entry); as reason) {
+          <p role="status">{{ reason }}</p>
+        }
+        <button class="primary" [disabled]="state.busy() || !!locked(entry)" (click)="undo(entry)">
+          {{
+            state.busy()
+              ? 'Đang xử lý…'
+              : action(entry) === 'Đã xóa'
+                ? 'Khôi phục'
+                : 'Xác nhận hoàn tác'
+          }}
+        </button>
+      </div>
+    } @else {
+      <div class="listing">
+        <p class="caption">Hoạt động gần đây</p>
+        <p class="muted">
+          Tối đa 20 thao tác có hỗ trợ hoàn tác trên thiết bị này. Chọn để xem trước.
+        </p>
+        @if (loading()) {
+          <p role="status">Đang tải lịch sử…</p>
+        } @else {
+          @for (entry of entries(); track entry.id) {
+            @let image = entry.images[0];
+            <button class="result" [attr.data-kind]="image.table" (click)="selection.set(entry)">
+              <span class="badge">{{ action(entry) }}</span>
+              <span class="content"
+                ><strong>{{ title(rowOf(image)) }}</strong>
+                <small
+                  >{{ kinds[image.table] }}
+                  @if (entry.images.length > 1) {
+                    · {{ entry.images.length }} mục
+                  }
+                  · {{ time(entry) }}</small
+                >
+              </span>
+              <span class="date">{{ state.canUndo(entry) ? 'Xem ›' : 'Đã thay đổi' }}</span>
+            </button>
+          } @empty {
+            <div class="blank">
+              <strong>Chưa có thao tác</strong>
+              <p>Lịch sử sẽ xuất hiện khi bạn thêm, sửa hoặc xóa dữ liệu.</p>
+            </div>
+          }
+        }
+      </div>
+    }
+  }
+</dialog>

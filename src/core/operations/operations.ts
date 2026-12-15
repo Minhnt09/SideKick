@@ -11,7 +11,7 @@ export type Change = {
   remove?: boolean;
 };
 type Image = { table: TableName; id: string; before?: RecordValue; after?: RecordValue };
-export type UndoEntry = { id: string; dataRev: number; images: Image[] };
+export type UndoEntry = { id: string; dataRev: number; at?: string; images: Image[] };
 export class Operations {
   readonly history: UndoEntry[] = [];
   constructor(
@@ -67,7 +67,7 @@ export class Operations {
           }
           images.push({ table: change.table, id, before, after });
         }
-        const result = { id: createId(), images, dataRev: await this.db.advance() };
+        const result = { id: createId(), at: this.clock().toISOString(), images, dataRev: await this.db.advance() };
         await this.persist(result);
         return result;
       },
@@ -78,8 +78,6 @@ export class Operations {
   }
   async undo(id: string): Promise<void> {
     this.db.writeGuard();
-    const entry = this.history.find((item) => item.id === id);
-    if (!entry) throw new Error('Hoàn tác đã hết hiệu lực.');
     await this.db.transaction(
       'rw',
       [
@@ -93,6 +91,9 @@ export class Operations {
         this.db.undoEntries,
       ],
       async () => {
+        // Re-read under the write lock. A second tab may have undone or evicted this entry.
+        const entry = await this.db.undoEntries.get(id);
+        if (!entry) throw new Error('Hoàn tác đã hết hiệu lực.');
         if (entry.dataRev < (await this.db.revision('lastRestoreRev')))
           throw new Error('Dữ liệu đã khôi phục. Hoàn tác cũ đã hết hiệu lực.');
         for (const image of entry.images) {
@@ -129,11 +130,11 @@ export class Operations {
         await this.db.undoEntries.delete(entry.id);
       },
     );
-    this.history.splice(this.history.indexOf(entry), 1);
+    const index = this.history.findIndex(item => item.id === id);
+    if (index >= 0) this.history.splice(index, 1);
   }
   private async persist(entry: UndoEntry): Promise<void> {
-    if (!this.db.accountId) return;
-    await this.db.outbox.add({
+    if (this.db.accountId) await this.db.outbox.add({
       id: entry.id,
       sequence: entry.dataRev,
       images: entry.images,
