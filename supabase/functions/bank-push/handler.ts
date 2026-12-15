@@ -1,0 +1,69 @@
+import push from 'npm:web-push@3.6.7';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+export const publicKey =
+  'BNsLMXztRwF-UmnHf1WFUQj4hA7XadG2WmYjeHjJD9cCdT5MWr0xDH_aKFoHp-j7xn7xZK0ullqarbOfjosScO0';
+const origin = 'https://sidekick-vn.vercel.app';
+const message = JSON.stringify({
+  notification: {
+    title: 'SideKick',
+    body: 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
+    icon: '/icons/dark-192.png',
+    tag: 'sidekick-review',
+    data: { onActionClick: { default: { operation: 'openWindow', url: '/chi-tieu?inbox=1' } } },
+  },
+});
+type Device = { id: string; endpoint: string; keys: { p256dh: string; auth: string } };
+async function rpc(name: string, args: object) {
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const response = await fetch(Deno.env.get('SUPABASE_URL') + '/rest/v1/rpc/' + name, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!response.ok) throw Error('RPC unavailable');
+  return response.status === 204 ? null : response.json();
+}
+export async function deliver(device: Device) {
+  const url = new URL(device.endpoint);
+  if (!['https://web.push.apple.com', 'https://fcm.googleapis.com'].includes(url.origin))
+    throw Error('provider');
+  const req = push.generateRequestDetails(device, message, {
+    TTL: 300,
+    urgency: 'normal',
+    vapidDetails: { subject: origin, publicKey, privateKey: Deno.env.get('PUSH_PRIVATE')! },
+  });
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: req.headers,
+    body: req.body,
+    redirect: 'error',
+    signal: AbortSignal.timeout(6000),
+  });
+  await res.body?.cancel();
+  if (res.status === 410 || res.status === 404)
+    await rpc('bank_push_expired', { device_id: device.id });
+  else if (!res.ok) throw Error('delivery failed');
+}
+export async function handler(req: Request) {
+  const hook = Deno.env.get('PUSH_HOOK');
+  const provided = req.headers.get('x-push-hook') || '';
+  if (hook?.length !== 64 || req.method !== 'POST' || !/^[a-f0-9]{64}$/.test(provided))
+    return new Response(null, { status: 403 });
+  try {
+    const { item } = await req.json();
+    if (!/^[a-f0-9-]{36}$/.test(item)) return new Response(null, { status: 400 });
+    const signature = createHmac('sha256', hook).update(item).digest('hex');
+    if (!timingSafeEqual(bytes(provided), bytes(signature)))
+      return new Response(null, { status: 403 });
+    const devices: Device[] = await rpc('bank_push_targets', { item });
+    const results = await Promise.allSettled(devices.map(deliver));
+    return new Response(null, { status: results.some((x) => x.status === 'rejected') ? 502 : 204 });
+  } catch {
+    return new Response(null, { status: 503 });
+  }
+}
+function bytes(value: string) {
+  return new TextEncoder().encode(value);
+}

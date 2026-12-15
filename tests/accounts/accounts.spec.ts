@@ -539,3 +539,48 @@ test('bank notice opens the inbox from Calendar, refreshes and clears after appr
   await login(page, b.email);
   await expect(notice).toHaveCount(0);
 });
+
+test('private push opt-in, reopen inbox, disable and revoke on logout', async ({page, context}) => {
+  const a = await account();
+  await configure(context);
+  await login(page, a.email);
+  const device = {
+    endpoint: 'https://web.push.apple.com/' + randomUUID(),
+    keys: {p256dh:'B'+'a'.repeat(86), auth:'b'.repeat(22)},
+  };
+  await page.addInitScript((device) => {
+    let subscribed=false;
+    const sub={toJSON:()=>device,unsubscribe:async()=>{subscribed=false;return true;}};
+    Object.defineProperty(window,'PushManager',{value:class {},configurable:true});
+    Object.defineProperty(window,'Notification',{value:{permission:'default',requestPermission:async()=>'granted'},configurable:true});
+    Object.defineProperty(navigator.serviceWorker,'getRegistration',{value:async()=>({
+      active:true,pushManager:{
+        getSubscription:async()=>subscribed?sub:null,
+        subscribe:async()=>{subscribed=true;return sub;},
+      },
+    })});
+  },device);
+  await page.goto('/chi-tieu?inbox=1');
+  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+  const enable=dialog.getByRole('button',{name:'Bật thông báo'});
+  const disable=dialog.getByRole('button',{name:'Tắt thông báo'});
+  await enable.click({timeout:10000});
+  await expect(disable).toBeVisible();
+  const status=async()=> (await a.api.rpc('bank_push_device',{action:'status',device})).data;
+  // The API fixture has its own session, even for the same user.
+  expect(await status()).toBe(false);
+  expect((await a.api.rpc('bank_push_targets',{item:randomUUID()})).error).toBeTruthy();
+  await dialog.getByRole('button',{name:'Đóng nhập giao dịch'}).click();
+  await page.getByRole('button',{name:/^Hộp thư/}).click();
+  await disable.click({timeout:10000});
+  await expect(enable).toBeVisible();
+  await enable.click();
+  await expect(disable).toBeVisible();
+  await dialog.getByRole('button',{name:'Đóng nhập giao dịch'}).click();
+  await openAccountMenu(page);
+  await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+  await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label','Chưa đăng nhập');
+  const other=await account();
+  const claim=async()=> (await other.api.rpc('bank_push_device',{action:'enable',device})).data;
+  await expect.poll(claim).toBe(true);
+});

@@ -1,3 +1,4 @@
+import { BankPush } from './bank-push';
 import { Component, inject, input, signal, DestroyRef, viewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Workspace } from '../workspace';
@@ -11,7 +12,7 @@ type Item = { id: string; amount: number; time: string; bank: string; state: str
 type Draft = Candidate & { origin: string; item?: Item; remember?: boolean; confirmed?: boolean };
 @Component({
   selector: 'app-capture-panel',
-  imports: [FormsModule],
+  imports: [FormsModule, BankPush],
   templateUrl: './capture-panel.html',
 })
 export class CapturePanel {
@@ -187,12 +188,15 @@ export class CapturePanel {
   }
   ngOnInit() {
     if (this.remote) {
-      if (!this.noticeOnly() && new URLSearchParams(location.search).get('shortcut') === '1') {
+      const params = new URLSearchParams(location.search);
+      const inbox = params.get('inbox') === '1';
+      if (!this.noticeOnly() && (inbox || params.get('shortcut') === '1')) {
         const url = new URL(location.href);
         url.searchParams.delete('shortcut');
+        url.searchParams.delete('inbox');
         history.replaceState(history.state, '', url);
         queueMicrotask(() => {
-          if (this.active) this.open('setup');
+          if (this.active) this.open(inbox ? 'inbox' : 'setup');
         });
       } else void this.refresh();
     }

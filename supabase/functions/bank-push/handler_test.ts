@@ -1,0 +1,70 @@
+import { handler } from './handler.ts';
+import { createHmac, createECDH, randomBytes } from 'node:crypto';
+import { Buffer } from 'node:buffer';
+import assert from 'node:assert/strict';
+import ece from 'npm:http_ece@1.2.1';
+
+Deno.test(
+  'authorized delivery, encrypted generic payload, provider expiry and isolation',
+  async () => {
+    const hook = randomBytes(32).toString('hex');
+    Deno.env.set('PUSH_HOOK', hook);
+    const key = createECDH('prime256v1');
+    key.generateKeys();
+    Deno.env.set('PUSH_PRIVATE', key.getPrivateKey('base64url'));
+    Deno.env.set('SUPABASE_URL', 'https://example.invalid');
+    const auth = randomBytes(16);
+    const keys = { auth: auth.toString('base64url'), p256dh: key.getPublicKey('base64url') };
+    const item = crypto.randomUUID();
+    const devices = [
+      'web.push.apple.com/abc',
+      'fcm.googleapis.com/fcm/send/123',
+      'example.org',
+    ].map((path) => ({ endpoint: 'https://' + path, id: crypto.randomUUID(), keys }));
+    const signature = createHmac('sha256', hook).update(item).digest('hex');
+    const saved = globalThis.fetch;
+    let delivered = 0,
+      expired = 0;
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      if (url.endsWith('/bank_push_targets')) return Response.json(devices);
+      if (url.endsWith('/bank_push_expired')) {
+        assert.equal(JSON.parse(String(init?.body)).device_id, devices[1].id);
+        expired++;
+        return new Response(null, { status: 204 });
+      }
+      assert.ok(devices.slice(0, 2).some((d) => d.endpoint === url));
+      const decrypted = ece
+        .decrypt(Buffer.from(init?.body as Uint8Array), {
+          privateKey: key,
+          authSecret: auth,
+          version: 'aes128gcm',
+        })
+        .toString();
+      const notification = JSON.parse(decrypted).notification;
+      assert.equal(notification.body, 'Có mục mới cần bạn duyệt. Mở SideKick để xem.');
+      assert.equal(notification.data.onActionClick.default.url, '/chi-tieu?inbox=1');
+      assert.ok(!decrypted.includes(item));
+      delivered++;
+      return new Response(null, { status: url.includes('googleapis') ? 410 : 201 });
+    };
+    const request = (secret: string) =>
+      handler(
+        new Request('https://example.invalid', {
+          method: 'POST',
+          headers: { 'x-push-hook': secret },
+          body: JSON.stringify({ item }),
+        }),
+      );
+    try {
+      assert.equal((await request(hook)).status, 403);
+      assert.equal((await request(signature)).status, 502);
+      assert.equal(delivered, 2);
+      assert.equal(expired, 1);
+      devices.pop();
+      assert.equal((await request(signature)).status, 204);
+    } finally {
+      globalThis.fetch = saved;
+    }
+  },
+);

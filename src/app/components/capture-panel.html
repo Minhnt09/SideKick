@@ -192,6 +192,7 @@
       ẩn.
     </p>
   } @else if (tab() === 'inbox') {
+    @if (remote) { <app-bank-push /> }
     <div class="buttons">
       <h3>Chờ xác nhận · {{ pending().length }}</h3>
       <button (click)="refresh()">Tải lại</button>
