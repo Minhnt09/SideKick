@@ -9,6 +9,9 @@ import { Scanner } from './scan-image';
 import { incomeSources } from '../../core/db/schemas';
 
 type Item = {
+  reason?: string;
+  category?: (typeof import('../../core/db/schemas').categories)[number];
+  label?: string;
   receipt?: string;
   similar?: boolean;
   id: string;
@@ -30,7 +33,7 @@ export class CapturePanel {
   readonly auth = this.state.service.auth;
   readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   readonly pattern = String.raw`[+-]\s*(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?=\s*(?:VND|₫|đ))`;
-  readonly banks = ['AUTO', 'BILL', 'VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
+  readonly banks = ['AUTO', 'SMART', 'BILL', 'VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
   readonly incomeSources = incomeSources;
   readonly incomeLabels = ['Lương', 'Thưởng', 'Kinh doanh', 'Quà tặng', 'Khác'];
   readonly queue = signal<Draft[]>([]);
@@ -51,6 +54,7 @@ export class CapturePanel {
     undone: 'Đã hoàn tác',
   };
   readonly bankNames: Record<string, string> = {
+    SMART: 'Techcombank · Tự ghi chi',
     BILL: 'Biên lai · Chia sẻ ảnh',
     AUTO: 'SideKick Auto · Nhiều ngân hàng',
     VCB: 'Vietcombank',
@@ -78,11 +82,19 @@ export class CapturePanel {
     this.bank = 'BILL';
     this.change('setup');
   }
+  readonly reasons: Record<string, string> = {
+    unknown: 'Chưa xác định được mục đích chi',
+    duplicate: 'Có khoản cùng số tiền, cần kiểm tra trùng',
+    internal: 'Có thể là chuyển tiền nội bộ',
+    income: 'Tiền vào cần xác nhận',
+  };
   get shortcutName() {
+    if (this.bank === 'SMART') return 'SideKick TCB Smart';
     if (this.bank === 'BILL') return 'SideKick Receipt';
     return this.bank === 'AUTO' ? 'SideKick Auto' : 'SideKick ' + this.bank;
   }
   get template() {
+    if (this.bank === 'SMART') return '/SideKick-TCB-Smart.shortcut';
     if (this.bank === 'BILL') return '/SideKick-Receipt.shortcut';
     if (!this.banks.includes(this.bank)) return '';
     const asset =
@@ -434,6 +446,17 @@ export class CapturePanel {
       this.pending.set(rows.filter((i) => i.state === 'pending'));
       this.history.set(rows.filter((i) => i.state !== 'pending'));
       this.connected.set(data.banks);
+      if (
+        rows.some(
+          (i) =>
+            i.reason === 'auto' &&
+            i.state === 'expenses' &&
+            !this.state.service.data().expenses.some((e) => e.id === 'capture-' + i.id),
+        ) &&
+        this.tab() === 'inbox'
+      ) {
+        void this.state.service.sync().catch(() => {});
+      }
       if (this.tab() === 'inbox' && this.inspectInput()) {
         this.inputStatus.set('Đang kiểm tra…');
         const result = await this.auth.client!.rpc('capture_status');
@@ -498,9 +521,9 @@ export class CapturePanel {
         origin: i.bank + ' · ' + i.time.slice(11),
         amount: Math.abs(i.amount),
         date: i.time.slice(0, 10),
-        text: i.receipt || 'Giao dịch ' + i.bank,
+        text: i.receipt || i.label || 'Giao dịch ' + i.bank,
         direction: i.amount > 0 ? 'income' : 'expense',
-        group: 'other',
+        group: i.category || 'other',
         warning:
           (i.similar ? 'Có mục gần giờ và cùng số tiền. Đối chiếu trước khi lưu. ' : '') +
           (this.transfer(i) ? 'Có thể là chuyển nội bộ. ' : '') +

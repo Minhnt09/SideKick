@@ -25,7 +25,8 @@ Deno.test(
     const saved = globalThis.fetch;
     const proofs = new Map<string, string>();
     const reports: string[] = [];
-    let testing = false;
+    let testing = false,
+      automatic = false;
     let delivered = 0,
       expired = 0;
     globalThis.fetch = async (input, init) => {
@@ -43,7 +44,8 @@ Deno.test(
         return new Response(null, { status: 204 });
       }
       if (url.endsWith('/claim_push_test')) return Response.json(devices.slice(0, 1));
-      if (url.endsWith('/bank_push_targets')) return Response.json(devices);
+      if (url.endsWith('/bank_push_targets'))
+        return Response.json(devices.map((d) => ({ ...d, automatic })));
       if (url.endsWith('/bank_push_expired')) {
         assert.equal(JSON.parse(String(init?.body)).device_id, devices[1].id);
         expired++;
@@ -61,12 +63,17 @@ Deno.test(
       assert.ok(typeof receipt === 'string');
       assert.equal(proofs.get(url), receipt);
       assert.ok(!JSON.stringify(notification).includes(receipt));
-      assert.equal(notification.tag, testing ? 'sidekick-test' : 'sidekick-review');
+      assert.equal(
+        notification.tag,
+        testing ? 'sidekick-test' : automatic ? 'sidekick-auto' : 'sidekick-review',
+      );
       assert.equal(
         notification.body,
         testing
           ? 'Đây là thông báo thử. Thiết bị này đã nhận được thông báo từ SideKick.'
-          : 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
+          : automatic
+            ? 'Đã tự ghi một khoản chi. Mở Hộp thư để xem hoặc hoàn tác.'
+            : 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
       );
       assert.equal(notification.data.onActionClick.default.url, '/chi-tieu?inbox=1');
       assert.ok(!decrypted.includes(item));
@@ -88,6 +95,7 @@ Deno.test(
       assert.equal(expired, 1);
       assert.deepEqual(reports.sort(), ['accepted', 'expired', 'invalid']);
       devices.pop();
+      automatic = true;
       assert.equal((await request(signature)).status, 204);
       testing = true;
       assert.equal((await request(signature)).status, 403);

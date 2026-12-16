@@ -4,20 +4,27 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export const publicKey =
   'BNsLMXztRwF-UmnHf1WFUQj4hA7XadG2WmYjeHjJD9cCdT5MWr0xDH_aKFoHp-j7xn7xZK0ullqarbOfjosScO0';
 const origin = 'https://sidekick-vn.vercel.app';
-const message = (test: boolean, receipt?: string) =>
+const message = (test: boolean, receipt?: string, automatic = false) =>
   JSON.stringify({
     receipt,
     notification: {
       title: 'SideKick',
       body: test
         ? 'Đây là thông báo thử. Thiết bị này đã nhận được thông báo từ SideKick.'
-        : 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
+        : automatic
+          ? 'Đã tự ghi một khoản chi. Mở Hộp thư để xem hoặc hoàn tác.'
+          : 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
       icon: '/icons/dark-192.png',
-      tag: test ? 'sidekick-test' : 'sidekick-review',
+      tag: test ? 'sidekick-test' : automatic ? 'sidekick-auto' : 'sidekick-review',
       data: { onActionClick: { default: { operation: 'openWindow', url: '/chi-tieu?inbox=1' } } },
     },
   });
-type Device = { id: string; endpoint: string; keys: { p256dh: string; auth: string } };
+type Device = {
+  automatic?: boolean;
+  id: string;
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+};
 async function rpc(name: string, args: object) {
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const response = await fetch(Deno.env.get('SUPABASE_URL') + '/rest/v1/rpc/' + name, {
@@ -45,11 +52,15 @@ export async function deliver(device: Device, test = false, job?: string) {
     const receipt = job
       ? await rpc('begin_push_receipt', { job, target: device.id }).catch(() => null)
       : null;
-    const req = push.generateRequestDetails(device, message(test, receipt ?? undefined), {
-      TTL: test ? 60 : 300,
-      urgency: 'normal',
-      vapidDetails: { subject: origin, publicKey, privateKey: Deno.env.get('PUSH_PRIVATE')! },
-    });
+    const req = push.generateRequestDetails(
+      device,
+      message(test, receipt ?? undefined, device.automatic),
+      {
+        TTL: test ? 60 : 300,
+        urgency: 'normal',
+        vapidDetails: { subject: origin, publicKey, privateKey: Deno.env.get('PUSH_PRIVATE')! },
+      },
+    );
     outcome = 'network';
     const res = await fetch(url, {
       method: 'POST',

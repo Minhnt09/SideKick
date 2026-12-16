@@ -211,6 +211,9 @@
     @for (i of pending(); track i.id) {
       <article>
         <strong>{{ i.bank }} · {{ i.amount > 0 ? '+' : '' }}{{ state.money(i.amount) }}</strong>
+        @if (i.reason) {
+          <p class="caution">{{ reasons[i.reason] }}</p>
+        }
         @if (i.receipt) {
           <p><strong>Biên lai</strong> · {{ i.receipt }}</p>
         }
@@ -234,6 +237,9 @@
       <button (click)="change('setup')">Thiết lập Phím tắt</button>
     }
     @if (remote) {
+      <button (click)="bank = 'SMART'; change('setup')" [disabled]="busy()">
+        Techcombank · Tự ghi chi {{ connected().includes('SMART') ? '· Đã kết nối' : '' }}
+      </button>
       <button (click)="setupReceipt()" [disabled]="busy()">Chia sẻ biên lai từ iPhone</button>
       <details #incoming (toggle)="toggleInput(incoming.open)">
         <summary>Thiếu giao dịch từ ngân hàng?</summary>
@@ -253,7 +259,17 @@
       <h3>Lịch sử gần đây</h3>
       @for (i of history(); track i.id) {
         <article>
-          {{ i.bank }} · {{ state.money(i.amount) }} · {{ status[i.state] }}
+          @if (i.reason === 'auto') {
+            <strong
+              >{{ i.state === 'undone' ? 'Đã hoàn tác' : 'Đã tự ghi chi' }} · {{ i.label }}</strong
+            >
+            <p>
+              TCB · {{ state.money(i.amount) }} ·
+              {{ state.categoryLabels[state.categories.indexOf(i.category!)] }}
+            </p>
+          } @else {
+            {{ i.bank }} · {{ state.money(i.amount) }} · {{ status[i.state] }}
+          }
           <p>{{ i.time.replace('T', ' · ') }}</p>
           @if (i.state === 'expenses' || i.state === 'incomes') {
             <button [disabled]="busy()" (click)="action(i, 'undo')">Hoàn tác giao dịch</button>
@@ -266,8 +282,8 @@
     <button (click)="clearRules()">Xóa nhóm đã ghi nhớ khi quét</button>
     <h3>Kết nối ngân hàng · iPhone</h3>
     <p>
-      Nhận biến động VND vào hộp thư, không tự cộng vào sổ. Khóa Auto dùng chung cho các ngân hàng
-      đã chọn và độc lập với khóa từng ngân hàng. Mỗi khóa có hạn 90 ngày.
+      Chỉ TCB Smart được phép tự ghi chi sau khi ghép nối. Khóa Auto dùng chung cho các ngân hàng đã
+      chọn và độc lập với khóa từng ngân hàng. Mỗi khóa có hạn 90 ngày.
     </p>
     @if (remote) {
       <label
@@ -323,6 +339,19 @@
         </p>
         <p>Khóa Biên lai độc lập với Phím tắt thông báo. Giữ nguyên Tự động hóa đang dùng.</p>
       }
+      @if (bank === 'SMART') {
+        <article>
+          <strong>Ghi ngay khi nhận được thông báo rõ nội dung</strong>
+          <p>
+            Ví dụ GrabFood, cà phê, tiền điện. Nhóm chi ưu tiên các lần phân loại nhất quán gần đây.
+            Giao dịch chưa rõ, nghi trùng, chuyển nội bộ và tiền vào sẽ chờ duyệt.
+          </p>
+          <p>
+            iPhone gửi số tiền, giờ nhận và nhãn nhận diện. Không gửi toàn văn. Hoàn tác trong Hộp
+            thư → Lịch sử gần đây. Thu hồi khóa để dừng.
+          </p>
+        </article>
+      }
       @if (bank === 'AUTO') {
         <p>
           Thử nghiệm với MB Bank, VCB Digibank, Techcombank, BIDV và ACB. Chỉ bật một nguồn cho mỗi
@@ -346,13 +375,15 @@
           </p>
         </details>
       }
-      <details [open]="bank === 'BILL'">
-        <summary>2. Tôi đã cài {{ shortcutName }}{{ bank === 'BILL' ? '' : ' v0.4.1' }}</summary>
+      <details [open]="bank === 'BILL' || bank === 'SMART'">
+        <summary>
+          2. Tôi đã cài {{ shortcutName }}{{ bank === 'BILL' || bank === 'SMART' ? '' : ' v0.4.1' }}
+        </summary>
         <p>Chỉ tiếp tục với Phím tắt tin cậy, đúng tên. Không chia sẻ mã ghép nối.</p>
         @if (code()) {
-          @if (bank === 'BILL') {
+          @if (bank === 'BILL' || bank === 'SMART') {
             <p>
-              Mã còn {{ remaining() }} giây. Sao chép mã, mở Phím tắt, chạy SideKick Receipt trực
+              Mã còn {{ remaining() }} giây. Sao chép mã, mở Phím tắt, chạy {{ shortcutName }} trực
               tiếp và dán mã khi được hỏi.
             </p>
             <button class="primary" (click)="copy(code())">Sao chép mã ghép nối</button>
@@ -370,7 +401,16 @@
         @if (code() || details()[bank]?.pending) {
           <button (click)="startPair(true)" [disabled]="busy()">Hủy mã chờ</button>
         }
-        @if (bank === 'BILL') {
+        @if (bank === 'SMART') {
+          <p>
+            3. Trong Phím tắt → Tự động hóa → Thông báo, chỉ chọn Techcombank. Đưa phần nội dung
+            (Body) của thông báo vào Chạy phím tắt → SideKick TCB Smart, chọn Chạy ngay.
+          </p>
+          <p>
+            Bỏ Techcombank khỏi Auto hoặc tắt tự động hóa TCB cũ để tránh gửi hai lần. Giữ nguyên
+            các ngân hàng khác. Nếu chỉ có thông báo bên trong ứng dụng, dùng Chia sẻ biên lai.
+          </p>
+        } @else if (bank === 'BILL') {
           <p>
             3. Trong ứng dụng ngân hàng hoặc Ảnh, chọn Chia sẻ → SideKick Receipt. Chọn ngân hàng
             chuyển đi, kiểm tra nội dung và xác nhận. Mở Hộp thư để duyệt.
@@ -385,7 +425,7 @@
           </p>
         }
       </details>
-      @if (bank !== 'AUTO' && bank !== 'BILL') {
+      @if (bank !== 'AUTO' && bank !== 'BILL' && bank !== 'SMART') {
         <details>
           <summary>Thiết lập nâng cao · Nhập thủ công</summary>
           <div class="buttons">

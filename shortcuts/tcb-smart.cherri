@@ -1,0 +1,69 @@
+#include 'actions/text'
+#include 'actions/storage'
+#include 'actions/web'
+#include 'actions/calendar'
+#define name SideKick TCB Smart
+if !ShortcutInput {
+    const raw = prompt("Dán mã ghép nối SMART từ SideKick")
+    const pair = matchText('^SK-SMART-[a-f0-9]{32}$', raw)
+    if pair {
+        confirm("Chỉ tiếp tục nếu bạn vừa tạo mã trong SideKick của mình. Cho phép tự ghi chi Techcombank có nhãn rõ ràng và đưa khoản chưa rõ vào Hộp thư.", "SideKick TCB Smart")
+        const result = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_exchange", "POST", {"bank_code":"SMART","pair_code":"{raw}"}, {"apikey":"PUBLICKEY"})
+        const secret = matchText('^["]?([a-f0-9]{64})["]?$', "{result}")
+        if !secret {
+            alert("Mã không hợp lệ hoặc đã hết hạn. Tạo mã mới trong SideKick.")
+            stop()
+        }
+        const candidate = getMatchGroup(secret, 1)
+        storeValue("candidate", candidate)
+        const testKey = getStoredValue("candidate")
+        const verified = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_verify", "POST", {"bank_code":"SMART","device_key":"{testKey}"}, {"apikey":"PUBLICKEY"})
+        @verifiedText = "{verified}"
+        if @verifiedText == "true" {
+            storeValue("active", testKey)
+            deleteStoredValue("candidate")
+            alert("Đã kết nối. Chỉ bật Tự động hóa cho thông báo Techcombank.")
+        } else {
+            alert("Chưa xác nhận được. Kiểm tra trạng thái trên SideKick.")
+        }
+        stop()
+    }
+    alert("Mã không đúng. Mở SideKick → Chi tiêu → Phím tắt → TCB Smart.")
+    stop()
+}
+const body = getText(ShortcutInput)
+const reject = matchText('(?i)otp|passcode|mật khẩu|ma xac thuc|mã xác thực|failed|pending|processing|thất bại|không thành công|từ chối|đang xử lý|chờ xử lý|hoàn tiền|refund|usd|eur|jpy|gbp|that bai|khong thanh cong|dang xu ly', body)
+if reject {
+    stop()
+}
+const cleaned = replaceText('(?i)(?:số dư|so du|\bsd\b|balance)\s*[:=]?\s*[+−–-]?\s*(?:VND\s*)?[0-9., ]+(?:\s*VND)?', '', body, true, true)
+const amounts = matchText('(?i)(?<![0-9+.,-])[+−–-]\s*(?:VND\s*(?:[1-9]\d{0,2}(?:[.,]\d{3}){1,2}|[1-9]\d{0,8})(?![\d.,]\d|\d)|(?:[1-9]\d{0,2}(?:[.,]\d{3}){1,2}|[1-9]\d{0,8})(?=\s*(?:VND|VNĐ|₫|đ)(?![a-z])))', cleaned)
+const total = count(amounts)
+if total != 1 {
+    stop()
+}
+const stripped = replaceText('(?i)VND|[.,\s]', '', "{amounts}", true, true)
+const amount = replaceText('[−–]', '-', stripped, true, true)
+const risky = matchText('(?i)nội bộ|noi bo|tiết kiệm|tiet kiem|chính mình|chinh minh|tài khoản của tôi|tai khoan cua toi|giữa các tài khoản|chuyển quỹ|chuyen quy|tra no|trả nợ|đáo hạn|rút tiền|rut tien|ví điện tử|momo|zalopay|internal|own account', body)
+@hint = "unknown"
+if risky {
+    @hint = "internal"
+} else {
+    const known = matchText('(?i)\b(?:highlands|phuc long|phúc long|grabfood|shopeefood|kfc|ăn sáng|an sang|ăn trưa|an trua|ăn tối|an toi|cà phê|ca phe|grabbike|grabcar|xanh sm|đổ xăng|do xang|shopee|lazada|winmart|evn|tiền điện|tien dien|tiền nước|tien nuoc|netflix|spotify|long chau|long châu|pharmacity)\b', body)
+    const hits = count(known)
+    if hits == 1 {
+        @hint = "{known}"
+    }
+}
+const key = getStoredValue("active")
+if !key {
+    alert("Kết nối TCB Smart trong SideKick trước khi bật Tự động hóa.")
+    stop()
+}
+const zone = formatDate(CurrentDate, "Custom", "XXX")
+if zone != "+07:00" {
+    stop()
+}
+const stamp = formatDate(CurrentDate, "Custom", "yyyy-MM-dd'T'HH:mm:ss")
+const sent = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_tcb", "POST", {"device_key":"{key}","signed_vnd":"{amount}","local_time":"{stamp}","hint":"{hint}"}, {"apikey":"PUBLICKEY"})
+stop()

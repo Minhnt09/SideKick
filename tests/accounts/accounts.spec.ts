@@ -726,3 +726,31 @@ test('receipt and notification race creates one review and one expense, with ind
   expect((await a.api.rpc('capture_list')).data.items).toHaveLength(1);
   expect(await expenses()).toMatchObject([{amount:85000,text:'Ăn trưa'}]);
 });
+
+test('TCB Smart books automatically once, keeps uncertain items pending and supports undo',async ({page, context})=>{
+  const a=await account();
+  await configure(context);
+  await login(page,a.email);
+  const phone=createClient(env.API_URL,env.ANON_KEY,options);
+  const bank_code='SMART';
+  const pair_code=(await a.api.rpc('capture_start',{bank_code})).data;
+  const device_key=(await phone.rpc('capture_exchange',{bank_code,pair_code})).data;
+  expect((await phone.rpc('capture_verify',{bank_code,device_key})).data).toBe(true);
+  const local_time=new Date(Date.now()+7*3600000).toISOString().slice(0,19);
+  const send=(signed_vnd:string,hint:string)=>phone.rpc('capture_tcb',{device_key,signed_vnd,local_time,hint});
+  const results=await Promise.all([send('-55000','grabfood'),send('-55000','grabfood')]);
+  expect(results.map(r=>r.data)).toEqual([true,true]);
+  expect((await send('-65000','unknown')).data).toBe(true);
+  const rows=async()=> (await a.api.rpc('account_snapshot_v2')).data.expenses;
+  expect(await rows()).toMatchObject([{amount:55000,category:'food',text:'GrabFood'}]);
+  await page.goto('/chi-tieu?inbox=1');
+  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+  await expect(dialog).toContainText('Đã tự ghi chi · GrabFood');
+  await expect(dialog).toContainText('Chưa xác định được mục đích chi');
+  page.once('dialog',d=>d.accept());
+  await dialog.getByRole('button',{name:'Hoàn tác giao dịch'}).click();
+  await expect.poll(rows).toHaveLength(0);
+  await expect(dialog).toContainText('Đã hoàn tác');
+  await dialog.getByRole('button',{name:/Techcombank · Tự ghi chi/}).click();
+  await expect(dialog.getByRole('link',{name:/Tải SideKick TCB Smart/})).toHaveAttribute('href','/SideKick-TCB-Smart.shortcut');
+});
