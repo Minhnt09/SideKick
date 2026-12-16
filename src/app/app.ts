@@ -37,6 +37,18 @@ import { Workspace } from './workspace';
   templateUrl: './app.html',
 })
 export class App {
+  @HostListener('click', ['$event'])
+  dismissBackdrop(event: MouseEvent) {
+    const dialog = event.target;
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.open || !event.detail) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) {
+      // Reuse the panel's own close action, including disabled and busy states.
+      dialog.querySelector<HTMLButtonElement>('.popup-x, .finder-top .close, header > button')?.click();
+    }
+  }
+
   reloadPage(): void {
     location.reload();
   }

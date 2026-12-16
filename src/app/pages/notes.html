@@ -221,7 +221,7 @@
   class="notes-delete-dialog"
   (cancel)="$event.preventDefault(); cancelDelete()"
 >
-  <h2 id="delete-notes-title">Xóa {{ pendingDelete().length }} ghi chú?</h2>
+  <div class="popup-heading"><h2 id="delete-notes-title">Xóa {{ pendingDelete().length }} ghi chú?</h2><button type="button" class="popup-x" aria-label="Đóng xác nhận xóa" (click)="cancelDelete()">×</button></div>
   <p>Các ghi chú đã chọn sẽ bị xóa. Bạn có thể bấm Hoàn tác ngay sau khi xóa để khôi phục.</p>
   <div class="actions">
     <button type="button" (click)="cancelDelete()">Hủy</button

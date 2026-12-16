@@ -1,4 +1,5 @@
 @if (state.detail(); as task) {
+  <div class="popup-shade detail-shade" aria-hidden="true" (click)="state.detailId.set(undefined)"></div>
   <section
     class="task-details"
     appAutofocus
@@ -7,9 +8,9 @@
     tabindex="-1"
     (keydown.escape)="state.detailId.set(undefined)"
   >
-    <div class="actions">
+    <div class="popup-heading">
       <h2>{{ task.title }}</h2>
-      <button type="button" (click)="state.detailId.set(undefined)">Đóng chi tiết</button>
+      <button type="button" class="popup-x" aria-label="Đóng chi tiết" (click)="state.detailId.set(undefined)">×</button>
     </div>
     @if (task.date) {
       <p>

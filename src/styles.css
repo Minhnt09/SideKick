@@ -557,3 +557,101 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
  }
  @media(max-width:374px) { .month-total-card,.month-calendar-card { padding:12px; } .expense-month-navigation h3 { font-size:12px; } .month-day-amount { font-size:9px; } .month-statistics { font-size:10px; } }
 }
+
+/* Floating panels share a dismissal surface and a pinned title row. */
+.popup-shade {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 42%);
+  touch-action: none;
+  z-index: 41;
+}
+.quick-shade { z-index: 29; }
+.leave-shade { z-index: 89; }
+.planner-wide .popup-shade,
+.planner-wide .record-editor .popup-x { display: none; }
+
+.popup-heading, dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--surface-background);
+}
+.popup-heading h2, dialog > header h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.popup-heading .popup-x, dialog > header > button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+.popup-heading .popup-x:hover { background: var(--divider); }
+body dialog:not(app-finder dialog), .shell .leave-dialog,
+.shell > app-task-details .task-details, .shell > app-quick-entry .quick-panel,
+.shell > .planner-layout:not(.planner-wide) ~ app-record-form .record-editor {
+  padding-top: 0;
+  scroll-padding-top: 56px;
+  overscroll-behavior: contain;
+  max-height: 80dvh;
+}
+.shell .leave-dialog, .shell > app-task-details .task-details {
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+.shell > app-quick-entry .quick-panel {
+  width: min(560px, calc(100vw - 40px));
+  margin-inline: auto;
+  border: 1px solid var(--divider);
+  border-radius: 18px;
+  max-height: min(60dvh, calc(100dvh - var(--keyboard-offset, 0px) - 24px));
+}
+@media (max-width: 1023px) {
+  .shell:has(.planner-content app-unscheduled) app-record-form :is(.editor-shade,.popup-x) {
+    display: none;
+  }
+  .shell > .planner-layout:not(.planner-wide) ~ app-record-form .record-editor,
+  .shell > app-task-details .task-details, .shell .leave-dialog {
+    width: min(420px, calc(100vw - 40px));
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+    top: calc(var(--finance-offset, 0px) + var(--finance-height, 100dvh) / 2);
+    max-height: min(80dvh, calc(var(--finance-height, 100dvh) - 36px));
+    padding: 0 14px 14px;
+    border-radius: 18px;
+  }
+  .record-editor label { margin-block: 8px; min-width: 0; }
+  .record-editor .fields { gap: 0; }
+  .record-editor .fields label { margin-top: 0; }
+  .record-editor .date-field { align-items: end; flex-wrap: nowrap; margin-bottom: 8px; }
+  .record-editor .date-field label { flex: 1; margin: 0; }
+  .record-editor .date-field button span { display: none; }
+  .record-editor .finance-options button, .record-editor .actions button { padding-inline: 7px; }
+  body dialog[open] {
+    max-width: calc(100vw - 36px);
+    max-height: 80dvh;
+    margin: auto;
+    border-radius: 18px;
+  }
+  body dialog[open]:not(app-finder dialog) { padding: 0 14px 14px; }
+  app-finder .finder-top { flex: none; flex-wrap: wrap; }
+}
+.shell > app-task-details .popup-heading h2 {
+  max-height: 22dvh;
+  overflow: auto;
+}
+.planner-wide :is(.task-details, .record-editor) > .popup-heading { position: static; background: transparent; }

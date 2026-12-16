@@ -7,6 +7,8 @@
   </button>
 }
 @if (visible()) {
+  @if (!state.calendar.wide()) { <div class="popup-shade quick-shade" aria-hidden="true" (click)="toggle()"></div>
+  }
   <section
     #panel
     class="quick-panel"
@@ -14,6 +16,9 @@
     aria-label="Thanh Nhập nhanh"
     [style.--keyboard-offset.px]="keyboardOffset()"
   >
+    @if (!state.calendar.wide()) {
+      <div class="popup-heading"><h2>Nhập nhanh</h2><button type="button" class="popup-x" aria-label="Đóng Nhập nhanh" (click)="toggle()">×</button></div>
+    }
     @if (result(); as answer) {
       @if (answer.kind === 'error') {
         <div role="alert" class="error">
@@ -76,9 +81,6 @@
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
       </button>
-      @if (!state.calendar.wide()) {
-        <button type="button" aria-label="Đóng Nhập nhanh" (click)="toggle()">Đóng</button>
-      }
     </form>
     <p id="quick-limit" class="quick-limit">Tối đa 500 ký tự. {{ state.quickText().length }}/500</p>
   </section>

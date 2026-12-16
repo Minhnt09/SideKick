@@ -1,4 +1,5 @@
 @if (state.editing()) {
+  <div class="popup-shade editor-shade" aria-hidden="true" (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"></div>
   <form
     class="form-panel record-editor"
     [class.calendar-editor]="state.formScreen() === 'Việc có lịch'"
@@ -6,7 +7,7 @@
     (ngSubmit)="state.save()"
     novalidate
   >
-    <h2>
+    <div class="popup-heading"><h2>
       {{ state.id ? 'Sửa' : 'Thêm' }}
       {{
         state.formScreen() === 'Note'
@@ -17,7 +18,7 @@
               : 'khoản chi'
             : 'việc'
       }}
-    </h2>
+    </h2><button type="button" class="popup-x" aria-label="Đóng biểu mẫu" (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()">×</button></div>
     @if (state.formScreen() === 'Chi tiêu' && !state.id) {
       <div class="finance-options">
         <button

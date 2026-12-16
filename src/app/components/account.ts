@@ -82,7 +82,7 @@ import { PwaService } from '../services/pwa.service';
             aria-label="Tài khoản SideKick"
             (cancel)="$event.preventDefault(); close()"
           >
-            <button type="button" (click)="close()" aria-label="Đóng tài khoản">Đóng</button>
+            <div class="popup-heading"><h2>Tài khoản</h2><button type="button" class="popup-x" aria-label="Đóng tài khoản" (click)="close()">×</button></div>
             @if (pwa.ready()) {
               <section class="account-update" aria-label="Cập nhật SideKick">
                 <p>Có phiên bản SideKick mới. Cập nhật để dùng giao diện tài khoản mới nhất.</p>

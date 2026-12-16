@@ -105,8 +105,9 @@ export class QuickEntry {
       })
     )
       return;
+    const wasVisible = this.visible();
     this.state.quickRequested.set(false);
-    this.open.update((value) => !value);
+    this.open.set(!wasVisible);
   }
   suggest(value: string): void {
     this.change(value);

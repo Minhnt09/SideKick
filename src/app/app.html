@@ -369,14 +369,15 @@
       </div>
     }
     @if (state.leaveFor() || state.noteAction()) {
-      <section
+      <div class="popup-shade leave-shade" aria-hidden="true" (click)="state.continueEditing()"></div>
+  <section
         class="form-panel leave-dialog"
         role="dialog"
         aria-label="Thay đổi chưa lưu"
         appAutofocus
         tabindex="-1"
       >
-        <h2>Lưu thay đổi trước khi rời form?</h2>
+        <div class="popup-heading"><h2>Lưu thay đổi trước khi rời form?</h2><button type="button" class="popup-x" aria-label="Đóng, tiếp tục sửa" (click)="state.continueEditing()">×</button></div>
         <div class="actions">
           <button (click)="state.saveAndLeave()" [disabled]="state.busy()">Lưu</button>
           <button (click)="state.discardAndLeave()">Bỏ thay đổi</button>
