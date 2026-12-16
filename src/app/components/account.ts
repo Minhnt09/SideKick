@@ -247,8 +247,12 @@ import { PwaService } from '../services/pwa.service';
           </dialog>
         } @else {
           <details #details class="account-details">
-            <summary>Tài khoản {{ auth.user()?.email }}</summary>
-            <button type="button" (click)="closeDetails()">Đóng tài khoản</button>
+            <summary hidden>Tài khoản</summary>
+            <div class="popup-heading">
+              <h2>Tài khoản</h2>
+              <button type="button" class="popup-x" aria-label="Đóng tài khoản" (click)="closeDetails()">×</button>
+            </div>
+            <p class="account-menu-identity">{{ auth.user()?.email }}</p>
             <p>Trạng thái: {{ labels[data.status()] }} · {{ data.pendingCount() }} lệnh chờ</p>
             <button (click)="run('sync')" [disabled]="busy()">Thử đồng bộ lại</button>
             <button (click)="run('logout')" [disabled]="busy()">Đăng xuất</button>
@@ -545,7 +549,8 @@ export class Account {
     const el = this.details()?.nativeElement;
     if (el) {
       el.open = true;
-      el.scrollIntoView({ block: 'nearest' });
+      el.scrollIntoView({ block: 'start' });
+      el.querySelector('button')?.focus({ preventScroll: true });
     }
   }
 

@@ -66,7 +66,10 @@ for (const width of [1280, 390]) {
       await openAccountMenu(page);
       await page.getByRole('navigation', { name: 'Menu tài khoản' }).getByRole('button', { name: 'Tài khoản', exact: true }).click();
       await expect(page.locator('.account-details')).toBeVisible();
-      await page.getByRole('button', { name: 'Đóng tài khoản', exact: true }).click();
+      const closeAccount = page.getByRole('button', { name: 'Đóng tài khoản', exact: true });
+      await expect(closeAccount).toHaveText('×');
+      await expect(closeAccount).toBeInViewport();
+      await closeAccount.click();
       await expect(page.locator('.account-details')).not.toBeVisible();
       await openAccountMenu(page);
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
