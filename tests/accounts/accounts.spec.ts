@@ -687,3 +687,42 @@ test('trash restores the same record on a second device, hides other accounts an
     await expect(page.locator('app-finder dialog')).toContainText('Thùng rác trống');
   } finally {await other.close();}
 });
+
+test('receipt and notification race creates one review and one expense, with independent keys', async ({page,context}) => {
+  const a=await account();
+  await configure(context);
+  await login(page,a.email);
+  const phone=createClient(env.API_URL,env.ANON_KEY,options);
+  const bank=(await a.api.rpc('capture_pair',{bank_code:'MB',disconnect:false})).data;
+  const bank_code='BILL';
+  const pair_code=(await a.api.rpc('capture_start',{bank_code})).data;
+  const device_key=(await phone.rpc('capture_exchange',{bank_code,pair_code})).data;
+  expect((await phone.rpc('capture_verify',{bank_code,device_key})).data).toBe(true);
+  const local_time=new Date(Date.now()+7*3600000).toISOString().slice(0,19);
+  const receipt_time=local_time.slice(0,10).split('-').reverse().join('/')+' '+local_time.slice(11);
+  const payload={device_key,bank_code:'MB',receipt_time,amount_vnd:'85000',memo:'Ăn trưa'};
+  const [first,second]=await Promise.all([
+    phone.rpc('capture_receipt',payload),
+    phone.rpc('capture_receive',{device_key:bank,signed_vnd:'-85000',local_time}),
+  ]);
+  expect([1,2]).toContain(first.data);
+  expect(second.data).toBe(true);
+  expect((await phone.rpc('capture_receipt',payload)).data).toBe(2);
+  const expenses=async()=> (await a.api.rpc('account_snapshot_v2')).data.expenses;
+  expect(await expenses()).toHaveLength(0);
+  await page.goto('/chi-tieu');
+  await page.getByRole('button',{name:/Hộp thư\s*1/}).click();
+  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+  await expect(dialog.getByText('Biên lai',{exact:true})).toBeVisible();
+  await dialog.getByText('Chia sẻ biên lai từ iPhone').click();
+  await expect(dialog.getByRole('link',{name:/Tải SideKick Receipt/})).toHaveAttribute('href','/SideKick-Receipt.shortcut');
+  await expect(dialog.getByText('Tạo mã ghép nối',{exact:true})).toBeVisible();
+  await dialog.getByRole('button',{name:'Hộp thư',exact:true}).click();
+  await dialog.getByRole('button',{name:'Duyệt',exact:true}).click();
+  await expect(dialog.locator('input[name=text]')).toHaveValue('Ăn trưa');
+  await dialog.getByRole('button',{name:'Lưu giao dịch'}).click();
+  await expect.poll(expenses).toHaveLength(1);
+  expect((await phone.rpc('capture_receipt',payload)).data).toBe(2);
+  expect((await a.api.rpc('capture_list')).data.items).toHaveLength(1);
+  expect(await expenses()).toMatchObject([{amount:85000,text:'Ăn trưa'}]);
+});

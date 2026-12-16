@@ -1,8 +1,17 @@
 <div aria-live="polite" aria-atomic="true">
   @if (remote && pending().length) {
     <button type="button" class="bank-notice" (click)="open('inbox')" aria-haspopup="dialog">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
         <path d="M3 10h18M5 10v7m5-7v7m4-7v7m5-7v7M3 20h18M2 7l10-5 10 5H2Z" />
       </svg>
       <span>
@@ -192,7 +201,9 @@
       ẩn.
     </p>
   } @else if (tab() === 'inbox') {
-    @if (remote) { <app-bank-push /> }
+    @if (remote) {
+      <app-bank-push />
+    }
     <div class="buttons">
       <h3>Chờ xác nhận · {{ pending().length }}</h3>
       <button (click)="refresh()">Tải lại</button>
@@ -200,6 +211,14 @@
     @for (i of pending(); track i.id) {
       <article>
         <strong>{{ i.bank }} · {{ i.amount > 0 ? '+' : '' }}{{ state.money(i.amount) }}</strong>
+        @if (i.receipt) {
+          <p><strong>Biên lai</strong> · {{ i.receipt }}</p>
+        }
+        @if (i.similar) {
+          <p class="caution">
+            Có giao dịch gần giờ và cùng số tiền. Kiểm tra trùng trước khi duyệt.
+          </p>
+        }
         <p>{{ i.time.replace('T', ' · ') }}</p>
         <div class="buttons">
           @if (transfer(i)) {
@@ -215,11 +234,18 @@
       <button (click)="change('setup')">Thiết lập Phím tắt</button>
     }
     @if (remote) {
+      <button (click)="setupReceipt()" [disabled]="busy()">Chia sẻ biên lai từ iPhone</button>
       <details #incoming (toggle)="toggleInput(incoming.open)">
         <summary>Thiếu giao dịch từ ngân hàng?</summary>
         <p role="status">{{ inputStatus() }}</p>
-        <p>Phím tắt cần nhận thông báo hệ thống hoặc SMS. Nếu ngân hàng chỉ hiện nội dung trong ứng dụng, SideKick không đọc được nội dung đó.</p>
-        <p>Chọn Tải lại để kiểm tra. Nếu chưa thấy, kiểm tra Tự động hóa trên iPhone, nguồn thông báo và hạn khóa. Có thể dùng Quét ảnh để nhập sau khi kiểm tra trùng.</p>
+        <p>
+          Phím tắt cần nhận thông báo hệ thống hoặc SMS. Nếu ngân hàng chỉ hiện nội dung trong ứng
+          dụng, SideKick không đọc được nội dung đó.
+        </p>
+        <p>
+          Chọn Tải lại để kiểm tra. Nếu chưa thấy, kiểm tra Tự động hóa trên iPhone, nguồn thông báo
+          và hạn khóa. Có thể dùng Quét ảnh để nhập sau khi kiểm tra trùng.
+        </p>
         <p>Nếu giao dịch đã có trong Hộp thư nhưng máy không báo, xem Chẩn đoán thông báo đẩy.</p>
       </details>
     }
@@ -290,6 +316,13 @@
       <p>
         Mở tệp trong Tải về, chọn Thêm phím tắt và đặt đúng tên <strong>{{ shortcutName }}</strong>.
       </p>
+      @if (bank === 'BILL') {
+        <p>
+          Nhận một ảnh chuyển tiền đi bằng VND, có ngày và giờ trong 7 ngày qua. Phím tắt đọc ảnh
+          trên iPhone. SideKick chỉ nhận thông tin bạn xác nhận, không nhận ảnh.
+        </p>
+        <p>Khóa Biên lai độc lập với Phím tắt thông báo. Giữ nguyên Tự động hóa đang dùng.</p>
+      }
       @if (bank === 'AUTO') {
         <p>
           Thử nghiệm với MB Bank, VCB Digibank, Techcombank, BIDV và ACB. Chỉ bật một nguồn cho mỗi
@@ -313,28 +346,46 @@
           </p>
         </details>
       }
-      <details>
-        <summary>2. Tôi đã cài {{ shortcutName }} v0.4.1</summary>
+      <details [open]="bank === 'BILL'">
+        <summary>2. Tôi đã cài {{ shortcutName }}{{ bank === 'BILL' ? '' : ' v0.4.1' }}</summary>
         <p>Chỉ tiếp tục với Phím tắt tin cậy, đúng tên. Không chia sẻ mã ghép nối.</p>
         @if (code()) {
-          <button class="primary" (click)="launchShortcut()">Kết nối với SideKick</button>
-          <p>
-            Mã còn {{ remaining() }} giây. Nếu không mở được, sao chép mã rồi chạy
-            {{ shortcutName }} thủ công và dán khi được hỏi.
-          </p>
-          <button (click)="copy(code())">Sao chép mã dự phòng</button>
+          @if (bank === 'BILL') {
+            <p>
+              Mã còn {{ remaining() }} giây. Sao chép mã, mở Phím tắt, chạy SideKick Receipt trực
+              tiếp và dán mã khi được hỏi.
+            </p>
+            <button class="primary" (click)="copy(code())">Sao chép mã ghép nối</button>
+          } @else {
+            <button class="primary" (click)="launchShortcut()">Kết nối với SideKick</button>
+            <p>
+              Mã còn {{ remaining() }} giây. Nếu không mở được, sao chép mã rồi chạy
+              {{ shortcutName }} thủ công và dán khi được hỏi.
+            </p>
+            <button (click)="copy(code())">Sao chép mã dự phòng</button>
+          }
         } @else {
           <button class="primary" (click)="startPair()" [disabled]="busy()">Tạo mã ghép nối</button>
         }
         @if (code() || details()[bank]?.pending) {
           <button (click)="startPair(true)" [disabled]="busy()">Hủy mã chờ</button>
         }
-        <p>
-          3. Sau khi xác nhận trên iPhone, bật Tự động hóa trong Phím tắt. Kiểm tra Hộp thư khi phát
-          sinh giao dịch đầu tiên.
-        </p>
+        @if (bank === 'BILL') {
+          <p>
+            3. Trong ứng dụng ngân hàng hoặc Ảnh, chọn Chia sẻ → SideKick Receipt. Chọn ngân hàng
+            chuyển đi, kiểm tra nội dung và xác nhận. Mở Hộp thư để duyệt.
+          </p>
+          <p>
+            Không thấy Phím tắt? Chọn ảnh thay vì liên kết hoặc PDF. Với ảnh khó đọc, dùng Quét ảnh.
+          </p>
+        } @else {
+          <p>
+            3. Sau khi xác nhận trên iPhone, bật Tự động hóa trong Phím tắt. Kiểm tra Hộp thư khi
+            phát sinh giao dịch đầu tiên.
+          </p>
+        }
       </details>
-      @if (bank !== 'AUTO') {
+      @if (bank !== 'AUTO' && bank !== 'BILL') {
         <details>
           <summary>Thiết lập nâng cao · Nhập thủ công</summary>
           <div class="buttons">

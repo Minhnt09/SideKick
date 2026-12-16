@@ -1,0 +1,132 @@
+-- Receipt sharing uses a dedicated key. Existing automation keys remain valid.
+set lock_timeout='5s';
+alter table private.capture_pending drop constraint capture_pending_bank_check,
+ add constraint capture_pending_bank_check check(bank in ('VCB','TCB','MB','BIDV','ACB','OTHER','AUTO','BILL'));
+alter table private.capture_keys drop constraint capture_keys_bank_check,
+ add constraint capture_keys_bank_check check(bank in ('VCB','TCB','MB','BIDV','ACB','OTHER','AUTO','BILL'));
+alter table private.capture_inbox add column receipt_note text check(length(receipt_note) between 1 and 100),
+ add column from_receipt boolean not null default false;
+create index capture_match on private.capture_inbox(owner,movement,occurred);
+
+-- 0 rejected, 1 new pending item, 2 existing item. No access to ledger data.
+create function public.capture_receipt(device_key text,bank_code text,amount_vnd text,receipt_time text,memo text)
+returns integer language plpgsql security definer set search_path='' as $$
+declare u uuid; stamp timestamp; parts text[]; amount int; new_id uuid;
+begin
+ if device_key is null or device_key !~ '^[a-f0-9]{64}$'
+ or bank_code is null or bank_code not in ('VCB','TCB','MB','BIDV','ACB','OTHER')
+ or amount_vnd is null or amount_vnd !~ '^[1-9][0-9]{0,8}$'
+ or receipt_time is null or length(receipt_time)>19
+ or memo is null or length(trim(memo)) not between 1 and 100
+ or memo ~* '[[:cntrl:]]|otp|cvv|mật khẩu|mã xác thực|[0-9]([ .-]*[0-9]){4}|@|https?://' then return 0; end if;
+ select owner into u from private.capture_keys where digest=sha256(convert_to(device_key,'UTF8'))
+  and bank='BILL' and expires>now() for update;
+ if not found or (select read_only from private.controls where id) then return 0; end if;
+ parts:=regexp_match(receipt_time,'^([0-9]{2})[./-]([0-9]{2})[./-](20[0-9]{2}) ([01][0-9]|2[0-3]):([0-5][0-9])(?::([0-5][0-9]))?$');
+ if parts is null then return 0; end if;
+ stamp:=make_timestamp(parts[3]::int,parts[2]::int,parts[1]::int,parts[4]::int,parts[5]::int,coalesce(parts[6]::int,0));
+ if stamp not between timezone('Asia/Ho_Chi_Minh',now())-interval '7 days' and timezone('Asia/Ho_Chi_Minh',now())+interval '10 minutes' then return 0; end if;
+ if (select count(*) from private.capture_inbox where owner=u and received>now()-interval '1 hour')>=60 then return 0; end if;
+ amount:=-amount_vnd::int;
+ delete from private.capture_inbox where owner=u and received<now()-interval '30 days';
+ insert into private.capture_inbox(owner,bank,movement,occurred,receipt_note,from_receipt)
+ values(u,bank_code,amount,stamp,trim(memo),true)
+ on conflict(owner,bank,occurred,movement) do nothing returning id into new_id;
+ if new_id is not null then return 1; end if;
+ -- An earlier notification can gain a description, never a second push or a changed decision.
+ update private.capture_inbox set receipt_note=trim(memo) where owner=u and bank=bank_code
+   and occurred=stamp and movement=amount and state='pending' and receipt_note is null;
+ return 2;
+exception when invalid_datetime_format or datetime_field_overflow then return 0;
+end $$;
+revoke all on function public.capture_receipt(text,text,text,text,text) from public,anon,authenticated;
+grant execute on function public.capture_receipt(text,text,text,text,text) to anon;
+
+create or replace function public.capture_list() returns jsonb
+language sql security definer stable set search_path='' as $$
+ select jsonb_build_object('banks',coalesce((select jsonb_agg(bank) from private.capture_keys where owner=auth.uid() and expires>now()),'[]'),
+ 'items',coalesce((select jsonb_agg(jsonb_build_object('id',id,'bank',bank,'amount',movement,'time',occurred,'state',state,
+ 'receipt',receipt_note,'similar',i.state='pending' and exists(
+   select from private.capture_inbox j where j.owner=i.owner and j.id<>i.id and j.movement=i.movement
+   and (i.receipt_note is not null or j.receipt_note is not null)
+   and j.occurred between i.occurred-interval '2 minutes' and i.occurred+interval '2 minutes'
+   and j.state in ('pending','expenses') and j.received>=now()-interval '30 days'
+ )) order by received desc)
+ from (select * from private.capture_inbox where owner=auth.uid() and received>=now()-interval '30 days' order by (state='pending') desc,received desc limit 200) i),'[]'))
+$$;
+
+create or replace function public.capture_receive(device_key text, signed_vnd text, local_time text) returns boolean
+language plpgsql security definer set search_path='' as $$
+declare k private.capture_keys; stamp timestamp; movement_value int;
+begin
+ if device_key is null or device_key !~ '^[a-f0-9]{64}$' or signed_vnd is null or signed_vnd !~ '^[+-][1-9][0-9]{0,8}$'
+ or local_time is null or local_time !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$' then return false; end if;
+ select * into k from private.capture_keys where digest=sha256(convert_to(device_key,'UTF8')) and bank not in ('AUTO','BILL') and expires>now() for update;
+ if not found or (select read_only from private.controls where id) then return false; end if;
+ stamp:=local_time::timestamp;
+ if stamp not between timezone('Asia/Ho_Chi_Minh',now())-interval '7 days' and timezone('Asia/Ho_Chi_Minh',now())+interval '10 minutes' then return false; end if;
+ movement_value:=signed_vnd::int;
+ if (select count(*) from private.capture_inbox where owner=k.owner and received>now()-interval '1 hour')>=60 then return false; end if;
+ delete from private.capture_inbox where owner=k.owner and received<now()-interval '30 days';
+ insert into private.capture_inbox(owner,bank,movement,occurred) values(k.owner,k.bank,movement_value,stamp) on conflict do nothing;
+ return true;
+exception when invalid_datetime_format or datetime_field_overflow then return false;
+end $$;
+
+create or replace function public.capture_status() returns jsonb
+language sql stable security definer set search_path='' as $$
+ select coalesce(jsonb_object_agg(bank,jsonb_build_object(
+  'expires',expires,'pending',pending,'received',received)), '{}'::jsonb)
+ from (
+  select bank,k.expires,p.expires as pending,
+   (select max(received) from private.capture_inbox i where i.owner=auth.uid() and case when coalesce(k.bank,p.bank)='AUTO' then i.via_auto when coalesce(k.bank,p.bank)='BILL' then i.from_receipt else i.bank=coalesce(k.bank,p.bank) and not i.via_auto and not i.from_receipt end) received
+  from private.capture_keys k full join private.capture_pending p using(owner,bank)
+  where owner=auth.uid() and (k.expires>now() or p.expires>now())
+ ) s;
+$$;
+
+-- Legacy rotation and revocation also invalidate pending pairings.
+create or replace function public.capture_pair(bank_code text, disconnect boolean) returns text
+language plpgsql security definer set search_path='' as $$
+declare u uuid:=auth.uid(); secret text;
+begin
+ if u is null or disconnect is null or (select read_only from private.controls where id) then raise exception 'unavailable'; end if;
+ perform pg_advisory_xact_lock(hashtextextended(u::text||bank_code,41));
+ delete from private.capture_pending where owner=u and bank=bank_code;
+ if disconnect then
+  delete from private.capture_keys where owner=u and bank=bank_code;
+  return 'revoked';
+ end if;
+ if bank_code in ('AUTO','BILL') then raise exception 'use capture_start'; end if;
+ secret:=replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','');
+ insert into private.capture_keys values(u,bank_code,sha256(convert_to(secret,'UTF8')),now()+interval '90 days')
+ on conflict(owner,bank) do update set digest=excluded.digest,expires=excluded.expires;
+ return secret;
+end $$;
+create or replace function public.capture_decide(item_id uuid, decision text, details jsonb) returns boolean
+language plpgsql security definer set search_path='' as $$
+declare i private.capture_inbox; stamp timestamptz:=now(); dest text; val jsonb; rid text:='capture-'||item_id;
+begin
+ if (select read_only from private.controls where id) then return false; end if;
+ -- Serialize the duplicate check with writes from every device for this account.
+ perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text,0));
+ select * into i from private.capture_inbox where owner=auth.uid() and id=item_id for update;
+ if not found then return false; end if;
+ if decision='undo' and i.state in ('expenses','incomes') then
+  perform public.apply_command_v2(gen_random_uuid(),jsonb_build_array(jsonb_build_object('table',i.state,'id',rid,'expectedRev',1,'after',null)));
+  dest:='undone';
+ elsif i.state<>'pending' then return false;
+ elsif decision in ('skip','internal') then dest:=decision;
+ elsif decision='save' then
+  if i.movement<0 and coalesce(details->>'confirmed','')<>'true' and exists(
+    select from public.expenses e where e.user_id=i.owner and e.amount=-i.movement and e.date=i.occurred::date
+  ) then raise exception 'confirm_duplicate' using errcode='P0001'; end if;
+  dest:=case when i.movement>0 then 'incomes' else 'expenses' end;
+  val:=jsonb_build_object('id',rid,'rev',1,'created_at',stamp,'updated_at',stamp,'created_by','quick',
+   'amount',abs(i.movement),'date',i.occurred::date,'text',details->>'text',
+   case when i.movement>0 then 'source' else 'category' end,details->>'group');
+  perform public.apply_command_v2(item_id,jsonb_build_array(jsonb_build_object('table',dest,'id',rid,'expectedRev',0,'after',val)));
+ else return false; end if;
+ update private.capture_inbox set state=dest where id=item_id;
+ return true;
+end $$;

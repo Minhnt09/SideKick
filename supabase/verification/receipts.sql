@@ -1,0 +1,46 @@
+begin;
+do $$
+declare u uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); k text; bank_key text; entry uuid;
+ ts timestamp:=date_trunc('minute',timezone('Asia/Ho_Chi_Minh',now())) - interval '5 minutes';
+ day_time text:=to_char(ts,'DD/MM/YYYY HH24:MI'); normal text:=to_char(ts,'YYYY-MM-DD"T"HH24:MI:SS');
+begin
+ insert into auth.users(id) values (u),(b);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',u)::text,true);
+ bank_key:=public.capture_pair('MB',false);
+ k:=public.capture_exchange(public.capture_start('BILL'),'BILL');
+ assert public.capture_verify(k,'BILL');
+ assert has_function_privilege('anon','public.capture_receipt(text,text,text,text,text)','execute');
+ assert not has_function_privilege('anon','public.capture_list()','execute');
+ assert not public.capture_receive(k,'-50000',normal);
+ assert public.capture_receipt(bank_key,'MB','50000',day_time,'Chuyển tiền')=0;
+ assert public.capture_receipt(k,'MB','50000','31/02/2026 20:00','Test')=0;
+ assert public.capture_receipt(k,'MB','50000',day_time,'OTP 123456')=0;
+ assert public.capture_receipt(k,'MB','50000',day_time,'Ăn trưa')=1;
+ assert public.capture_receipt(k,'MB','50000',day_time,'Gửi lại')=2;
+ assert public.capture_receive(bank_key,'-50000',normal);
+ assert public.capture_list()#>>'{items,0,receipt}'='Ăn trưa';
+ assert jsonb_array_length(public.capture_list()->'items')=1;
+ assert public.capture_receive(bank_key,'-75000',normal);
+ assert public.capture_receipt(k,'MB','75000',day_time,'Cà phê')=2;
+ assert jsonb_array_length(public.capture_list()->'items')=2;
+ assert (select receipt_note='Cà phê' from private.capture_inbox where owner=u and movement=-75000);
+ assert public.capture_receive(bank_key,'-50000',to_char(ts+interval '40 seconds','YYYY-MM-DD"T"HH24:MI:SS'));
+ assert (select count(*) from jsonb_array_elements(public.capture_list()->'items') x where x->>'similar'='true')=2;
+ assert not exists(select from public.expenses where user_id=u);
+ select id into entry from private.capture_inbox where owner=u and from_receipt;
+ assert public.capture_decide(entry,'save','{"group":"food","text":"Ăn trưa"}');
+ assert public.capture_receipt(k,'MB','50000',day_time,'Thay đổi')=2;
+ select id into entry from private.capture_inbox where owner=u and movement=-50000 and not from_receipt;
+ begin
+  perform public.capture_decide(entry,'save','{"group":"food","text":"Lặp"}');
+  raise exception 'missing guard';
+ exception when raise_exception then assert sqlerrm='confirm_duplicate'; end;
+ assert (select count(*) from public.expenses where user_id=u)=1;
+ assert public.capture_decide(entry,'save','{"group":"food","text":"Khác","confirmed":true}');
+ assert public.capture_pair('BILL',true)='revoked';
+ assert public.capture_receipt(k,'MB','51000',day_time,'Test')=0;
+ assert public.capture_receive(bank_key,'-87000',normal);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
+ assert public.capture_list()->'items'='[]'::jsonb;
+end $$;
+rollback;

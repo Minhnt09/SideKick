@@ -1,0 +1,99 @@
+#include 'actions/text'
+#include 'actions/storage'
+#include 'actions/web'
+#include 'actions/calendar'
+#include 'actions/images'
+#define name SideKick Receipt
+if !ShortcutInput {
+    const raw = prompt("Dán mã ghép nối BILL từ SideKick")
+    const pair = matchText('^SK-BILL-[a-f0-9]{32}$', raw)
+    if pair {
+        confirm("Chỉ tiếp tục nếu bạn vừa tạo mã trong SideKick của mình. Kết nối lại sẽ thay khóa BILL.", "SideKick Receipt")
+        const result = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_exchange", "POST", {"bank_code":"BILL","pair_code":"{raw}"}, {"apikey":"PUBLICKEY"})
+        const secret = matchText('^["]?([a-f0-9]{64})["]?$', "{result}")
+        if !secret {
+            alert("Mã không hợp lệ hoặc đã hết hạn. Tạo mã mới trong SideKick.")
+            stop()
+        }
+        const candidate = getMatchGroup(secret, 1)
+        storeValue("candidate", candidate)
+        const testKey = getStoredValue("candidate")
+        const verified = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_verify", "POST", {"bank_code":"BILL","device_key":"{testKey}"}, {"apikey":"PUBLICKEY"})
+        @verifiedText = "{verified}"
+        if @verifiedText == "true" {
+            storeValue("active", testKey)
+            deleteStoredValue("candidate")
+            alert("Đã kết nối. Chia sẻ một ảnh biên lai chuyển đi với SideKick Receipt.")
+        } else {
+            alert("Chưa xác nhận được. Kiểm tra trạng thái trên SideKick.")
+        }
+        stop()
+    }
+    alert("Mã không đúng. Mở SideKick → Chi tiêu → Phím tắt → Biên lai.")
+    stop()
+}
+const images = count(ShortcutInput)
+if images != 1 {
+    alert("Chỉ chia sẻ một ảnh biên lai mỗi lần.")
+    stop()
+}
+const ocr = getTextFromImage(ShortcutInput)
+const deny = matchText('(?i)otp|mật khẩu|mat khau|cvv|\bpin\b|mã (xác thực|bảo mật)|ma xac thuc|verification|unsuccessful|failed|pending|processing|khong thanh cong|that bai|tu choi|dang xu ly|hoan tien|thất bại|không thành công|từ chối|đang xử lý|chờ xử lý|hoàn tiền|nhận tiền|ghi có|refund|usd|eur|jpy|cny|gbp', ocr)
+if deny {
+    alert("Không gửi. Hãy chọn biên lai chuyển đi đã hoàn tất bằng VND, không chứa mã bảo mật.")
+    stop()
+}
+const success = matchText('(?i)thành công|thanh cong|successful|đã chuyển|da chuyen', ocr)
+if !success {
+    alert("Chưa nhận diện được trạng thái thành công. Kiểm tra lại trong ngân hàng.")
+    stop()
+}
+const clean = replaceText('(?im)^.*(?:số dư|so du|balance|phí giao dịch|phi giao dich|phí chuyển|transaction fee).*$','',ocr,true,true)
+const matches = matchText('(?i)(?<![0-9+.,/])(?<![0-9] )(?:[1-9]\d{0,2}(?:[., ]\d{3}){1,2}|[1-9]\d{0,8})(?:[.,]00)?(?=\s*(?:VND|VNĐ|₫|đ)(?:\s|$|[.,;]))', clean)
+const n = count(matches)
+if n != 1 {
+    alert("Không tìm thấy đúng một số tiền VND. Dùng Quét ảnh trong SideKick để kiểm tra.")
+    stop()
+}
+const integer = replaceText('[.,]00$', "", "{matches}", true, true)
+const value = replaceText('[.,\s]', "", integer, true, true)
+const day = matchText('(?<!\d)(?:0[1-9]|[12]\d|3[01])[./-](?:0[1-9]|1[012])[./-]20\d\d(?!\d)', ocr)
+const time = matchText('(?<![\d:])(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?![\d:])', ocr)
+const dates = count(day)
+const times = count(time)
+if dates != 1 {
+    alert("Cần một ngày dạng DD/MM/YYYY trên biên lai. Hãy dùng Quét ảnh trong SideKick.")
+    stop()
+}
+if times != 1 {
+    alert("Giờ chuyển tiền không rõ. Hãy dùng Quét ảnh trong SideKick.")
+    stop()
+}
+@memo = "Chuyển khoản"
+const label = matchText('(?im)^[ \t]*(?:nội dung(?: chuyển (?:tiền|khoản)| giao dịch)?|noi dung(?: chuyen (?:tien|khoan)| giao dich)?|description|message)[ \t]*[:：]?[ \t]*(?:\r?\n)?[ \t]*([^\r\n]{1,100})', ocr)
+if label {
+    const line = getMatchGroup(label, 1)
+    const sensitive = matchText('(?i)\d(?:[ .-]*\d){4}|@|tài khoản|tai khoan|mã giao dịch|ma giao dich|account|https?://', line)
+    if !sensitive {
+        @memo = "{line}"
+    }
+}
+@banks = ["VCB","TCB","MB","BIDV","ACB","OTHER"]
+const bank = chooseFromList(@banks,"Chọn ngân hàng chuyển đi · OTHER nếu khác")
+confirm("Chi {value} VND · {bank}\n{day} {time} · giờ Việt Nam\n{memo}\n\nChỉ tiếp tục nếu đây là khoản bạn chuyển đi và các thông tin trên chính xác. Ảnh không được gửi.", "Gửi đến Hộp thư SideKick?")
+const key = getStoredValue("active")
+if !key {
+    alert("Chưa gửi. Mở SideKick → Chi tiêu → Phím tắt → Biên lai để kết nối.")
+    stop()
+}
+const sent = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_receipt", "POST", {"device_key":"{key}","bank_code":"{bank}","amount_vnd":"{value}","receipt_time":"{day} {time}","memo":"{memo}"}, {"apikey":"PUBLICKEY"})
+@response = "{sent}"
+if @response == "1" {
+    alert("Đã gửi đến Hộp thư SideKick. Kiểm tra trước khi ghi chi.")
+} else {
+    if @response == "2" {
+        alert("Đã có giao dịch trùng. Không tạo bản mới. Kiểm tra Hộp thư và lịch sử SideKick.")
+    } else {
+        alert("Chưa xác nhận được. Kiểm tra Hộp thư, ngày giao dịch trong 7 ngày qua và kết nối Biên lai.")
+    }
+}

@@ -8,7 +8,15 @@ import { isISODate } from '../../core/lib/date';
 import { Scanner } from './scan-image';
 import { incomeSources } from '../../core/db/schemas';
 
-type Item = { id: string; amount: number; time: string; bank: string; state: string };
+type Item = {
+  receipt?: string;
+  similar?: boolean;
+  id: string;
+  amount: number;
+  time: string;
+  bank: string;
+  state: string;
+};
 type Draft = Candidate & { origin: string; item?: Item; remember?: boolean; confirmed?: boolean };
 @Component({
   selector: 'app-capture-panel',
@@ -22,7 +30,7 @@ export class CapturePanel {
   readonly auth = this.state.service.auth;
   readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   readonly pattern = String.raw`[+-]\s*(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?=\s*(?:VND|₫|đ))`;
-  readonly banks = ['AUTO', 'VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
+  readonly banks = ['AUTO', 'BILL', 'VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
   readonly incomeSources = incomeSources;
   readonly incomeLabels = ['Lương', 'Thưởng', 'Kinh doanh', 'Quà tặng', 'Khác'];
   readonly queue = signal<Draft[]>([]);
@@ -43,6 +51,7 @@ export class CapturePanel {
     undone: 'Đã hoàn tác',
   };
   readonly bankNames: Record<string, string> = {
+    BILL: 'Biên lai · Chia sẻ ảnh',
     AUTO: 'SideKick Auto · Nhiều ngân hàng',
     VCB: 'Vietcombank',
     TCB: 'Techcombank',
@@ -65,10 +74,16 @@ export class CapturePanel {
   readonly qr = signal('');
   readonly desktop = matchMedia('(min-width: 900px)').matches;
   private ticker?: number;
+  setupReceipt() {
+    this.bank = 'BILL';
+    this.change('setup');
+  }
   get shortcutName() {
+    if (this.bank === 'BILL') return 'SideKick Receipt';
     return this.bank === 'AUTO' ? 'SideKick Auto' : 'SideKick ' + this.bank;
   }
   get template() {
+    if (this.bank === 'BILL') return '/SideKick-Receipt.shortcut';
     if (!this.banks.includes(this.bank)) return '';
     const asset =
       this.bank === 'AUTO'
@@ -178,7 +193,8 @@ export class CapturePanel {
     });
     if (this.remote) {
       const refresh = () => {
-        if (!document.hidden && navigator.onLine && this.active && !this.busy()) void this.refresh();
+        if (!document.hidden && navigator.onLine && this.active && !this.busy())
+          void this.refresh();
       };
       const timer = window.setInterval(() => {
         if (this.connected().length || this.pending().length) refresh();
@@ -355,7 +371,11 @@ export class CapturePanel {
     try {
       const income = row.direction === 'income';
       if (row.item) {
-        await this.decide(row.item, 'save', { text: row.text.trim(), group: row.group });
+        await this.decide(row.item, 'save', {
+          text: row.text.trim(),
+          group: row.group,
+          confirmed: String(!!row.confirmed),
+        });
       } else {
         const entry = await this.state.service.operations.applyBatch([
           {
@@ -388,7 +408,13 @@ export class CapturePanel {
         if (row.item) this.change('inbox');
         else this.panel().nativeElement.close();
       } else this.info.set('Đã lưu. Kiểm tra giao dịch tiếp theo.');
-    } catch {
+    } catch (e) {
+      if (e instanceof Error && e.message === 'confirm_duplicate') {
+        this.alert.set(
+          'Đã có khoản chi cùng ngày và số tiền. Kiểm tra sổ trước khi xác nhận đây là khoản khác.',
+        );
+        return;
+      }
       this.alert.set(
         'Chưa xác minh được kết quả. Kiểm tra mạng và tải lại hộp thư trước khi thử lại.',
       );
@@ -416,12 +442,17 @@ export class CapturePanel {
           this.inputStatus.set('Không kiểm tra được. Hãy tải lại.');
           return;
         }
-        const times = Object.values(result.data as Record<string, { received?: string }>)
-          .map(item => item.received ? Date.parse(item.received) : 0);
+        const times = Object.values(result.data as Record<string, { received?: string }>).map(
+          (item) => (item.received ? Date.parse(item.received) : 0),
+        );
         const latest = Math.max(0, ...times);
-        this.inputStatus.set(latest
-          ? 'Máy chủ nhận giao dịch gần nhất lúc ' + this.formatTime(new Date(latest).toISOString()) + ' (giờ Việt Nam).'
-          : 'Chưa thấy giao dịch trong 30 ngày qua từ các kết nối hiện tại.');
+        this.inputStatus.set(
+          latest
+            ? 'Máy chủ nhận giao dịch gần nhất lúc ' +
+                this.formatTime(new Date(latest).toISOString()) +
+                ' (giờ Việt Nam).'
+            : 'Chưa thấy giao dịch trong 30 ngày qua từ các kết nối hiện tại.',
+        );
       }
       if (this.tab() === 'setup') {
         const result = await this.auth.client!.rpc('capture_status');
@@ -430,7 +461,11 @@ export class CapturePanel {
         this.details.set(result.data);
         if (this.code() && !result.data[this.bank]?.pending) {
           this.resetCode();
-          this.info.set('Mã đã đóng. Kiểm tra hạn khóa và bật Tự động hóa trên iPhone.');
+          this.info.set(
+            this.bank === 'BILL'
+              ? 'Mã đã đóng. Kiểm tra hạn khóa trước khi chia sẻ ảnh.'
+              : 'Mã đã đóng. Kiểm tra hạn khóa và bật Tự động hóa trên iPhone.',
+          );
         }
       }
     } catch {
@@ -463,10 +498,11 @@ export class CapturePanel {
         origin: i.bank + ' · ' + i.time.slice(11),
         amount: Math.abs(i.amount),
         date: i.time.slice(0, 10),
-        text: 'Giao dịch ' + i.bank,
+        text: i.receipt || 'Giao dịch ' + i.bank,
         direction: i.amount > 0 ? 'income' : 'expense',
         group: 'other',
         warning:
+          (i.similar ? 'Có mục gần giờ và cùng số tiền. Đối chiếu trước khi lưu. ' : '') +
           (this.transfer(i) ? 'Có thể là chuyển nội bộ. ' : '') +
           'Nếu số tiền hoặc ngày chưa đúng, bỏ qua và nhập tay.',
       },
@@ -481,6 +517,10 @@ export class CapturePanel {
       decision,
       details,
     });
+    if (error?.message === 'confirm_duplicate') {
+      await this.state.service.sync();
+      throw new Error('confirm_duplicate');
+    }
     if (error || !data) throw Error();
     if (!this.active) return;
     await this.refresh();
