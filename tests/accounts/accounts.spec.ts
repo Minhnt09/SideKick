@@ -754,3 +754,32 @@ test('TCB Smart books automatically once, keeps uncertain items pending and supp
   await dialog.getByRole('button',{name:/Techcombank · Tự ghi chi/}).click();
   await expect(dialog.getByRole('link',{name:/Tải SideKick TCB Smart/})).toHaveAttribute('href','/SideKick-TCB-Smart.shortcut');
 });
+
+test('MB Smart isolates diagnostics and holds a debit for its TCB counterpart',async ({page,context})=>{
+  const a=await account();
+  await configure(context);
+  await login(page,a.email);
+  const phone=createClient(env.API_URL,env.ANON_KEY,options);
+  const pair=async(bank_code:string)=>{
+    const pair_code=(await a.api.rpc('capture_start',{bank_code})).data;
+    const device_key=(await phone.rpc('capture_exchange',{bank_code,pair_code})).data;
+    expect((await phone.rpc('capture_verify',{bank_code,device_key})).data).toBe(true);
+    return device_key;
+  };
+  const mb=await pair('MBSMART');
+  const tcb=await pair('SMART');
+  const local_time=new Date(Date.now()+7*3600000).toISOString().slice(0,19);
+  const send=async(device_key:string,signed_vnd:string,hint:string)=>{
+    expect((await phone.rpc('capture_tcb',{device_key,signed_vnd,local_time,hint})).data).toBe(true);
+  };
+  await send(mb,'-37000','v2:grabfood');
+  await send(tcb,'+37000','v2:unknown');
+  await send(mb,'0','v2:missing');
+  expect((await a.api.rpc('account_snapshot_v2')).data.expenses).toHaveLength(0);
+  await page.goto('/chi-tieu?inbox=1');
+  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+  await expect(dialog).toContainText('Đang đối chiếu');
+  await dialog.getByRole('button',{name:/MB Bank · Tự ghi chi/}).click();
+  await expect(dialog.getByRole('link',{name:/Tải SideKick MB Smart/})).toHaveAttribute('href','/SideKick-MB-Smart.shortcut');
+  await expect(dialog).toContainText('Không nhận ra số tiền và chiều giao dịch');
+});
