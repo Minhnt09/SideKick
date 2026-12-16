@@ -184,6 +184,7 @@ test('staging package is isolated, private and excludes checkout credentials', a
   '202612160012_trash.sql',
   '202612160013_receipts.sql',
   '202612160014_tcb.sql',
+  '202612160015_smart.sql',
     ])
       await writeFile(join(dir, 'supabase/migrations', name), '-- fixture ' + name);
     const output = execFileSync(process.execPath, [resolve('scripts/prepare-staging.mjs')], {

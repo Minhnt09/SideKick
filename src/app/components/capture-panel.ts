@@ -33,7 +33,7 @@ export class CapturePanel {
   readonly auth = this.state.service.auth;
   readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   readonly pattern = String.raw`[+-]\s*(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?=\s*(?:VND|₫|đ))`;
-  readonly banks = ['AUTO', 'SMART', 'BILL', 'VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
+  readonly banks = ['AUTO', 'SMART', 'MBSMART', 'BILL', 'VCB', 'TCB', 'MB', 'BIDV', 'ACB', 'OTHER'];
   readonly incomeSources = incomeSources;
   readonly incomeLabels = ['Lương', 'Thưởng', 'Kinh doanh', 'Quà tặng', 'Khác'];
   readonly queue = signal<Draft[]>([]);
@@ -54,6 +54,7 @@ export class CapturePanel {
     undone: 'Đã hoàn tác',
   };
   readonly bankNames: Record<string, string> = {
+    MBSMART: 'MB Bank · Tự ghi chi',
     SMART: 'Techcombank · Tự ghi chi',
     BILL: 'Biên lai · Chia sẻ ảnh',
     AUTO: 'SideKick Auto · Nhiều ngân hàng',
@@ -65,7 +66,16 @@ export class CapturePanel {
     OTHER: 'Khác · SMS',
   };
   readonly details = signal<
-    Record<string, { expires: string | null; pending: string | null; received: string | null }>
+    Record<
+      string,
+      {
+        expires: string | null;
+        pending: string | null;
+        received: string | null;
+        run?: string;
+        outcome?: string;
+      }
+    >
   >({});
   readonly inspectInput = signal(false);
   readonly inputStatus = signal('');
@@ -83,17 +93,34 @@ export class CapturePanel {
     this.change('setup');
   }
   readonly reasons: Record<string, string> = {
+    matching:
+      'Đang đối chiếu 5–6 phút trước khi tự ghi. Chọn Nội bộ nếu chuyển giữa hai tài khoản.',
     unknown: 'Chưa xác định được mục đích chi',
     duplicate: 'Có khoản cùng số tiền, cần kiểm tra trùng',
     internal: 'Có thể là chuyển tiền nội bộ',
     income: 'Tiền vào cần xác nhận',
   };
+  readonly outcomes: Record<string, string> = {
+    received: 'Máy chủ đã nhận giao dịch. Xem trạng thái trong Hộp thư.',
+    repeat: 'Đã nhận trước đó. Không tạo thêm bản ghi.',
+    filtered: 'Đã lọc thông báo bảo mật, ngoại tệ hoặc giao dịch chưa xác định thành công.',
+    multiple: 'Có nhiều số tiền. Kiểm tra thông báo gốc.',
+    missing: 'Không nhận ra số tiền và chiều giao dịch. Kiểm tra đầu vào Nội dung (Body).',
+  };
+  get smart() {
+    return this.bank === 'SMART' || this.bank === 'MBSMART';
+  }
+  get smartBank() {
+    return this.bank === 'SMART' ? 'Techcombank' : 'MB Bank';
+  }
   get shortcutName() {
+    if (this.bank === 'MBSMART') return 'SideKick MB Smart';
     if (this.bank === 'SMART') return 'SideKick TCB Smart';
     if (this.bank === 'BILL') return 'SideKick Receipt';
     return this.bank === 'AUTO' ? 'SideKick Auto' : 'SideKick ' + this.bank;
   }
   get template() {
+    if (this.bank === 'MBSMART') return '/SideKick-MB-Smart.shortcut';
     if (this.bank === 'SMART') return '/SideKick-TCB-Smart.shortcut';
     if (this.bank === 'BILL') return '/SideKick-Receipt.shortcut';
     if (!this.banks.includes(this.bank)) return '';
