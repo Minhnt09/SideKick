@@ -195,7 +195,7 @@ test('staging package is isolated, private and excludes checkout credentials', a
     });
     const release = JSON.parse(output);
     assert.ok(release.directory.startsWith(join(dir, 'tmp')));
-    assert.equal(release.migrations.length, 14);
+    assert.equal(release.migrations.length, 15);
     assert.equal(
       await readFile(join(dir, 'public/account-config.json'), 'utf8'),
       '{"enabled":false}',
