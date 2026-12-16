@@ -63,6 +63,8 @@ jobs:
       - run: npx playwright install --with-deps chrome webkit
       - if: matrix.mode == 'private'
         run: npm run test:database && npm run test:database-sync
+      - if: matrix.mode == 'private'
+        run: docker exec -i supabase_db_lich-ai psql -U postgres -X -v ON_ERROR_STOP=1 -q < supabase/verification/trash.sql
       - run: npm run test:accounts:modes -- ${{ matrix.mode }}
       - if: matrix.mode == 'private'
         run: npm run test:account-pwa

@@ -466,6 +466,8 @@ test('Shortcuts inbox accepts signed amounts, confirms once and undoes across sy
  await page.goto('/chi-tieu');
  await page.getByRole('button',{name:/Hộp thư\s*1/}).click();
  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+ await dialog.getByText('Thiếu giao dịch từ ngân hàng?').click();
+ await expect(dialog.getByText(/Máy chủ nhận giao dịch gần nhất/)).toBeVisible();
  await dialog.getByRole('button',{name:'Duyệt',exact:true}).click();
  await expect(dialog.getByLabel('Số tiền VND')).toHaveValue('215000');
  await dialog.getByRole('button',{name:'Lưu giao dịch'}).click();
@@ -643,4 +645,45 @@ test('finder reopens a synced note by body and undoes creation across reload', a
   await dialog.getByText('Xác nhận hoàn tác').click();
   await expect(dialog).toBeHidden();
   await expect.poll(async () => (await a.api.rpc('account_snapshot')).data.notes.length).toBe(0);
+});
+
+test('trash restores the same record on a second device, hides other accounts and rejects stale restores', async ({page, context, browser}) => {
+  const a = await account();
+  const b = await account();
+  await configure(context);
+  await login(page, a.email);
+  await addNote(page, 'Khôi phục liên thiết bị', 'Nội dung gốc');
+  await synced(page);
+  const snapshot = async () => (await a.api.rpc('account_snapshot_v2')).data.notes;
+  const [note] = await snapshot();
+  const deletion = await a.api.rpc('apply_command_v2', {
+    command_id: randomUUID(),
+    changes: [{table:'notes',id:note.id,expectedRev:note.rev,after:null}],
+  });
+  expect(deletion.error).toBeNull();
+  const [entry] = (await a.api.rpc('trash_list')).data;
+  expect((await b.api.rpc('trash_list')).data).toEqual([]);
+  expect((await b.api.rpc('trash_restore',{item:entry.token})).data).toBe(false);
+  const other=await browser.newContext({viewport:{width:390,height:844}});
+  try {
+    await configure(other);
+    const second=await other.newPage();
+    await login(second,a.email);
+    await second.locator('.find-trigger').click();
+    const dialog=second.locator('app-finder dialog');
+    await dialog.getByRole('button',{name:'Thùng rác'}).click();
+    await dialog.locator('.result').filter({hasText:note.title}).click();
+    await expect(dialog).toContainText('Nội dung gốc');
+    await expect(dialog).toContainText('Hết hạn');
+    await dialog.getByRole('button',{name:'Khôi phục',exact:true}).click();
+    await expect(dialog).toContainText('Đã khôi phục trên máy chủ');
+    expect((await a.api.rpc('trash_restore',{item:entry.token})).data).toBe(false);
+    expect(await snapshot()).toEqual([expect.objectContaining({id:note.id,rev:note.rev+1,body:note.body})]);
+    await page.reload();
+    await synced(page);
+    await page.locator('.find-trigger').click();
+    await expect(page.locator('app-finder .result')).toContainText(note.title);
+    await page.locator('app-finder').getByText('Thùng rác',{exact:true}).click();
+    await expect(page.locator('app-finder dialog')).toContainText('Thùng rác trống');
+  } finally {await other.close();}
 });

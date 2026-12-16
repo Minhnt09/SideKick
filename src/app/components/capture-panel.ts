@@ -54,6 +54,12 @@ export class CapturePanel {
   readonly details = signal<
     Record<string, { expires: string | null; pending: string | null; received: string | null }>
   >({});
+  readonly inspectInput = signal(false);
+  readonly inputStatus = signal('');
+  toggleInput(open: boolean) {
+    this.inspectInput.set(open);
+    if (open) void this.refresh();
+  }
   readonly code = signal('');
   readonly remaining = signal(0);
   readonly qr = signal('');
@@ -393,6 +399,7 @@ export class CapturePanel {
   async refresh() {
     if (!this.remote || !this.active) return;
     const load = ++this.loadId;
+    this.inputStatus.set('');
     try {
       const { data, error } = await this.auth.client!.rpc('capture_list');
       if (!this.active || !this.remote || load !== this.loadId) return;
@@ -401,6 +408,21 @@ export class CapturePanel {
       this.pending.set(rows.filter((i) => i.state === 'pending'));
       this.history.set(rows.filter((i) => i.state !== 'pending'));
       this.connected.set(data.banks);
+      if (this.tab() === 'inbox' && this.inspectInput()) {
+        this.inputStatus.set('Đang kiểm tra…');
+        const result = await this.auth.client!.rpc('capture_status');
+        if (!this.active || load !== this.loadId || this.tab() !== 'inbox') return;
+        if (result.error) {
+          this.inputStatus.set('Không kiểm tra được. Hãy tải lại.');
+          return;
+        }
+        const times = Object.values(result.data as Record<string, { received?: string }>)
+          .map(item => item.received ? Date.parse(item.received) : 0);
+        const latest = Math.max(0, ...times);
+        this.inputStatus.set(latest
+          ? 'Máy chủ nhận giao dịch gần nhất lúc ' + this.formatTime(new Date(latest).toISOString()) + ' (giờ Việt Nam).'
+          : 'Chưa thấy giao dịch trong 30 ngày qua từ các kết nối hiện tại.');
+      }
       if (this.tab() === 'setup') {
         const result = await this.auth.client!.rpc('capture_status');
         if (!this.active || !this.remote || load !== this.loadId || this.tab() !== 'setup') return;

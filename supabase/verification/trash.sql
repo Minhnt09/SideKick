@@ -1,0 +1,32 @@
+begin;
+do $$
+declare u uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); x uuid; rowdata jsonb; c jsonb;
+begin
+  insert into auth.users(id) values(u),(b);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',u)::text,true);
+  assert not has_function_privilege('anon','public.trash_restore(uuid)','execute');
+  assert not has_table_privilege('authenticated','private.trash','select');
+  rowdata:=jsonb_build_object('id','x','rev',1,'title','Ghi chú','body','Nội dung','created_at',now(),'updated_at',now());
+  c:='{"table":"notes","id":"x","expectedRev":0}'::jsonb;
+  perform public.apply_command_v2(gen_random_uuid(),jsonb_build_array(c||jsonb_build_object('after',rowdata)));
+  perform public.apply_command_v2(gen_random_uuid(),jsonb_build_array(c||jsonb_build_object('expectedRev',1,'after',rowdata||'{"rev":2}')));
+  assert public.trash_list()='[]'::jsonb;
+  perform public.apply_command_v2(gen_random_uuid(),jsonb_build_array(c||'{"expectedRev":2}'));
+  x:=(public.trash_list()->0->>'token')::uuid;
+  assert x is not null;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
+  assert public.trash_list()='[]'::jsonb and not public.trash_restore(x);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',u)::text,true);
+  update private.trash set removed=now()-interval '720 hours' where token=x;
+  assert public.trash_list()='[]'::jsonb and not public.trash_restore(x);
+  update private.trash set removed=now()-interval '719 hours' where token=x;
+  assert public.trash_restore(x);
+  assert not public.trash_restore(x);
+  assert public.trash_list()='[]'::jsonb;
+  assert (select rev=3 and body='Nội dung' from public.notes where user_id=u and id='x');
+  perform public.apply_command_v2(gen_random_uuid(),jsonb_build_array(c||'{"expectedRev":3}'));
+  assert not public.trash_restore(x);
+  delete from auth.users where id=u;
+  assert not exists(select 1 from private.trash where owner=u);
+end $$;
+rollback;

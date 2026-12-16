@@ -1,3 +1,4 @@
+import { decode } from '../../core/sync/transport';
 import {
   Component,
   computed,
@@ -35,7 +36,15 @@ const stamp = new Intl.DateTimeFormat('vi-VN', {
   hour: '2-digit',
   minute: '2-digit',
 });
-type Mode = 'find' | 'history';
+type Mode = 'find' | 'history' | 'trash';
+type TrashItem = {
+  token: string;
+  kind: TableName;
+  row: RecordValue;
+  at: string;
+  deleted: string;
+  expiry: string;
+};
 type Filter = TableName | 'all';
 function fold(value: string) {
   return normalize(value)
@@ -86,7 +95,7 @@ export class Finder {
   escape(event: Event) {
     event.preventDefault();
     event.stopPropagation();
-    if (this.selection()) this.back(event);
+    if (this.selection() || this.preview()) this.back(event);
     else this.close();
   }
   show(mode: Mode) {
@@ -96,16 +105,25 @@ export class Finder {
     this.switchTo(mode);
   }
   switchTo(mode: Mode) {
+    if (this.restoring()) return;
+    this.request++;
+    this.loading.set(false);
+    this.preview.set(undefined);
+    this.trash.set([]);
+    this.notice.set('');
     this.mode.set(mode);
     this.failure.set('');
     this.selection.set(undefined);
     this.limit.set(20);
     if (mode === 'history') void this.load();
+    else if (mode === 'trash') void this.loadTrash();
     else requestAnimationFrame(() => this.input()?.nativeElement.focus());
   }
   reset() {
     this.request++;
     this.visible.set(false);
+    this.preview.set(undefined);
+    this.trash.set([]);
     this.entries.set([]);
     this.selection.set(undefined);
     this.query.set('');
@@ -118,10 +136,96 @@ export class Finder {
     this.trigger().nativeElement.focus();
   }
   back(event: Event) {
+    if (this.preview()) {
+      event.preventDefault();
+      this.preview.set(undefined);
+      this.failure.set('');
+    }
     if (this.selection()) {
       event.preventDefault();
       this.selection.set(undefined);
       this.failure.set('');
+    }
+  }
+  readonly trash = signal<TrashItem[]>([]);
+  readonly preview = signal<TrashItem | undefined>(undefined);
+  readonly more = signal(false);
+  readonly restoring = signal(false);
+  readonly notice = signal('');
+
+  get connected() {
+    return !!this.state.service.db.accountId;
+  }
+  async loadTrash(append = false) {
+    const request = ++this.request;
+    const service = this.state.service;
+    const cursor = append ? this.trash().at(-1) : undefined;
+    this.loading.set(true);
+    this.failure.set('');
+    if (!append) {
+      this.trash.set([]);
+      this.more.set(false);
+    }
+    try {
+      if (!navigator.onLine || !this.active || !service.auth.client) throw Error();
+      const { data, error } = await service.auth.client.rpc(
+        'trash_list',
+        cursor ? { before_time: cursor.at, before_token: cursor.token } : {},
+      );
+      if (!this.active || request !== this.request) return;
+      if (error || !Array.isArray(data)) throw Error();
+      const rows = data.map((item) => ({
+        ...item,
+        row: decode(item.kind, item.row),
+        expiry: stamp.format(new Date(item.expires)),
+        deleted: stamp.format(new Date(item.at)),
+      }));
+      this.trash.update((old) => [...old, ...rows]);
+      this.more.set(rows.length === 25);
+    } catch {
+      if (request === this.request)
+        this.failure.set('Không tải được thùng rác. Kiểm tra kết nối rồi thử lại.');
+    } finally {
+      if (request === this.request) this.loading.set(false);
+    }
+  }
+  async restore(item: TrashItem) {
+    const service = this.state.service;
+    if (
+      !this.active ||
+      this.restoring() ||
+      !service.auth.client ||
+      this.state.busy() ||
+      !service.db.writable
+    )
+      return;
+    this.restoring.set(true);
+    this.failure.set('');
+    this.notice.set('');
+    try {
+      await service.sync();
+      if (!this.active) return;
+      if (!navigator.onLine || service.status() !== 'synced' || (await service.db.outbox.count())) {
+        this.failure.set('Cần kết nối và đồng bộ xong trước khi khôi phục.');
+        return;
+      }
+      if (!this.active) return;
+      const { data, error } = await service.auth.client.rpc('trash_restore', { item: item.token });
+      if (!this.active) return;
+      if (error) throw Error();
+      this.preview.set(undefined);
+      this.trash.update((rows) => rows.filter((row) => row.token !== item.token));
+      if (data === true) {
+        this.notice.set('Đã khôi phục trên máy chủ.');
+        await service.sync();
+        if (this.active && service.status() !== 'synced')
+          this.notice.set('Đã khôi phục trên máy chủ. Thiết bị sẽ cập nhật khi đồng bộ.');
+      } else this.notice.set('Mục này đã hết hạn hoặc đã được khôi phục trên thiết bị khác.');
+    } catch {
+      if (this.active)
+        this.failure.set('Chưa xác nhận được kết quả. Hãy tải lại thùng rác để kiểm tra.');
+    } finally {
+      this.restoring.set(false);
     }
   }
   private async load() {

@@ -214,6 +214,15 @@
       <p>Chưa có giao dịch cần duyệt. Kết nối Phím tắt để nhận giao dịch từ iPhone.</p>
       <button (click)="change('setup')">Thiết lập Phím tắt</button>
     }
+    @if (remote) {
+      <details #incoming (toggle)="toggleInput(incoming.open)">
+        <summary>Thiếu giao dịch từ ngân hàng?</summary>
+        <p role="status">{{ inputStatus() }}</p>
+        <p>Phím tắt cần nhận thông báo hệ thống hoặc SMS. Nếu ngân hàng chỉ hiện nội dung trong ứng dụng, SideKick không đọc được nội dung đó.</p>
+        <p>Chọn Tải lại để kiểm tra. Nếu chưa thấy, kiểm tra Tự động hóa trên iPhone, nguồn thông báo và hạn khóa. Có thể dùng Quét ảnh để nhập sau khi kiểm tra trùng.</p>
+        <p>Nếu giao dịch đã có trong Hộp thư nhưng máy không báo, xem Chẩn đoán thông báo đẩy.</p>
+      </details>
+    }
     @if (history().length) {
       <h3>Lịch sử gần đây</h3>
       @for (i of history(); track i.id) {

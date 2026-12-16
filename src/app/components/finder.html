@@ -28,6 +28,11 @@
           <path d="M3 5v6h6M3.5 11a9 9 0 1 1 2 7M12 7v5l3 2" /></svg
         >Lịch sử
       </button>
+      @if (connected) {
+        <button [attr.aria-pressed]="mode() === 'trash'" (click)="switchTo('trash')">
+          Thùng rác
+        </button>
+      }
       <button class="close" aria-label="Đóng tìm kiếm và lịch sử" (click)="close()">×</button>
     </div>
     @if (failure()) {
@@ -95,6 +100,83 @@
         {{ state.finance.hidden() ? 'Đang ẩn số tiền' : 'Tìm không dấu, theo ngày hoặc số tiền'
         }}<span>Enter để mở · Esc để đóng</span>
       </div>
+    } @else if (mode() === 'trash') {
+      @if (preview(); as item) {
+        <div class="listing preview">
+          <button class="more" (click)="preview.set(undefined); failure.set('')">
+            ‹ Quay lại thùng rác
+          </button>
+          <h2>Khôi phục mục này?</h2>
+          <p class="muted">Đã xóa {{ item.deleted }} · Hết hạn {{ item.expiry }}</p>
+          <section [attr.data-kind]="item.kind">
+            <span class="badge">{{ kinds[item.kind] }}</span>
+            <strong>{{ title(item.row) }}</strong>
+            <p>{{ date(item.row) }} {{ description(item.row) }}</p>
+          </section>
+          <p class="muted">Mục này sẽ trở lại vị trí cũ trên các thiết bị sau khi đồng bộ.</p>
+        </div>
+        <div class="confirm">
+          @if (!state.service.db.writable) {
+            <p role="status">Tài khoản đang ở chế độ chỉ đọc.</p>
+          }
+          <button
+            class="primary"
+            [disabled]="restoring() || state.busy() || !state.service.db.writable"
+            (click)="restore(item)"
+          >
+            {{ restoring() ? 'Đang khôi phục…' : 'Khôi phục' }}
+          </button>
+        </div>
+      } @else {
+        <div class="listing">
+          <div class="trash-head">
+            <h2>Đã xóa gần đây</h2>
+            <button
+              class="more"
+              [disabled]="loading() || restoring()"
+              (click)="notice.set(''); loadTrash()"
+            >
+              Tải lại
+            </button>
+          </div>
+          <p class="muted">
+            Giữ 30 ngày từ khi đồng bộ thao tác xóa. Dùng chung trên các thiết bị của bạn.
+          </p>
+          @if (state.service.pendingCount()) {
+            <p role="status">Một số thay đổi chưa đồng bộ.</p>
+          }
+          @if (notice()) {
+            <p class="trash-status" role="status">{{ notice() }}</p>
+          }
+          @for (item of trash(); track item.token) {
+            <button
+              class="result"
+              [attr.data-kind]="item.kind"
+              (click)="notice.set(''); preview.set(item); failure.set('')"
+            >
+              <span class="badge">{{ kinds[item.kind] }}</span>
+              <span class="content"
+                ><strong>{{ title(item.row) }}</strong
+                ><small>{{ date(item.row) }} {{ description(item.row) }}</small
+                ><small>Hết hạn {{ item.expiry }}</small></span
+              >
+              <span class="date">Xem ›</span>
+            </button>
+          } @empty {
+            @if (!loading() && !failure()) {
+              <div class="blank">
+                <strong>Thùng rác trống</strong>
+                <p>Các mục đã xóa sau khi bật tính năng sẽ xuất hiện ở đây.</p>
+              </div>
+            }
+          }
+          @if (loading()) {
+            <p role="status">Đang tải thùng rác…</p>
+          } @else if (more()) {
+            <button class="more" (click)="loadTrash(true)">Xem thêm</button>
+          }
+        </div>
+      }
     } @else if (selection(); as entry) {
       <div class="listing preview">
         <button class="more" (click)="switchTo('history')">‹ Quay lại lịch sử</button>

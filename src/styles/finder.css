@@ -433,3 +433,32 @@ app-finder .more {
     white-space: nowrap;
   }
 }
+app-finder .trash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+app-finder .trash-head h2 {
+  font-size: 17px;
+  margin: 0;
+}
+app-finder .trash-status {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--calendar-background);
+  font-weight: 600;
+}
+@media (max-width: 430px) {
+  app-finder .finder-top:has(button:nth-child(4)) {
+    gap: 2px;
+    padding-inline: 6px;
+  }
+  app-finder .finder-top button:not(.close) {
+    font-size: 13px;
+    white-space: nowrap;
+    padding-inline: 7px;
+  }
+  app-finder .finder-top svg {
+    display: none;
+  }
+}
