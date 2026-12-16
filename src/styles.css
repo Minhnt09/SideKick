@@ -620,9 +620,6 @@ body dialog:not(app-finder dialog), .shell .leave-dialog,
   max-height: min(60dvh, calc(100dvh - var(--keyboard-offset, 0px) - 24px));
 }
 @media (max-width: 1023px) {
-  .shell:has(.planner-content app-unscheduled) app-record-form :is(.editor-shade,.popup-x) {
-    display: none;
-  }
   .shell > .planner-layout:not(.planner-wide) ~ app-record-form .record-editor,
   .shell > app-task-details .task-details, .shell .leave-dialog {
     width: min(420px, calc(100vw - 40px));

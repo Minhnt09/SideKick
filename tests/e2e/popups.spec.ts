@@ -36,3 +36,28 @@ test('Chạm ngoài đóng tìm kiếm và nhập giao dịch', async ({ page })
     await expect(dialog).toBeHidden();
   }
 });
+
+test('Chưa xếp lịch mở popup, ghim nút đóng và giữ nháp thêm nhanh', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 420 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).tap();
+  const quick = page.getByLabel('Tên việc mới');
+  await quick.fill('Nháp thêm nhanh');
+  const add = page.getByRole('button', { name: '+ Thêm việc', exact: true });
+  const form = page.locator('.record-editor');
+  const close = form.getByRole('button', { name: 'Đóng biểu mẫu' });
+  await add.tap();
+  await expect(form).toHaveCSS('position', 'fixed');
+  await expect(form).toBeInViewport({ ratio: 1 });
+  await expect(form.getByLabel('Xếp lịch', { exact: true })).not.toBeChecked();
+  await form.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  expect(await form.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect(close).toBeInViewport({ ratio: 1 });
+  await close.tap();
+  await expect(form).toBeHidden();
+  await add.tap();
+  await expect(close).toBeVisible();
+  await page.touchscreen.tap(5, 220);
+  await expect(form).toBeHidden();
+  await expect(quick).toHaveValue('Nháp thêm nhanh');
+});
