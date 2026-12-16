@@ -36,3 +36,17 @@ test('Chạm ngoài đóng tìm kiếm và nhập giao dịch', async ({ page })
     await expect(dialog).toBeHidden();
   }
 });
+
+test('Biểu mẫu Chưa xếp lịch nằm trong màn hình và lưu được khi chạm', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).tap();
+  await page.getByRole('button', { name: '+ Thêm việc', exact: true }).tap();
+  const editor = page.locator('.record-editor');
+  await editor.getByLabel('Tên', { exact: true }).fill('Gửi báo giá');
+  const bounds = await editor.boundingBox();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+  await editor.getByRole('button', { name: 'Lưu thay đổi' }).tap();
+  await expect(editor).toBeHidden();
+  await expect(page.getByText('Gửi báo giá', { exact: true })).toBeVisible();
+});
