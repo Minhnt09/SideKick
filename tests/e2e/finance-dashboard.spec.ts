@@ -194,3 +194,20 @@ test('Tổng quan và biểu đồ cuộn cùng lịch chi tiêu', async ({ page
   await expect(page.locator('.breakdown')).toHaveCSS('position', 'static');
   expect(await positions()).toEqual(initial);
 });
+
+for (const width of [320, 390, 430]) {
+  test('Tiêu đề và điều hướng cuộn cùng trang Chi tiêu ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/chi-tieu');
+    await expect(page.locator('.capture-bar')).toBeVisible();
+    const heading = page.locator('.expense-heading');
+    const tabs = page.locator('.mobile-tabs');
+    await expect(heading).toBeInViewport();
+    await expect(tabs).not.toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(tabs).toBeInViewport({ ratio: 0.95 });
+    await expect(heading).not.toBeInViewport();
+    await tabs.getByRole('button', { name: 'Việc có lịch' }).click();
+    await expect(tabs).toHaveCSS('position', 'fixed');
+  });
+}
