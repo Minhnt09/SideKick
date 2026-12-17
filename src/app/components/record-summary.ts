@@ -87,7 +87,7 @@ export class RecordSummary {
       status: 'Trạng thái',
       color: 'Màu',
       description: 'Mô tả',
-      job:'Phân loại',priority:'Ưu tiên',stage:'Trạng thái công việc',progress:'Tiến độ',due:'Hạn',focusDay:'Ngày làm',
+      priority:'Ưu tiên',stage:'Trạng thái công việc',progress:'Tiến độ',due:'Hạn',focusDay:'Ngày làm',
       amount: 'Số tiền',
       category: 'Nhóm chi',
       source: 'Nguồn thu',

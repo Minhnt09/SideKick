@@ -11,7 +11,6 @@ for (const width of [320, 390, 1024, 1440]) {
     const row = board.locator('tbody tr').first();
     await expect(row).toBeVisible();
     for (const [field, value] of [
-      ['job', '1'],
       ['priority', '0'],
       ['stage', '1'],
     ]) {
@@ -33,10 +32,10 @@ for (const width of [320, 390, 1024, 1440]) {
     await expect(row.locator('.due input')).toHaveValue('2027-02-15');
     await expect(row.locator('.memo textarea')).toHaveValue('Đối chiếu log');
     await expect(row.locator('.stage select')).toHaveValue('1');
-    await expect(row.locator('.job select')).toHaveValue('1');
-    await board.getByLabel('Lọc Phân loại').selectOption('0');
+    await expect(board.locator('.job, [aria-label="Lọc Phân loại"]')).toHaveCount(0);
+    await board.getByLabel('Lọc Ưu tiên').selectOption('1');
     await expect(row).toHaveCount(0);
-    await board.getByLabel('Lọc Phân loại').selectOption('1');
+    await board.getByLabel('Lọc Ưu tiên').selectOption('0');
     await row.getByLabel('Tích xong').click();
     await board.getByText('Đã xong', { exact: true }).click();
     await row.getByLabel('Bỏ tích').click();
@@ -46,13 +45,13 @@ for (const width of [320, 390, 1024, 1440]) {
   });
 }
 
-test('Phân loại từ biểu mẫu, sửa ô, sắp xếp, tìm kiếm và hoàn tác', async ({ page }) => {
+test('Ưu tiên từ biểu mẫu, sửa ô, sắp xếp, tìm kiếm và hoàn tác', async ({ page }) => {
   await page.goto('/chua-xep-lich');
   const board = page.locator('app-task-board');
   await board.getByText('+ Thêm việc', { exact: true }).click();
   const form = page.locator('.record-editor');
   await form.getByLabel('Tên', { exact: true }).fill('A thứ nhất');
-  await form.getByLabel('Phân loại').selectOption('2');
+  await expect(form.getByLabel('Phân loại')).toHaveCount(0);
   await form.getByLabel('Ưu tiên').selectOption('0');
   await form.getByLabel('Trạng thái').selectOption('1');
   await form.getByLabel('Hạn', { exact: true }).fill('2027-06-02');
@@ -69,7 +68,7 @@ test('Phân loại từ biểu mẫu, sửa ô, sắp xếp, tìm kiếm và ho�
     .getByRole('button')
     .click();
   const first = rows.first();
-  await expect(first.locator('.job select')).toHaveValue('2');
+  await expect(first.locator('.priority select')).toHaveValue('0');
   await expect(first.locator('.star button')).toHaveAttribute('aria-pressed', 'true');
   await expect(first.locator('.due span')).toHaveText('02/06/2027');
   const title = first.getByLabel('Tên công việc');

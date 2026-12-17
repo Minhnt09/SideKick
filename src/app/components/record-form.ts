@@ -10,7 +10,7 @@ import { Autofocus } from './autofocus';
 })
 export class RecordForm {
   readonly state = inject(Workspace);
-  setField(key: 'job' | 'priority' | 'stage' | 'progress' | 'due', value: string) {
+  setField(key: 'priority' | 'stage' | 'progress' | 'due', value: string) {
     const board = { ...this.state.draft.value().board };
     if (key === 'due') board.due = value || undefined;
     else board[key] = Number(value);

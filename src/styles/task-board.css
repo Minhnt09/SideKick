@@ -116,24 +116,21 @@ app-task-board {
     width: 3%;
   }
   th:nth-child(2),
-  th:nth-child(10) {
+  th:nth-child(9) {
     width: 4%;
   }
   th:nth-child(3) {
-    width: 19%;
+    width: 23%;
   }
   th:nth-child(4),
-  th:nth-child(6) {
-    width: 11%;
+  th:nth-child(7) {
+    width: 9%;
   }
   th:nth-child(5) {
-    width: 9%;
+    width: 11%;
   }
-  th:nth-child(7) {
-    width: 10%;
-  }
-  th:nth-child(8) {
-    width: 9%;
+  th:nth-child(6) {
+    width: 15%;
   }
   th:last-child {
     width: 116px;
@@ -300,18 +297,9 @@ app-task-board {
     background: var(--task-blue-background);
     color: var(--task-blue-text);
   }
-  .job [data-option='0'] {
-    background: light-dark(#e1eeff, #243e60);
-    color: light-dark(#164d98, #a5ceff);
-  }
-  .job [data-option='1'],
   .stage [data-option='2'] {
     background: var(--task-purple-background);
     color: var(--task-purple-text);
-  }
-  .job [data-option='2'] {
-    background: var(--task-green-background);
-    color: var(--task-green-text);
   }
   .stage [data-option='1'] {
     background: var(--amber-tint);
@@ -440,7 +428,7 @@ app-task-board {
     .record {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-template-areas: 'check title title title title star' 'job job priority priority stage stage' 'pct pct pct pct pct pct' 'memo memo memo memo memo memo' 'due due due ops ops ops';
+      grid-template-areas: 'check title title title title star' 'priority priority priority stage stage stage' 'pct pct pct pct pct pct' 'memo memo memo memo memo memo' 'due due due ops ops ops';
       gap: 5px;
       background: var(--paper);
       border: 1px solid var(--divider);
@@ -463,9 +451,6 @@ app-task-board {
     }
     .star {
       grid-area: star;
-    }
-    .job {
-      grid-area: job;
     }
     .priority {
       grid-area: priority;
@@ -517,15 +502,6 @@ app-task-board {
       border-radius: 12px;
     }
   }
-}
-.task-options .form-percent {
-  grid-column: 1/-1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.task-options .form-percent input {
-  width: 90px;
 }
 .task-options {
   display: grid;

@@ -4,24 +4,21 @@ import type { Task } from '../../core/db/schemas';
 import { wireDescription } from '../../core/db/task-fields';
 import { shiftDate } from '../../core/lib/date';
 
-type Column =
-  'title' | 'job' | 'priority' | 'stage' | 'progress' | 'due' | 'description' | 'focusDay';
-type Option = 'job' | 'priority' | 'stage';
+type Column = 'title' | 'priority' | 'stage' | 'progress' | 'due' | 'description' | 'focusDay';
+type Option = 'priority' | 'stage';
 @Component({ selector: 'app-task-board', templateUrl: './task-board.html' })
 export class TaskBoard {
   readonly state = inject(Workspace);
   readonly date = this.state.selectedDate;
   readonly labels = {
-    job: ['Job chính', 'Job phụ', 'Cá nhân'],
     priority: ['Cao', 'Vừa', 'Thấp'],
     stage: ['Cần làm', 'Đang làm', 'Đang chờ'],
   };
-  readonly choices: Option[] = ['job', 'priority', 'stage'];
-  readonly names = { job: 'Phân loại', priority: 'Ưu tiên', stage: 'Trạng thái' };
-  readonly defaults = { job: 0, priority: 1, stage: 0 };
+  readonly choices: Option[] = ['priority', 'stage'];
+  readonly names = { priority: 'Ưu tiên', stage: 'Trạng thái' };
+  readonly defaults = { priority: 1, stage: 0 };
   readonly columns: [Column, string][] = [
     ['title', 'Công việc'],
-    ['job', 'Phân loại'],
     ['priority', 'Ưu tiên'],
     ['stage', 'Trạng thái'],
     ['progress', 'Tiến độ'],
@@ -31,7 +28,7 @@ export class TaskBoard {
   ];
   readonly view = signal(0);
   readonly query = signal('');
-  readonly filters = signal({ job: -1, priority: -1, stage: -1 });
+  readonly filters = signal({ priority: -1, stage: -1 });
   readonly sort = signal<{ key: Column; dir: number } | null>(null);
   readonly tasks = computed(() => this.state.service.data().tasks.filter((t) => !t.date));
   readonly lists = computed(() => {
@@ -65,7 +62,7 @@ export class TaskBoard {
         if (key === 'progress') return dir * (this.percent(a) - this.percent(b));
         if (key === 'due' && (!a.due || !b.due)) return Number(!!b.due) - Number(!!a.due);
         if (key === 'focusDay') return dir * (Number(this.picked(b)) - Number(this.picked(a)));
-        if (key === 'priority' || key === 'job' || key === 'stage')
+        if (key === 'priority' || key === 'stage')
           return dir * (this.option(a, key) - this.option(b, key));
         return dir * (a[key] ?? '').localeCompare(b[key] ?? '', 'vi');
       });
@@ -93,7 +90,6 @@ export class TaskBoard {
     const f = this.filters();
     this.state.open(undefined, 'Chưa xếp lịch', () => {
       this.state.draft.set('board', {
-        job: f.job < 0 ? undefined : f.job,
         priority: f.priority < 0 ? undefined : f.priority,
         stage: f.stage < 0 ? undefined : f.stage,
         focusDay: this.view() === 1 || f.stage === 1 ? this.date() : undefined,
@@ -131,7 +127,6 @@ export class TaskBoard {
             status: 'todo',
             color: 'blue',
             createdBy: 'manual',
-            job: f.job < 0 ? undefined : f.job,
             priority: f.priority < 0 ? undefined : f.priority,
             stage: f.stage < 0 ? undefined : f.stage,
             focusDay: this.view() === 1 || f.stage === 1 ? this.date() : undefined,

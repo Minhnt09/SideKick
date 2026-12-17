@@ -37,7 +37,7 @@
           (change)="filter(k, filterBox.value)"
         >
           <option value="-1">
-            {{ k === 'job' ? 'Mọi nhóm' : k === 'priority' ? 'Ưu tiên' : 'Trạng thái' }}
+            {{ k === 'priority' ? 'Ưu tiên' : 'Trạng thái' }}
           </option>
           @for (item of labels[k]; track item) {
             <option [value]="$index">{{ item }}</option>
