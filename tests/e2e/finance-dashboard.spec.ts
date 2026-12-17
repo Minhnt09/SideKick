@@ -175,3 +175,22 @@ for (const width of [320, 1920]) {
     await expect(page.locator('.stats')).toContainText('40.000');
   });
 }
+
+test('Tổng quan và biểu đồ cuộn cùng lịch chi tiêu', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 847 });
+  await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
+  await page.goto('/chi-tieu');
+  await expect(page.locator('.empty')).toContainText('Chưa có khoản chi');
+  await seed(page);
+  const panels = page.locator('.finance > :is(.stats, .breakdown, .schedule)');
+  await expect(panels).toHaveCount(3);
+  await expect(page.locator('.stats')).toContainText('152.000');
+  const positions = () =>
+    panels.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top + window.scrollY));
+  const initial = await positions();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(page.locator('.stats')).toHaveCSS('position', 'static');
+  await expect(page.locator('.breakdown')).toHaveCSS('position', 'static');
+  expect(await positions()).toEqual(initial);
+});

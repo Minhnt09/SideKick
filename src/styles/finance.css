@@ -390,12 +390,6 @@ app-finance-dashboard {
       display: block;
     }
   }
-  @media (min-width: 1024px) and (min-height: 825px) {
-    .breakdown {
-      position: sticky;
-      top: 14px;
-    }
-  }
 }
 .finance-options {
   display: flex;
@@ -600,19 +594,6 @@ app-finance-dashboard {
     }
     .budget-form input[name='limit'] {
       font-size: 16px;
-    }
-  }
-  @media (min-width: 1024px) and (min-height: 720px) {
-    .stats:not(:has(.budget-form, [aria-expanded='true'])) {
-      position: sticky;
-      top: 0;
-      z-index: 4;
-      background: var(--paper);
-      padding-block: 6px;
-    }
-    .schedule button,
-    .details button {
-      scroll-margin-top: 270px;
     }
   }
 }
