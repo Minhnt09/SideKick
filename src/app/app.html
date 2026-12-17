@@ -309,23 +309,14 @@
           </section>
         </aside>
       }
-      <section
-        class="planner-content"
-        [class.standalone-page]="
-          state.calendar.wide() && !state.inPlanner() && state.screen() !== 'Note'
-        "
-        [class.planner-card]="state.inPlanner() && state.calendar.wide()"
-        [class.expense-report]="state.inPlanner() && state.calendar.wide()"
-        [attr.aria-label]="state.inPlanner() && state.calendar.wide() ? 'Bảng chi tiêu' : null"
-      >
-        @if (state.inPlanner() && state.calendar.wide()) {
-          @defer (on immediate) {
-            <app-expenses [showCreate]="false" />
-          }
-        } @else {
+      @if (!(state.inPlanner() && state.calendar.wide())) {
+        <section
+          class="planner-content"
+          [class.standalone-page]="state.calendar.wide() && !state.inPlanner() && state.screen() !== 'Note'"
+        >
           <router-outlet />
-        }
-      </section>
+        </section>
+      }
     </div>
     @if (!(state.inPlanner() && state.calendar.wide())) {
       @defer (when state.detail()) {

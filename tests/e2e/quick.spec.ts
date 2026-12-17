@@ -54,29 +54,24 @@ test('nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và mộ
   await input.fill('ăn cơm 40k, uống nước');
   await input.press('Enter');
   await expect(input).toHaveValue('ăn cơm 40k, uống nước');
-  // Desktop expenses are already shown below the calendar.
-  await expect(
-    page.locator('.expense-report .expense-card'),
-  ).toHaveCount(0);
+  const total = page.locator('.expense-entry-pane strong');
+  await expect(total).toHaveText(/^0\D*$/);
   await input.fill('ăn cơm 40k, uống nước 50k');
   await input.press('Enter');
-  await expect(
-    page.locator('.expense-report .expense-card'),
-  ).toHaveCount(2);
+  await expect(total).toContainText('90.000');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
-  await expect(
-    page.locator('.expense-report .expense-card'),
-  ).toHaveCount(0);
+  await expect(total).toHaveText(/^0\D*$/);
   await input.fill('7h ăn sáng hết 40k');
   await input.press('Enter');
   await page
     .getByRole('region', { name: 'Thanh Nhập nhanh' })
     .getByRole('button', { name: 'Ghi chi tiêu', exact: true })
     .click();
-  await expect(page.locator('.expense-report')).toContainText(
+  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  await expect(page.locator('app-expenses')).toContainText(
     'ăn sáng',
   );
-  await expect(page.locator('.expense-report')).toContainText(
+  await expect(page.locator('app-expenses')).toContainText(
     '40.000',
   );
 });

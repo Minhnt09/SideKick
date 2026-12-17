@@ -1,7 +1,6 @@
 import { Finder } from './components/finder';
 import { CapturePanel } from './components/capture-panel';
 import { PwaDiagnostics } from './components/pwa-diagnostics';
-import { ExpensesPage } from './pages/expenses';
 import { Unscheduled } from './components/unscheduled';
 import { Account } from './components/account';
 import { PwaService } from './services/pwa.service';
@@ -23,7 +22,6 @@ import { Workspace } from './workspace';
     Finder,
     CapturePanel,
     PwaDiagnostics,
-    ExpensesPage,
     Unscheduled,
     Calendar,
     RecordList,

@@ -296,8 +296,7 @@ select:focus-visible {
 }
 .planner-wide {
   grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 388px);
-  grid-template-areas: 'calendar tools' 'expenses tools';
-  grid-template-rows: auto 1fr;
+  grid-template-areas: 'calendar tools';
 }
 .planner-wide .calendar-pane,
 .planner-card,
@@ -424,7 +423,6 @@ select:focus-visible {
   background: var(--soft);
   border: 0;
 }
-.expense-report,
 .daily-overview summary {
   scroll-margin-top: 20px;
 }
