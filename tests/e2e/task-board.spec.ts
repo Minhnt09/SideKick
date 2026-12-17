@@ -117,3 +117,68 @@ for (const width of [320, 1440]) {
     );
   });
 }
+
+test('Bấm và kéo tiến độ, chỉ lưu khi thả', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 850 });
+  await page.goto('/chua-xep-lich');
+  const name = page.getByLabel('Tên việc mới');
+  await name.fill('Thử tiến độ');
+  await name.press('Enter');
+  const meter = page.locator('.meter'),
+    field = page.locator('.pct input');
+  await expect(meter).toBeVisible();
+  const rect = (await meter.boundingBox())!,
+    y = rect.y + 22;
+  await page.mouse.click(rect.x + rect.width / 2, y);
+  await expect(field).toHaveValue(/^(49|50|51)$/);
+  await expect(page.locator('.stage select')).toHaveValue('1');
+  await page.mouse.move(rect.x + rect.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width + 20, y, { steps: 6 });
+  await expect(field).toHaveValue('100');
+  await expect(meter).toHaveAttribute('title', /^(49|50|51)%$/);
+  await page.mouse.move(rect.x + rect.width * 0.75, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(field).toHaveValue(/^7[3-7]$/);
+  await expect(meter).toHaveAttribute('title', /^7[3-7]%$/);
+  await page.reload();
+  await expect(field).toHaveValue(/^7[3-7]$/);
+  await page.mouse.move(rect.x + rect.width * 0.75, y);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width + 12, y);
+  await page.mouse.up();
+  await expect(field).toHaveCount(0);
+  await page.getByText('Đã xong', { exact: true }).click();
+  await expect(page.locator('.pct b')).toHaveText('100%');
+});
+test.describe('Kéo cảm ứng', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 700 } });
+  test('Cuộn dọc giữ nguyên tiến độ và kéo ngang để sửa', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'CDP touch input');
+    await page.goto('/chua-xep-lich');
+    const name = page.getByLabel('Tên việc mới');
+    await name.fill('Thử chạm');
+    await name.press('Enter');
+    const meter = page.locator('.meter'),
+      field = page.locator('.pct input');
+    await meter.scrollIntoViewIfNeeded();
+    const client = await page.context().newCDPSession(page);
+    const swipe = async (dx: number, dy: number) => {
+      const r = (await meter.boundingBox())!;
+      for (let i = 0; i <= 8; i++)
+        await client.send('Input.dispatchTouchEvent', {
+          type: i ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x: r.x + r.width * 0.25 + (dx * i) / 8, y: r.y + 22 + (dy * i) / 8 }],
+        });
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    await swipe(0, -110);
+    await expect(field).toHaveValue('0');
+    await meter.scrollIntoViewIfNeeded();
+    await swipe((await meter.boundingBox())!.width * 0.5, 0);
+    await expect(field).toHaveValue(/^7[4-6]$/);
+    await expect(page.locator('.stage select')).toHaveValue('1');
+    await page.reload();
+    await expect(field).toHaveValue(/^7[4-6]$/);
+  });
+});

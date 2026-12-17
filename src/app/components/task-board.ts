@@ -168,10 +168,44 @@ export class TaskBoard {
   percent(t: Task) {
     return t.status === 'done' ? 100 : (t.progress ?? 0);
   }
-  async setPercent(t: Task, el: HTMLInputElement) {
-    const value = el.valueAsNumber;
+  readonly drag = signal<{ pointer: number; task: Task; value: number } | null>(null);
+  preview(t: Task) {
+    const drag = this.drag();
+    return drag?.task.id === t.id ? drag.value : this.percent(t);
+  }
+  private position(event: PointerEvent) {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return Math.max(0, Math.min(100, Math.round((100 * (event.clientX - rect.left)) / rect.width)));
+  }
+  startDrag(event: PointerEvent, t: Task) {
+    if (
+      !event.isPrimary ||
+      event.button !== 0 ||
+      this.drag() ||
+      t.status === 'done' ||
+      this.state.busy()
+    )
+      return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.drag.set({ pointer: event.pointerId, task: t, value: this.position(event) });
+  }
+  moveDrag(event: PointerEvent) {
+    const drag = this.drag();
+    if (drag?.pointer === event.pointerId) this.drag.set({ ...drag, value: this.position(event) });
+  }
+  cancelDrag(event: PointerEvent) {
+    if (this.drag()?.pointer === event.pointerId) this.drag.set(null);
+  }
+  async endDrag(event: PointerEvent) {
+    const drag = this.drag();
+    if (drag?.pointer !== event.pointerId) return;
+    const value = this.position(event);
+    this.drag.set(null);
+    await this.setPercent(drag.task, value);
+  }
+  async setPercent(t: Task, value: number, el?: HTMLInputElement) {
     if (!Number.isInteger(value) || value < 0 || value > 100) {
-      el.value = String(this.percent(t));
+      if (el) el.value = String(this.percent(t));
       this.state.error.set('Tiến độ phải là số nguyên từ 0 đến 100.');
       return;
     }
@@ -181,7 +215,7 @@ export class TaskBoard {
       patch.stage = 1;
       if (!this.picked(t)) patch.focusDay = this.date();
     }
-    if (!(await this.patch(t, patch))) el.value = String(this.percent(t));
+    if (!(await this.patch(t, patch)) && el) el.value = String(this.percent(t));
   }
   async choose(t: Task, k: Option, el: HTMLSelectElement) {
     const patch: Partial<Task> = { [k]: +el.value };

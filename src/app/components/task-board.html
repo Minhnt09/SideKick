@@ -139,7 +139,18 @@
             }
             <td class="pct">
               <div>
-                <span class="meter" aria-hidden="true"><i [style.width.%]="percent(t)"></i></span>
+                <span
+                  class="meter"
+                  [title]="percent(t) + '%'"
+                  aria-hidden="true"
+                  (pointerdown)="startDrag($event, t)"
+                  (pointermove)="moveDrag($event)"
+                  (pointerup)="endDrag($event)"
+                  (pointercancel)="cancelDrag($event)"
+                  (lostpointercapture)="cancelDrag($event)"
+                >
+                  <i [style.width.%]="preview(t)"></i>
+                </span>
                 @if (t.status === 'done') {
                   <b>100%</b>
                 } @else {
@@ -152,9 +163,9 @@
                       min="0"
                       max="100"
                       step="1"
-                      [value]="percent(t)"
+                      [value]="preview(t)"
                       (focus)="pct.select()"
-                      (change)="setPercent(t, pct)"
+                      (change)="setPercent(t, pct.valueAsNumber, pct)"
                       (keydown.enter)="pct.blur()"
                       (keydown.escape)="pct.value = percent(t).toString(); pct.blur()"
                     />%</label
