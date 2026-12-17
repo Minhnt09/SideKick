@@ -16,7 +16,7 @@ export type Draft = {
   category: Expense['category'];
   amount: number;
   scheduled: boolean;
-  board?: Pick<Task,'job'|'priority'|'stage'|'due'|'focusDay'>;
+  board?: Pick<Task,'job'|'priority'|'stage'|'progress'|'due'|'focusDay'>;
 };
 @Injectable({ providedIn: 'root' })
 export class DraftService {

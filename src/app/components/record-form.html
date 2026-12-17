@@ -57,6 +57,7 @@
             @for(name of ['Cần làm','Đang làm','Đang chờ'];track name){<option [value]="$index" [selected]="(meta?.stage??0)===$index">{{name}}</option>}
           </select></label>
           <label>Hạn<input type="date" #due [value]="meta?.due??''" (change)="setField('due',due.value)"></label>
+          <label class="form-percent">Tiến độ (%)<input type="number" min="0" max="100" step="1" inputmode="numeric" #pct [value]="meta?.progress??0" (input)="setField('progress',pct.value)"></label>
         </div>
       }
       <label class="checkbox"

@@ -116,11 +116,11 @@ app-task-board {
     width: 3%;
   }
   th:nth-child(2),
-  th:nth-child(9) {
+  th:nth-child(10) {
     width: 4%;
   }
   th:nth-child(3) {
-    width: 21%;
+    width: 19%;
   }
   th:nth-child(4),
   th:nth-child(6) {
@@ -130,10 +130,61 @@ app-task-board {
     width: 9%;
   }
   th:nth-child(7) {
-    width: 12%;
+    width: 10%;
+  }
+  th:nth-child(8) {
+    width: 9%;
   }
   th:last-child {
     width: 116px;
+  }
+  .pct div,
+  .pct label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .pct div {
+    padding: 0 8px;
+    min-height: 44px;
+  }
+  .pct label {
+    gap: 1px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pct input {
+    width: 34px;
+    padding: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    font-size: 14px;
+  }
+  .pct input::-webkit-inner-spin-button,
+  .pct input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .meter {
+    flex: 1;
+    height: 6px;
+    border-radius: 8px;
+    background: var(--divider);
+    overflow: hidden;
+  }
+  .meter i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--amber);
+  }
+  .finished .meter i {
+    background: var(--positive);
+  }
+  .finished .pct b {
+    color: var(--positive);
   }
   .record {
     display: table-row;
@@ -356,7 +407,7 @@ app-task-board {
     .record {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-template-areas: 'check title title title title star' 'job job priority priority stage stage' 'memo memo memo memo memo memo' 'due due due ops ops ops';
+      grid-template-areas: 'check title title title title star' 'job job priority priority stage stage' 'pct pct pct pct pct pct' 'memo memo memo memo memo memo' 'due due due ops ops ops';
       gap: 5px;
       background: var(--paper);
       border: 1px solid var(--divider);
@@ -388,6 +439,16 @@ app-task-board {
     }
     .stage {
       grid-area: stage;
+    }
+    .pct {
+      grid-area: pct;
+    }
+    .pct div:before {
+      content: 'Tiến độ';
+      color: var(--text-secondary);
+    }
+    .pct input {
+      font-size: 16px;
     }
     .memo {
       grid-area: memo;
@@ -423,6 +484,15 @@ app-task-board {
       border-radius: 12px;
     }
   }
+}
+.task-options .form-percent {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.task-options .form-percent input {
+  width: 90px;
 }
 .task-options {
   display: grid;

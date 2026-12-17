@@ -4,7 +4,8 @@ import type { Task } from '../../core/db/schemas';
 import { wireDescription } from '../../core/db/task-fields';
 import { shiftDate } from '../../core/lib/date';
 
-type Column = 'title' | 'job' | 'priority' | 'stage' | 'due' | 'description' | 'focusDay';
+type Column =
+  'title' | 'job' | 'priority' | 'stage' | 'progress' | 'due' | 'description' | 'focusDay';
 type Option = 'job' | 'priority' | 'stage';
 @Component({ selector: 'app-task-board', templateUrl: './task-board.html' })
 export class TaskBoard {
@@ -23,6 +24,7 @@ export class TaskBoard {
     ['job', 'Phân loại'],
     ['priority', 'Ưu tiên'],
     ['stage', 'Trạng thái'],
+    ['progress', 'Tiến độ'],
     ['due', 'Hạn'],
     ['description', 'Ghi chú'],
     ['focusDay', '★'],
@@ -60,6 +62,7 @@ export class TaskBoard {
     if (sort) {
       const { key, dir } = sort;
       result.sort((a, b) => {
+        if (key === 'progress') return dir * (this.percent(a) - this.percent(b));
         if (key === 'due' && (!a.due || !b.due)) return Number(!!b.due) - Number(!!a.due);
         if (key === 'focusDay') return dir * (Number(this.picked(b)) - Number(this.picked(a)));
         if (key === 'priority' || key === 'job' || key === 'stage')
@@ -161,6 +164,24 @@ export class TaskBoard {
       w.success('Đã lưu công việc.', entry);
     });
     return ok;
+  }
+  percent(t: Task) {
+    return t.status === 'done' ? 100 : (t.progress ?? 0);
+  }
+  async setPercent(t: Task, el: HTMLInputElement) {
+    const value = el.valueAsNumber;
+    if (!Number.isInteger(value) || value < 0 || value > 100) {
+      el.value = String(this.percent(t));
+      this.state.error.set('Tiến độ phải là số nguyên từ 0 đến 100.');
+      return;
+    }
+    if (value === this.percent(t)) return;
+    const patch: Partial<Task> = value === 100 ? { status: 'done' } : { progress: value };
+    if (value > 0 && value < 100 && !t.stage) {
+      patch.stage = 1;
+      if (!this.picked(t)) patch.focusDay = this.date();
+    }
+    if (!(await this.patch(t, patch))) el.value = String(this.percent(t));
   }
   async choose(t: Task, k: Option, el: HTMLSelectElement) {
     const patch: Partial<Task> = { [k]: +el.value };

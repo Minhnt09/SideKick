@@ -84,3 +84,36 @@ test('Phân loại từ biểu mẫu, sửa ô, sắp xếp, tìm kiếm và ho�
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(title).toHaveValue('A đã sửa');
 });
+for (const width of [320, 1440]) {
+  test('Tiến độ công việc ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light' });
+    await page.goto('/chua-xep-lich');
+    const board = page.locator('app-task-board');
+    await board.locator('.gold').click();
+    const form = page.locator('.record-editor');
+    await form.getByLabel('Tên', { exact: true }).fill('Hoàn thiện website');
+    await form.locator('.form-percent input').fill('35');
+    await form.locator('[type=submit]').click();
+    const field = board.locator('.pct input');
+    await expect(field).toHaveValue('35');
+    await expect(board.locator('.stage select')).toHaveValue('1');
+    await field.fill('65');
+    await field.press('Enter');
+    await expect(board.locator('.meter i')).toHaveAttribute('style', /65%/);
+    await page.reload();
+    await expect(field).toHaveValue('65');
+    await board.screenshot({ path: 'tmp/progress-' + width + '.png' });
+    await field.fill('100');
+    await field.press('Enter');
+    await expect(field).toHaveCount(0);
+    await board.getByText('Đã xong', { exact: true }).click();
+    await expect(board.locator('.pct')).toContainText('100%');
+    await board.getByLabel('Bỏ tích').click();
+    await board.getByText('Tất cả', { exact: true }).click();
+    await expect(field).toHaveValue('65');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  });
+}

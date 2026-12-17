@@ -137,6 +137,31 @@
                 }
               </td>
             }
+            <td class="pct">
+              <div>
+                <span class="meter" aria-hidden="true"><i [style.width.%]="percent(t)"></i></span>
+                @if (t.status === 'done') {
+                  <b>100%</b>
+                } @else {
+                  <label
+                    ><input
+                      #pct
+                      aria-label="Tiến độ (%)"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="100"
+                      step="1"
+                      [value]="percent(t)"
+                      (focus)="pct.select()"
+                      (change)="setPercent(t, pct)"
+                      (keydown.enter)="pct.blur()"
+                      (keydown.escape)="pct.value = percent(t).toString(); pct.blur()"
+                    />%</label
+                  >
+                }
+              </div>
+            </td>
             <td class="due">
               <div [class.late]="t.due && t.due < state.calendar.today() && t.status !== 'done'">
                 <span aria-hidden="true">{{

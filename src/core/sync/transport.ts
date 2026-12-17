@@ -21,7 +21,7 @@ const fields: Record<string, string> = {
 export function encode(row: RecordValue): Record<string, unknown> {
   const payload: Record<string, unknown> = { ...row };
   if ('status' in row) {
-    for (const key of ['job', 'priority', 'stage', 'due', 'focusDay']) delete payload[key];
+    for (const key of ['job', 'priority', 'stage', 'progress', 'due', 'focusDay']) delete payload[key];
     payload['description'] = wireDescription(row);
   }
   return Object.fromEntries(

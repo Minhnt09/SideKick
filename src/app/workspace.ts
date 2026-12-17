@@ -602,6 +602,7 @@ export class Workspace {
       job: task?.job,
       priority: task?.priority,
       stage: task?.stage,
+      progress: task?.status==='done'?100:task?.progress,
       due: task?.due,
       focusDay: task?.focusDay,
     } : undefined);
@@ -743,6 +744,15 @@ export class Workspace {
             ? parseTime(this.end || formatTime(Math.min(parseTime(this.start) + 60, 1440)), true)
             : undefined,
         };
+      if(this.table()==='tasks' && this.draft.value().board){
+        const value=this.draft.value().board?.progress;
+        if(value!==undefined && (!Number.isInteger(value)||value<0||value>100)) throw new Error("Tiến độ phải là số nguyên từ 0 đến 100.");
+        if(value===100){
+          // Completion is represented by status. Keep the last percentage for reopening.
+          delete patch['progress'];
+          patch['status']='done';
+        } else if(value!==undefined) patch['status']='todo';
+      }
       const entry = await this.service.operations.applyBatch([
         { table: this.table(), id: this.id, expectedRev: this.draft.value().expectedRev, patch },
       ]);

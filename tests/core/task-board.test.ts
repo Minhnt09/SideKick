@@ -38,3 +38,12 @@ it('keeps legacy descriptions and rejects invalid fields or overflow', () => {
   for (const patch of [{ job: 3 }, { stage: -1 }, { due: '2026-02-30' }, { ...task, priority: 1 }])
     expect(taskSchema.safeParse({ ...row, ...patch }).success).toBe(false);
 });
+it('round trips progress and reads old task records', () => {
+  for (const progress of [0, 1, 65, 99]) {
+    const task = { ...row, progress, job: 1, stage: 1, description: 'Ghi chú' };
+    expect(encode(task)).not.toHaveProperty('progress');
+    expect(decode('tasks', encode(task))).toEqual(task);
+  }
+  for (const progress of [-1, 100, 1.5])
+    expect(taskSchema.safeParse({ ...row, progress }).success).toBe(false);
+});

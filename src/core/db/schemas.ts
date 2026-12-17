@@ -58,6 +58,7 @@ export const taskSchema = strictObject({
   end: optional(int().check(minimum(1), maximum(1440))),
   status: enumeration(['todo', 'done']),
   color: enumeration(colors),
+  progress: optional(int().check(minimum(0),maximum(99))),
   job: choice, priority: choice, stage: choice, due: optional(dateSchema), focusDay: optional(dateSchema),
   description: optional(string().check(maxLength(2000), noNull())),
   createdBy: enumeration(['manual', 'quick']),

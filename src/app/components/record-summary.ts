@@ -27,6 +27,7 @@ import type { RecordValue } from '../../core/db/schemas';
           @if (row.start !== undefined && row.end !== undefined) {
             <p>Giờ: {{ time(row.start) }}–{{ time(row.end) }}</p>
           }
+          @if(row.progress!==undefined){<p>Tiến độ: {{row.status==='done'?100:row.progress}}%</p>}
           <p>Màu: {{ colors[row.color] }}</p>
           @if (row.description) {
             <p class="record-content">{{ row.description }}</p>
@@ -86,7 +87,7 @@ export class RecordSummary {
       status: 'Trạng thái',
       color: 'Màu',
       description: 'Mô tả',
-      job:'Phân loại',priority:'Ưu tiên',stage:'Tiến độ',due:'Hạn',focusDay:'Ngày làm',
+      job:'Phân loại',priority:'Ưu tiên',stage:'Trạng thái công việc',progress:'Tiến độ',due:'Hạn',focusDay:'Ngày làm',
       amount: 'Số tiền',
       category: 'Nhóm chi',
       source: 'Nguồn thu',
