@@ -2,6 +2,7 @@
   <div class="popup-shade editor-shade" aria-hidden="true" (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"></div>
   <form
     class="form-panel record-editor"
+    [class.task-editor]="state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch'"
     [class.calendar-editor]="state.formScreen() === 'Việc có lịch'"
     (keydown.escape)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
     (ngSubmit)="state.save()"
@@ -110,7 +111,7 @@
           name="body"
           [(ngModel)]="state.body"
           [attr.maxlength]="state.formScreen() === 'Note' ? 50000 : 2000"
-          rows="5"
+          [rows]="state.formScreen() === 'Note' ? 5 : 2"
         ></textarea>
       </label>
     }

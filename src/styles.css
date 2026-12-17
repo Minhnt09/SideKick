@@ -641,3 +641,17 @@ body dialog:not(app-finder dialog), .shell .leave-dialog,
   overflow: auto;
 }
 .planner-wide :is(.task-details, .record-editor) > .popup-heading { position: static; background: transparent; }
+
+.record-editor.task-editor > label { margin-block: 8px; }
+.record-editor.task-editor .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.task-editor .fields app-date-field { grid-column: 1 / -1; }
+.task-editor .fields .date-field { align-items: end; flex-wrap: nowrap; margin: 0; }
+.task-editor .fields .date-field label { flex: 1; }
+.task-editor .fields label { margin: 0; min-width: 0; }
+.task-editor .fields input { width: 100%; min-width: 0; }
+.task-editor .fields + .muted { margin-block: 6px; font-size: 12px; }
+.record-editor.task-editor textarea { min-height: 60px; resize: vertical; }
