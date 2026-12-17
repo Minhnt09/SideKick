@@ -54,8 +54,8 @@ export class CapturePanel {
     undone: 'Đã hoàn tác',
   };
   readonly bankNames: Record<string, string> = {
-    MBSMART: 'MB Bank · Tự ghi chi',
-    SMART: 'Techcombank · Tự ghi chi',
+    MBSMART: 'MB Bank · Gợi ý phân loại',
+    SMART: 'Techcombank · Gợi ý phân loại',
     BILL: 'Biên lai · Chia sẻ ảnh',
     AUTO: 'SideKick Auto · Nhiều ngân hàng',
     VCB: 'Vietcombank',
@@ -93,8 +93,7 @@ export class CapturePanel {
     this.change('setup');
   }
   readonly reasons: Record<string, string> = {
-    matching:
-      'Đang đối chiếu 5–6 phút trước khi tự ghi. Chọn Nội bộ nếu chuyển giữa hai tài khoản.',
+    suggested: 'Đã gợi ý phân loại. Kiểm tra trước khi lưu.',
     unknown: 'Chưa xác định được mục đích chi',
     duplicate: 'Có khoản cùng số tiền, cần kiểm tra trùng',
     internal: 'Có thể là chuyển tiền nội bộ',
@@ -119,7 +118,23 @@ export class CapturePanel {
     if (this.bank === 'BILL') return 'SideKick Receipt';
     return this.bank === 'AUTO' ? 'SideKick Auto' : 'SideKick ' + this.bank;
   }
+  get reviewAuto() {
+    return this.bank === 'AUTO' && this.auth.config()?.reviewAuto === true;
+  }
+  readonly autoSamples = [
+    { name: 'MB', text: 'App: MB Bank\nTitle: GD\nBody: GD: -5,000VND|SD: 123,456VND' },
+    { name: 'VCB', text: 'App: VCB Digibank\nTitle: GD\nBody: +10.000 VND' },
+    {
+      name: 'Techcombank',
+      text: 'App: Techcombank\nTitle: - VND 20,000\nBody: Số dư: VND 1,234,567',
+    },
+  ];
+  testAuto() {
+    if (this.reviewAuto && this.active)
+      location.assign('shortcuts://run-shortcut?name=SideKick%20Auto&input=text&text=TEST');
+  }
   get template() {
+    if (this.reviewAuto) return '/SideKick-Auto.shortcut';
     if (this.bank === 'MBSMART') return '/SideKick-MB-Smart.shortcut';
     if (this.bank === 'SMART') return '/SideKick-TCB-Smart.shortcut';
     if (this.bank === 'BILL') return '/SideKick-Receipt.shortcut';
@@ -235,24 +250,40 @@ export class CapturePanel {
         if (!document.hidden && navigator.onLine && this.active && !this.busy())
           void this.refresh();
       };
+      const onPush = (event: MessageEvent) => {
+        if (event.data?.type === 'SIDEKICK_INBOX_CHANGED') refresh();
+      };
+      navigator.serviceWorker?.addEventListener('message', onPush);
       const timer = window.setInterval(() => {
         if (this.connected().length || this.pending().length) refresh();
       }, 60000);
       document.addEventListener('visibilitychange', refresh);
       window.addEventListener('online', refresh);
       inject(DestroyRef).onDestroy(() => {
+        navigator.serviceWorker?.removeEventListener('message', onPush);
         clearInterval(timer);
         document.removeEventListener('visibilitychange', refresh);
         window.removeEventListener('online', refresh);
       });
     }
   }
+  private reviewId = '';
   ngOnInit() {
+    if (this.scope === 'device' && !this.noticeOnly()) {
+      const params = new URLSearchParams(location.search);
+      const mode =
+        params.get('inbox') === '1' ? 'inbox' : params.get('shortcut') === '1' ? 'setup' : null;
+      if (mode) queueMicrotask(() => this.open(mode));
+    }
     if (this.remote) {
       const params = new URLSearchParams(location.search);
       const inbox = params.get('inbox') === '1';
       if (!this.noticeOnly() && (inbox || params.get('shortcut') === '1')) {
         const url = new URL(location.href);
+        if (inbox && /^#review=[0-9a-f-]{36}$/.test(url.hash)) {
+          this.reviewId = url.hash.slice(8);
+          url.hash = '';
+        }
         url.searchParams.delete('shortcut');
         url.searchParams.delete('inbox');
         history.replaceState(history.state, '', url);
@@ -276,7 +307,15 @@ export class CapturePanel {
     this.info.set('');
     if (mode !== 'scan') void this.refresh();
   }
+  login() {
+    this.panel().nativeElement.close();
+    const url = new URL(location.href);
+    url.searchParams.set(this.tab() === 'setup' ? 'shortcut' : 'inbox', '1');
+    history.replaceState(history.state, '', url);
+    this.state.showAccount();
+  }
   close() {
+    this.reviewId = '';
     if (this.tab() === 'inbox') this.tab.set('scan');
     this.resetCode();
     this.cancel();
@@ -399,8 +438,10 @@ export class CapturePanel {
     );
   }
   discard() {
+    const review = this.queue()[0]?.item;
     this.queue.update((q) => q.slice(1));
     this.alert.set('');
+    if (review && !this.queue().length) this.change('inbox');
   }
   async save(row: Draft) {
     if (this.busy() || !this.active || !this.valid(row) || this.state.busy()) return;
@@ -442,7 +483,7 @@ export class CapturePanel {
         }
       }
       if (!this.active) return;
-      this.discard();
+      this.queue.update((q) => q.slice(1));
       if (!this.queue().length) {
         if (row.item) this.change('inbox');
         else this.panel().nativeElement.close();
@@ -450,7 +491,7 @@ export class CapturePanel {
     } catch (e) {
       if (e instanceof Error && e.message === 'confirm_duplicate') {
         this.alert.set(
-          'Đã có khoản chi cùng ngày và số tiền. Kiểm tra sổ trước khi xác nhận đây là khoản khác.',
+          'Đã có giao dịch cùng ngày và số tiền. Kiểm tra sổ trước khi xác nhận đây là khoản khác.',
         );
         return;
       }
@@ -473,6 +514,15 @@ export class CapturePanel {
       this.pending.set(rows.filter((i) => i.state === 'pending'));
       this.history.set(rows.filter((i) => i.state !== 'pending'));
       this.connected.set(data.banks);
+      if (this.reviewId && this.tab() === 'inbox') {
+        const target = this.pending().find((row) => row.id === this.reviewId);
+        this.reviewId = '';
+        if (target) {
+          this.review(target);
+          return;
+        }
+        this.info.set('Mục này đã được xử lý hoặc không có trong Hộp thư hiện tại.');
+      }
       if (
         rows.some(
           (i) =>
@@ -594,6 +644,7 @@ export class CapturePanel {
     try {
       await this.decide(i, decision);
       this.queue.update((q) => q.filter((r) => r.item?.id !== i.id));
+      if (this.tab() === 'scan' && !this.queue().length) this.change('inbox');
     } catch {
       this.alert.set('Không thể cập nhật. Kiểm tra giao dịch và tải lại hộp thư.');
       await this.refresh();

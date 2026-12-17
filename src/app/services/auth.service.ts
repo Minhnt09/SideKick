@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import type { SupabaseClient, User, AuthChangeEvent } from '@supabase/supabase-js';
 export type AccountConfig = {
   enabled: boolean;
+  deviceWorkspace?: boolean;
+  reviewAuto?: boolean;
   supabaseUrl: string;
   publishableKey: string;
   registration: 'private' | 'invite' | 'public';

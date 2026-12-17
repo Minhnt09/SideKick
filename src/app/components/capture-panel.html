@@ -155,6 +155,14 @@
             ngày và số tiền. Xác nhận đây là khoản khác.</label
           >
         }
+        @if (row.item; as item) {
+          <div class="buttons">
+            <button type="button" [disabled]="busy()" (click)="action(item, 'internal')">
+              Nội bộ
+            </button>
+            <button type="button" [disabled]="busy()" (click)="action(item, 'skip')">Bỏ qua</button>
+          </div>
+        }
         <div class="buttons">
           <button type="button" [disabled]="busy()" (click)="discard()">
             {{ row.item ? 'Để sau' : 'Bỏ qua' }}
@@ -203,47 +211,51 @@
   } @else if (tab() === 'inbox') {
     @if (remote) {
       <app-bank-push />
-    }
-    <div class="buttons">
-      <h3>Chờ xác nhận · {{ pending().length }}</h3>
-      <button (click)="refresh()">Tải lại</button>
-    </div>
-    @for (i of pending(); track i.id) {
-      <article>
-        <strong>{{ i.bank }} · {{ i.amount > 0 ? '+' : '' }}{{ state.money(i.amount) }}</strong>
-        @if (i.reason) {
-          <p class="caution">{{ reasons[i.reason] }}</p>
-        }
-        @if (i.receipt) {
-          <p><strong>Biên lai</strong> · {{ i.receipt }}</p>
-        }
-        @if (i.similar) {
-          <p class="caution">
-            Có giao dịch gần giờ và cùng số tiền. Kiểm tra trùng trước khi duyệt.
-          </p>
-        }
-        <p>{{ i.time.replace('T', ' · ') }}</p>
-        <div class="buttons">
-          @if (transfer(i)) {
-            <p>Có thể là chuyển nội bộ. Kiểm tra khoản đối ứng trong 5 phút.</p>
-          }
-          @if (i.reason !== 'matching') {
-            <button class="primary" [disabled]="busy()" (click)="review(i)">Duyệt</button>
-          }
-          <button [disabled]="busy()" (click)="action(i, 'internal')">Nội bộ</button
-          ><button [disabled]="busy()" (click)="action(i, 'skip')">Bỏ qua</button>
-        </div>
-      </article>
-    } @empty {
-      <p>Chưa có giao dịch cần duyệt. Kết nối Phím tắt để nhận giao dịch từ iPhone.</p>
-      <button (click)="change('setup')">Thiết lập Phím tắt</button>
+    } @else if (state.service.scope() === 'device') {
+      <p>
+        Đăng nhập để kết nối ngân hàng và nhận thông báo khi SideKick đóng. Dữ liệu trên máy vẫn
+        riêng cho đến khi bạn chọn nhập.
+      </p>
+      <button class="primary" (click)="login()">Đăng nhập để kết nối</button>
     }
     @if (remote) {
-      <button (click)="bank = 'SMART'; change('setup')" [disabled]="busy()">
-        Techcombank · Tự ghi chi {{ connected().includes('SMART') ? '· Đã kết nối' : '' }}
-      </button>
-      <button (click)="bank = 'MBSMART'; change('setup')" [disabled]="busy()">
-        MB Bank · Tự ghi chi {{ connected().includes('MBSMART') ? '· Đã kết nối' : '' }}
+      <div class="buttons">
+        <h3>Chờ xác nhận · {{ pending().length }}</h3>
+        <button (click)="refresh()">Tải lại</button>
+      </div>
+      @for (i of pending(); track i.id) {
+        <article>
+          <strong>{{ i.bank }} · {{ i.amount > 0 ? '+' : '' }}{{ state.money(i.amount) }}</strong>
+          @if (i.label) {
+            <p>Gợi ý · {{ i.label }}</p>
+          }
+          @if (i.reason) {
+            <p class="caution">{{ reasons[i.reason] }}</p>
+          }
+          @if (i.receipt) {
+            <p><strong>Biên lai</strong> · {{ i.receipt }}</p>
+          }
+          @if (i.similar) {
+            <p class="caution">
+              Có giao dịch gần giờ và cùng số tiền. Kiểm tra trùng trước khi duyệt.
+            </p>
+          }
+          <p>{{ i.time.replace('T', ' · ') }}</p>
+          <div class="buttons">
+            @if (transfer(i)) {
+              <p>Có thể là chuyển nội bộ. Kiểm tra khoản đối ứng trong 5 phút.</p>
+            }
+            <button class="primary" [disabled]="busy()" (click)="review(i)">Duyệt</button>
+            <button [disabled]="busy()" (click)="action(i, 'internal')">Nội bộ</button
+            ><button [disabled]="busy()" (click)="action(i, 'skip')">Bỏ qua</button>
+          </div>
+        </article>
+      } @empty {
+        <p>Chưa có giao dịch cần duyệt. Kết nối Phím tắt để nhận giao dịch từ iPhone.</p>
+        <button (click)="change('setup')">Thiết lập Phím tắt</button>
+      }
+      <button (click)="bank = 'AUTO'; change('setup')" [disabled]="busy()">
+        Kết nối SideKick Auto
       </button>
       <button (click)="setupReceipt()" [disabled]="busy()">Chia sẻ biên lai từ iPhone</button>
       <details #incoming (toggle)="toggleInput(incoming.open)">
@@ -259,36 +271,40 @@
         </p>
         <p>Nếu giao dịch đã có trong Hộp thư nhưng máy không báo, xem Chẩn đoán thông báo đẩy.</p>
       </details>
-    }
-    @if (history().length) {
-      <h3>Lịch sử gần đây</h3>
-      @for (i of history(); track i.id) {
-        <article>
-          @if (i.reason === 'auto') {
-            <strong
-              >{{ i.state === 'undone' ? 'Đã hoàn tác' : 'Đã tự ghi chi' }} · {{ i.label }}</strong
-            >
-            <p>
-              {{ i.bank }} · {{ state.money(i.amount) }} ·
-              {{ state.categoryLabels[state.categories.indexOf(i.category!)] }}
-            </p>
-          } @else {
-            {{ i.bank }} · {{ state.money(i.amount) }} · {{ status[i.state] }}
-          }
-          <p>{{ i.time.replace('T', ' · ') }}</p>
-          @if (i.state === 'expenses' || i.state === 'incomes') {
-            <button [disabled]="busy()" (click)="action(i, 'undo')">Hoàn tác giao dịch</button>
-          }
-        </article>
+      @if (history().length) {
+        <h3>Lịch sử gần đây</h3>
+        @for (i of history(); track i.id) {
+          <article>
+            @if (i.reason === 'auto') {
+              <strong
+                >{{ i.state === 'undone' ? 'Đã hoàn tác' : 'Đã tự ghi chi' }} ·
+                {{ i.label }}</strong
+              >
+              <p>
+                {{ i.bank }} · {{ state.money(i.amount) }} ·
+                {{ state.categoryLabels[state.categories.indexOf(i.category!)] }}
+              </p>
+            } @else {
+              {{ i.bank }} · {{ state.money(i.amount) }} · {{ status[i.state] }}
+            }
+            <p>{{ i.time.replace('T', ' · ') }}</p>
+            @if (i.state === 'expenses' || i.state === 'incomes') {
+              <button [disabled]="busy()" (click)="action(i, 'undo')">Hoàn tác giao dịch</button>
+            }
+          </article>
+        }
       }
+      <p>
+        Mục chờ duyệt được giữ đến khi xử lý. Lịch sử hiển thị tối đa 200 mục trong 30 ngày. Chỉ
+        khoản đã lưu mới tính vào báo cáo.
+      </p>
     }
-    <p>Hộp thư hiển thị tối đa 200 mục trong 30 ngày. Chỉ khoản đã lưu mới tính vào báo cáo.</p>
   } @else {
     <button (click)="clearRules()">Xóa nhóm đã ghi nhớ khi quét</button>
     <h3>Kết nối ngân hàng · iPhone</h3>
     <p>
-      Chỉ TCB Smart và MB Smart được phép tự ghi chi sau khi ghép nối. Khóa Auto dùng chung cho các
-      ngân hàng đã chọn và độc lập với khóa từng ngân hàng. Mỗi khóa có hạn 90 ngày.
+      Mọi giao dịch cần bạn xác nhận trước khi ghi sổ. Khóa Auto dùng chung cho các ngân hàng đã
+      chọn và độc lập với khóa từng ngân hàng. Mỗi khóa có hạn 90 ngày.
     </p>
     @if (remote) {
       <label
@@ -318,13 +334,13 @@
           @if (current.expires && connected().includes(bank)) {
             <strong>Đã cấp khóa · Hết hạn {{ formatTime(current.expires) }}</strong>
           }
-          @if (smart && current.expires) {
+          @if ((smart || reviewAuto) && current.expires) {
             <strong>Chẩn đoán {{ shortcutName }}</strong>
             @if (current.run && current.outcome) {
               <p role="status">{{ formatTime(current.run) }} · {{ outcomes[current.outcome] }}</p>
             } @else {
               <p>
-                Chưa có tín hiệu từ bản Smart mới. Kiểm tra Chạy ngay, đầu vào Body và kết nối mạng.
+                Chưa có tín hiệu từ phiên bản mới. Kiểm tra Chạy ngay, đầu vào Body và kết nối mạng.
               </p>
             }
           }
@@ -347,6 +363,22 @@
       <p>
         Mở tệp trong Tải về, chọn Thêm phím tắt và đặt đúng tên <strong>{{ shortcutName }}</strong>.
       </p>
+      @if (reviewAuto) {
+        <button (click)="testAuto()">Kiểm tra khóa Auto</button>
+        <p>
+          Nếu khóa hợp lệ, bỏ qua ghép nối. Chạy RETRY trước khi đổi khóa để gửi các mục đang chờ.
+        </p>
+        <details>
+          <summary>Thử 3 ngân hàng tại chỗ</summary>
+          <p>
+            Sao chép từng mẫu, mở Phím tắt, chạm SideKick Auto và dán vào ô nhập. Thử thủ công không
+            tạo mục trong Hộp thư.
+          </p>
+          @for (sample of autoSamples; track sample.name) {
+            <button (click)="copy(sample.text)">Sao chép mẫu {{ sample.name }}</button>
+          }
+        </details>
+      }
       @if (bank === 'BILL') {
         <p>
           Nhận một ảnh chuyển tiền đi bằng VND, có ngày và giờ trong 7 ngày qua. Phím tắt đọc ảnh
@@ -356,10 +388,10 @@
       }
       @if (smart) {
         <article>
-          <strong>Tự ghi sau 5–6 phút đối chiếu</strong>
+          <strong>Smart chỉ gợi ý danh mục</strong>
           <p>
             Ví dụ GrabFood, cà phê, tiền điện. Nhóm chi ưu tiên các lần phân loại nhất quán gần đây.
-            Giao dịch chưa rõ, nghi trùng, chuyển nội bộ và tiền vào sẽ chờ duyệt.
+            Kiểm tra số tiền và danh mục rồi chọn Lưu giao dịch để ghi sổ.
           </p>
           <p>
             iPhone gửi số tiền, giờ nhận và nhãn nhận diện. Không gửi toàn văn. Hoàn tác trong Hộp
@@ -377,22 +409,41 @@
           <ol>
             <li>Chọn Thông báo và các ứng dụng ngân hàng trong Tự động hóa.</li>
             <li>
-              Thêm Text với hai dòng <code>App: [App]</code> và <code>Body: [Body]</code>. Chèn hai
-              thuộc tính của biến Notification vào vị trí trong ngoặc.
+              Thêm Text, mỗi thuộc tính một dòng. Chèn biến Notification vào chỗ trong ngoặc.
+              <code
+                >App: [App]<br />
+                @if (reviewAuto) {
+                  Title: [Title]<br />
+                }
+                Body: [Body]</code
+              >
             </li>
             <li>
               Thêm Run Shortcut → SideKick Auto. Chọn Text làm Input. Xóa Quick Look sau khi thử.
             </li>
           </ol>
-          <p>
-            Chỉ gửi ứng dụng, số tiền và thời gian cùng khóa. Mẫu không rõ có thể bị bỏ qua. Kiểm
-            tra Hộp thư khi mất mạng hoặc khi đi ngoài múi giờ Việt Nam.
-          </p>
+          @if (reviewAuto) {
+            <p>
+              Mẫu gửi tên ứng dụng, số tiền, thời gian, mã sự kiện, nhãn gợi ý và khóa. Không gửi
+              toàn văn. Hàng đợi có thể đồng bộ qua iCloud.
+            </p>
+            <p>
+              Chạy TEST để kiểm tra khóa. Khi có mạng, chạy RETRY trước khi đổi khóa để gửi lại các
+              mục đang chờ.
+            </p>
+          } @else {
+            <p>
+              Chỉ gửi ứng dụng, số tiền và thời gian cùng khóa. Mẫu không rõ có thể bị bỏ qua. Kiểm
+              tra Hộp thư khi mất mạng hoặc khi đi ngoài múi giờ Việt Nam. Bản v0.4.1 chưa có hàng
+              đợi gửi lại.
+            </p>
+          }
         </details>
       }
       <details [open]="bank === 'BILL' || smart">
         <summary>
-          2. Tôi đã cài {{ shortcutName }}{{ bank === 'BILL' || smart ? '' : ' v0.4.1' }}
+          2. Tôi đã cài {{ shortcutName
+          }}{{ bank === 'BILL' || smart ? '' : reviewAuto ? ' · Review' : ' v0.4.1' }}
         </summary>
         <p>Chỉ tiếp tục với Phím tắt tin cậy, đúng tên. Không chia sẻ mã ghép nối.</p>
         @if (code()) {
@@ -491,6 +542,9 @@
       }
     } @else {
       <p>Cần đăng nhập tài khoản có đồng bộ để kết nối iPhone.</p>
+      @if (state.service.scope() === 'device') {
+        <button (click)="login()">Đăng nhập để kết nối</button>
+      }
     }
   }
 </dialog>

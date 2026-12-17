@@ -35,7 +35,7 @@ export class Workspace {
   readonly service = inject(DataService);
   readonly finance = new FinancePreferences(this.service.scope);
   readonly guest = computed(
-    () => !!this.service.auth.config()?.enabled && !this.service.auth.user(),
+    () => this.service.scope() === 'signed-out',
   );
   readonly accountMode = signal<'login' | 'signup'>('login');
   readonly accountOpen = signal(false);
@@ -375,6 +375,29 @@ export class Workspace {
     undefined,
   );
   readonly importChoices: Record<string, 'local' | 'incoming'> = {};
+  async previewDevice(): Promise<void> {
+    const scope = this.service.scope();
+    if (!this.service.deviceEnabled || scope !== this.service.auth.user()?.id) return;
+    this.pending.set(undefined);
+    this.importPreview.set(undefined);
+    for (const key of Object.keys(this.importChoices)) delete this.importChoices[key];
+    await this.perform(async () => {
+      const [{ Database }, { exportBackup }] = await Promise.all([
+        import('../core/db/database'), import('../core/backup/backup'),
+      ]);
+      const local = new Database('sidekick-device');
+      try {
+        const backup = await exportBackup(local, this.service.clock.now);
+        if (scope !== this.service.scope()) return;
+        const preview = await this.service.preview(backup);
+        if (scope !== this.service.scope()) return;
+        this.importPreview.set(preview);
+        this.pending.set(backup);
+      } finally {
+        local.close();
+      }
+    });
+  }
   async importAccount(): Promise<void> {
     const preview = this.importPreview();
     if (!preview) return;

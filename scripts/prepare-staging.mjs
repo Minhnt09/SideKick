@@ -61,6 +61,8 @@ const migrationNames = [
   '202612160013_receipts.sql',
   '202612160014_tcb.sql',
   '202612160015_smart.sql',
+  '202612170016_review.sql',
+  '202612170017_outbox.sql',
 ];
 const migrations = [];
 for (const name of migrationNames)

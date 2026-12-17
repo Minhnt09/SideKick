@@ -137,7 +137,7 @@ for (const width of [390, 1440])
     await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
     const dialog = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+    await dialog.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
     await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Bản nháp mới');
     await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
     await dialog.getByRole('button', { name: 'Lưu', exact: true }).click();

@@ -8,20 +8,24 @@ for (const width of [1024, 1440])
       await page.goto('/');
       const tools = page.locator('.planner-tools');
       const sidebar = page.locator('app-unscheduled');
-      const report = page.getByRole('region', { name: 'Bảng chi tiêu' });
+      const report = page.locator('app-expenses');
       await expect(tools).toBeVisible();
 
       const calendar = page.getByRole('region', { name: 'Lịch kế hoạch' });
       const left = await calendar.boundingBox(),
         right = await tools.boundingBox();
       expect(left && right && right.x >= left.x + left.width).toBeTruthy();
-      await expect(tools.locator('.expense-entry-pane')).toContainText('30/11/2026');
+      await expect(tools.locator('.expense-entry-pane')).toHaveCount(0);
+      await expect(report).toHaveCount(0);
+      await page.goto('/chi-tieu?finance=classic');
+      await expect(page.getByLabel('Ngày đang chọn', {exact:true})).toHaveValue('30/11/2026');
       await expect(report).toContainText('11/2026');
 
       await expect(report.locator('.expense-day')).toHaveCount(7);
       await expect(report.locator('.expense-day .muted')).toHaveCount(7);
       const group = report.getByRole('region', { name: 'Tổng chi theo nhóm' });
       await expect(group.locator('tbody tr')).toHaveCount(7);
+      await page.goto('/');
       await tools.locator('.daily-overview > summary').click();
       await page.getByLabel('Tên việc mới').fill('Gửi báo giá');
       await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
@@ -93,7 +97,7 @@ test('thêm việc từ lưới cùng bảng Chi tiêu ghi đúng bảng; danh s
   await page.clock.setFixedTime(new Date('2026-11-30T12:00:00+07:00'));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
-  await expect(page.locator('.expense-report')).toBeVisible();
+  await expect(page.locator('.expense-report')).toHaveCount(0);
   const slot = page.getByRole('button', { name: 'Thêm việc 30/11/2026 lúc 07:00', exact: true });
   await slot.focus();
   await page.keyboard.press('Enter');
@@ -105,12 +109,15 @@ test('thêm việc từ lưới cùng bảng Chi tiêu ghi đúng bảng; danh s
   await page.getByRole('button', { name: 'Xem danh sách việc' }).click();
   await expect(page.getByRole('region', { name: 'Việc trong ngày', exact: true })).toBeFocused();
   await expect(page.locator('.day-task-row')).toContainText('Lịch từ sidebar');
+  await page.goto('/chi-tieu?finance=classic');
+  await expect(page.locator('.expense-card')).toHaveCount(0);
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chi thử');
+  await page.getByLabel('Số tiền VND').fill('40000');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page
-    .getByRole('region', { name: 'Danh sách khoản chi', exact: true })
+    .getByRole('region', { name: 'Danh sách', exact: true })
     .getByRole('button', { name: 'Sửa', exact: true })
     .click();
   await page.locator('form.form-panel').getByRole('button', { name: 'Xóa', exact: true }).click();

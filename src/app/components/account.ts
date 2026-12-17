@@ -56,12 +56,16 @@ import { PwaService } from '../services/pwa.service';
       @if (menu()) {
         <nav aria-label="Menu tài khoản" class="account-menu">
           <div class="account-menu-identity">
-            <strong>{{ auth.user() ? 'Đã đăng nhập' : 'Bạn đang xem với tư cách khách' }}</strong>
+            <strong>{{ auth.user() ? 'Đã đăng nhập' : data.scope() === 'device' ? 'Chỉ lưu trên thiết bị' : 'Bạn đang xem với tư cách khách' }}</strong>
             @if (auth.user()) {
               <span>{{ auth.user()?.email }}</span>
             }
           </div>
           @if (!auth.user()) {
+            @if (data.scope() === 'device') {
+              <p>Người dùng chung trình duyệt có thể xem dữ liệu này. Đăng nhập rồi vào Sao lưu để chọn dữ liệu muốn nhập.</p>
+              <button (click)="menu.set(false); state.changeScreen('Sao lưu')">Sao lưu dữ liệu</button>
+            }
             <button (click)="show('login')">Đăng nhập</button>
             @if (auth.config()?.registration === 'public') {
               <button (click)="show('signup')">Đăng ký</button>

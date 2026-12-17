@@ -37,4 +37,26 @@ describe('DataService session lifecycle', () => {
     expect(db.writable).toBe(false);
     expect(() => service.operations).toThrow();
   });
+  it('keeps the public device workspace isolated from restricted guest sessions', async () => {
+    const config = signal({ enabled: true, deviceWorkspace: true, registration: 'public' });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: { ready: signal(true), user: signal(null), config } },
+      ],
+    });
+    const service = TestBed.inject(DataService);
+    const app = TestBed.inject(ApplicationRef);
+    TestBed.tick();
+    await app.whenStable();
+    const db = service.db;
+    expect(db.name).toBe('sidekick-device');
+    expect(db.accountId).toBeUndefined();
+    expect(service.engine).toBeUndefined();
+    config.update((current) => ({ ...current, registration: 'invite' }));
+    TestBed.tick();
+    await app.whenStable();
+    expect(service.scope()).toBe('signed-out');
+    expect(db.writable).toBe(false);
+    expect(() => service.db).toThrow();
+  });
 });

@@ -61,7 +61,8 @@ export class DataService {
       if (!this.auth.ready()) return;
       const enabled = this.auth.config()?.enabled;
       const user = this.auth.user();
-      const scope = enabled ? (user?.id ?? 'signed-out') : 'local';
+      const fallback = this.deviceEnabled ? 'device' : 'signed-out';
+      const scope = enabled ? (user?.id ?? fallback) : 'local';
       if (this.scope() !== scope) this.pending.run(() => this.select(scope));
     });
     const online = () => {
@@ -75,6 +76,10 @@ export class DataService {
       ++this.generation;
       this.disconnect();
     });
+  }
+  get deviceEnabled() {
+    const config = this.auth.config();
+    return config?.enabled && config.registration === 'public' && config.deviceWorkspace === true;
   }
   private disconnect(): void {
     this.engine?.stop();
@@ -101,17 +106,19 @@ export class DataService {
       return;
     }
     try {
+      const device = scope === 'device';
+      const offline = scope === 'local' || device;
       // Load code concurrently, but only open the database for the active scope.
       const [{ Database, liveQuery }, sync] = await Promise.all([
         import('../../core/db/database'),
-        scope === 'local'
+        offline
           ? undefined
           : Promise.all([import('../../core/sync/engine'), import('./account-transport')]),
       ]);
       if (generation !== this.generation) return;
       const db = new Database(
-        scope === 'local' ? 'lich-ai' : 'sidekick-account-' + scope,
-        scope === 'local' ? undefined : scope,
+        device ? 'sidekick-device' : scope === 'local' ? 'lich-ai' : 'sidekick-account-' + scope,
+        offline ? undefined : scope,
       );
       const operations = new BrowserOperations(db, this.clock.now, this.storage, () => {
         if (generation === this.generation) this.changed();

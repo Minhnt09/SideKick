@@ -57,11 +57,11 @@ test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiế
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+  await dialog.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp route');
   await page.evaluate(() => history.back());
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+  await dialog.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp route');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();

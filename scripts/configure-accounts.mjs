@@ -26,6 +26,8 @@ const config = {
   supabaseUrl: url ?? '',
   publishableKey: key ?? '',
   registration,
+  reviewAuto: process.env['SIDEKICK_REVIEW_AUTO'] === '1',
+  deviceWorkspace: Boolean(url) && registration === 'public' && process.env['SIDEKICK_DEVICE_WORKSPACE'] !== '0',
   emailConfirmationRequired: process.env['SIDEKICK_EMAIL_CONFIRMATION_REQUIRED'] !== '0',
   apiProxy: environment === 'production',
   environment,
@@ -33,6 +35,11 @@ const config = {
   googleEnabled: process.env['SIDEKICK_GOOGLE_ENABLED'] === '1',
   googlePrivateVerified: process.env['SIDEKICK_GOOGLE_PRIVATE_VERIFIED'] === '1',
 };
+if (config.reviewAuto) {
+  const asset = await readFile('public/SideKick-Auto.shortcut');
+  if (asset.toString('ascii', 0, 4) !== 'AEA1')
+    throw new Error('SideKick Auto must be signed before distribution');
+}
 let hostingConfig;
 // Run before Vercel deploy so hosting sees the exact connect-src. Never deploy localhost.
 if (process.argv.includes('--hosting')) {

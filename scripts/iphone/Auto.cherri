@@ -1,4 +1,6 @@
 #include 'actions/text'
+#include 'actions/math'
+#include 'actions/crypto'
 #include 'actions/storage'
 #include 'actions/web'
 #include 'actions/calendar'
@@ -7,7 +9,22 @@
 @raw = getText(ShortcutInput)
 if !@raw {
     @mode = "local"
-    @raw = prompt("Dán mã ghép nối hoặc hai dòng App và Body để thử tại chỗ")
+    @raw = prompt("Nhập RETRY để gửi lại, TEST để kiểm tra kết nối, dán mã ghép nối hoặc thử tại chỗ với App, Title và Body")
+}
+if @raw == "TEST" {
+    @activeKey = getStoredValue("active")
+    if !@activeKey {
+        alert("Không tìm thấy khóa trên máy. Hãy ghép nối lại SideKick Auto.")
+        stop()
+    }
+    @status = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_verify", "POST", {"bank_code":"AUTO","device_key":"{activeKey}"}, {"apikey":"PUBLICKEY"})
+    @connected = matchText('(?i)^(true|1|yes)$', "{status}")
+    if @connected {
+        alert("Máy chủ xác nhận khóa Auto. Chưa kiểm tra tự động hóa. Không tạo giao dịch.")
+    } else {
+        alert("Máy chủ chưa xác nhận khóa Auto. Kiểm tra trạng thái kết nối trong SideKick.")
+    }
+    stop()
 }
 @pair = matchText('^SK-AUTO-[a-f0-9]{32}$', @raw)
 if @pair {
@@ -33,43 +50,122 @@ if @pair {
     }
     stop()
 }
-@appLine = matchText('(?i)\A[ \t]*App:[ \t]*(MB Bank|MBBank|VCB Digibank|VCB|Vietcombank|Techcombank(?: Mobile)?|BIDV(?: SmartBanking)?|SmartBanking|ACB(?: ONE)?)[ \t]*\r?\n[ \t]*Body:[ \t]*', @raw)
-if !@appLine {
-    stop()
-}
-@sourceApp = getMatchGroup(@appLine, 1)
-@bankTime = "-"
-@dateHit = matchText('(?i)(?<=VND)[ ]+([0-9]{2}/[0-9]{2}/(?:20)?[0-9]{2} [0-9]{2}:[0-9]{2}(?::[0-9]{2})?)(?=[ |\r\n]|$)', @raw)
-if @dateHit {
-    @bankTime = getMatchGroup(@dateHit, 1)
-}
-@deny = matchText('(?i)(?:số dư|so du|sd|balance)\s*[:=]?\s*[+-]|otp|pin\b|mã (xác thực|bảo mật)|verification|unsuccessful|failed|pending|khong thanh cong|that bai|tu choi|dang xu ly|hoan tien|ma xac thuc|thất bại|không thành công|từ chối|đang xử lý|hoàn tiền|refund|usd|eur|jpy|cny|gbp', @raw)
-if @deny {
-    stop()
-}
-@matches = matchText('(?i)(?<![0-9+.,-])[+-]\s*(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d*)(?=\s*(?:VND|₫|đ)(?:\s|$|[.,;|]))', @raw)
-@n = count(@matches)
-if @n != 1 {
-    stop()
-}
-@movement = replaceText('[.,\s]', "", "{matches}", true, true)
-@valid = matchText('^[+-][1-9][0-9]{0,8}$', @movement)
-if !@valid {
-    stop()
-}
-if @mode == "local" {
-    alert("{sourceApp} • {movement} VND. Thử tại chỗ, chưa gửi.")
-    stop()
-}
 @key = getStoredValue("active")
-if !@key {
-    alert("Đã nhận dạng {sourceApp} • {movement} VND. Chưa ghép nối nên chưa gửi dữ liệu.", "Thử SideKick AUTO")
+if @raw != "RETRY" {
+    @appLine = matchText('(?i)\A[ \t]*App:[ \t]*(MB Bank|MBBank|VCB Digibank|VCB|Vietcombank|Techcombank(?: Mobile)?|BIDV(?: SmartBanking)?|SmartBanking|ACB(?: ONE)?)[ \t]*\r?\n(?:[ \t]*Title:[^\r\n]*\r?\n)?[ \t]*Body:[ \t]*', @raw)
+    if !@appLine {
+        alert("Auto chưa đọc được App và Body. Kiểm tra Input của Run SideKick Auto.")
+        stop()
+    }
+    @sourceApp = getMatchGroup(@appLine, 1)
+    @bankTime = "-"
+    @dateHit = matchText('(?i)(?<=VND)[ ]+([0-9]{2}/[0-9]{2}/(?:20)?[0-9]{2} [0-9]{2}:[0-9]{2}(?::[0-9]{2})?)(?=[ |\r\n]|$)', @raw)
+    if @dateHit {
+        @bankTime = getMatchGroup(@dateHit, 1)
+    }
+    @deny = matchText('(?i)(?:số dư|so du|sd|balance)\s*[:=]?\s*[+−–-]|mật khẩu|mat khau|cvv|cvc|passcode|otp|pin\b|mã (xác thực|bảo mật)|verification|unsuccessful|failed|pending|khong thanh cong|that bai|tu choi|dang xu ly|hoan tien|ma xac thuc|thất bại|không thành công|từ chối|đang xử lý|hoàn tiền|refund|khuyến mãi|ưu đãi|quảng cáo|usd|eur|jpy|cny|gbp', @raw)
+    if @deny {
+        stop()
+    }
+    @clean = replaceText('[−–]', "-", @raw, true, true)
+    @clean = replaceText('(?i)VNĐ', "VND", @clean, true, true)
+    @clean = replaceText('(?i)\b(?:ghi nợ|ghi no|TK giảm|TK giam|đã thanh toán)\s*:?\s*(?=[1-9])', "-", @clean, true, true)
+    @clean = replaceText('(?i)\b(?:ghi có|ghi co|TK tăng|TK tang)\s*:?\s*(?=[1-9])', "+", @clean, true, true)
+    @matches = matchText('(?im)^[ \t]*Title:[ \t]*[+-][ \t]*VND[ \t]*(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d*)[ \t]*(?=\r?$)|(?<![0-9+.,-])[+-]\s*(?:[1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d*)(?=\s*(?:VND|₫|đ)(?:\s|$|[.,;|]))', @clean)
+    @n = count(@matches)
+    if @n == 2 {
+        @titleAndBody = matchText('(?im)^Title:[ \t]*[+-][^\r\n]*\r?\nBody:', @clean)
+        if @titleAndBody {
+            @first = getListItem(@matches, 1)
+            @second = getListItem(@matches, 2)
+            @a = replaceText('(?i)Title:|VND|[.,\s]', "", "{first}", true, true)
+            @b = replaceText('(?i)Title:|VND|[.,\s]', "", "{second}", true, true)
+            if @a == @b {
+                @matches = "{first}"
+                @n = 1
+            }
+        }
+    }
+    if @n != 1 {
+        if @mode == "local" {
+            alert("Không xác định được duy nhất một số tiền. Kiểm tra Title và Body.")
+        }
+        stop()
+    }
+    @movement = replaceText('(?i)Title:|VND|[.,\s]', "", "{matches}", true, true)
+    @valid = matchText('^[+-][1-9][0-9]{0,8}$', @movement)
+    if !@valid {
+        stop()
+    }
+    if @mode == "local" {
+        alert("{sourceApp} • {movement} VND. Thử tại chỗ, chưa gửi.")
+        stop()
+    }
+    if !@key {
+        alert("Đã nhận dạng {sourceApp} • {movement} VND. Chưa ghép nối nên chưa gửi dữ liệu.", "Thử SideKick AUTO")
+        stop()
+    }
+    @zone = formatDate(CurrentDate, "Custom", "XXX")
+    if @zone != "+07:00" {
+        alert("Auto cần múi giờ +07:00.")
+        stop()
+    }
+    @stamp = formatDate(CurrentDate, "Custom", "yyyy-MM-dd'T'HH:mm:ss")
+    @nonce = randomNumber(1,999999999)
+    @nonce2 = randomNumber(1,999999999)
+    @seed = "{stamp}|{sourceApp}|{nonce}|{nonce2}"
+    @event = hash(@seed, "SHA256")
+    @hint = "unknown"
+    @known = matchText('(?i)\b(highlands|grabfood|shopeefood|kfc|grabbike|grabcar|shopee|lazada|winmart|evn|netflix|spotify|pharmacity)\b', @raw)
+    @hits = count(@known)
+    if @hits == 1 {
+        @hint = "{known}"
+    }
+    @entry = "{event}|{sourceApp}|{movement}|{stamp}|{bankTime}|{hint};"
+
+} else {
+    if !@key {
+        alert("Chưa kết nối SideKick Auto.")
+        stop()
+    }
+}
+@scope = hash(@key, "SHA256")
+@bucket = "pending-{scope}"
+@old = getStoredValue("{bucket}")
+if @raw != "RETRY" {
+    storeValue("{bucket}", "{entry}{old}")
+}
+@pending = getStoredValue("{bucket}")
+if !@pending {
+    alert("Không có giao dịch chờ gửi trên khóa này.")
     stop()
 }
-@zone = formatDate(CurrentDate, "Custom", "XXX")
-if @zone != "+07:00" {
-    stop()
+@rows = splitText("{pending}", ";")
+for row in @rows {
+    @fields = splitText("{row}", "|")
+    @size = count(@fields)
+    if @size == 6 {
+        @id = getListItem(@fields, 1)
+        @app = getListItem(@fields, 2)
+        @amount = getListItem(@fields, 3)
+        @time = getListItem(@fields, 4)
+        @bankStamp = getListItem(@fields, 5)
+        @label = getListItem(@fields, 6)
+        @sent = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_event", "POST", {"hint":"{label}","event_id":"{id}","source_app":"{app}","bank_time":"{bankStamp}","device_key":"{key}","signed_vnd":"{amount}","local_time":"{time}"}, {"apikey":"PUBLICKEY"})
+        @accepted = matchText('(?i)^(true|1|yes)$', "{sent}")
+        if @accepted {
+            @latest = getStoredValue("{bucket}")
+            @remaining = replaceText("{row};", "", "{latest}", true, false)
+            storeValue("{bucket}", @remaining)
+        }
+    }
 }
-@stamp = formatDate(CurrentDate, "Custom", "yyyy-MM-dd'T'HH:mm:ss")
-@sent = jsonRequest("https://sidekick-vn.vercel.app/api/supabase/rest/v1/rpc/capture_auto", "POST", {"source_app":"{sourceApp}","bank_time":"{bankTime}","device_key":"{key}","signed_vnd":"{movement}","local_time":"{stamp}"}, {"apikey":"PUBLICKEY"})
+@left = getStoredValue("{bucket}")
+if @left {
+    alert("Còn mục chưa gửi. Kiểm tra mạng, hạn khóa và thời gian. Chạy RETRY trước khi ghép nối lại.")
+} else {
+    if @raw == "RETRY" {
+        alert("Đã gửi xong. Kiểm tra Hộp thư SideKick.")
+    }
+}
 stop()

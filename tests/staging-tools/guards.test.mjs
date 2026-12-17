@@ -185,6 +185,8 @@ test('staging package is isolated, private and excludes checkout credentials', a
   '202612160013_receipts.sql',
   '202612160014_tcb.sql',
   '202612160015_smart.sql',
+  '202612170016_review.sql',
+  '202612170017_outbox.sql',
     ])
       await writeFile(join(dir, 'supabase/migrations', name), '-- fixture ' + name);
     const output = execFileSync(process.execPath, [resolve('scripts/prepare-staging.mjs')], {
@@ -195,7 +197,7 @@ test('staging package is isolated, private and excludes checkout credentials', a
     });
     const release = JSON.parse(output);
     assert.ok(release.directory.startsWith(join(dir, 'tmp')));
-    assert.equal(release.migrations.length, 15);
+    assert.equal(release.migrations.length, 17);
     assert.equal(
       await readFile(join(dir, 'public/account-config.json'), 'utf8'),
       '{"enabled":false}',

@@ -76,7 +76,7 @@ test('xóa ghi chú đang sửa hỏi giữ bản nháp; chọn tất cả chỉ
   await page.getByRole('checkbox', { name: 'Chọn tất cả kết quả' }).check();
   await confirmDelete(page, 1);
   const guard = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
-  await guard.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+  await guard.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
   await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Chưa lưu');
   await confirmDelete(page, 1);
   await guard.getByRole('button', { name: 'Bỏ thay đổi' }).click();
@@ -115,7 +115,7 @@ for (const width of [390, 1440]) {
       await page.getByLabel('Tên', { exact: true }).fill('Ý tưởng mới');
       await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung đang viết');
       await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
-      await page.getByRole('dialog', { name: 'Thay đổi chưa lưu' }).getByRole('button', { name: 'Tiếp tục sửa' }).click();
+      await page.getByRole('dialog', { name: 'Thay đổi chưa lưu' }).getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
       await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Nội dung đang viết');
       const editAudit = await new AxeBuilder({ page }).analyze();
       expect(editAudit.violations.filter(item => ['serious', 'critical'].includes(item.impact ?? ''))).toEqual([]);

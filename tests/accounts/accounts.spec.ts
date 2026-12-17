@@ -727,7 +727,7 @@ test('receipt and notification race creates one review and one expense, with ind
   expect(await expenses()).toMatchObject([{amount:85000,text:'Ăn trưa'}]);
 });
 
-test('TCB Smart books automatically once, keeps uncertain items pending and supports undo',async ({page, context})=>{
+test('TCB Smart suggests once, requires review and supports undo',async ({page, context})=>{
   const a=await account();
   await configure(context);
   await login(page,a.email);
@@ -742,16 +742,20 @@ test('TCB Smart books automatically once, keeps uncertain items pending and supp
   expect(results.map(r=>r.data)).toEqual([true,true]);
   expect((await send('-65000','unknown')).data).toBe(true);
   const rows=async()=> (await a.api.rpc('account_snapshot_v2')).data.expenses;
-  expect(await rows()).toMatchObject([{amount:55000,category:'food',text:'GrabFood'}]);
+  expect(await rows()).toHaveLength(0);
   await page.goto('/chi-tieu?inbox=1');
   const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
-  await expect(dialog).toContainText('Đã tự ghi chi · GrabFood');
+  await expect(dialog).toContainText('Gợi ý · GrabFood');
   await expect(dialog).toContainText('Chưa xác định được mục đích chi');
+  await dialog.locator('article').filter({ hasText: 'GrabFood' }).getByText('Duyệt',{exact:true}).click();
+  await dialog.getByRole('button',{name:'Lưu giao dịch'}).click();
+  await expect.poll(rows).toMatchObject([{amount:55000,category:'food',text:'GrabFood'}]);
   page.once('dialog',d=>d.accept());
   await dialog.getByRole('button',{name:'Hoàn tác giao dịch'}).click();
   await expect.poll(rows).toHaveLength(0);
   await expect(dialog).toContainText('Đã hoàn tác');
-  await dialog.getByRole('button',{name:/Techcombank · Tự ghi chi/}).click();
+  await dialog.getByRole('button',{name:'Phím tắt',exact:true}).click();
+  await dialog.getByLabel('Phím tắt kết nối').selectOption('SMART');
   await expect(dialog.getByRole('link',{name:/Tải SideKick TCB Smart/})).toHaveAttribute('href','/SideKick-TCB-Smart.shortcut');
 });
 
@@ -778,8 +782,9 @@ test('MB Smart isolates diagnostics and holds a debit for its TCB counterpart',a
   expect((await a.api.rpc('account_snapshot_v2')).data.expenses).toHaveLength(0);
   await page.goto('/chi-tieu?inbox=1');
   const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
-  await expect(dialog).toContainText('Đang đối chiếu');
-  await dialog.getByRole('button',{name:/MB Bank · Tự ghi chi/}).click();
+  await expect(dialog).toContainText('Có thể là chuyển nội bộ');
+  await dialog.getByRole('button',{name:'Phím tắt',exact:true}).click();
+  await dialog.getByLabel('Phím tắt kết nối').selectOption('MBSMART');
   await expect(dialog.getByRole('link',{name:/Tải SideKick MB Smart/})).toHaveAttribute('href','/SideKick-MB-Smart.shortcut');
   await expect(dialog).toContainText('Không nhận ra số tiền và chiều giao dịch');
 });

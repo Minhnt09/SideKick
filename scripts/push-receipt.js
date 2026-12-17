@@ -32,11 +32,19 @@
     } catch {
       return;
     }
+    const tag = payload?.notification?.tag;
+    const review = /^sidekick-review(?:-[0-9a-f-]{36})?$/.test(tag);
+    if (review)
+      event.waitUntil(
+        self.clients.matchAll({ type: 'window' }).then((pages) => {
+          for (const page of pages) page.postMessage({ type: 'SIDEKICK_INBOX_CHANGED' });
+        }),
+      );
     const proof = payload?.receipt;
     if (
       typeof proof !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(proof) ||
-      !['sidekick-review', 'sidekick-test'].includes(payload.notification?.tag)
+      (!review && tag !== 'sidekick-test')
     )
       return;
     event.waitUntil(confirm(proof, received));

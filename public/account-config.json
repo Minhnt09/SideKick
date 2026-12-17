@@ -3,6 +3,8 @@
   "supabaseUrl": "https://fcnosvzmzwtqlufpbelr.supabase.co",
   "publishableKey": "sb_publishable_SGunqdUUD_6-ucx7bBrRRw_UO030MTj",
   "registration": "public",
+  "deviceWorkspace": true,
+  "reviewAuto": true,
   "emailConfirmationRequired": false,
   "apiProxy": true,
   "environment": "production",

@@ -19,16 +19,16 @@ for (const width of [390, 1440])
       await page.getByLabel('Số tiền VND').fill('40000');
       await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
+      if (width === 1440)
+        await page
+          .locator('app-expenses')
+          .screenshot({ path: reviewPath(`v0.3/${theme}-finance.png`) });
       await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
         path: reviewPath(`v0.3/${width}-${theme}-calendar.png`),
         fullPage: false,
       });
-      if (width === 1440)
-        await page
-          .getByRole('region', { name: 'Bảng chi tiêu' })
-          .screenshot({ path: reviewPath(`v0.3/${theme}-finance.png`) });
       if (width === 390)
         await page.getByRole('button', { name: 'Nhập nhanh', exact: true }).click();
       await page

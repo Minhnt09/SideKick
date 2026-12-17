@@ -41,7 +41,7 @@ test('editing another task preserves the draft until an explicit choice; save ke
   await expect(guard).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp quan trọng');
   expect(await page.evaluate(() => localStorage.getItem('sidekick-draft-local'))).toContain('Bản nháp quan trọng');
-  await guard.getByRole('button', { name: 'Tiếp tục sửa' }).click();
+  await guard.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
   await page.locator('.calendar-task .task-open').click();
   await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Sửa', exact: true }).click();
   await guard.getByRole('button', { name: 'Lưu', exact: true }).click();
@@ -59,7 +59,8 @@ test('scheduling a different record does not mutate a draft before confirming di
   await expect(page.getByLabel('Tên việc mới')).toHaveValue('');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Nháp chưa lịch');
-  await page.getByRole('button', { name: 'Xếp lịch', exact: true }).click();
+  // The floating editor covers the list on mobile. Exercise keyboard activation.
+  await page.getByRole('button', { name: 'Xếp lịch', exact: true }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'Thay đổi chưa lưu' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Xếp lịch' })).not.toBeChecked();
   await page.getByRole('dialog', { name: 'Thay đổi chưa lưu' }).getByRole('button', { name: 'Bỏ thay đổi' }).click();

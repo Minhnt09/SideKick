@@ -4,23 +4,28 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export const publicKey =
   'BNsLMXztRwF-UmnHf1WFUQj4hA7XadG2WmYjeHjJD9cCdT5MWr0xDH_aKFoHp-j7xn7xZK0ullqarbOfjosScO0';
 const origin = 'https://sidekick-vn.vercel.app';
-const message = (test: boolean, receipt?: string, automatic = false) =>
+const message = (test: boolean, receipt?: string, review?: string) =>
   JSON.stringify({
     receipt,
     notification: {
       title: 'SideKick',
       body: test
         ? 'Đây là thông báo thử. Thiết bị này đã nhận được thông báo từ SideKick.'
-        : automatic
-          ? 'Đã tự ghi một khoản chi. Mở Hộp thư để xem hoặc hoàn tác.'
-          : 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
+        : 'Có mục mới cần bạn duyệt. Mở SideKick để xem.',
       icon: '/icons/dark-192.png',
-      tag: test ? 'sidekick-test' : automatic ? 'sidekick-auto' : 'sidekick-review',
-      data: { onActionClick: { default: { operation: 'openWindow', url: '/chi-tieu?inbox=1' } } },
+      tag: test ? 'sidekick-test' : review ? 'sidekick-review-' + review : 'sidekick-review',
+      data: {
+        onActionClick: {
+          default: {
+            operation: 'openWindow',
+            url: '/chi-tieu?inbox=1' + (review ? '#review=' + review : ''),
+          },
+        },
+      },
     },
   });
 type Device = {
-  automatic?: boolean;
+  review?: string;
   id: string;
   endpoint: string;
   keys: { p256dh: string; auth: string };
@@ -54,9 +59,9 @@ export async function deliver(device: Device, test = false, job?: string) {
       : null;
     const req = push.generateRequestDetails(
       device,
-      message(test, receipt ?? undefined, device.automatic),
+      message(test, receipt ?? undefined, device.review),
       {
-        TTL: test ? 60 : 300,
+        TTL: test ? 60 : 3600,
         urgency: 'normal',
         vapidDetails: { subject: origin, publicKey, privateKey: Deno.env.get('PUSH_PRIVATE')! },
       },

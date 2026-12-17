@@ -25,6 +25,10 @@
   </p>
 }
 <p class="muted">Trình duyệt khởi tạo tải xuống nhưng không xác nhận file đã lưu.</p>
+@if (state.service.deviceEnabled && state.service.auth.user()) {
+  <p>Dữ liệu dùng trước khi đăng nhập vẫn ở trình duyệt này. Chỉ nhập dữ liệu của bạn, sau khi kiểm tra bản xem trước.</p>
+  <button (click)="state.previewDevice()" [disabled]="state.busy()">Xem trước dữ liệu trên thiết bị</button>
+}
 <div class="actions">
   @if (!state.guest()) {
     <button (click)="state.export()" [disabled]="state.busy()">Xuất JSON</button>

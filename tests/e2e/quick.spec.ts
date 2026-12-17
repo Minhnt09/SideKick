@@ -59,6 +59,8 @@ test('nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và mộ
   await input.press('Enter');
   await expect(page.locator('.notice')).toContainText('Đã ghi chi tiêu 2 khoản');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
+  await expect(page.locator('.notice')).toContainText('Đã hoàn tác.');
+  await expect(page.getByRole('button', { name: 'Thực hiện', exact: true })).toBeEnabled();
   await input.fill('7h ăn sáng hết 40k');
   await input.press('Enter');
   await page

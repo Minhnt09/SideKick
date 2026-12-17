@@ -58,14 +58,25 @@ begin
  perform public.confirm_push_receipt(proof,ts);
  perform public.confirm_push_receipt(proof,ts+interval '10 seconds');
  assert exists(select from private.push_diagnostics where login=sid and received_at=ts and proof_hash is null);
- perform public.record_push_result(token,dest,'accepted');
+ assert public.bank_push_targets(token)#>>'{0,review}'=i::text;
+ assert public.bank_push_targets(token)='[]'::jsonb;
+ perform public.record_push_result(token,dest,'network');
+ update private.review_delivery set due=now() where item_id=i;
+ perform private.retry_reviews();
+ select ticket into strict token from private.push_tickets where item_id=i;
+ proof:=public.begin_push_receipt(token,dest);
+ perform public.confirm_push_receipt(proof,clock_timestamp());
+
  assert exists(select from jsonb_array_elements(public.push_diagnostics()) x where x->>'kind'='review' and (x->>'latencyMs')::int>=0);
  assert position(proof::text in public.push_diagnostics()::text)=0;
- assert public.push_diagnostics() @> '[{"stage":"accepted","kind":"review"}]'::jsonb;
+
  update private.push_diagnostics set queued=now()-interval '91 seconds' where login=sid and kind='test';
  assert public.push_diagnostics() @> '[{"stage":"unknown","kind":"test"}]'::jsonb;
  assert jsonb_array_length(public.bank_push_targets(token))=1;
  assert public.bank_push_targets(token)='[]'::jsonb;
+ perform public.record_push_result(token,dest,'accepted');
+ assert not exists(select from private.review_delivery where item_id=i);
+ assert public.push_diagnostics() @> '[{"stage":"accepted","kind":"review"}]'::jsonb;
  insert into private.push_tickets(item_id) values(i) returning ticket into token;
  assert not exists(select from private.push_diagnostics where login=sid and received_at is not null);
  proof:=public.begin_push_receipt(token,dest);
@@ -73,6 +84,14 @@ begin
  assert exists(select from jsonb_array_elements(public.push_diagnostics()) x where x->>'kind'='review' and x->>'confirmed' is not null and x->>'latencyMs' is null);
  update private.capture_inbox set state='skip' where id=i;
  assert public.bank_push_targets(token)='[]'::jsonb;
+ -- Re-subscribing the endpoint while delivery is pending must not break pairing.
+ insert into private.capture_inbox(owner,bank,movement,occurred) values(u,'MB',22345,now()) returning id into i;
+ assert public.bank_push_device('enable',d);
+ assert exists(select from private.review_delivery where item_id=i and device<>dest);
+ update private.capture_inbox set state='skip' where id=i;
+ update private.review_delivery set due=now() where item_id=i;
+ perform private.retry_reviews();
+ assert not exists(select from private.review_delivery where item_id=i);
  update private.push_tests set due=now() where owner=u returning push_tests.token into token;
  delete from auth.sessions where id=sid;
  assert public.claim_push_test(token)='[]'::jsonb;
