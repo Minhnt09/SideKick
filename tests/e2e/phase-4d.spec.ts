@@ -131,14 +131,14 @@ test('Chưa xếp lịch giữ tab, ô thêm nhanh và nháp đầy đủ qua 10
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await page.getByLabel('Tên việc mới').fill('Nháp thêm nhanh');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Nháp form');
   await page.getByLabel('Mô tả', { exact: true }).fill('Chưa gửi');
   await page.getByLabel('Màu', { exact: true }).selectOption('green');
   const date = await page.getByLabel('Ngày đang chọn', { exact: true }).inputValue();
-  const week = await page.getByLabel('Tuần đang xem').textContent();
+  const week = await page.locator('app-task-board .dates span').textContent();
   for (const width of [768, 1024, 390, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp form');
@@ -146,11 +146,11 @@ test('Chưa xếp lịch giữ tab, ô thêm nhanh và nháp đầy đủ qua 10
     await expect(page.getByLabel('Màu', { exact: true })).toHaveValue('green');
     await expect(page.getByLabel('Tên việc mới')).toHaveValue('Nháp thêm nhanh');
     await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue(date);
-    await expect(page.getByLabel('Tuần đang xem')).toHaveText(week ?? '');
+    await expect(page.locator('app-task-board .dates span')).toHaveText(week ?? '');
     const tabs = page.getByRole('navigation', {
       name: width >= 1024 ? 'Điều hướng chính' : 'Điều hướng nhanh',
     });
-    await expect(tabs.getByRole('button', { name: 'Chưa xếp lịch', exact: true })).toHaveAttribute(
+    await expect(tabs.getByRole('button', { name: 'Công việc', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

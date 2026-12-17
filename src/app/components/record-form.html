@@ -44,6 +44,21 @@
       }}<input appAutofocus name="title" [(ngModel)]="state.title" maxlength="120"
     /></label>
     @if (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch') {
+      @if(state.formScreen()==='Chưa xếp lịch'){
+        @let meta=state.draft.value().board;
+        <div class="task-options">
+          <label>Phân loại<select #job (change)="setField('job',job.value)">
+            @for(name of ['Job chính','Job phụ','Cá nhân'];track name){<option [value]="$index" [selected]="(meta?.job??0)===$index">{{name}}</option>}
+          </select></label>
+          <label>Ưu tiên<select #priority (change)="setField('priority',priority.value)">
+            @for(name of ['Cao','Vừa','Thấp'];track name){<option [value]="$index" [selected]="(meta?.priority??1)===$index">{{name}}</option>}
+          </select></label>
+          <label>Trạng thái<select #stage (change)="setField('stage',stage.value)">
+            @for(name of ['Cần làm','Đang làm','Đang chờ'];track name){<option [value]="$index" [selected]="(meta?.stage??0)===$index">{{name}}</option>}
+          </select></label>
+          <label>Hạn<input type="date" #due [value]="meta?.due??''" (change)="setField('due',due.value)"></label>
+        </div>
+      }
       <label class="checkbox"
         ><input type="checkbox" name="scheduled" [(ngModel)]="state.scheduled" /> Xếp lịch</label
       >

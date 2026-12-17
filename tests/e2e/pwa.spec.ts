@@ -4,10 +4,10 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { reviewPath } from './review-output';
 
 async function unscheduled(page: Page, width: number) {
-  if (width < 1024) await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  if (width < 1024) await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   else {
     await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
-    await page.getByText('Việc trong ngày và chưa xếp lịch', { exact: true }).click();
+    await page.locator('.daily-overview > summary').filter({hasText:'Danh sách công việc'}).click();
     await expect(page.locator('app-unscheduled')).toBeVisible();
     await page.getByLabel('Tên việc mới').scrollIntoViewIfNeeded();
   }
@@ -156,9 +156,7 @@ test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông 
   await page.locator('.month-day[aria-pressed=true]').click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText('Chi offline');
   await page.goto('/chua-xep-lich');
-  await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
-    'Chưa lịch offline',
-  );
+  await expect(page.getByLabel('Tên công việc', {exact:true})).toHaveValue('Chưa lịch offline');
   await page.goto('/');
   await expect(page.locator('.calendar-task')).toContainText('Việc offline');
   await context.setOffline(false);
@@ -229,9 +227,8 @@ for (const width of [390, 1440])
       await expect(page.locator('meta[name="e2e-release"]')).toHaveAttribute('content', '2');
       await expect(page.locator('.note-row')).toContainText('Nháp an toàn');
       await unscheduled(page, width);
-      await expect(page.getByRole('region', { name: width < 1024 ? 'Danh sách' : 'Danh sách chưa xếp lịch', exact: true })).toContainText(
-        'Giữ qua cập nhật',
-      );
+      if(width < 1024) await expect(page.getByLabel('Tên công việc', {exact:true})).toHaveValue('Giữ qua cập nhật');
+      else await expect(page.getByRole('region', {name:'Danh sách chưa xếp lịch',exact:true})).toContainText('Giữ qua cập nhật');
       await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
       await expect(page.getByLabel('Trạng thái lưu trữ')).toContainText(/giữ bền/);
       const settingsAxe = await new AxeBuilder({ page }).analyze();
@@ -269,7 +266,7 @@ test('persist sau lần ghi đầu, không hỏi lại khi bị từ chối; Sao
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   expect(await page.evaluate(() => Reflect.get(window, 'persistCalls'))).toBe(0);
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await page.getByLabel('Tên việc mới').fill('Giữ bền');
   await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
   await expect(page.getByLabel('Tên việc mới')).toHaveValue('');

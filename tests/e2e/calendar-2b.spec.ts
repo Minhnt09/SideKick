@@ -124,7 +124,7 @@ test('tiến độ tuần không tính chưa lịch, tuần khác và không ch�
   await page.locator('.task-check').click();
   await expect(page.getByText('Đã xong 1/1', { exact: true })).toBeVisible();
   await expect(page.getByText('Đã xong mọi việc trong tuần này', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Chưa lịch');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();

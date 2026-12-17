@@ -41,7 +41,7 @@ for (const width of [1280, 390]) {
         ['/chi-tieu', '+ Thêm khoản chi', 'form'],
         ['/note', '+ Ghi chú', 'form'],
         ['/', 'Nhập nhanh', 'quick'],
-        ['/chua-xep-lich', 'Thêm nhanh việc chưa xếp lịch', 'unscheduled'],
+        ['/chua-xep-lich', 'Thêm dòng', 'unscheduled'],
         ['/sao-luu', 'Chọn bản sao', 'import'],
       ] as const) {
         await page.goto(path);

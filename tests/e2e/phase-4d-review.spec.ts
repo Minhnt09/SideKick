@@ -41,7 +41,7 @@ for (const width of [390, 768, 1024, 1440])
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await page.clock.setFixedTime(new Date('2026-11-30T12:00:06+07:00'));
       await capture('expenses');
-      await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+      await page.getByRole('button', { name: 'Công việc', exact: true }).click();
       await page.getByLabel('Tên việc mới').fill('Gửi báo giá');
       await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
       await expect(page.getByLabel('Tên việc mới')).toHaveValue('');

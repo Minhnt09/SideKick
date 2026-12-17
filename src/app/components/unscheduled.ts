@@ -5,7 +5,7 @@ import { RecordList } from './record-list';
   selector: 'app-unscheduled',
   imports: [RecordList],
   template: `
-    <h2>Chưa xếp lịch</h2>
+    <h2><button type="button" (click)="state.changeScreen('Chưa xếp lịch')">Mở bảng công việc ↗</button></h2>
     @if (state.guest()) {
       <button type="button" (click)="startQuick()">Thêm nhanh việc chưa xếp lịch</button>
     } @else {
@@ -26,7 +26,7 @@ import { RecordList } from './record-list';
       </form>
     }
     <button type="button" (click)="state.open(undefined, 'Chưa xếp lịch')">
-      {{ state.screen() === 'Việc có lịch' ? '+ Thêm việc chưa xếp lịch' : '+ Thêm việc' }}
+      + Thêm chi tiết
     </button>
     <app-record-list context="Chưa xếp lịch" />
   `,

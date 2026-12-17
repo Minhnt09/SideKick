@@ -266,7 +266,7 @@ export class Finder {
       row.start != null && row.end != null
         ? formatTime(row.start) + '–' + formatTime(row.end)
         : 'Chưa xếp lịch',
-      row.status === 'done' ? 'Đã xong' : 'Đang làm',
+      row.status === 'done' ? 'Đã xong' : row.date ? 'Đang làm' : ['Cần làm', 'Đang làm', 'Đang chờ'][row.stage ?? 0],
       row.description,
     ]
       .filter(Boolean)

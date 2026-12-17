@@ -4,12 +4,12 @@ test('việc chưa lịch, xếp và bỏ lịch, hoàn thành', async ({ page, 
   await page.goto('/');
   const second = await context.newPage();
   await second.goto('/');
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
-  await second.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
+  await second.getByRole('button', { name: 'Công việc', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Gửi báo giá');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
-  await expect(second.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Gửi báo giá', { exact: true })).toBeVisible();
+  await expect(second.getByLabel('Tên công việc', {exact:true})).toHaveValue('Gửi báo giá');
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Gửi báo giá mới');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
@@ -20,7 +20,7 @@ test('việc chưa lịch, xếp và bỏ lịch, hoàn thành', async ({ page, 
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('23:30–24:00')).toBeVisible();
   await page.getByRole('button', { name: 'Bỏ xếp lịch', exact: true }).click();
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await page.getByRole('button', { name: 'Tích xong', exact: true }).click();
   await page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Đã xong', { exact: true }).click();
   await expect(page.locator('s')).toHaveText('Gửi báo giá mới');

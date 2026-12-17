@@ -40,7 +40,7 @@ test('Chạm ngoài đóng tìm kiếm và nhập giao dịch', async ({ page })
 test('Chưa xếp lịch mở popup, ghim nút đóng và giữ nháp thêm nhanh', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 420 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).tap();
+  await page.getByRole('button', { name: 'Công việc', exact: true }).tap();
   const quick = page.getByLabel('Tên việc mới');
   await quick.fill('Nháp thêm nhanh');
   const add = page.getByRole('button', { name: '+ Thêm việc', exact: true });

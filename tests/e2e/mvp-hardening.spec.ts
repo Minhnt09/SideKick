@@ -19,7 +19,7 @@ test('500 ký tự có mô tả; paste 5.000 bị từ chối có lỗi, giữ n
   ).toContainText('500');
   await expect(input).toHaveValue('Thêm việc bản nháp');
   await expect(page.getByRole('status')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await expect(page.locator('.record')).toHaveCount(0);
 });
 test('HTML và emoji hiển thị nguyên chữ, không tạo phần tử HTML', async ({ page }) => {
@@ -28,8 +28,8 @@ test('HTML và emoji hiển thị nguyên chữ, không tạo phần tử HTML',
   const title = '<img src=x onerror="document.body.dataset.hacked=1"> 📚';
   await input.fill('Thêm việc ' + title);
   await input.press('Enter');
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
-  await expect(page.locator('.record strong')).toHaveText(title);
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
+  await expect(page.locator('.record .title textarea')).toHaveValue(title);
   await expect(page.locator('.record img')).toHaveCount(0);
   expect(await page.locator('body').getAttribute('data-hacked')).toBeNull();
 });

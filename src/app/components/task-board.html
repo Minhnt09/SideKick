@@ -1,0 +1,226 @@
+<section aria-label="Danh sách">
+  <div class="heading">
+    <div>
+      <h2>Công việc</h2>
+      <small>Đã xong {{ lists()[2].length }}/{{ tasks().length }}</small>
+    </div>
+    <div class="dates">
+      <button aria-label="Ngày trước" (click)="day(-1)">‹</button
+      ><span>{{ state.formattedDate(date()) }}</span
+      ><button aria-label="Ngày sau" (click)="day(1)">›</button
+      ><button aria-label="Về hôm nay" (click)="day(0)">Hôm nay</button>
+    </div>
+    <button class="gold" (click)="openForm()">+ Thêm việc</button>
+  </div>
+  <div class="toolbar">
+    <div class="tabs">
+      @for (name of tabs(); track $index) {
+        <button [attr.aria-pressed]="view() === $index" (click)="view.set($index)">
+          <span>{{ name }}</span> <small>{{ lists()[$index].length }}</small>
+        </button>
+      }
+    </div>
+    <div class="filters">
+      <input
+        type="search"
+        placeholder="Tìm công việc…"
+        aria-label="Tìm công việc"
+        #search
+        [value]="query()"
+        (input)="query.set(search.value)"
+      />
+      @for (k of choices; track k) {
+        <select
+          [attr.aria-label]="'Lọc ' + names[k]"
+          [disabled]="k === 'stage' && view() === 2"
+          #filterBox
+          (change)="filter(k, filterBox.value)"
+        >
+          <option value="-1">
+            {{ k === 'job' ? 'Mọi nhóm' : k === 'priority' ? 'Ưu tiên' : 'Trạng thái' }}
+          </option>
+          @for (item of labels[k]; track item) {
+            <option [value]="$index">{{ item }}</option>
+          }
+        </select>
+      }
+    </div>
+  </div>
+  <div class="mobileSort">
+    <select
+      aria-label="Sắp xếp"
+      #sortBy
+      (change)="sortBy.value ? order(columns[+sortBy.value - 1][0]) : sort.set(null)"
+    >
+      <option value="">Thứ tự mặc định</option>
+      @for (col of columns; track col[0]) {
+        <option [value]="$index + 1">{{ col[1] }}</option>
+      }
+    </select>
+    @if (sort(); as s) {
+      <button (click)="sort.set({ key: s.key, dir: -s.dir })" aria-label="Đảo thứ tự">
+        {{ s.dir === 1 ? '↑' : '↓' }}
+      </button>
+    }
+  </div>
+  <div class="gridbox">
+    <table aria-label="Bảng công việc">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>✓</th>
+          @for (col of columns; track col[0]) {
+            <th
+              [attr.aria-sort]="
+                sort()?.key === col[0] ? (sort()?.dir === 1 ? 'ascending' : 'descending') : null
+              "
+            >
+              <button (click)="order(col[0])">
+                {{ col[1] }}
+                <span>{{ sort()?.key === col[0] ? (sort()?.dir === 1 ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
+          }
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of rows(); track t.id) {
+          <tr class="record" [class.finished]="t.status === 'done'">
+            <td class="num">{{ $index + 1 }}</td>
+            <td class="check">
+              <button
+                [attr.aria-label]="t.status === 'done' ? 'Bỏ tích' : 'Tích xong'"
+                [attr.aria-pressed]="t.status === 'done'"
+                (click)="state.toggle(t)"
+              >
+                {{ t.status === 'done' ? '☑' : '☐' }}
+              </button>
+            </td>
+            <td class="title">
+              @if (t.status === 'done') {
+                <s>{{ t.title }}</s>
+              } @else {
+                <strong>
+                  <textarea
+                    rows="1"
+                    aria-label="Tên công việc"
+                    data-field="title"
+                    #title
+                    [title]="t.title"
+                    [value]="t.title"
+                    maxlength="120"
+                    (change)="text(t, 'title', title)"
+                    (keydown.enter)="next($event)"
+                    (keydown.escape)="title.value = t.title; title.blur()"
+                  ></textarea>
+                </strong>
+              }
+            </td>
+            @for (k of choices; track k) {
+              <td [class]="k">
+                @if (k === 'stage' && t.status === 'done') {
+                  <span>Đã xong</span>
+                } @else {
+                  <select
+                    [attr.aria-label]="names[k]"
+                    #box
+                    [attr.data-option]="option(t, k)"
+                    (change)="choose(t, k, box)"
+                  >
+                    @for (item of labels[k]; track item) {
+                      <option [value]="$index" [selected]="option(t, k) === $index">
+                        {{ k === 'priority' ? '⚑ ' : '' }}{{ item }}
+                      </option>
+                    }
+                  </select>
+                }
+              </td>
+            }
+            <td class="due">
+              <div [class.late]="t.due && t.due < state.calendar.today() && t.status !== 'done'">
+                <span aria-hidden="true">{{
+                  t.due ? state.formattedDate(t.due) : '＋ Hạn'
+                }}</span><input
+                  type="date"
+                  aria-label="Hạn hoàn thành"
+                  #due
+                  [value]="t.due ?? ''"
+                  [class.late]="t.due && t.due < state.calendar.today() && t.status !== 'done'"
+                  (change)="text(t, 'due', due)"
+                />
+              </div>
+            </td>
+            <td class="memo">
+              <textarea
+                aria-label="Ghi chú công việc"
+                data-field="memo"
+                #note
+                rows="1"
+                maxlength="2000"
+                placeholder="Ghi chú"
+                [title]="t.description ?? ''"
+                [value]="t.description ?? ''"
+                (change)="text(t, 'description', note)"
+                (keydown.enter)="next($event)"
+                (keydown.escape)="note.value = t.description ?? ''; note.blur()"
+              ></textarea>
+            </td>
+            <td class="star">
+              @if (t.status !== 'done') {
+                <button
+                  [attr.aria-label]="'Làm ngày ' + state.formattedDate(date())"
+                  [attr.aria-pressed]="picked(t)"
+                  (click)="patch(t, { focusDay: picked(t) ? undefined : date() })"
+                >
+                  {{ picked(t) ? '★' : '☆' }}
+                </button>
+              }
+            </td>
+            <td class="ops">
+              <div>
+                <button aria-label="Xếp lịch" title="Xếp lịch" (click)="state.schedule(t)">
+                  <svg class="symbol" aria-hidden="true">
+                    <use href="/icons/mobile-navigation.svg#tab-0" />
+                  </svg>
+                </button>
+                <button aria-label="Sửa" title="Sửa" (click)="state.open(t)">✎</button>
+                <button aria-label="Xóa" title="Xóa" (click)="state.remove(t)">
+                  <svg
+                    class="symbol"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!rows().length) {
+      <div class="empty">Không có công việc trong mục này.</div>
+    }
+    @if (state.guest()) {
+      <button (click)="startQuick()">Thêm dòng</button>
+    } @else {
+      <form (submit)="$event.preventDefault(); add()" aria-label="Thêm nhanh công việc">
+        <input
+          #newTitle
+          aria-label="Tên việc mới"
+          placeholder="＋  Tên việc mới"
+          name="quickUnscheduled"
+          maxlength="120"
+          [value]="state.quickUnscheduled()"
+          (input)="state.quickUnscheduled.set(newTitle.value)"
+        />
+        <button [disabled]="state.busy() || !state.quickUnscheduled().trim()">Thêm việc</button>
+      </form>
+    }
+  </div>
+</section>

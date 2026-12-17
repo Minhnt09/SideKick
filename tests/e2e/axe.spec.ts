@@ -58,7 +58,7 @@ for (const width of [390, 1440])
         await audit('notice-error');
         if (width < 1024) await page.getByRole('button', { name: 'Đóng Nhập nhanh' }).click();
         else await input.fill('');
-        await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+        await page.getByRole('button', { name: 'Công việc', exact: true }).click();
         await audit('unscheduled');
         await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
         await audit('form-unscheduled');

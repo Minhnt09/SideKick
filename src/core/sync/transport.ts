@@ -1,3 +1,4 @@
+import { readFields, wireDescription } from '../db/task-fields';
 import { validate, type RecordValue, type TableName } from '../db/schemas';
 import type { Command } from '../db/database';
 
@@ -18,8 +19,13 @@ const fields: Record<string, string> = {
   createdBy: 'created_by',
 };
 export function encode(row: RecordValue): Record<string, unknown> {
+  const payload: Record<string, unknown> = { ...row };
+  if ('status' in row) {
+    for (const key of ['job', 'priority', 'stage', 'due', 'focusDay']) delete payload[key];
+    payload['description'] = wireDescription(row);
+  }
   return Object.fromEntries(
-    Object.entries(row)
+    Object.entries(payload)
       .filter(([, v]) => v !== undefined)
       .map(([k, v]) => [fields[k] ?? k, v]),
   );
@@ -34,6 +40,16 @@ export function decode(table: TableName, row: Record<string, unknown>): RecordVa
   // Postgres emits +00:00; Zod ISO datetime deliberately accepts Z only.
   for (const key of ['createdAt', 'updatedAt']) {
     if (typeof data[key] === 'string') data[key] = data[key].replace(/\+00:00$/, 'Z');
+  }
+  if (table === 'tasks' && typeof data['description'] === 'string') {
+    const fields = readFields(data['description']);
+    if (fields) {
+      try {
+        return validate(table, { ...data, ...fields });
+      } catch {
+        /* Preserve unrecognized legacy text. */
+      }
+    }
   }
   return validate(table, data);
 }

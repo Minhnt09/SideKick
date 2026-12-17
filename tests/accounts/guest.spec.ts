@@ -67,7 +67,7 @@ for (const width of [1280, 390]) {
         ['/chi-tieu', '+ Thêm khoản chi'],
         ['/note', '+ Ghi chú'],
         ['/', 'Nhập nhanh'],
-        ['/chua-xep-lich', 'Thêm nhanh việc chưa xếp lịch'],
+        ['/chua-xep-lich', 'Thêm dòng'],
       ] as const) {
         await page.goto(path);
         const trigger = page.getByRole('button', { name, exact: true }).first();

@@ -18,8 +18,8 @@ const expenseText = 'Khoản chi thử offline Preview';
 async function expectOfflineRecords(page: Page) {
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await expect(page.getByText(noteTitle, { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
-  await expect(page.getByText(taskTitle, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
+  await expect(page.getByLabel('Tên công việc', {exact:true})).toHaveValue(taskTitle);
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await expect(page.getByText(expenseText, { exact: true })).toBeVisible();
 }
@@ -63,11 +63,11 @@ test('Preview PWA: actual network offline, offline reload, reconnect and recover
     await test.step('save with actual browser network offline and reload from production service worker', async () => {
       await context.setOffline(true);
       await addNote(page, noteTitle);
-      await page.getByRole('button', { name: 'Chưa xếp lịch', exact: true }).click();
+      await page.getByRole('button', { name: 'Công việc', exact: true }).click();
       await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
       await page.getByLabel('Tên', { exact: true }).fill(taskTitle);
       await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-      await expect(page.getByText(taskTitle, { exact: true })).toBeVisible();
+      await expect(page.getByLabel('Tên công việc', {exact:true})).toHaveValue(taskTitle);
       await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
       await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
       await page.getByLabel('Nội dung', { exact: true }).fill(expenseText);

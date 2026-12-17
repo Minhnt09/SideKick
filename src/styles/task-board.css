@@ -1,0 +1,433 @@
+app-task-board {
+  display: block;
+  min-width: 0;
+  .heading,
+  .toolbar,
+  .tabs,
+  .filters,
+  .heading > div,
+  .ops div,
+  form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .heading,
+  .toolbar {
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .heading h2 {
+    margin: 0;
+    font-size: 25px;
+  }
+  .heading small,
+  .num,
+  .empty,
+  .ops button {
+    color: var(--text-secondary);
+  }
+  .heading .dates {
+    margin-left: auto;
+    font-size: 13px;
+  }
+  .dates button {
+    padding: 6px 12px;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font-size: 14px;
+    min-width: 0;
+    border-radius: 9px;
+  }
+  .gold {
+    background: var(--amber);
+    color: var(--on-amber);
+    border: 0;
+  }
+  .tabs button,
+  .gridbox button,
+  td input,
+  td textarea {
+    border: 0;
+    background: transparent;
+    text-decoration: none;
+  }
+  .tabs button[aria-pressed='true'],
+  button:hover {
+    background: var(--amber-tint);
+    color: var(--amber-ink);
+  }
+  .tabs small {
+    margin-left: 5px;
+  }
+  .filters {
+    flex-wrap: wrap;
+  }
+  .filters input {
+    width: 190px;
+  }
+  .filters select,
+  .filters input {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .mobileSort {
+    display: none;
+  }
+  .gridbox {
+    border: 1px solid var(--divider);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+  }
+  th,
+  td {
+    padding: 0;
+    border-right: 1px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
+    text-align: center;
+  }
+  th {
+    background: var(--wash);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  th button {
+    width: 100%;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px;
+  }
+  th:last-child,
+  td:last-child {
+    border-right: 0;
+  }
+  th:nth-child(1) {
+    width: 3%;
+  }
+  th:nth-child(2),
+  th:nth-child(9) {
+    width: 4%;
+  }
+  th:nth-child(3) {
+    width: 21%;
+  }
+  th:nth-child(4),
+  th:nth-child(6) {
+    width: 11%;
+  }
+  th:nth-child(5) {
+    width: 9%;
+  }
+  th:nth-child(7) {
+    width: 12%;
+  }
+  th:last-child {
+    width: 116px;
+  }
+  .record {
+    display: table-row;
+    padding: 0;
+  }
+  .record:hover,
+  .record:focus-within {
+    background: var(--wash);
+  }
+  td {
+    height: 62px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  td input,
+  td textarea,
+  td select {
+    display: block;
+    width: 100%;
+    text-overflow: ellipsis;
+    padding: 8px;
+  }
+  td textarea {
+    resize: vertical;
+    color: var(--text-secondary);
+    height: 44px;
+    line-height: 26px;
+  }
+  td.memo textarea:focus {
+    height: 84px;
+  }
+  .title textarea {
+    font-size: 15px;
+    font-weight: 600;
+    color: inherit;
+    resize: none;
+    field-sizing: content;
+    line-height: 1.5;
+    height: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .due div {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 44px;
+    justify-content: center;
+  }
+  .due input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .due input:focus {
+    opacity: 1;
+    background: var(--paper);
+  }
+  .due div:focus-within span {
+    visibility: hidden;
+  }
+  .due input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+  .due div:not(:focus-within) input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    opacity: 0;
+  }
+  td select {
+    width: calc(100% - 10px);
+    margin: auto;
+    padding: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 0;
+    background: var(--task-blue-background);
+    color: var(--task-blue-text);
+  }
+  .job [data-option='1'],
+  .stage [data-option='2'] {
+    background: var(--task-purple-background);
+    color: var(--task-purple-text);
+  }
+  .job [data-option='2'] {
+    background: var(--task-green-background);
+    color: var(--task-green-text);
+  }
+  .stage [data-option='1'] {
+    background: var(--amber-tint);
+    color: var(--amber-ink);
+  }
+  .priority select {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .priority [data-option='0'],
+  .late {
+    color: var(--negative);
+  }
+  .priority [data-option='1'] {
+    color: var(--amber-ink);
+  }
+  option {
+    background: var(--paper);
+    color: var(--text-primary);
+  }
+  .check button,
+  .star button {
+    font-size: 22px;
+    padding: 2px;
+    width: 100%;
+    color: var(--text-secondary);
+  }
+  .star button[aria-pressed='true'],
+  form button {
+    color: var(--amber-ink);
+  }
+  .ops div {
+    gap: 0;
+    justify-content: center;
+  }
+  .ops button {
+    padding: 4px;
+    flex: 1;
+    font-size: 18px;
+  }
+  .ops svg {
+    width: 17px;
+    height: 17px;
+  }
+  .due input {
+    font-size: 13px;
+    padding: 4px;
+  }
+  .empty {
+    text-align: center;
+    padding: 24px;
+  }
+  form {
+    padding: 8px;
+    background: var(--wash);
+  }
+  form input {
+    flex: 1;
+  }
+  @media (max-width: 1250px) {
+    .gridbox {
+      overflow: auto;
+    }
+    table {
+      min-width: 1150px;
+    }
+  }
+  @media (max-width: 1023px) {
+    .heading {
+      margin-top: 18px;
+    }
+    .heading .dates {
+      order: 3;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .heading h2 {
+      font-size: 21px;
+    }
+    .heading small {
+      font-size: 11px;
+    }
+    .tabs,
+    .filters {
+      width: 100%;
+      gap: 4px;
+    }
+    .tabs button,
+    .filters select {
+      flex: 1;
+      padding: 4px;
+      font-size: 12px;
+    }
+    .filters input {
+      width: 100%;
+      font-size: 16px;
+    }
+    .toolbar {
+      margin-bottom: 6px;
+    }
+    .mobileSort {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mobileSort select {
+      font-size: 13px;
+      flex: 1;
+    }
+    .gridbox {
+      overflow: visible;
+      border: 0;
+    }
+    table,
+    tbody {
+      display: block;
+      min-width: 0;
+    }
+    thead,
+    .num {
+      display: none;
+    }
+    .record {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-areas: 'check title title title title star' 'job job priority priority stage stage' 'memo memo memo memo memo memo' 'due due due ops ops ops';
+      gap: 5px;
+      background: var(--paper);
+      border: 1px solid var(--divider);
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    td {
+      height: auto;
+      min-width: 0;
+      border: 0;
+    }
+    .check {
+      grid-area: check;
+    }
+    .title {
+      grid-area: title;
+      text-align: left;
+      align-self: center;
+    }
+    .star {
+      grid-area: star;
+    }
+    .job {
+      grid-area: job;
+    }
+    .priority {
+      grid-area: priority;
+    }
+    .stage {
+      grid-area: stage;
+    }
+    .memo {
+      grid-area: memo;
+    }
+    .due {
+      grid-area: due;
+    }
+    .ops {
+      grid-area: ops;
+    }
+    td select {
+      width: 100%;
+      font-size: 12px;
+      padding: 2px;
+    }
+    td input,
+    .title textarea,
+    td textarea,
+    form input {
+      font-size: 16px;
+    }
+    .title textarea {
+      padding: 10px 2px;
+    }
+    td textarea {
+      padding: 6px;
+      background: var(--wash);
+    }
+    .ops button {
+      min-width: 40px;
+    }
+    form {
+      border-radius: 12px;
+    }
+  }
+}
+.task-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.task-options label {
+  margin: 0;
+  min-width: 0;
+}
+.task-options :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  padding-inline: 4px;
+}

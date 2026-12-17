@@ -132,7 +132,7 @@ test('lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thự
   const panel = page.getByRole('region', { name: 'Thanh Nhập nhanh' });
   await expect(panel.getByRole('alert')).toContainText('Lỗi:');
   await expect(input).toHaveValue('Thêm việc thử lưu');
-  await page.getByText('Việc trong ngày và chưa xếp lịch', { exact: true }).click();
+  await page.locator('.daily-overview > summary').filter({hasText:'Danh sách công việc'}).click();
   await page.locator('app-unscheduled').scrollIntoViewIfNeeded();
   await expect(page.getByLabel('Tên việc mới')).toBeVisible();
   await expect(

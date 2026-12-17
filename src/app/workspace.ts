@@ -492,6 +492,7 @@ export class Workspace {
       this.category,this.incomeSource,
       this.amount,
       this.scheduled,
+      this.draft.value().board,
     ]);
   }
   canLeave(url: string): boolean {
@@ -596,6 +597,14 @@ export class Workspace {
     this.scheduled = row
       ? 'date' in row && row.date !== undefined
       : this.formScreen() === 'Việc có lịch';
+    const task = row && 'status' in row ? row : undefined;
+    this.draft.set('board', this.formScreen() === 'Chưa xếp lịch' ? {
+      job: task?.job,
+      priority: task?.priority,
+      stage: task?.stage,
+      due: task?.due,
+      focusDay: task?.focusDay,
+    } : undefined);
     this.color = row && 'color' in row ? row.color : 'blue';
     this.incomeSource=row && 'source' in row ? row.source : undefined;
     this.category = row && 'category' in row ? row.category : this.finance.category();
@@ -724,6 +733,7 @@ export class Workspace {
       else
         patch = {
           title: this.title,
+          ...this.draft.value().board,
           description: this.body,
           color: this.color,
           ...(!this.id ? { status: 'todo', createdBy: 'manual' } : {}),

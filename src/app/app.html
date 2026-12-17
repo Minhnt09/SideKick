@@ -151,7 +151,7 @@
           <svg class="symbol" aria-hidden="true">
             <use href="/icons/mobile-navigation.svg#tab-1" />
           </svg>
-          Chưa xếp lịch
+          Công việc
         </button>
         <button
           type="button"
@@ -202,7 +202,7 @@
         </button>
       </div>
     }
-    @if (state.screen() !== 'Note' && (state.calendar.wide() || state.screen() !== 'Chi tiêu')) {
+    @if (state.screen() !== 'Note' && state.screen() !== 'Chưa xếp lịch' && (state.calendar.wide() || state.screen() !== 'Chi tiêu')) {
       <section class="date-line">
         <span class="date-number" [class.sunday]="state.isSunday()">{{
           state.selectedDate().slice(8)
@@ -278,11 +278,11 @@
               <app-record-list context="Việc có lịch" />
             }
             <details class="daily-overview">
-              <summary>Việc trong ngày và chưa xếp lịch</summary>
+              <summary>Danh sách công việc</summary>
               @defer (on viewport) {
                 <app-unscheduled tabindex="-1" />
               } @placeholder {
-                <p class="muted">Danh sách việc chưa xếp lịch</p>
+                <p class="muted">Danh sách công việc</p>
               }
             </details>
           </section>
@@ -355,7 +355,7 @@
         </div>
       </section>
     }
-    @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu' && !(state.inPlanner() && state.calendar.wide())) {
+    @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu' && state.screen() !== 'Chưa xếp lịch' && !(state.inPlanner() && state.calendar.wide())) {
       @defer (on immediate) {
         <app-quick-entry />
       }
@@ -396,7 +396,7 @@
       </button>
       <button
         type="button"
-        aria-label="Chưa xếp lịch"
+        aria-label="Công việc"
         [attr.aria-pressed]="state.screen() === 'Chưa xếp lịch'"
         (click)="state.changeScreen('Chưa xếp lịch')"
       >
@@ -411,7 +411,7 @@
         >
           <use href="/icons/mobile-navigation.svg#tab-1" />
         </svg>
-        <span>Chưa xếp</span>
+        <span>Công việc</span>
       </button>
       <button
         type="button"

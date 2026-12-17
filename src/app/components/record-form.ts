@@ -10,6 +10,14 @@ import { Autofocus } from './autofocus';
 })
 export class RecordForm {
   readonly state = inject(Workspace);
+  setField(key: 'job' | 'priority' | 'stage' | 'due', value: string) {
+    const board = { ...this.state.draft.value().board };
+    if (key === 'due') board.due = value || undefined;
+    else board[key] = Number(value);
+    if (key === 'stage' && board.stage === 1 && !board.focusDay)
+      board.focusDay = this.state.selectedDate();
+    this.state.draft.set('board', board);
+  }
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     const viewport = window.visualViewport;

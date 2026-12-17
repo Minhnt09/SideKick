@@ -6,6 +6,7 @@
 @import './styles/finance.css';
 @import './styles/diagnostics.css';
 @import './styles/finder.css';
+@import './styles/task-board.css';
 
 @source './app';
 

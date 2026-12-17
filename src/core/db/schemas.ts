@@ -1,3 +1,4 @@
+import { wireDescription } from './task-fields';
 import { isISODate } from '../lib/date';
 import {
   string,
@@ -48,6 +49,7 @@ export const categories = [
   'health',
   'other',
 ] as const;
+const choice=optional(int().check(minimum(0),maximum(2)));
 export const taskSchema = strictObject({
   ...metadata,
   title,
@@ -56,9 +58,11 @@ export const taskSchema = strictObject({
   end: optional(int().check(minimum(1), maximum(1440))),
   status: enumeration(['todo', 'done']),
   color: enumeration(colors),
+  job: choice, priority: choice, stage: choice, due: optional(dateSchema), focusDay: optional(dateSchema),
   description: optional(string().check(maxLength(2000), noNull())),
   createdBy: enumeration(['manual', 'quick']),
 }).check(
+  refine(task => (wireDescription(task)?.length??0)<=2000, 'Ghi chú quá dài.'),
   refine((task) => {
     if (task.date === undefined) return task.start === undefined && task.end === undefined;
     return task.start !== undefined && task.end !== undefined && task.end > task.start;

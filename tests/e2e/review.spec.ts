@@ -11,7 +11,7 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/');
-      for (const screen of ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu']) {
+      for (const screen of ['Việc có lịch', 'Công việc', 'Chi tiêu', 'Note', 'Sao lưu']) {
         await page
           .getByRole('button', {
             name: screen,
@@ -45,7 +45,7 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
               '-' +
               colorScheme +
               '-' +
-              ['Việc có lịch', 'Chưa xếp lịch', 'Chi tiêu', 'Note', 'Sao lưu'].indexOf(screen) +
+              ['Việc có lịch', 'Công việc', 'Chi tiêu', 'Note', 'Sao lưu'].indexOf(screen) +
               '.png',
           ),
           fullPage: true,
