@@ -15,9 +15,6 @@
     }
   </div>
   <div class="calendar-actions">
-    @if (empty()) {
-      <p class="calendar-empty">Nhấp vào ô trống để thêm việc.</p>
-    }
     <button type="button" aria-label="Xem danh sách việc" (click)="selectDay(state.selectedDate())">
       <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-1" /></svg>
       Danh sách

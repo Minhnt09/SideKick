@@ -661,11 +661,6 @@ select:focus-visible {
     max-width: none;
   }
 }
-.guest-tip {
-  margin-bottom: 14px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
 .quick-pane .quick-toggle {
   width: 100%;
 }

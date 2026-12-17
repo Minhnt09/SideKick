@@ -96,10 +96,9 @@
           <button class="more" (click)="limit.set(limit() + 20)">Xem thêm kết quả</button>
         }
       </div>
-      <div class="hint">
-        {{ state.finance.hidden() ? 'Đang ẩn số tiền' : 'Tìm không dấu, theo ngày hoặc số tiền'
-        }}<span>Enter để mở · Esc để đóng</span>
-      </div>
+      @if (state.finance.hidden()) {
+        <div class="hint">Đang ẩn số tiền</div>
+      }
     } @else if (mode() === 'trash') {
       @if (preview(); as item) {
         <div class="listing preview">
@@ -228,7 +227,7 @@
       <div class="listing">
         <p class="caption">Hoạt động gần đây</p>
         <p class="muted">
-          Tối đa 20 thao tác có hỗ trợ hoàn tác trên thiết bị này. Chọn để xem trước.
+          Tối đa 20 thao tác có hỗ trợ hoàn tác trên thiết bị này.
         </p>
         @if (loading()) {
           <p role="status">Đang tải lịch sử…</p>

@@ -191,7 +191,7 @@
         <button class="primary" (click)="library.click()">Chọn ảnh</button
         ><button (click)="camera.click()">Chụp ảnh</button>
       </div>
-      <p>Chọn tối đa 10 ảnh. Trên máy tính có thể kéo thả hoặc dán ảnh vào đây.</p>
+      <p>Tối đa 10 ảnh.</p>
       <label
         >Thông báo ngân hàng<textarea
           [(ngModel)]="raw"
@@ -251,7 +251,7 @@
           </div>
         </article>
       } @empty {
-        <p>Chưa có giao dịch cần duyệt. Kết nối Phím tắt để nhận giao dịch từ iPhone.</p>
+        <p>Chưa có giao dịch cần duyệt.</p>
         <button (click)="change('setup')">Thiết lập Phím tắt</button>
       }
       <button (click)="bank = 'AUTO'; change('setup')" [disabled]="busy()">

@@ -2,7 +2,6 @@
   <div>
     <p class="notes-eyebrow">KHÔNG GIAN CỦA BẠN</p>
     <h2>Ghi chú</h2>
-    <p class="muted">Giữ lại một thông tin, bắt đầu một ý tưởng.</p>
   </div>
   <button
     type="button"
@@ -83,16 +82,13 @@
           ></textarea>
         </label>
         <div class="note-editor-footer muted">
-          <span
-            >{{ words() }} từ · {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</span
-          ><span>Tự lưu khi ngừng gõ · Ctrl/⌘ + Enter để lưu ngay</span>
+          <span>{{ words() }} từ · {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</span>
         </div>
       </form>
     } @else {
       <div class="note-blank">
         <span class="note-blank-icon" aria-hidden="true">✎</span>
         <h3>Một nơi cho những điều đáng nhớ</h3>
-        <p class="muted">Bấm + Ghi chú để bắt đầu.<br />Nội dung được tự động lưu khi bạn nhập.</p>
       </div>
     }
   </section>
@@ -204,11 +200,9 @@
         <div class="notes-list-empty">
           @if (state.query()) {
             <h3>Không tìm thấy ghi chú</h3>
-            <p class="muted">Thử từ khóa khác hoặc xóa tìm kiếm.</p>
             <button type="button" (click)="query('')">Xóa từ khóa</button>
           } @else {
             <h3>Chưa có ghi chú</h3>
-            <p class="muted">Thông tin và ý tưởng bạn lưu sẽ xuất hiện ở đây.</p>
           }
         </div>
       }
@@ -222,7 +216,7 @@
   (cancel)="$event.preventDefault(); cancelDelete()"
 >
   <div class="popup-heading"><h2 id="delete-notes-title">Xóa {{ pendingDelete().length }} ghi chú?</h2><button type="button" class="popup-x" aria-label="Đóng xác nhận xóa" (click)="cancelDelete()">×</button></div>
-  <p>Các ghi chú đã chọn sẽ bị xóa. Bạn có thể bấm Hoàn tác ngay sau khi xóa để khôi phục.</p>
+  <p>Các ghi chú đã chọn sẽ bị xóa.</p>
   <div class="actions">
     <button type="button" (click)="cancelDelete()">Hủy</button
     ><button type="button" class="note-delete" [disabled]="state.busy()" (click)="confirmDelete()">

@@ -116,11 +116,6 @@ button.hour-line {
 .task-open {
   border-radius: 7px;
 }
-@media (max-width: 1220px) {
-  .calendar-empty {
-    display: none;
-  }
-}
 @media (max-width: 1023px) {
   .calendar-progress {
     gap: 8px;

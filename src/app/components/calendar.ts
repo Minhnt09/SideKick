@@ -202,11 +202,6 @@ export class Calendar {
   readonly create = output<{ date: string; start: number }>();
   readonly showDay = output<string>();
   readonly progress = computed(() => weekProgress(this.tasks(), this.state.week()));
-  readonly empty = computed(() =>
-    this.state.wide()
-      ? this.progress().total === 0
-      : !this.tasks().some((task) => task.date === this.state.selectedDate()),
-  );
   readonly toggle = output<Task>();
   readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
   readonly hours = Array.from(

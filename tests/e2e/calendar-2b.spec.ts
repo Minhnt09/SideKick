@@ -156,6 +156,6 @@ test('danh sách ngày xếp theo giờ, bàn phím mở chi tiết; ngày trố
   await expect(detail).toHaveCount(0);
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.getByRole('button', { name: 'Chọn ngày 28/11/2026' }).click();
-  await expect(page.locator('.calendar-empty')).toContainText('Nhấp vào ô trống');
+  await expect(page.getByText('Nhấp vào ô trống để thêm việc.')).toHaveCount(0);
   await expect(page.getByText('Đã xong 0/2', { exact: true })).toBeVisible();
 });
