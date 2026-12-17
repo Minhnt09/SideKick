@@ -54,13 +54,11 @@ test('nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và mộ
   await input.fill('ăn cơm 40k, uống nước');
   await input.press('Enter');
   await expect(input).toHaveValue('ăn cơm 40k, uống nước');
-  const total = page.locator('.expense-entry-pane strong');
-  await expect(total).toHaveText(/^0\D*$/);
+  await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toHaveCount(0);
   await input.fill('ăn cơm 40k, uống nước 50k');
   await input.press('Enter');
-  await expect(total).toContainText('90.000');
+  await expect(page.locator('.notice')).toContainText('Đã ghi chi tiêu 2 khoản');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
-  await expect(total).toHaveText(/^0\D*$/);
   await input.fill('7h ăn sáng hết 40k');
   await input.press('Enter');
   await page
@@ -68,6 +66,7 @@ test('nhiều khoản lỗi không lưu phần đầu, sửa rồi lưu và mộ
     .getByRole('button', { name: 'Ghi chi tiêu', exact: true })
     .click();
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  await expect(page.locator('app-expenses')).not.toContainText(/ăn cơm|uống nước/);
   await expect(page.locator('app-expenses')).toContainText(
     'ăn sáng',
   );

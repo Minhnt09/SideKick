@@ -128,6 +128,7 @@ test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông 
   await input.press('Enter');
   await expect(input).toHaveValue('');
 
+  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chi offline');
   await save(page);

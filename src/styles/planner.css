@@ -118,8 +118,7 @@ select:focus-visible {
 }
 .main-navigation button,
 .calendar-actions button,
-.panel-heading button,
-.expense-entry-pane > button {
+.panel-heading button {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -369,8 +368,7 @@ select:focus-visible {
   position: absolute;
   clip-path: inset(50%);
 }
-.panel-heading button,
-.expense-entry-pane > button {
+.panel-heading button {
   border: 1px solid var(--line);
   color: var(--accent);
   background: var(--surface-background);
@@ -401,27 +399,6 @@ select:focus-visible {
   color: var(--accent);
   font-size: 13px;
   font-weight: 600;
-}
-.expense-entry-pane > p {
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  color: var(--text-secondary);
-  margin: 16px 0;
-  font-size: 13px;
-}
-.expense-entry-pane strong {
-  font-size: 24px;
-  line-height: 32px;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-.expense-entry-pane > button {
-  width: 100%;
-  background: var(--soft);
-  border: 0;
 }
 .daily-overview summary {
   scroll-margin-top: 20px;

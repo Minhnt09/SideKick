@@ -286,27 +286,6 @@
               }
             </details>
           </section>
-          <section class="planner-card expense-entry-pane" aria-label="Nhập khoản chi">
-            <h2>
-              <svg class="symbol" aria-hidden="true">
-                <use href="/icons/mobile-navigation.svg#tab-2" />
-              </svg>
-              Chi tiêu trong ngày
-            </h2>
-            @if (state.editing() && state.formScreen() === 'Chi tiêu') {
-              @defer (when state.editing()) {
-                <app-record-form />
-              }
-            } @else {
-              <p class="muted">
-                <strong>{{ state.money(state.dayTotal()) }}</strong>
-                <span>{{ state.formattedDate(state.selectedDate()) }}</span>
-              </p>
-              <button type="button" (click)="state.requestForm('Chi tiêu')">
-                + Thêm khoản chi
-              </button>
-            }
-          </section>
         </aside>
       }
       @if (!(state.inPlanner() && state.calendar.wide())) {
