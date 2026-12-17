@@ -216,6 +216,10 @@ app-task-board {
     background: var(--task-blue-background);
     color: var(--task-blue-text);
   }
+  .job [data-option='0'] {
+    background: light-dark(#e1eeff, #243e60);
+    color: light-dark(#164d98, #a5ceff);
+  }
   .job [data-option='1'],
   .stage [data-option='2'] {
     background: var(--task-purple-background);
@@ -232,6 +236,9 @@ app-task-board {
   .priority select {
     background: transparent;
     color: var(--text-secondary);
+  }
+  .priority [data-option='2'] {
+    color: var(--positive);
   }
   .priority [data-option='0'],
   .late {
