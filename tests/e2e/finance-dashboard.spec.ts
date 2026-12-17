@@ -156,3 +156,22 @@ for (const width of [390, 1366]) {
     await expect(page.locator('.stats')).toContainText('152.000 đ');
   });
 }
+
+for (const width of [320, 1920]) {
+  test('Nhập nhanh cuộn cùng trang Chi tiêu ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto('/chi-tieu');
+    const bar = page.locator('.expense-dashboard .capture-bar');
+    if (width < 1024) await bar.getByRole('button', { name: 'Nhập nhanh' }).click();
+    const field = bar.getByRole('textbox', { name: 'Nhập nhanh' });
+    await expect(field).toBeVisible();
+    await expect(page.locator('.quick-panel')).toHaveCSS('position', 'static');
+    await expect(page.locator('.quick-shade')).toHaveCount(0);
+    const top = await field.evaluate((node) => node.getBoundingClientRect().top);
+    await page.evaluate(() => window.scrollBy(0, 100));
+    await expect.poll(() => field.evaluate((node) => node.getBoundingClientRect().top)).toBeLessThan(top);
+    await field.fill('Ăn sáng 40k');
+    await field.press('Enter');
+    await expect(page.locator('.stats')).toContainText('40.000');
+  });
+}

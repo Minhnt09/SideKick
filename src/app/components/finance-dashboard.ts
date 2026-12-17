@@ -1,3 +1,4 @@
+import { QuickEntry } from './quick-entry';
 import { CapturePanel } from './capture-panel';
 import type { Change } from '../../core/operations/operations';
 import { Component, computed, inject, signal, linkedSignal } from '@angular/core';
@@ -21,7 +22,7 @@ const palette: Record<Group, string> = {
 
 @Component({
   selector: 'app-finance-dashboard',
-  imports: [CapturePanel, ExpenseMonth, ExpenseWeek, RecordList],
+  imports: [QuickEntry, CapturePanel, ExpenseMonth, ExpenseWeek, RecordList],
   templateUrl: './finance-dashboard.html',
 })
 export class FinanceDashboard {

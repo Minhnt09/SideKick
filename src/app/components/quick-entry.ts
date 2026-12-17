@@ -5,6 +5,7 @@ import {
   ElementRef,
   effect,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -14,6 +15,7 @@ import { formatTime } from '../../core/lib/time';
 import { formatDate } from '../../core/lib/date';
 @Component({ selector: 'app-quick-entry', templateUrl: './quick-entry.html' })
 export class QuickEntry {
+  readonly inline = input(false);
   readonly state = inject(Workspace);
   readonly open = signal(false);
   readonly visible = computed(
@@ -36,9 +38,10 @@ export class QuickEntry {
     effect(() => {
       const input = this.input()?.nativeElement;
       if (input && !this.state.calendar.wide())
-        setTimeout(() => input.focus({ preventScroll: true }));
+        setTimeout(() => input.focus({ preventScroll: !this.inline() }));
     });
     effect((onCleanup) => {
+      if (this.inline()) return;
       const panel = this.panel()?.nativeElement;
       const resize = () => {
         const view = window.visualViewport,

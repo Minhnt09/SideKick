@@ -10,6 +10,7 @@
         </button>
       }
     </div>
+    @if (showCreate()) { <app-quick-entry [inline]="true" /> }
     @if (!state.calendar.wide()) {
       @defer (on immediate) {
         <app-expense-month

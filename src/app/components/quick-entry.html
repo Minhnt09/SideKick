@@ -4,7 +4,7 @@
   </button>
 }
 @if (visible()) {
-  @if (!state.calendar.wide()) { <div class="popup-shade quick-shade" aria-hidden="true" (click)="toggle()"></div>
+  @if (!inline() && !state.calendar.wide()) { <div class="popup-shade quick-shade" aria-hidden="true" (click)="toggle()"></div>
   }
   <section
     #panel
@@ -70,7 +70,7 @@
         aria-describedby="quick-limit"
         (paste)="paste($event)"
         autocomplete="off"
-        placeholder="7h mai đi học hoặc ăn cơm 40k"
+        [placeholder]="inline() ? 'Nội dung và số tiền' : '7h mai đi học hoặc ăn cơm 40k'"
       />
       <button type="submit" [disabled]="state.busy()">
         Thực hiện

@@ -355,7 +355,7 @@
         </div>
       </section>
     }
-    @if (state.screen() !== 'Note' && !(state.inPlanner() && state.calendar.wide())) {
+    @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu' && !(state.inPlanner() && state.calendar.wide())) {
       @defer (on immediate) {
         <app-quick-entry />
       }

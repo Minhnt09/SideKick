@@ -37,7 +37,9 @@
       + Thêm khoản chi
     </button>
   </div>
-  @defer (on immediate) { <app-capture-panel /> }
+  @defer (on immediate) {
+    <app-capture-panel><app-quick-entry [inline]="true" /></app-capture-panel>
+  }
   <div
     class="finance"
     (touchstart)="startSwipe($event)"
