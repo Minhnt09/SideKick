@@ -253,6 +253,13 @@ app-task-board {
     resize: none;
     overflow-wrap: anywhere;
   }
+  td.memo textarea:focus {
+    outline: 1px solid color-mix(in srgb, var(--amber-ink) 78%, var(--paper));
+    outline-offset: -1px;
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--text-primary);
+  }
   .title textarea {
     font-size: 15px;
     font-weight: 600;
