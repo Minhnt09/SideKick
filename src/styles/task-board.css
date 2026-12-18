@@ -247,8 +247,11 @@ app-task-board {
     height: 44px;
     line-height: 26px;
   }
-  td.memo textarea:focus {
-    height: 84px;
+  td.memo textarea {
+    field-sizing: content;
+    height: auto;
+    resize: none;
+    overflow-wrap: anywhere;
   }
   .title textarea {
     font-size: 15px;

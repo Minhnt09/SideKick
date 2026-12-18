@@ -213,3 +213,25 @@ test('Chạm tên để sửa trong bảng dưới, giữ ghi chú và hạn tr�
   await expect(row.locator('.memo textarea')).toBeVisible();
   await expect(row.locator('.memo textarea')).toHaveValue('Kiểm tra DNS');
 });
+
+test('Ghi chú tự giãn theo nội dung khi nhập, tải lại và xóa bớt', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/chua-xep-lich');
+  const add = page.getByLabel('Tên việc mới');
+  await add.fill('Kiểm tra ghi chú');
+  await add.press('Enter');
+  const memo = page.locator('app-task-board .memo textarea');
+  await expect(memo).toBeVisible();
+  const height = () => memo.evaluate((el) => el.clientHeight);
+  const initial = await height();
+  const long = 'Kiểm tra giao diện trên điện thoại. '.repeat(5) + '\n' + 'x'.repeat(90);
+  await memo.fill(long);
+  expect(await height()).toBeGreaterThan(initial * 3);
+  await memo.blur();
+  await expect(memo).toHaveAttribute('title', long);
+  await page.reload();
+  await expect(memo).toHaveValue(long);
+  expect(await memo.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+  await memo.fill('Xong');
+  expect(await height()).toBe(initial);
+});
