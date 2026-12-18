@@ -1,15 +1,36 @@
-<section aria-label="Danh sách">
+<section aria-label="Danh sách" [class.filterOpen]="showFilters()">
   <div class="heading">
     <div>
       <h2>Công việc</h2>
       <small>Đã xong {{ lists()[2].length }}/{{ tasks().length }}</small>
     </div>
-    <div class="dates">
+    <div class="dates" [class.today]="date() === state.calendar.today()">
       <button aria-label="Ngày trước" (click)="day(-1)">‹</button
       ><span>{{ state.formattedDate(date()) }}</span
       ><button aria-label="Ngày sau" (click)="day(1)">›</button
       ><button aria-label="Về hôm nay" (click)="day(0)">Hôm nay</button>
     </div>
+    <button
+      class="filterToggle"
+      aria-label="Tìm kiếm, lọc và sắp xếp"
+      [attr.aria-expanded]="showFilters()"
+      [class.active]="query() || sort() || filters().priority >= 0 || filters().stage >= 0"
+      (click)="showFilters.set(!showFilters())"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+        <circle cx="9" cy="7" r="2" />
+        <circle cx="15" cy="17" r="2" />
+      </svg>
+    </button>
     <button class="gold" (click)="openForm()">+ Thêm việc</button>
   </div>
   <div class="toolbar">
@@ -86,7 +107,11 @@
       </thead>
       <tbody>
         @for (t of rows(); track t.id) {
-          <tr class="record" [class.finished]="t.status === 'done'">
+          <tr
+            class="record"
+            [class.expanded]="expanded() === t.id"
+            [class.finished]="t.status === 'done'"
+          >
             <td class="num">{{ $index + 1 }}</td>
             <td class="check">
               <button
@@ -98,6 +123,7 @@
               </button>
             </td>
             <td class="title">
+              <button class="mobileTitle" (click)="state.open(t)">{{ t.title }}</button>
               @if (t.status === 'done') {
                 <s>{{ t.title }}</s>
               } @else {
@@ -212,6 +238,54 @@
                   {{ picked(t) ? '★' : '☆' }}
                 </button>
               }
+            </td>
+            <td class="summary">
+              @let stage = option(t, 'stage');
+              @let priority = option(t, 'priority');
+              <button (click)="state.open(t)">
+                <span class="badge" [attr.data-stage]="t.status === 'done' ? 3 : stage">{{
+                  t.status === 'done' ? 'Đã xong' : labels.stage[stage]
+                }}</span>
+                <span [attr.data-priority]="priority">⚑ {{ labels.priority[priority] }}</span>
+                @if (t.due) {
+                  <span [class.late]="t.due < state.calendar.today() && t.status !== 'done'">
+                    {{
+                      t.due === state.calendar.today()
+                        ? 'Hạn hôm nay'
+                        : 'Hạn ' +
+                          state
+                            .formattedDate(t.due)
+                            .slice(
+                              0,
+                              t.due.slice(0, 4) === state.calendar.today().slice(0, 4) ? 5 : 10
+                            )
+                    }}
+                  </span>
+                }
+                @if (t.description) {
+                  <svg
+                    aria-label="Có ghi chú"
+                    role="img"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    fill="none"
+                    stroke-width="1.7"
+                  >
+                    <path d="M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8M8 12h4" />
+                  </svg>
+                }
+              </button>
+            </td>
+            <td class="more">
+              <button
+                aria-label="Tùy chọn công việc"
+                [attr.aria-expanded]="expanded() === t.id"
+                (click)="expanded.set(expanded() === t.id ? null : t.id)"
+              >
+                •••
+              </button>
             </td>
             <td class="ops">
               <div>

@@ -10,6 +10,13 @@ for (const width of [320, 390, 1024, 1440]) {
     await add.press('Enter');
     const row = board.locator('tbody tr').first();
     await expect(row).toBeVisible();
+    if (width < 1024) {
+      await expect(row.locator('.memo')).toBeHidden();
+      expect((await row.boundingBox())!.height).toBeLessThan(205);
+      await row.getByLabel('Tùy chọn công việc').click();
+      await expect(row.getByLabel('Xếp lịch')).toBeVisible();
+      await board.getByLabel('Tìm kiếm, lọc và sắp xếp').click();
+    }
     for (const [field, value] of [
       ['priority', '0'],
       ['stage', '1'],
@@ -33,6 +40,7 @@ for (const width of [320, 390, 1024, 1440]) {
     await expect(row.locator('.memo textarea')).toHaveValue('Đối chiếu log');
     await expect(row.locator('.stage select')).toHaveValue('1');
     await expect(board.locator('.job, [aria-label="Lọc Phân loại"]')).toHaveCount(0);
+    if (width < 1024) await board.getByLabel('Tìm kiếm, lọc và sắp xếp').click();
     await board.getByLabel('Lọc Ưu tiên').selectOption('1');
     await expect(row).toHaveCount(0);
     await board.getByLabel('Lọc Ưu tiên').selectOption('0');
@@ -180,4 +188,28 @@ test.describe('Kéo cảm ứng', () => {
     await page.reload();
     await expect(field).toHaveValue(/^7[4-6]$/);
   });
+});
+
+test('Chạm tên để sửa trong bảng dưới, giữ ghi chú và hạn trên danh sách', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/chua-xep-lich');
+  const name = page.getByLabel('Tên việc mới');
+  await name.fill('Chuyển server website');
+  await name.press('Enter');
+  const row = page.locator('app-task-board tbody tr');
+  await row.locator('.mobileTitle').click();
+  const editor = page.locator('.record-editor');
+  await expect(editor).toBeVisible();
+  const box = (await editor.boundingBox())!;
+  expect(Math.abs(box.y + box.height - 844)).toBeLessThan(2);
+  await editor.locator('.task-options input[type=date]').fill('2027-01-01');
+  await editor.locator('textarea').fill('Kiểm tra DNS');
+  await editor.locator('[type=submit]').click();
+  await expect(row.locator('.summary')).toContainText('Hạn 01/01');
+  await expect(row.getByLabel('Có ghi chú')).toBeVisible();
+  await expect(row.locator('.memo')).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(row.locator('.mobileTitle')).toBeHidden();
+  await expect(row.locator('.memo textarea')).toBeVisible();
+  await expect(row.locator('.memo textarea')).toHaveValue('Kiểm tra DNS');
 });

@@ -654,3 +654,14 @@ body dialog:not(app-finder dialog), .shell .leave-dialog,
 .task-editor .fields label { margin: 0; min-width: 0; }
 .task-editor .fields input { width: 100%; min-width: 0; }
 .record-editor.task-editor textarea { min-height: 60px; resize: vertical; }
+
+@media (max-width: 1023px) {
+  .shell > .planner-layout:has(app-task-board) ~ app-record-form .record-editor.task-editor {
+    top: auto;
+    bottom: max(0px, calc(100dvh - var(--finance-height, 100dvh) - var(--finance-offset, 0px)));
+    transform: translateX(-50%);
+    width: min(100%, 540px);
+    padding: 0 18px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+}

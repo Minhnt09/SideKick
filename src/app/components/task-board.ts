@@ -27,6 +27,8 @@ export class TaskBoard {
     ['focusDay', '★'],
   ];
   readonly view = signal(0);
+  readonly showFilters = signal(false);
+  readonly expanded = signal<string | null>(null);
   readonly query = signal('');
   readonly filters = signal({ priority: -1, stage: -1 });
   readonly sort = signal<{ key: Column; dir: number } | null>(null);

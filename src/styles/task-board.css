@@ -75,6 +75,10 @@ app-task-board {
     font-size: 13px;
     padding: 8px;
   }
+  .mobileTitle,
+  .summary,
+  .more,
+  .filterToggle,
   .mobileSort {
     display: none;
   }
@@ -372,49 +376,100 @@ app-task-board {
   }
   @media (max-width: 1023px) {
     .heading {
-      margin-top: 18px;
+      margin: 14px 0 8px;
+      gap: 4px;
+    }
+    .heading > div:first-child {
+      display: grid;
+      gap: 1px;
+      margin-right: auto;
+    }
+    .heading h2 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .heading small {
+      font-size: 12px;
+    }
+    .gold {
+      padding: 6px 10px;
+      border-radius: 12px;
     }
     .heading .dates {
       order: 3;
-      justify-content: space-between;
       width: 100%;
     }
-    .heading h2 {
-      font-size: 21px;
-    }
-    .heading small {
-      font-size: 11px;
-    }
-    .tabs,
-    .filters {
-      width: 100%;
-      gap: 4px;
-    }
-    .tabs button,
-    .filters select {
-      flex: 1;
-      padding: 4px;
-      font-size: 12px;
-    }
-    .filters input {
-      width: 100%;
-      font-size: 16px;
+    .dates button:last-child {
+      margin-left: auto;
     }
     .toolbar {
-      margin-bottom: 6px;
+      margin-bottom: 0;
     }
-    .mobileSort {
+    .tabs {
+      width: 100%;
+      gap: 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .tabs button {
+      flex: 1;
+      padding: 2px;
+      font-size: 13px;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+      color: var(--text-secondary);
+    }
+    .tabs button[aria-pressed='true'] {
+      background: transparent;
+      border-color: var(--amber);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+    .filters {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .filters input {
+      grid-column: 1/-1;
+      width: 100%;
+      font-size: 16px;
+      padding-inline: 12px;
+    }
+    .filterToggle {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .filterToggle.active,
+    .filterToggle[aria-expanded='true'],
+    .more button[aria-expanded='true'] {
+      background: var(--amber-tint);
+      color: var(--amber-ink);
+    }
+    section:not(.filterOpen) :is(.heading .dates.today, .filters) {
+      display: none;
+    }
+    .filterOpen .mobileSort {
+      margin-top: 8px;
       display: flex;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 12px;
     }
     .mobileSort select {
-      font-size: 13px;
       flex: 1;
+    }
+    .filters select,
+    .mobileSort select {
+      min-height: 44px;
+      font-size: 14px;
     }
     .gridbox {
       overflow: visible;
       border: 0;
+      border-radius: 0;
     }
     table,
     tbody {
@@ -422,19 +477,36 @@ app-task-board {
       min-width: 0;
     }
     thead,
-    .num {
+    .num,
+    .title strong,
+    .title s,
+    .record:not(.expanded) :is(.priority, .stage, .due, .memo, .ops),
+    .expanded .summary {
       display: none;
     }
     .record {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-template-areas: 'check title title title title star' 'priority priority priority stage stage stage' 'pct pct pct pct pct pct' 'memo memo memo memo memo memo' 'due due due ops ops ops';
-      gap: 5px;
-      background: var(--paper);
-      border: 1px solid var(--divider);
-      border-radius: 14px;
-      padding: 8px;
-      margin-bottom: 10px;
+      gap: 0;
+      grid-template-columns: 40px 1fr 1fr 1fr 44px;
+      grid-template-areas:
+        'check title title title star'
+        '. summary summary summary more'
+        '. pct pct pct pct';
+      align-items: center;
+      border-bottom: 1px solid var(--divider);
+      padding: 5px 0;
+    }
+    .expanded {
+      grid-template-areas:
+        'check title title title star'
+        'priority priority stage due more'
+        '. pct pct pct pct'
+        'memo memo memo memo memo'
+        'ops ops ops ops ops';
+    }
+    .record:hover,
+    .record:focus-within {
+      background: transparent;
     }
     td {
       height: auto;
@@ -444,13 +516,91 @@ app-task-board {
     .check {
       grid-area: check;
     }
+    .check button {
+      font-size: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .check button:before {
+      content: '';
+      width: 19px;
+      height: 19px;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+    }
+    .finished .check button:before {
+      content: '✓';
+      color: var(--positive);
+      font-size: 13px;
+    }
     .title {
       grid-area: title;
+    }
+    .title .mobileTitle {
+      display: block;
       text-align: left;
-      align-self: center;
+      width: 100%;
+      padding: 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .finished .mobileTitle {
+      text-decoration: line-through;
+      color: var(--text-secondary);
     }
     .star {
       grid-area: star;
+    }
+    .more {
+      grid-area: more;
+      display: block;
+    }
+    .more button {
+      padding: 0;
+      width: 100%;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+    }
+    .summary {
+      display: block;
+      grid-area: summary;
+    }
+    .summary button {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 12px;
+      padding: 0;
+      color: var(--text-secondary);
+      width: 100%;
+    }
+    .badge {
+      padding: 4px 7px;
+      background: var(--divider);
+      border-radius: 7px;
+      font-weight: 600;
+    }
+    [data-stage='1'] {
+      background: var(--amber-tint);
+      color: var(--amber-ink);
+    }
+    [data-stage='2'] {
+      background: var(--task-purple-background);
+      color: var(--task-purple-text);
+    }
+    [data-stage='3'],
+    [data-priority='2'] {
+      color: var(--positive);
+    }
+    [data-priority='1'] {
+      color: var(--amber-ink);
+    }
+    [data-priority='0'] {
+      color: var(--negative);
     }
     .priority {
       grid-area: priority;
@@ -458,45 +608,64 @@ app-task-board {
     .stage {
       grid-area: stage;
     }
+    .due {
+      grid-area: due;
+      font-size: 11px;
+    }
+    .due input:focus {
+      opacity: 0;
+    }
+    .due div:focus-within span {
+      visibility: visible;
+    }
+    .due div:focus-within {
+      outline: 2px solid var(--amber);
+      border-radius: 8px;
+    }
     .pct {
       grid-area: pct;
     }
-    .pct div:before {
-      content: 'Tiến độ';
-      color: var(--text-secondary);
+    .pct div {
+      padding: 0 4px 0 6px;
+      gap: 12px;
     }
     .pct input {
       font-size: 16px;
     }
     .memo {
       grid-area: memo;
-    }
-    .due {
-      grid-area: due;
+      padding: 4px;
     }
     .ops {
       grid-area: ops;
     }
     td select {
+      appearance: none;
       width: 100%;
       font-size: 12px;
-      padding: 2px;
+      padding: 0 2px;
+      min-height: 40px;
+      text-align: center;
+      text-align-last: center;
     }
-    td input,
-    .title textarea,
-    td textarea,
+    td.memo textarea,
     form input {
       font-size: 16px;
     }
-    .title textarea {
-      padding: 10px 2px;
-    }
-    td textarea {
-      padding: 6px;
+    td.memo textarea {
       background: var(--wash);
     }
-    .ops button {
-      min-width: 40px;
+    @media (max-width: 360px) {
+      .tabs button,
+      .gold {
+        font-size: 12px;
+      }
+      .heading h2 {
+        font-size: 19px;
+      }
+      .summary button {
+        gap: 4px 6px;
+      }
     }
     form {
       border-radius: 12px;
