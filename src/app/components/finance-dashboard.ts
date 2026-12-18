@@ -11,13 +11,13 @@ import { daysInMonth } from '../../core/lib/date';
 
 type Group = Expense['category'];
 const palette: Record<Group, string> = {
-  food: '#ffb545',
-  transport: '#f5d76e',
+  food: 'var(--accent)',
+  transport: '#BA985F',
   shopping: 'var(--coral)',
-  bills: '#b69cff',
-  fun: '#54d6a1',
-  health: '#f49cbf',
-  other: '#a4a4ab',
+  bills: '#769792',
+  fun: '#899660',
+  health: '#C48D74',
+  other: '#969489',
 };
 
 @Component({

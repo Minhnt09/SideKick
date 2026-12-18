@@ -1,13 +1,9 @@
 :root {
-  --accent: #222222;
   --soft: var(--selected-date-background);
   --line: var(--divider);
   --paper: var(--surface-background);
   --wash: var(--calendar-background);
   --focus-ring: var(--accent);
-}
-:root[data-theme='dark'] {
-  --accent: #eeeeee;
 }
 [data-theme='dark'] .brand img {
   filter: invert(1);
@@ -57,7 +53,7 @@ input,
 textarea,
 select {
   border-radius: 10px;
-  border-color: color-mix(in srgb, var(--text-secondary) 38%, var(--paper));
+  border-color: var(--line);
 }
 button:disabled {
   opacity: 0.58;
@@ -222,44 +218,54 @@ select:focus-visible {
   align-items: center;
   margin: 0 0 20px;
   padding: 16px 28px;
-  border-radius: 20px;
-  background: #eaeaea;
-  color: #2a2a2a;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--text-primary);
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 0 -1px var(--paper), 0 4px 0 -1px var(--line);
 }
-.date-line:before {
+.date-line::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 36%;
   z-index: -1;
-  background: url('/icons/valley.svg') right center / min(100%, 1100px) 100% no-repeat;
-  border-radius: inherit;
+  background: var(--accent);
+  mask: url('/icons/paper-hills.svg') right bottom / contain no-repeat;
+  opacity: .42;
+  pointer-events: none;
 }
-[data-theme='dark'] .date-line {
-  background: var(--soft);
-  color: #e5e5e5;
+.date-line::after {
+  content: '';
+  position: absolute;
+  inset: 5px 12px auto;
+  border-top: 1px dashed var(--line);
+  pointer-events: none;
 }
-[data-theme='dark'] .date-line:before {
-  background-image: url('/icons/valley-dark.svg');
-  mask-image: linear-gradient(90deg, transparent 15%, black 74%);
+.date-number, .selected-date-label {
+  font-family: var(--calendar-serif);
 }
-.date-number.sunday {
-  color: var(--sunday-large-text);
-}
+.date-number.sunday { color: var(--sunday-large-text); }
 .date-number {
-  color: var(--amber-ink);
+  color: var(--accent);
   font-size: 68px;
   line-height: 76px;
-  letter-spacing: -4px;
+  font-weight: 500;
+  letter-spacing: -3px;
+  font-variant-numeric: lining-nums;
 }
 .selected-date-label {
   white-space: pre-line;
-  font-size: 15px;
-  line-height: 26px;
+  font-size: 16px;
+  line-height: 27px;
   max-width: none;
+  color: var(--text-secondary);
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
 }
 .selected-date-label:first-line {
-  font-size: 21px;
-  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 23px;
+  font-weight: 600;
 }
 .week-controls {
   grid-column: 1/-1;
@@ -268,7 +274,7 @@ select:focus-visible {
   gap: 0;
   margin: 0;
   width: fit-content;
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  background: var(--wash);
   border-radius: 12px;
   color: var(--text-primary);
 }
@@ -332,8 +338,8 @@ select:focus-visible {
   gap: 14px;
 }
 .quick-form label .symbol {
-  fill: #fbd87a;
-  stroke: #a16309;
+  fill: var(--amber-tint);
+  stroke: var(--accent);
 }
 .quick-form input {
   background: var(--wash);
@@ -448,17 +454,17 @@ select:focus-visible {
     letter-spacing: -2px;
   }
   .selected-date-label {
-    white-space: pre-line;
-    font-size: 12px;
+    padding-left: 10px;
+    font-size: 13px;
     line-height: 20px;
   }
   .selected-date-label:first-line {
     font-size: 16px;
   }
-  .date-line:before {
-    background-size: 760px 100%;
-    background-position: 63% center;
-    mask-image: linear-gradient(90deg, transparent 26%, black 66%);
+  .date-line::before {
+    inset: 0 0 54px 56%;
+    mask-size: 100% 100%;
+    opacity: .52;
   }
   .week-controls {
     width: 100%;
@@ -481,7 +487,7 @@ select:focus-visible {
   }
   .quick-toggle {
     border-radius: 28px;
-    box-shadow: 0 5px 16px color-mix(in srgb, var(--amber) 25%, transparent);
+    box-shadow: none;
   }
 }
 @media (max-width: 374px) {

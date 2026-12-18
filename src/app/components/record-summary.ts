@@ -70,7 +70,7 @@ export class RecordSummary {
     blue: 'Bạc',
     green: 'Xanh lá',
     orange: 'Cam hổ phách',
-    purple: 'Tím',
+    purple: 'Đất nung',
     cyan: 'Xanh lơ',
     slate: 'Xám đá',
   };

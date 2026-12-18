@@ -69,7 +69,7 @@
   .date-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .date-picker { background: var(--surface-background); padding: 16px; border: 1px solid var(--control-border); max-width: 420px; }
   .picker-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-top: 8px; }
-  .picker-grid button { padding: 4px; }
+  .picker-grid button { padding: 4px; font-family:var(--calendar-serif); border-color:transparent; }
   .picker-grid button:hover,
   .picker-grid button:focus-visible {
     background: var(--task-blue-background);
@@ -77,9 +77,9 @@
     border-color: var(--task-blue-border);
   }
   .picker-grid button[aria-pressed=true] {
-    background: var(--task-blue-text);
-    color: var(--task-blue-background);
-    border-color: var(--task-blue-text);
+    background: var(--accent);
+    color: var(--paper);
+    border-color: var(--accent);
     border-bottom-width: 1px;
   }
 }
@@ -533,12 +533,12 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
  .expense-month-weekdays { padding:6px 0; text-align:center; color:var(--text-secondary); font-size:10px; }
  .expense-month-weekdays span:last-child { color:var(--sunday-small-text); }
  .month-day { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:48px; min-width:0; padding:3px 0 7px; border:1px solid transparent; border-radius:10px; background:transparent; font-weight:400; }
- .month-day time { font-size:15px; line-height:20px; font-weight:500; }
+ .month-day time { font-family:var(--calendar-serif); font-size:16px; line-height:20px; font-weight:500; }
  .month-day-amount { min-height:14px; max-width:100%; font-size:10px; line-height:14px; color:var(--sunday-small-text); white-space:nowrap; font-variant-numeric:tabular-nums; }
  .month-day.has-spending::after { content:''; position:absolute; bottom:3px; width:3px; height:3px; border-radius:50%; background:var(--sunday-small-text); }
  .month-day.is-sunday time { color:var(--sunday-small-text); }
  .month-day.is-today time { text-decoration:underline; text-underline-offset:3px; }
- .month-day[aria-pressed=true] { background:var(--task-cyan-background); border:1px solid var(--task-cyan-border); text-decoration:none; }
+ .month-day[aria-pressed=true] { background:var(--amber-tint); border:1px solid var(--accent); text-decoration:none; }
  .month-day[aria-pressed=true] time { color:var(--task-cyan-text); }
  .month-grid-hint { border-top:1px solid var(--divider); padding-top:8px; margin:8px 0 0; font-size:10px; line-height:16px; color:var(--text-secondary); }
  @media(max-width:1023px) {
