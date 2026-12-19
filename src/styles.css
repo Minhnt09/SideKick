@@ -522,8 +522,6 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
  .month-total-heading,.month-calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
  .month-total-heading { font-size:11px; line-height:16px; }
  .month-total-card strong { display:block; margin-top:6px; color:var(--sunday-small-text); font-size:26px; line-height:34px; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
- .month-statistics { display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--divider); margin-top:10px; padding-top:10px; color:var(--text-secondary); font-size:11px; }
- .month-statistics b { margin-left:4px; color:var(--text-primary); font-weight:500; }
  .month-calendar-heading h3 { font-size:15px; margin:0; }
  .month-today { min-height:36px; padding:4px 10px; border:1px solid var(--divider); border-radius:12px; font-size:11px; font-weight:400; }
  .expense-month-navigation { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:4px; margin:6px 0; }
@@ -544,7 +542,7 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
  @media(max-width:1023px) {
   .expense-create { background:color-mix(in srgb,var(--sunday-small-text) 9%,var(--surface-background)); color:var(--sunday-small-text); border:1px solid color-mix(in srgb,var(--sunday-small-text) 30%,var(--divider)); }
  }
- @media(max-width:374px) { .month-total-card,.month-calendar-card { padding:12px; } .expense-month-navigation h3 { font-size:12px; } .month-day-amount { font-size:9px; } .month-statistics { font-size:10px; } }
+ @media(max-width:374px) { .month-total-card,.month-calendar-card { padding:12px; } .expense-month-navigation h3 { font-size:12px; } .month-day-amount { font-size:9px; } }
 }
 
 /* Floating panels share a dismissal surface and a pinned title row. */

@@ -5,7 +5,6 @@ import { Workspace } from '../workspace';
 import { ExpenseMonth, shiftMonth } from './expense-month';
 import { RecordList } from './record-list';
 import type { Expense } from '../../core/db/schemas';
-import { daysInMonth } from '../../core/lib/date';
 
 type Group = Expense['category'];
 const palette: Record<Group, string> = {
@@ -55,9 +54,6 @@ export class FinanceDashboard {
   readonly rows = computed(() =>
     this.state.service.data().expenses.filter((r) => r.date.startsWith(this.month() + '-')),
   );
-  readonly count = computed(() => new Set(this.rows().map((r) => r.date)).size);
-  readonly days = computed(() => daysInMonth(+this.month().slice(0, 4), +this.month().slice(5)));
-  readonly average = computed(() => Math.round(this.state.monthTotal() / this.days()));
   readonly byDay = signal(true);
   readonly filter = linkedSignal<Group | null>(() => {
     this.state.service.scope();

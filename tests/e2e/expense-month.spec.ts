@@ -12,8 +12,7 @@ for (const width of [320, 390, 430]) {
     await expect(page.locator('.month-day')).toHaveCount(31);
     await seed(page);
     await expect(page.locator('.month-total-card strong')).toHaveText('152.000 đ');
-    await expect(page.locator('.month-statistics')).toContainText('3/31');
-    await expect(page.locator('.month-statistics')).toContainText('4.903 đ');
+    await expect(page.locator('.month-total-card')).not.toContainText(/Ngày có chi|TB\/ngày/);
     await expect(page.locator('[data-month-date="2026-12-01"] .month-day-amount')).toHaveText(
       '77k',
     );

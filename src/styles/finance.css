@@ -336,13 +336,10 @@ app-finance-dashboard .finance .stats {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  .numbers,
-  .daily-meta {
+  .numbers {
     padding: 0;
     background: none;
     color: inherit;
-  }
-  .numbers {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
@@ -368,17 +365,6 @@ app-finance-dashboard .finance .stats {
   .numbers > :last-child {
     background: var(--soft);
     color: var(--accent);
-  }
-  .daily-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .daily-meta small {
-    font-size: 12px;
   }
   .add-income {
     color: var(--accent);

@@ -24,8 +24,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await seed(page);
     const stats = page.locator('.stats');
     await expect(stats).toContainText('152.000 đ');
-    await expect(stats).toContainText('4.903 đ');
-    await expect(stats).toContainText('3/31');
+    await expect(stats).not.toContainText(/Ngày có chi|TB\/ngày/);
     await expect(page.locator('.finance')).toHaveCSS('display', desktop ? 'grid' : 'flex');
     if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
     await expect(page.locator('circle[stroke-dasharray]')).toHaveCount(2);

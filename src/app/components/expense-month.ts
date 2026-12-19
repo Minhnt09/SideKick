@@ -19,11 +19,6 @@ export class ExpenseMonth {
   readonly monthRows = computed(() =>
     this.state.service.data().expenses.filter((row) => row.date.startsWith(this.month() + '-')),
   );
-  readonly dayCount = computed(() =>
-    daysInMonth(Number(this.month().slice(0, 4)), Number(this.month().slice(5))),
-  );
-  readonly spendingDays = computed(() => new Set(this.monthRows().map((row) => row.date)).size);
-  readonly dailyAverage = computed(() => Math.round(this.state.monthTotal() / this.dayCount()));
   readonly cells = computed(() => {
     const month = this.month();
     const count = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5)));

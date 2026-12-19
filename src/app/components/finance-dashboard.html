@@ -57,11 +57,6 @@
           ><strong [class.spent]="income() > 0 && income() < state.monthTotal()">{{ income() ? state.money(income() - state.monthTotal()) : '—' }}</strong>
         </div>
       </div>
-      <div class="daily-meta">
-        <span
-          >Ngày có chi <b>{{ count() }}/{{ days() }}</b></span
-        ><small>TB/ngày {{ state.money(average()) }}</small>
-      </div>
       @if (incomeOpen()) {
         <section aria-label="Thu nhập trong tháng">
           @for (row of incomeRows().slice(0, incomeLimit()); track row.id) {
