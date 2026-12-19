@@ -18,7 +18,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(page.locator('.month-day')).toHaveCount(31);
     await expect(page.locator('.date-line, #selected-date-editor')).toHaveCount(0);
     await expect(page.locator('.finance')).not.toContainText('Ngân sách');
-    await expect(page.locator('.schedule')).not.toContainText(/Đã chi|Thu nhập|Chi tuần/);
+    await expect(page.locator('.schedule')).not.toContainText(/Tiền ra|Tiền vào|Chi tuần/);
     await expect(page.locator('.week-controls, .schedule .switch, app-expense-week')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Tháng này', exact: true })).toHaveCount(0);
     const center = async (selector: string) => {
@@ -30,6 +30,11 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await seed(page);
     const stats = page.locator('.stats');
     await expect(stats).toContainText('152.000 đ');
+    await expect(stats.locator('.numbers span')).toHaveText([
+      'Tiền vào ▾',
+      'Tiền ra · 4 khoản',
+      'Còn lại',
+    ]);
     await expect(stats).not.toContainText(/Ngày có chi|TB\/ngày/);
     await expect(page.locator('.finance')).toHaveCSS('display', desktop ? 'grid' : 'flex');
     if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();

@@ -45,15 +45,15 @@
           [attr.aria-expanded]="incomeOpen()"
           (click)="incomeOpen.set(!incomeOpen()); incomeLimit.set(20)"
         >
-          <span>Thu nhập {{ label() }} {{ incomeOpen() ? '▴' : '▾' }}</span>
+          <span>Tiền vào {{ incomeOpen() ? '▴' : '▾' }}</span>
           <strong>{{ income() ? state.money(income()) : 'Chưa ghi thu' }}</strong>
         </button>
         <div>
-          <span>Đã chi · {{ rows().length }} khoản</span
+          <span>Tiền ra · {{ rows().length }} khoản</span
           ><strong class="spent">{{ state.money(state.monthTotal()) }}</strong>
         </div>
         <div>
-          <span>Thu trừ chi</span
+          <span>Còn lại</span
           ><strong [class.spent]="income() > 0 && income() < state.monthTotal()">{{ income() ? state.money(income() - state.monthTotal()) : '—' }}</strong>
         </div>
       </div>
