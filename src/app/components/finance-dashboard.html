@@ -45,7 +45,7 @@
           [attr.aria-expanded]="incomeOpen()"
           (click)="incomeOpen.set(!incomeOpen()); incomeLimit.set(20)"
         >
-          <span>Tiền vào {{ incomeOpen() ? '▴' : '▾' }}</span>
+          <span>Tiền vào</span>
           <strong>{{ income() ? state.money(income()) : 'Chưa ghi thu' }}</strong>
         </button>
         <div>

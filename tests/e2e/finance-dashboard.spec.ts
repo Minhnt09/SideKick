@@ -31,7 +31,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     const stats = page.locator('.stats');
     await expect(stats).toContainText('152.000 đ');
     await expect(stats.locator('.numbers span')).toHaveText([
-      'Tiền vào ▾',
+      'Tiền vào',
       'Tiền ra',
       'Còn lại',
     ]);
@@ -113,7 +113,14 @@ for (const width of [390, 1366]) {
     expect(
       audit.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
     ).toEqual([]);
-    await page.locator('.income-total').click();
+    const income = page.locator('.income-total');
+    const details = page.getByRole('region', { name: 'Thu nhập trong tháng' });
+    await income.click();
+    await expect(income.locator('span')).toHaveText('Tiền vào');
+    await expect(details).toContainText('Lương tháng 12');
+    await income.click();
+    await expect(details).toBeHidden();
+    await income.click();
     await page.locator('.stats .match').first().click();
     await page.getByLabel('Số tiền VND').fill('12000000');
     await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
