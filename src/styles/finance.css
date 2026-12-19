@@ -903,12 +903,6 @@ app-finance-dashboard .schedule:has(.paper-month) {
     font-size: clamp(14px, 2.4cqi, 19px);
     font-weight: 600;
   }
-  .month-day.has-spending::after {
-    inset: 8px 6px auto auto;
-    width: 5px;
-    height: 5px;
-    background: var(--accent);
-  }
   .month-day.is-today {
     background: var(--task-orange-background);
   }
@@ -950,12 +944,6 @@ app-finance-dashboard .schedule:has(.paper-month) {
     .month-day {
       padding: 3px 1px;
       align-items: center;
-    }
-    .month-day.has-spending::after {
-      top: 26px;
-      right: calc(50% - 2px);
-      width: 4px;
-      height: 4px;
     }
     .month-day-amount {
       font-size: clamp(9px, 2.8cqi, 11px);

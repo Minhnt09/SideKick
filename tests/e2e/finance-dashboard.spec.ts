@@ -49,7 +49,10 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(page.locator('.month-day')).toHaveCount(31);
     await page.locator('.schedule').screenshot({ path: 'tmp/ledger-' + width + '.png' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.locator('[data-month-date="2026-12-01"]').click();
+    const spentDay = page.locator('[data-month-date="2026-12-01"]');
+    await expect(spentDay.locator('.month-day-amount')).toBeVisible();
+    expect(await spentDay.evaluate(el => getComputedStyle(el, '::after').content)).toBe('none');
+    await spentDay.click();
     await expect(page.locator('.details')).toContainText('77.000 đ');
     await page
       .locator('.details')
