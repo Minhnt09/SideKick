@@ -32,7 +32,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(stats).toContainText('152.000 đ');
     await expect(stats.locator('.numbers span')).toHaveText([
       'Tiền vào ▾',
-      'Tiền ra · 4 khoản',
+      'Tiền ra',
       'Còn lại',
     ]);
     await expect(stats).not.toContainText(/Ngày có chi|TB\/ngày/);
