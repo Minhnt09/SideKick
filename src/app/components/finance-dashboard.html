@@ -95,12 +95,6 @@
       <section class="panel breakdown" aria-label="Tổng chi theo nhóm">
         <div class="bar">
           <h3>Chi theo nhóm</h3>
-          @if (!wide()) {
-            <div class="arrows">
-              <button aria-label="Tháng trước" (click)="move(-1)">‹</button>
-              <button aria-label="Tháng sau" (click)="move(1)">›</button>
-            </div>
-          }
         </div>
         @if (state.monthTotal()) {
           <div class="chart" [class.long-sum]="state.monthTotal() >= 10000000">

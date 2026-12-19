@@ -2,7 +2,7 @@ import { QuickEntry } from './quick-entry';
 import { CapturePanel } from './capture-panel';
 import { Component, computed, inject, signal, linkedSignal } from '@angular/core';
 import { Workspace } from '../workspace';
-import { ExpenseMonth, shiftMonth } from './expense-month';
+import { ExpenseMonth } from './expense-month';
 import { RecordList } from './record-list';
 import type { Expense } from '../../core/db/schemas';
 
@@ -95,9 +95,6 @@ export class FinanceDashboard {
   choose(category: Group | null) {
     this.filter.set(category === this.filter() ? null : category);
     this.limit.set(30);
-  }
-  move(delta: number) {
-    this.select(shiftMonth(this.state.selectedDate(), delta));
   }
   select(date: string) {
     this.choose(null);

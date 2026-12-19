@@ -42,6 +42,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     const heading = page.locator('.breakdown > .bar');
     await expect(heading).toContainText('Chi theo nhóm');
     await expect(heading).not.toContainText('12/2026');
+    await expect(heading.getByRole('button')).toHaveCount(0);
     const food = page.locator('[data-category="food"]');
     await expect(food).toContainText('117.000 đ');
     await expect(food).toContainText('77%');
@@ -82,8 +83,10 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
     await expect(food).toContainText('120.000 đ');
     if (!desktop) {
+      await page.getByRole('button', { name: 'Theo ngày', exact: true }).click();
       await page.getByRole('button', { name: 'Tháng trước', exact: true }).click();
       await expect(stats).toContainText('400.000 đ');
+      await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
       await expect(page.locator('.finance-ring circle')).toHaveCount(1);
     }
     expect(errors).toEqual([]);
