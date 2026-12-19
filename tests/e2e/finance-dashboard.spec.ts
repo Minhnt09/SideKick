@@ -39,6 +39,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(page.locator('.finance')).toHaveCSS('display', desktop ? 'grid' : 'flex');
     if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
     await expect(page.locator('circle[stroke-dasharray]')).toHaveCount(2);
+    const heading = page.locator('.breakdown > .bar');
+    await expect(heading).toContainText('Chi theo nhóm');
+    await expect(heading).not.toContainText('12/2026');
     const food = page.locator('[data-category="food"]');
     await expect(food).toContainText('117.000 đ');
     await expect(food).toContainText('77%');

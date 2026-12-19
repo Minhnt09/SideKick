@@ -97,11 +97,9 @@
           <h3>Chi theo nhóm</h3>
           @if (!wide()) {
             <div class="arrows">
-              <button aria-label="Tháng trước" (click)="move(-1)">‹</button><b>{{ label() }}</b
-              ><button aria-label="Tháng sau" (click)="move(1)">›</button>
+              <button aria-label="Tháng trước" (click)="move(-1)">‹</button>
+              <button aria-label="Tháng sau" (click)="move(1)">›</button>
             </div>
-          } @else {
-            <span>{{ label() }}</span>
           }
         </div>
         @if (state.monthTotal()) {
