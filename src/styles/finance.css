@@ -929,36 +929,6 @@ app-finance-dashboard .schedule:has(.paper-month) {
   .short-money {
     display: none;
   }
-  .sheet-key {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-top: 12px;
-    color: var(--text-secondary);
-    font-size: 11px;
-  }
-  .sheet-key span {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .sheet-key span::before {
-    content: "";
-    width: 10px;
-    height: 10px;
-    border: 1px solid var(--accent);
-    border-radius: 2px;
-  }
-  .sheet-key span:first-child::before {
-    border-radius: 50%;
-    background: var(--accent);
-    width: 6px;
-    height: 6px;
-  }
-  .sheet-key span:nth-child(2)::before {
-    background: var(--task-orange-background);
-    border-color: var(--task-orange-border);
-  }
   @container (max-width: 720px) {
     .exact-money {
       display: none;
@@ -992,11 +962,6 @@ app-finance-dashboard .schedule:has(.paper-month) {
     }
     .expense-month-navigation {
       gap: 4px;
-    }
-    .sheet-key {
-      gap: 10px;
-      font-size: 10px;
-      margin: 8px 3px 4px;
     }
   }
 }

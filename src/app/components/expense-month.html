@@ -70,9 +70,7 @@
           }
         }
       </div>
-      @if (calendarOnly()) {
-        <div class="sheet-key"><span>Có chi</span><span>Hôm nay</span><span>Đang chọn</span></div>
-      } @else {
+      @if (!calendarOnly()) {
         <p class="month-grid-hint muted">k = nghìn đồng · tr = triệu đồng.</p>
       }
     </div>
