@@ -90,7 +90,7 @@ test('đổi tháng qua năm, tháng trống và tháng hai năm nhuận', async
   await expect(page.locator('.expense-month-navigation h3')).toHaveText('Tháng 1/2027');
   await expect(page.locator('.month-total-card strong')).toHaveText('0 đ');
   await expect(page.locator('.expense-summary tfoot td')).toHaveText('0 đ');
-  await page.getByRole('button', { name: 'Tháng này', exact: true }).click();
+  await page.getByRole('button', { name: 'Tháng trước', exact: true }).click();
   await expect(page.locator('.expense-month-navigation h3')).toHaveText('Tháng 12/2026');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.clock.setFixedTime(new Date('2024-02-29T12:00:00+07:00'));

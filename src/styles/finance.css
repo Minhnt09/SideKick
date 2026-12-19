@@ -806,7 +806,7 @@ app-finance-dashboard .schedule:has(.paper-month) {
 }
 .paper-month .month-calendar-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   padding: 0;
   border: 0;
@@ -814,14 +814,8 @@ app-finance-dashboard .schedule:has(.paper-month) {
   container-type: inline-size;
 }
 .paper-month {
-  .month-today {
-    grid-column: 2;
-    grid-row: 1;
-    background: var(--paper);
-  }
   .expense-month-navigation {
-    grid-column: 1;
-    grid-row: 1;
+    justify-self: center;
     width: fit-content;
     gap: 8px;
     grid-template-columns: 36px auto 36px;

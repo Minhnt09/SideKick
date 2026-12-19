@@ -20,6 +20,12 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(page.locator('.finance')).not.toContainText('Ngân sách');
     await expect(page.locator('.schedule')).not.toContainText(/Đã chi|Thu nhập|Chi tuần/);
     await expect(page.locator('.week-controls, .schedule .switch, app-expense-week')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Tháng này', exact: true })).toHaveCount(0);
+    const center = async (selector: string) => {
+      const box = (await page.locator(selector).boundingBox())!;
+      return box.x + box.width / 2;
+    };
+    expect(Math.abs(await center('.expense-month-navigation h3') - await center('.month-sheet'))).toBeLessThan(1);
     await expect(page.locator('.expense-month-weekdays span')).toHaveCount(7);
     await seed(page);
     const stats = page.locator('.stats');

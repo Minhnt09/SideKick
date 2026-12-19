@@ -49,10 +49,6 @@ export class ExpenseMonth {
     this.state.calendar.select(shiftMonth(this.state.selectedDate(), delta));
     this.monthChange.emit();
   }
-  currentMonth(): void {
-    this.state.calendar.goToday();
-    this.monthChange.emit();
-  }
 }
 
 export function shiftMonth(current: string, delta: number) {

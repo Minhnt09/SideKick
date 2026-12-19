@@ -522,7 +522,6 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
  .month-total-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
  .month-total-heading { font-size:11px; line-height:16px; }
  .month-total-card strong { display:block; margin-top:6px; color:var(--sunday-small-text); font-size:26px; line-height:34px; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
- .month-today { min-height:36px; padding:4px 10px; border:1px solid var(--divider); border-radius:12px; font-size:11px; font-weight:400; }
  .expense-month-navigation { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:4px; margin:6px 0; }
  .expense-month-navigation h3 { margin:0; font-size:14px; text-align:center; }
  .expense-month-navigation button { padding:0; min-width:44px; border:1px solid var(--divider); border-radius:50%; font-size:22px; }
