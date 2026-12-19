@@ -18,7 +18,7 @@ for (const width of [1024, 1440])
       await expect(tools.locator('.expense-entry-pane')).toHaveCount(0);
       await expect(report).toHaveCount(0);
       await page.goto('/chi-tieu?finance=classic');
-      await expect(page.getByLabel('Ngày đang chọn', {exact:true})).toHaveValue('30/11/2026');
+      await expect(page.locator('[data-month-date="2026-11-30"]')).toHaveAttribute('aria-pressed', 'true');
       await expect(report).toContainText('11/2026');
 
       await expect(report.locator('.month-day')).toHaveCount(30);
@@ -55,8 +55,8 @@ test('breakpoint giữ tab, ngày/tháng và tất cả nháp khoản chi; lịc
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('01/12/2026');
+  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await expect(page.locator('.expense-month-navigation h3')).toHaveText('Tháng 12/2026');
   const range = await page.locator('.expense-month-navigation h3').textContent();
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
@@ -71,7 +71,7 @@ test('breakpoint giữ tab, ngày/tháng và tất cả nháp khoản chi; lịc
     await expect(page.getByLabel('Ngày', { exact: true })).toHaveValue('02/12/2026');
     await expect(page.getByLabel('Nhóm', { exact: true })).toHaveValue('other');
     if (width >= 1024) {
-      await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('01/12/2026');
+      await expect(page.locator('[data-month-date="2026-12-01"]')).toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator('.expense-month-navigation h3')).toHaveText(range ?? '');
     } else await expect(page.locator('.details h3')).toContainText('01/12/2026');
 
@@ -86,7 +86,7 @@ test('breakpoint giữ tab, ngày/tháng và tất cả nháp khoản chi; lịc
   }
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
-  await page.getByLabel('Ngày đang chọn', { exact: true }).fill('02/12/2026');
+  await page.locator('[data-month-date="2026-12-02"]').click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
     'Tiền học',
   );

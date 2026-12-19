@@ -174,7 +174,7 @@
           Note
         </button>
       </nav>
-      @if (state.screen() !== 'Note' && (state.calendar.wide() || state.screen() !== 'Chi tiêu')) {
+      @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu') {
         @defer (on immediate) {
           <app-date-field
             id="selected-date-editor"
@@ -202,24 +202,22 @@
         </button>
       </div>
     }
-    @if (state.screen() !== 'Note' && state.screen() !== 'Chưa xếp lịch' && (state.calendar.wide() || state.screen() !== 'Chi tiêu')) {
+    @if (state.inPlanner()) {
       <section class="date-line">
         <span class="date-number" [class.sunday]="state.isSunday()">{{
           state.selectedDate().slice(8)
         }}</span>
         <p class="selected-date-label">{{ state.selectedLabel() }}</p>
-        @if (state.screen() !== 'Chi tiêu') {
-          <div class="week-controls">
-            <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
-              ‹
-            </button>
-            <span class="week-range" aria-label="Tuần đang xem">{{ state.calendar.range() }}</span>
-            <button type="button" aria-label="Tuần sau" (click)="state.calendar.changeWeek(7)">
-              ›
-            </button>
-            <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
-          </div>
-        }
+        <div class="week-controls">
+          <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
+            ‹
+          </button>
+          <span class="week-range" aria-label="Tuần đang xem">{{ state.calendar.range() }}</span>
+          <button type="button" aria-label="Tuần sau" (click)="state.calendar.changeWeek(7)">
+            ›
+          </button>
+          <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
+        </div>
       </section>
     }
     <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">

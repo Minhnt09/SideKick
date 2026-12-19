@@ -94,7 +94,8 @@ test('đổi tháng qua năm, tháng trống và tháng hai năm nhuận', async
   await page.getByRole('button', { name: 'Tháng này', exact: true }).click();
   await expect(page.locator('.expense-month-navigation h3')).toHaveText('Tháng 12/2026');
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByLabel('Ngày đang chọn', { exact: true }).fill('29/02/2024');
+  await page.clock.setFixedTime(new Date('2024-02-29T12:00:00+07:00'));
+  await page.reload();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.month-day')).toHaveCount(29);
   await expect(page.locator('[data-month-date="2024-02-29"]')).toHaveAttribute(

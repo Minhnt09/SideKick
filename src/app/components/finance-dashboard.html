@@ -1,12 +1,4 @@
 <div class="expense-dashboard" (keydown.escape)="escape()">
-  @if (!wide()) {
-    <div class="date-line">
-      <span class="date-number" [class.sunday]="state.isSunday()">{{
-        state.selectedDate().slice(8)
-      }}</span>
-      <p class="selected-date-label">{{ state.selectedLabel() }}</p>
-    </div>
-  }
   <div class="expense-heading">
     <h2>Chi tiêu</h2>
     <button

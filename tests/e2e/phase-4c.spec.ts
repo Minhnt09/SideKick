@@ -44,12 +44,12 @@ test('bảng 7 nhóm đúng tháng/ngày, đổi tháng; sửa tiền/nhóm/ngà
   await page.getByLabel('Ngày', { exact: true }).fill('01/12/2026');
   await save(page);
   await expect(summary.locator('tfoot td')).toHaveText('0 đ');
-  await page.getByLabel('Ngày đang chọn', { exact: true }).fill('01/12/2026');
+  await page.getByRole('button', { name: 'Tháng sau' }).click();
   await expect(summary.getByRole('heading')).toContainText('12/2026');
   await expect(summary.locator('tfoot')).toContainText('40.000');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(summary.locator('tfoot td')).toHaveText('0 đ');
-  await page.getByLabel('Ngày đang chọn', { exact: true }).fill('30/11/2026');
+  await page.getByRole('button', { name: 'Tháng trước' }).click();
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(summary.locator('tfoot td')).toHaveText('0 đ');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();

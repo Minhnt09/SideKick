@@ -294,12 +294,6 @@ app-finance-dashboard {
 }
 
 app-finance-dashboard {
-  .date-line {
-    padding: 4px 12px;
-    margin: 0;
-  }
-  .date-line::before { bottom: 0; }
-  .date-line::after { display: none; }
   .expense-heading {
     margin-top: 12px;
   }
