@@ -9,7 +9,6 @@ import { dayOfWeek, daysInMonth, formatDate } from '../../core/lib/date';
 export class ExpenseMonth {
   readonly calendarOnly = input(false);
   readonly income = input(0);
-  readonly budget = input(0);
   readonly state = inject(Workspace);
   readonly selectDay = output<string>();
   readonly monthChange = output<void>();

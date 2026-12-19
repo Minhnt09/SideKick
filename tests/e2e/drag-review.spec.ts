@@ -60,6 +60,7 @@ test('ảnh Chi tiêu và các đích thả ở tám cấu hình', async ({ page
   await page.clock.install({ time: new Date('2026-11-23T12:00:00+07:00') });
   await page.goto('/');
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
+  await page.getByRole('button', { name: 'Tuần', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('50000');

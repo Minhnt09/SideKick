@@ -36,11 +36,6 @@
           <div>
             Thu nhập<strong>{{ income() ? state.money(income()) : '—' }}</strong>
           </div>
-          <div>
-            Ngân sách còn<strong [class.over-budget]="budget() && budget() < state.monthTotal()">{{
-              budget() ? state.money(budget() - state.monthTotal()) : '—'
-            }}</strong>
-          </div>
         </div>
       }
       <div class="expense-month-weekdays" aria-hidden="true">
@@ -62,14 +57,19 @@
               [class.is-sunday]="cell.sunday"
               [attr.aria-pressed]="cell.date === state.selectedDate()"
               [attr.aria-current]="cell.date === state.calendar.today() ? 'date' : null"
+              [attr.aria-description]="
+                calendarOnly() ? 'Ngày ' + formatDate(cell.date) + ', xem khoản chi' : null
+              "
               [attr.aria-label]="
-                (cell.amount ? compact(cell.amount) + ' ' : '') +
-                cell.number +
-                ', ngày ' +
-                formatDate(cell.date) +
-                ': ' +
-                state.money(cell.amount) +
-                ', xem khoản chi'
+                calendarOnly()
+                  ? null
+                  : (cell.amount ? compact(cell.amount) + ' ' : '') +
+                    cell.number +
+                    ', ngày ' +
+                    formatDate(cell.date) +
+                    ': ' +
+                    state.money(cell.amount) +
+                    ', xem khoản chi'
               "
               [attr.title]="state.money(cell.amount)"
               (click)="selectDay.emit(cell.date)"

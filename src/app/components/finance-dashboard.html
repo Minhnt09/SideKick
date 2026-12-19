@@ -88,75 +88,6 @@
           </button>
         </section>
       }
-      <section class="budget" aria-label="Ngân sách tháng">
-        <div class="bar">
-          <h3>Ngân sách {{ label() }}</h3>
-          <button class="budget-edit" (click)="beginBudget()">
-            {{ cap() ? state.money(cap()) + ' ✎' : 'Thiết lập' }}
-          </button>
-        </div>
-        @if (cap()) {
-          <div [hidden]="state.finance.hidden()" class="track" aria-hidden="true">
-            <div
-              [style.width.%]="percent() > 100 ? 100 : percent()"
-              [class.warn]="percent() >= 70"
-              [class.near]="percent() >= 90"
-              [class.over]="percent() > 100"
-            ></div>
-          </div>
-          <div class="bar budget-text">
-            @if (!state.finance.hidden()) {
-              <span>Đã dùng {{ percentLabel() }}%</span>
-            }
-            @if (state.monthTotal() > cap()) {
-              <b class="excess">Vượt {{ state.money(state.monthTotal() - cap()) }}</b>
-            } @else if (state.monthTotal() === cap()) {
-              <b>Đã dùng hết ngân sách</b>
-            } @else {
-              <b>Còn {{ state.money(cap() - state.monthTotal()) }}</b>
-            }
-          </div>
-        }
-        @if (editor()) {
-          <form class="budget-form" (submit)="$event.preventDefault(); saveBudget()">
-            <label
-              >Hạn mức VND<input
-                name="limit"
-                inputmode="numeric"
-                enterkeyhint="done"
-                autocomplete="off"
-                [type]="state.finance.hidden() ? 'password' : 'text'"
-                maxlength="11"
-                [value]="amount()"
-                (input)="amount.set($any($event.target).value)"
-            /></label>
-            @if (previous()) {
-              <button type="button" (click)="amount.set('' + previous())">
-                Dùng tháng trước · {{ state.money(previous()!) }}
-              </button>
-            }
-            @if (next() !== month()) {
-              <label class="copy"
-                ><input
-                  type="checkbox"
-                  [checked]="copy()"
-                  (change)="copy.set($any($event.target).checked)"
-                />
-                Áp dụng cả cho {{ next() }} (thay hạn mức nếu có)</label
-              >
-            }
-            <div class="actions">
-              <button [disabled]="state.busy()" type="submit">Lưu ngân sách</button>
-              <button type="button" (click)="editor.set(false)">Hủy</button>
-              @if (cap()) {
-                <button type="button" [disabled]="state.busy()" (click)="saveBudget(true)">
-                  Bỏ hạn mức
-                </button>
-              }
-            </div>
-          </form>
-        }
-      </section>
     </div>
     @if (!wide()) {
       <div class="switch modes">
@@ -172,13 +103,13 @@
             <div class="switch">
               <button
                 [attr.aria-pressed]="!monthly()"
-                (click)="state.finance.set({ monthly: false })"
+                (click)="monthly.set(false)"
               >
                 Tuần
               </button>
               <button
                 [attr.aria-pressed]="monthly()"
-                (click)="state.finance.set({ monthly: true })"
+                (click)="monthly.set(true)"
               >
                 Tháng
               </button>
@@ -198,7 +129,6 @@
           <app-expense-month
             [calendarOnly]="true"
             [income]="income()"
-            [budget]="cap()"
             (selectDay)="select($event)"
             (monthChange)="choose(null)"
           />

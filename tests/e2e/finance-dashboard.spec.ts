@@ -15,13 +15,16 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
     await page.emulateMedia({ colorScheme: [390, 1024].includes(width) ? 'dark' : 'light' });
     await page.goto('/chi-tieu');
-    await expect(page.locator('.empty')).toContainText('Chưa có khoản chi');
+    await expect(page.locator('.month-day')).toHaveCount(31);
+    await expect(page.locator('.finance')).not.toContainText('Ngân sách');
+    await expect(page.locator('.sheet-totals strong')).toHaveCount(2);
     await seed(page);
     const stats = page.locator('.stats');
     await expect(stats).toContainText('152.000 đ');
     await expect(stats).toContainText('4.903 đ');
     await expect(stats).toContainText('3/31');
     await expect(page.locator('.finance')).toHaveCSS('display', desktop ? 'grid' : 'flex');
+    await page.getByRole('button', { name: desktop ? 'Tuần' : 'Theo nhóm', exact: true }).click();
     await expect(page.locator('circle[stroke-dasharray]')).toHaveCount(2);
     const food = page.locator('[data-category="food"]');
     await expect(food).toContainText('117.000 đ');
@@ -60,7 +63,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.getByLabel('Số tiền VND').fill('23000');
     await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
     await expect(stats).toContainText('155.000 đ');
+    await page.getByRole('button', { name: desktop ? 'Tuần' : 'Theo nhóm', exact: true }).click();
     await page.reload();
+    await expect(page.locator('.month-day')).toHaveCount(31);
     if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
     await expect(food).toContainText('120.000 đ');
     if (!desktop) {
@@ -72,7 +77,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   });
 }
 for (const width of [390, 1366]) {
-  test('Thu nhập và ngân sách tách biệt với chi tiêu ' + width, async ({ page }) => {
+  test('Thu nhập tách biệt với chi tiêu ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 920 });
     await page.clock.setFixedTime(new Date('2026-12-02T16:54:00+07:00'));
     await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' });
@@ -81,20 +86,14 @@ for (const width of [390, 1366]) {
     await seed(page);
     const stats = page.locator('.stats');
     await expect(stats).toContainText('152.000 đ');
-    await page.getByRole('button', { name: 'Thiết lập', exact: true }).click();
-    await page.getByLabel('Hạn mức VND').fill('150.000');
-    await page.getByLabel(/Áp dụng cả/).check();
-    await page.getByText('Lưu ngân sách', { exact: true }).click();
-    await expect(stats).toContainText('Vượt 2.000 đ');
     await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
     await page.getByRole('button', { name: 'Thu nhập', exact: true }).click();
     await page.getByLabel('Nội dung', { exact: true }).fill('Lương tháng 12');
     await page.getByLabel('Số tiền VND').fill('18000000');
     await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
     await expect(stats).toContainText('17.848.000 đ');
-    await expect(page.locator('.finance-ring b')).toHaveText('152.000 đ');
+    await expect(page.locator('.sheet-totals')).toContainText('18.000.000 đ');
     await page.reload();
-    await expect(stats).toContainText('Vượt 2.000 đ');
     await expect(stats).toContainText('17.848.000 đ');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
@@ -114,12 +113,7 @@ for (const width of [390, 1366]) {
     await expect(stats).toContainText('Chưa ghi thu');
     await page.getByText('Hoàn tác', { exact: true }).click();
     await expect(stats).toContainText('11.848.000 đ');
-    await page.locator('.budget-edit').click();
-    await page.getByText('Bỏ hạn mức', { exact: true }).click();
-    await expect(stats).toContainText('Thiết lập');
-    if (width > 1023) await page.getByRole('button', { name: 'Tháng', exact: true }).click();
     await page.getByRole('button', { name: 'Tháng sau', exact: true }).click();
-    await expect(stats).toContainText('Còn 150.000 đ');
     await expect(stats).toContainText('Chưa ghi thu');
   });
 }
@@ -131,10 +125,6 @@ for (const width of [390, 1366]) {
     await page.goto('/chi-tieu');
     await expect(page.locator('.stats')).toBeVisible();
     await seed(page);
-    await page.getByRole('button', { name: 'Thiết lập', exact: true }).click();
-    await page.getByLabel('Hạn mức VND').fill('345000');
-    await page.getByText('Lưu ngân sách', { exact: true }).click();
-    await expect(page.locator('.stats')).toContainText('345.000');
     await page.getByRole('button', { name: 'Ẩn số tiền' }).click();
     const masked = async () => {
       await expect(page.locator('.stats')).toContainText('••••');
@@ -143,6 +133,7 @@ for (const width of [390, 1366]) {
       );
     };
     await masked();
+    if (width < 1024) await page.getByRole('button', { name: 'Theo nhóm' }).click();
     const requests: string[] = [];
     page.on('request', (r) => requests.push(r.url()));
     await page.locator('[data-category=food]').press('Enter');

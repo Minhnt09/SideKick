@@ -429,8 +429,7 @@ app-finance-dashboard .finance .stats {
     background: var(--soft);
     color: var(--accent);
   }
-  .daily-meta,
-  .budget-text {
+  .daily-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -441,60 +440,12 @@ app-finance-dashboard .finance .stats {
   .daily-meta small {
     font-size: 12px;
   }
-  .budget {
-    background: color-mix(in srgb, var(--amber) 7%, var(--paper));
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 8px 14px;
-  }
-  .budget-edit,
   .add-income {
     color: var(--accent);
     font-size: 13px;
     padding: 4px 6px;
     background: none;
     border: none;
-  }
-  .budget-form {
-    display: grid;
-    gap: 10px;
-    padding-top: 10px;
-  }
-  .budget-form button,
-  .budget-form label {
-    font-size: 13px;
-  }
-  .budget-form .copy {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .copy input {
-    width: 20px;
-    flex-shrink: 0;
-  }
-  .track {
-    height: 8px;
-    background: var(--wash);
-    border-radius: 8px;
-    overflow: hidden;
-    margin: 4px 0 9px;
-  }
-  .track div {
-    height: 100%;
-    background: var(--mint);
-  }
-  .track .warn {
-    background: var(--task-orange-text);
-  }
-  .track .near {
-    background: var(--task-orange-border);
-  }
-  .track .over {
-    background: var(--coral);
-  }
-  .excess {
-    color: var(--sunday-small-text);
   }
   @media (max-width: 1023px) {
     .numbers {
@@ -510,13 +461,6 @@ app-finance-dashboard .finance .stats {
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-    }
-    .budget {
-      padding: 6px 10px;
-    }
-    .budget-text,
-    .budget-edit {
-      font-size: 11px;
     }
   }
 }
@@ -562,14 +506,11 @@ app-finance-dashboard {
       padding-inline: 8px;
       font-size: 13px;
     }
-    .finance :is(.switch button, .budget button, .bar .arrows button, .match) {
+    .finance :is(.switch button, .bar .arrows button, .match) {
       min-height: 44px;
     }
     .finance .bar .arrows button {
       min-width: 44px;
-    }
-    .budget-form input[name='limit'] {
-      font-size: 16px;
     }
   }
 }
@@ -789,10 +730,10 @@ app-finance-dashboard {
   .income-total strong {
     color: var(--positive);
   }
-  .numbers .spent, .details .bar b, .budget-text .excess {
+  .numbers .spent, .details .bar b {
     color: var(--negative);
   }
-  .budget-edit, .budget-text b:not(.excess), .finance-ring b {
+  .finance-ring b {
     color: var(--amber-ink);
   }
 }
@@ -1005,7 +946,7 @@ app-finance-dashboard .schedule:has(.paper-month) {
   }
   .sheet-totals {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 12px 0 18px;
     color: var(--text-secondary);
     font-size: clamp(11px, 1.8cqi, 14px);
@@ -1020,8 +961,7 @@ app-finance-dashboard .schedule:has(.paper-month) {
     font: 600 clamp(12px, 2.65cqi, 21px)/1.5 var(--calendar-serif);
     overflow-wrap: anywhere;
   }
-  .sheet-totals div:first-child strong,
-  .over-budget {
+  .sheet-totals div:first-child strong {
     color: var(--negative);
   }
   .sheet-totals div:nth-child(2) strong {
@@ -1034,6 +974,7 @@ app-finance-dashboard .schedule:has(.paper-month) {
     background: var(--divider);
     padding: 1px;
   }
+  .expense-month-weekdays span:nth-child(7) { color: var(--accent); }
   .expense-month-weekdays {
     padding-block: 7px;
     color: var(--text-primary);

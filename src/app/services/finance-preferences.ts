@@ -1,7 +1,7 @@
 import { computed, linkedSignal, type Signal } from '@angular/core';
 import { categories, type Expense } from '../../core/db/schemas';
 
-type Options = { hidden: boolean; monthly: boolean; byDay: boolean; category: Expense['category'] };
+type Options = { hidden: boolean; category: Expense['category'] };
 const key = (scope: string) => 'sidekick-finance-v1-' + scope;
 function read(scope: string): Options {
   let data: Partial<Options> = {};
@@ -12,16 +12,12 @@ function read(scope: string): Options {
   }
   return {
     hidden: data.hidden === true,
-    monthly: data.monthly === true,
-    byDay: data.byDay === true,
     category: data.category && categories.includes(data.category) ? data.category : 'other',
   };
 }
 export class FinancePreferences {
   private readonly options;
   readonly hidden = computed(() => this.options().hidden);
-  readonly monthly = computed(() => this.options().monthly);
-  readonly byDay = computed(() => this.options().byDay);
   readonly category = computed(() => this.options().category);
   constructor(private readonly scope: Signal<string>) {
     this.options = linkedSignal(() => read(scope()));
