@@ -3,7 +3,6 @@ import { CapturePanel } from './capture-panel';
 import { Component, computed, inject, signal, linkedSignal } from '@angular/core';
 import { Workspace } from '../workspace';
 import { ExpenseMonth, shiftMonth } from './expense-month';
-import { ExpenseWeek } from './expense-week';
 import { RecordList } from './record-list';
 import type { Expense } from '../../core/db/schemas';
 import { daysInMonth } from '../../core/lib/date';
@@ -21,7 +20,7 @@ const palette: Record<Group, string> = {
 
 @Component({
   selector: 'app-finance-dashboard',
-  imports: [QuickEntry, CapturePanel, ExpenseMonth, ExpenseWeek, RecordList],
+  imports: [QuickEntry, CapturePanel, ExpenseMonth, RecordList],
   templateUrl: './finance-dashboard.html',
 })
 export class FinanceDashboard {
@@ -59,7 +58,6 @@ export class FinanceDashboard {
   readonly count = computed(() => new Set(this.rows().map((r) => r.date)).size);
   readonly days = computed(() => daysInMonth(+this.month().slice(0, 4), +this.month().slice(5)));
   readonly average = computed(() => Math.round(this.state.monthTotal() / this.days()));
-  readonly monthly = signal(true);
   readonly byDay = signal(true);
   readonly filter = linkedSignal<Group | null>(() => {
     this.state.service.scope();

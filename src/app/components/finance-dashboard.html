@@ -97,42 +97,11 @@
     }
     @if (wide() || byDay()) {
       <section class="schedule panel">
-        @if (wide()) {
-          <div class="bar">
-            <h3>Lịch chi tiêu</h3>
-            <div class="switch">
-              <button
-                [attr.aria-pressed]="!monthly()"
-                (click)="monthly.set(false)"
-              >
-                Tuần
-              </button>
-              <button
-                [attr.aria-pressed]="monthly()"
-                (click)="monthly.set(true)"
-              >
-                Tháng
-              </button>
-            </div>
-          </div>
-        }
-        @if (wide() && !monthly()) {
-          <app-expense-week
-            [masked]="state.finance.hidden()"
-            [expenses]="state.service.data().expenses"
-            (edit)="state.open($event, 'Chi tiêu')"
-            (reschedule)="state.moveExpense($event)"
-            [selectable]="true"
-            (pick)="select($event)"
-          />
-        } @else {
-          <app-expense-month
-            [calendarOnly]="true"
-            [income]="income()"
-            (selectDay)="select($event)"
-            (monthChange)="choose(null)"
-          />
-        }
+        <app-expense-month
+          [calendarOnly]="true"
+          (selectDay)="select($event)"
+          (monthChange)="choose(null)"
+        />
       </section>
     }
     @if (wide() || !byDay()) {

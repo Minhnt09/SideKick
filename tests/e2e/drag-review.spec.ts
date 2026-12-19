@@ -56,11 +56,10 @@ test('ảnh đang kéo ở tám cấu hình, reduced motion và không tràn nga
   }
 });
 
-test('ảnh Chi tiêu và các đích thả ở tám cấu hình', async ({ page }) => {
+test('ảnh lịch Chi tiêu tháng ở tám cấu hình', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-23T12:00:00+07:00') });
   await page.goto('/');
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-  await page.getByRole('button', { name: 'Tuần', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('50000');
@@ -82,17 +81,7 @@ test('ảnh Chi tiêu và các đích thả ở tám cấu hình', async ({ page
       );
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.evaluate(() => document.fonts.ready);
-      if (width >= 1024) {
-        const source = await page.locator('.expense-card .task-open').boundingBox(),
-          lane = await page.locator('.expense-day').first().boundingBox();
-        if (!source || !lane) throw new Error('Không có ô khoản chi');
-        await page.mouse.move(source.x + source.width / 2, source.y + 12);
-        await page.mouse.down();
-        await page.mouse.move(source.x + source.width / 2 + lane.width, source.y + 12, {
-          steps: 8,
-        });
-        await expect(page.locator('.expense-week .drop-target')).toHaveCount(1);
-      }
+      await expect(page.locator('.month-day')).toHaveCount(30);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -100,12 +89,6 @@ test('ảnh Chi tiêu và các đích thả ở tám cấu hình', async ({ page
         path: reviewPath('phase-3/expenses-' + width + '-' + colorScheme + '.png'),
         fullPage: false,
       });
-      if (width >= 1024) {
-        await expect(page.locator('.expense-week .drop-target')).toHaveCount(1);
-        await page.keyboard.press('Escape');
-        await page.mouse.up();
-        await expect(page.locator('[data-expense-date="2026-11-23"] .expense-card')).toHaveCount(1);
-      }
     }
   }
 });

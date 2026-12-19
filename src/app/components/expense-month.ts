@@ -8,7 +8,6 @@ import { dayOfWeek, daysInMonth, formatDate } from '../../core/lib/date';
 })
 export class ExpenseMonth {
   readonly calendarOnly = input(false);
-  readonly income = input(0);
   readonly state = inject(Workspace);
   readonly selectDay = output<string>();
   readonly monthChange = output<void>();
@@ -38,16 +37,6 @@ export class ExpenseMonth {
       if (number < 1 || number > count) return null;
       const date = month + '-' + String(number).padStart(2, '0');
       return { date, number, amount: totals.get(date) ?? 0, sunday: index % 7 === 6 };
-    });
-  });
-  readonly weeks = computed(() => {
-    const cells = this.cells();
-    return Array.from({ length: cells.length / 7 }, (_, index) => {
-      const days = cells.slice(index * 7, index * 7 + 7).filter((day) => day !== null);
-      return {
-        range: days[0].number + '–' + days[days.length - 1].number,
-        amount: days.reduce((sum, day) => sum + day.amount, 0),
-      };
     });
   });
   compact(amount: number): string {

@@ -17,14 +17,16 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.goto('/chi-tieu');
     await expect(page.locator('.month-day')).toHaveCount(31);
     await expect(page.locator('.finance')).not.toContainText('Ngân sách');
-    await expect(page.locator('.sheet-totals strong')).toHaveCount(2);
+    await expect(page.locator('.schedule')).not.toContainText(/Đã chi|Thu nhập|Chi tuần/);
+    await expect(page.locator('.week-controls, .schedule .switch, app-expense-week')).toHaveCount(0);
+    await expect(page.locator('.expense-month-weekdays span')).toHaveCount(7);
     await seed(page);
     const stats = page.locator('.stats');
     await expect(stats).toContainText('152.000 đ');
     await expect(stats).toContainText('4.903 đ');
     await expect(stats).toContainText('3/31');
     await expect(page.locator('.finance')).toHaveCSS('display', desktop ? 'grid' : 'flex');
-    await page.getByRole('button', { name: desktop ? 'Tuần' : 'Theo nhóm', exact: true }).click();
+    if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
     await expect(page.locator('circle[stroke-dasharray]')).toHaveCount(2);
     const food = page.locator('[data-category="food"]');
     await expect(food).toContainText('117.000 đ');
@@ -43,14 +45,8 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(page.locator('.match')).toHaveCount(3);
     await expect(page.locator('.finance-ring b')).toHaveText('117.000 đ');
     await page.getByText('Bỏ lọc ×').click();
-    if (desktop) await expect(page.locator('.expense-day')).toHaveCount(7);
-    await page.getByRole('button', { name: desktop ? 'Tháng' : 'Theo ngày', exact: true }).click();
+    if (!desktop) await page.getByRole('button', { name: 'Theo ngày', exact: true }).click();
     await expect(page.locator('.month-day')).toHaveCount(31);
-    const weeks = page.locator('.week-sum');
-    await expect(weeks).toHaveCount(5);
-    await expect(weeks.first()).toHaveAttribute('title', '112.000 đ');
-    await expect(weeks.last()).toHaveAttribute('title', '40.000 đ');
-    await expect(page.locator('.sheet-totals')).toContainText('152.000 đ');
     await page.locator('.schedule').screenshot({ path: 'tmp/ledger-' + width + '.png' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.locator('[data-month-date="2026-12-01"]').click();
@@ -63,7 +59,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.getByLabel('Số tiền VND').fill('23000');
     await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
     await expect(stats).toContainText('155.000 đ');
-    await page.getByRole('button', { name: desktop ? 'Tuần' : 'Theo nhóm', exact: true }).click();
+    if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
     await page.reload();
     await expect(page.locator('.month-day')).toHaveCount(31);
     if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
@@ -92,7 +88,7 @@ for (const width of [390, 1366]) {
     await page.getByLabel('Số tiền VND').fill('18000000');
     await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
     await expect(stats).toContainText('17.848.000 đ');
-    await expect(page.locator('.sheet-totals')).toContainText('18.000.000 đ');
+    await expect(stats).toContainText('18.000.000 đ');
     await page.reload();
     await expect(stats).toContainText('17.848.000 đ');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -142,9 +138,7 @@ for (const width of [390, 1366]) {
     await page.locator('[data-category=food]').press('Escape');
     await expect(page.locator('.match')).toHaveCount(0);
     expect(requests).toEqual([]);
-    await page
-      .getByRole('button', { name: width < 1024 ? 'Theo ngày' : 'Tháng', exact: true })
-      .click();
+    if (width < 1024) await page.getByRole('button', { name: 'Theo ngày' }).click();
     await expect(page.locator('.month-day')).toHaveCount(31);
     await masked();
     await page.reload();

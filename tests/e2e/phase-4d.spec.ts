@@ -21,8 +21,8 @@ for (const width of [1024, 1440])
       await expect(page.getByLabel('Ngày đang chọn', {exact:true})).toHaveValue('30/11/2026');
       await expect(report).toContainText('11/2026');
 
-      await expect(report.locator('.expense-day')).toHaveCount(7);
-      await expect(report.locator('.expense-day .muted')).toHaveCount(7);
+      await expect(report.locator('.month-day')).toHaveCount(30);
+      await expect(report.locator('.expense-month-weekdays span')).toHaveCount(7);
       const group = report.getByRole('region', { name: 'Tổng chi theo nhóm' });
       await expect(group.locator('tbody tr')).toHaveCount(7);
       await page.goto('/');
@@ -50,15 +50,15 @@ for (const width of [1024, 1440])
       await expect(sidebar.getByRole('button', { name: 'Xếp lịch', exact: true })).toBeVisible();
     },
   );
-test('breakpoint giữ tab, ngày/tuần và tất cả nháp khoản chi; lịch chi tiêu hiện trên bố cục rộng', async ({
+test('breakpoint giữ tab, ngày/tháng và tất cả nháp khoản chi; lịch chi tiêu hiện trên bố cục rộng', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('01/12/2026');
-  await expect(page.getByLabel('Tuần đang xem')).toHaveText('30/11–06/12/2026');
-  const range = await page.getByLabel('Tuần đang xem').textContent();
+  await expect(page.locator('.expense-month-navigation h3')).toHaveText('Tháng 12/2026');
+  const range = await page.locator('.expense-month-navigation h3').textContent();
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Tiền học');
   await page.getByLabel('Số tiền VND').fill('120000');
@@ -72,7 +72,7 @@ test('breakpoint giữ tab, ngày/tuần và tất cả nháp khoản chi; lịc
     await expect(page.getByLabel('Nhóm', { exact: true })).toHaveValue('other');
     if (width >= 1024) {
       await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('01/12/2026');
-      await expect(page.getByLabel('Tuần đang xem')).toHaveText(range ?? '');
+      await expect(page.locator('.expense-month-navigation h3')).toHaveText(range ?? '');
     } else await expect(page.locator('.details h3')).toContainText('01/12/2026');
 
     const nav = page.getByRole('navigation', {
@@ -82,7 +82,7 @@ test('breakpoint giữ tab, ngày/tuần và tất cả nháp khoản chi; lịc
       'aria-pressed',
       'true',
     );
-    await expect(page.locator(width >= 1024 ? '.expense-week' : '.modes')).toBeVisible();
+    await expect(page.locator(width >= 1024 ? '.expense-month' : '.modes')).toBeVisible();
   }
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
@@ -105,12 +105,12 @@ test('thêm việc từ lưới cùng bảng Chi tiêu ghi đúng bảng; danh s
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.locator('.calendar-task')).toContainText('Lịch từ sidebar');
-  await expect(page.locator('.expense-card')).toHaveCount(0);
+  await expect(page.locator('.month-day.has-spending')).toHaveCount(0);
   await page.getByRole('button', { name: 'Xem danh sách việc' }).click();
   await expect(page.getByRole('region', { name: 'Việc trong ngày', exact: true })).toBeFocused();
   await expect(page.locator('.day-task-row')).toContainText('Lịch từ sidebar');
   await page.goto('/chi-tieu?finance=classic');
-  await expect(page.locator('.expense-card')).toHaveCount(0);
+  await expect(page.locator('.month-day.has-spending')).toHaveCount(0);
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chi thử');
   await page.getByLabel('Số tiền VND').fill('40000');
@@ -122,9 +122,9 @@ test('thêm việc từ lưới cùng bảng Chi tiêu ghi đúng bảng; danh s
     .click();
   await page.locator('form.form-panel').getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
-  await expect(page.locator('.expense-card')).toHaveCount(0);
+  await expect(page.locator('.month-day.has-spending')).toHaveCount(0);
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
-  await expect(page.locator('.expense-card')).toHaveCount(1);
+  await expect(page.locator('.month-day.has-spending')).toHaveCount(1);
 });
 test('Chưa xếp lịch giữ tab, ô thêm nhanh và nháp đầy đủ qua 1024, không tự tạo', async ({
   page,

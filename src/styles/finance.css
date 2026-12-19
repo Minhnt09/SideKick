@@ -265,63 +265,9 @@ app-finance-dashboard {
     }
   }
 }
-app-finance-dashboard .expense-week {
-  margin-top: 12px;
-}
-app-finance-dashboard .expense-day {
-  min-width: 0;
-  padding: 4px;
-  overflow-wrap: anywhere;
-}
-app-finance-dashboard .expense-day .pick-date {
-  padding: 0;
-  width: 100%;
-  font-size: 12px;
-  background: none;
-  border: 0;
-}
-app-finance-dashboard .expense-card {
-  grid-template-columns: minmax(0, 1fr) 24px;
-}
-app-finance-dashboard .expense-card .task-open {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-@media (min-width: 1024px) {
-  .paper-month .month-calendar-heading h3 { display: none; }
-}
 app-finance-dashboard {
   .breakdown {
     width: 100%;
-  }
-  .expense-card {
-    position: relative;
-    display: block;
-  }
-  .expense-card .task-open {
-    font-size: 12px;
-    padding: 0;
-    line-height: 18px;
-  }
-  .expense-card .task-open strong {
-    padding-right: 21px;
-    max-width: 100%;
-    min-width: 0;
-  }
-  .expense-card .task-open span {
-    font-size: 11px;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .expense-handle {
-    position: absolute;
-    right: 0;
-    top: 0;
-    min-height: 24px;
-  }
-  .expense-day h3 {
-    margin: 0 0 5px;
   }
   .stats > div {
     min-width: 0;
@@ -878,7 +824,6 @@ app-finance-dashboard .schedule:has(.paper-month) {
   border: 0;
   padding: 0;
 }
-.schedule:has(.paper-month) .bar h3,
 .paper-month .month-calendar-heading h3 {
   font: 600 19px/1.4 var(--calendar-serif);
 }
@@ -944,32 +889,9 @@ app-finance-dashboard .schedule:has(.paper-month) {
       no-repeat;
     pointer-events: none;
   }
-  .sheet-totals {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 12px 0 18px;
-    color: var(--text-secondary);
-    font-size: clamp(11px, 1.8cqi, 14px);
-  }
-  .sheet-totals div + div {
-    padding-left: 2cqi;
-    border-left: 1px solid var(--line);
-  }
-  .sheet-totals strong {
-    display: block;
-    color: var(--text-primary);
-    font: 600 clamp(12px, 2.65cqi, 21px)/1.5 var(--calendar-serif);
-    overflow-wrap: anywhere;
-  }
-  .sheet-totals div:first-child strong {
-    color: var(--negative);
-  }
-  .sheet-totals div:nth-child(2) strong {
-    color: var(--accent);
-  }
   .expense-month-weekdays,
   .expense-month-grid {
-    grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.28fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 1px;
     background: var(--divider);
     padding: 1px;
@@ -984,8 +906,7 @@ app-finance-dashboard .schedule:has(.paper-month) {
   .expense-month-grid {
     padding-top: 0;
   }
-  .month-day,
-  .week-sum {
+  .month-day {
     height: clamp(54px, 10.5cqi, 98px);
     min-width: 0;
     background: var(--paper);
@@ -1017,17 +938,7 @@ app-finance-dashboard .schedule:has(.paper-month) {
   .month-day:focus-visible {
     outline-offset: -3px;
   }
-  .week-sum {
-    display: grid;
-    align-content: center;
-    text-align: center;
-    gap: 4px;
-    background: var(--wash);
-    color: var(--text-secondary);
-    font-size: clamp(10px, 1.5cqi, 13px);
-  }
-  .month-day-amount,
-  .week-sum strong {
+  .month-day-amount {
     color: var(--text-primary);
     font-size: clamp(10px, 1.42cqi, 13px);
     font-weight: 600;
@@ -1083,7 +994,7 @@ app-finance-dashboard .schedule:has(.paper-month) {
       background-size: 24px 100%;
     }
     .month-sheet {
-      padding: 5px;
+      padding: 12px 5px 5px;
       border-top-width: 8px;
     }
     .month-day {
@@ -1096,16 +1007,8 @@ app-finance-dashboard .schedule:has(.paper-month) {
       width: 4px;
       height: 4px;
     }
-    .month-day-amount,
-    .week-sum strong {
+    .month-day-amount {
       font-size: clamp(9px, 2.8cqi, 11px);
-    }
-    .sheet-totals {
-      padding: 12px 1px;
-      font-size: 10px;
-    }
-    .sheet-totals strong {
-      font-size: clamp(10px, 3.35cqi, 14px);
     }
     .expense-month-navigation {
       gap: 4px;

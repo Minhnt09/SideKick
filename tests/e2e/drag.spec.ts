@@ -114,24 +114,16 @@ test('kéo bám biên 06:00 và 24:00, không vượt khung giờ', async ({ pag
   await page.mouse.up();
   await expect(page.locator('.task-time')).toHaveText('23:30–24:00');
 });
-test('khoản chi có đủ bảy đích ngày, kéo đổi ngày và Hoàn tác', async ({ page }) => {
+test('lịch tháng cập nhật sau khi thêm khoản chi và Hoàn tác', async ({ page }) => {
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-  await page.getByRole('button', { name: 'Tuần', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('50000');
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
-  await expect(page.locator('.expense-day')).toHaveCount(7);
-  const first = await page.locator('.expense-day').first().boundingBox();
-  if (!first) throw new Error('Không có ngày chi tiêu');
-  await drag(page, '.expense-card .task-open', first.width, 0);
-  await expect(page.locator('[data-expense-date="2026-11-24"] .expense-card')).toContainText(
-    'Ăn trưa',
-  );
+  const day = page.locator('[data-month-date="2026-11-23"]');
+  await expect(day).toHaveClass(/has-spending/);
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
-  await expect(page.locator('[data-expense-date="2026-11-23"] .expense-card')).toContainText(
-    'Ăn trưa',
-  );
+  await expect(day).not.toHaveClass(/has-spending/);
 });
 
 test('giữ chuột sát mép trên cuộn tới 06:00 rồi dừng mà vẫn thả được', async ({ page }) => {

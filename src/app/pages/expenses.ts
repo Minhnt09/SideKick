@@ -5,10 +5,9 @@ import { Workspace } from '../workspace';
 import { RecordList } from '../components/record-list';
 import { ExpenseSummary } from '../components/expense-summary';
 import { ExpenseMonth } from '../components/expense-month';
-import { ExpenseWeek } from '../components/expense-week';
 @Component({
   selector: 'app-expenses',
-  imports: [QuickEntry, FinanceDashboard, ExpenseSummary, ExpenseWeek, ExpenseMonth, RecordList],
+  imports: [QuickEntry, FinanceDashboard, ExpenseSummary, ExpenseMonth, RecordList],
   templateUrl: './expenses.html',
 })
 export class ExpensesPage {

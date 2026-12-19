@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-30T12:00:00+07:00'));
   await page.goto('/');
 });
-test('bảng 7 nhóm đúng tháng/ngày, đổi tuần; sửa tiền/nhóm/ngày/xóa/Hoàn tác cập nhật', async ({
+test('bảng 7 nhóm đúng tháng/ngày, đổi tháng; sửa tiền/nhóm/ngày/xóa/Hoàn tác cập nhật', async ({
   page,
 }) => {
   await page.goto('/chi-tieu?finance=classic');
@@ -30,9 +30,9 @@ test('bảng 7 nhóm đúng tháng/ngày, đổi tuần; sửa tiền/nhóm/ngà
   await expect(summary.locator('tbody tr')).toHaveCount(7);
   await expect(summary.locator('[data-category="food"]')).toContainText('40.000');
   await expect(summary.locator('tfoot')).toContainText('40.000');
-  const week = await page.locator('.expense-week').boundingBox(),
+  const month = await page.locator('.expense-month').boundingBox(),
     table = await summary.boundingBox();
-  expect(week && table && table.y >= week.y + week.height).toBeTruthy();
+  expect(month && table && table.y >= month.y + month.height).toBeTruthy();
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
   await page.getByLabel('Số tiền VND').fill('50000');
   await page.getByLabel('Nhóm', { exact: true }).selectOption('other');
@@ -54,9 +54,9 @@ test('bảng 7 nhóm đúng tháng/ngày, đổi tuần; sửa tiền/nhóm/ngà
   await expect(summary.locator('tfoot td')).toHaveText('0 đ');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(summary.locator('tfoot')).toContainText('40.000');
-  await page.getByRole('button', { name: 'Tuần sau' }).click();
+  await page.getByRole('button', { name: 'Tháng sau' }).click();
   await expect(summary.getByRole('heading')).toContainText('12/2026');
-  await page.getByRole('button', { name: 'Tuần trước' }).click();
+  await page.getByRole('button', { name: 'Tháng trước' }).click();
   await expect(summary.getByRole('heading')).toContainText('11/2026');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.expense-week')).toHaveCount(0);
@@ -92,8 +92,8 @@ test('tracking ổn định: tích bằng bàn phím giữ focus, node và scrol
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(page.locator('.calendar-task')).not.toHaveClass(/completed/);
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-  await page.getByRole('button', { name: 'Tuần sau' }).click();
-  await page.getByRole('button', { name: 'Tuần trước' }).click();
+  await page.getByRole('button', { name: 'Tháng sau' }).click();
+  await page.getByRole('button', { name: 'Tháng trước' }).click();
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
   expect(warnings).toEqual([]);
 });

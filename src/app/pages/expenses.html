@@ -43,11 +43,7 @@
         </p>
       </div>
       <div class="expense-overview">
-        <app-expense-week [masked]="state.finance.hidden()"
-          [expenses]="state.service.data().expenses"
-          (edit)="state.open($event, 'Chi tiêu')"
-          (reschedule)="state.moveExpense($event)"
-        />
+        <app-expense-month [calendarOnly]="true" (selectDay)="state.calendar.select($event)" />
         <app-expense-summary />
       </div>
       <app-record-list context="Chi tiêu" />

@@ -29,21 +29,10 @@
     <div class="month-sheet">
       @if (calendarOnly()) {
         <div class="month-binding" aria-hidden="true"></div>
-        <div class="sheet-totals">
-          <div>
-            Đã chi<strong>{{ state.money(state.monthTotal()) }}</strong>
-          </div>
-          <div>
-            Thu nhập<strong>{{ income() ? state.money(income()) : '—' }}</strong>
-          </div>
-        </div>
       }
       <div class="expense-month-weekdays" aria-hidden="true">
         <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span
         ><span>CN</span>
-        @if (calendarOnly()) {
-          <span>Chi tuần</span>
-        }
       </div>
       <div class="expense-month-grid">
         @for (cell of cells(); track $index) {
@@ -86,14 +75,6 @@
             </button>
           } @else {
             <span class="month-day-blank" aria-hidden="true"></span>
-          }
-          @if (calendarOnly() && $index % 7 === 6) {
-            @let week = weeks()[($index - 6) / 7];
-            <div class="week-sum" [attr.title]="state.money(week.amount)">
-              <span>{{ week.range }}</span>
-              <strong class="exact-money">{{ state.money(week.amount) }}</strong>
-              <strong class="short-money">{{ compact(week.amount) }}</strong>
-            </div>
           }
         }
       </div>
