@@ -1,4 +1,4 @@
-<section class="expense-month" aria-label="Chi tiêu cả tháng">
+<section class="expense-month" [class.paper-month]="calendarOnly()" aria-label="Chi tiêu cả tháng">
   @if (!calendarOnly()) {
     <div class="month-total-card">
       <div class="month-total-heading">
@@ -26,46 +26,82 @@
       <h3 aria-live="polite">{{ label() }}</h3>
       <button type="button" aria-label="Tháng sau" (click)="changeMonth(1)">›</button>
     </div>
-    <div class="expense-month-weekdays" aria-hidden="true">
-      <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span
-      ><span>CN</span>
-    </div>
-    <div class="expense-month-grid">
-      @for (cell of cells(); track $index) {
-        @if (cell) {
-          <button
-            type="button"
-            class="month-day"
-            [attr.data-month-date]="cell.date"
-            [class.has-spending]="cell.amount > 0"
-            [class.is-today]="cell.date === state.calendar.today()"
-            [class.is-sunday]="cell.sunday"
-            [attr.aria-pressed]="cell.date === state.selectedDate()"
-            [attr.aria-current]="cell.date === state.calendar.today() ? 'date' : null"
-            [attr.aria-label]="
-              (cell.amount ? compact(cell.amount) + ' ' : '') +
-              cell.number +
-              ', ngày ' +
-              formatDate(cell.date) +
-              ': ' +
-              state.money(cell.amount) +
-              ', xem khoản chi'
-            "
-            [attr.title]="state.money(cell.amount)"
-            (click)="selectDay.emit(cell.date)"
-          >
-            <span class="month-day-amount">{{ cell.amount ? compact(cell.amount) : '' }}</span>{{
-              ' '
-            }}
-            <time [attr.datetime]="cell.date">{{ cell.number }}</time>
-          </button>
-        } @else {
-          <span class="month-day-blank" aria-hidden="true"></span>
+    <div class="month-sheet">
+      @if (calendarOnly()) {
+        <div class="month-binding" aria-hidden="true"></div>
+        <div class="sheet-totals">
+          <div>
+            Đã chi<strong>{{ state.money(state.monthTotal()) }}</strong>
+          </div>
+          <div>
+            Thu nhập<strong>{{ income() ? state.money(income()) : '—' }}</strong>
+          </div>
+          <div>
+            Ngân sách còn<strong [class.over-budget]="budget() && budget() < state.monthTotal()">{{
+              budget() ? state.money(budget() - state.monthTotal()) : '—'
+            }}</strong>
+          </div>
+        </div>
+      }
+      <div class="expense-month-weekdays" aria-hidden="true">
+        <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span
+        ><span>CN</span>
+        @if (calendarOnly()) {
+          <span>Chi tuần</span>
         }
+      </div>
+      <div class="expense-month-grid">
+        @for (cell of cells(); track $index) {
+          @if (cell) {
+            <button
+              type="button"
+              class="month-day"
+              [attr.data-month-date]="cell.date"
+              [class.has-spending]="cell.amount > 0"
+              [class.is-today]="cell.date === state.calendar.today()"
+              [class.is-sunday]="cell.sunday"
+              [attr.aria-pressed]="cell.date === state.selectedDate()"
+              [attr.aria-current]="cell.date === state.calendar.today() ? 'date' : null"
+              [attr.aria-label]="
+                (cell.amount ? compact(cell.amount) + ' ' : '') +
+                cell.number +
+                ', ngày ' +
+                formatDate(cell.date) +
+                ': ' +
+                state.money(cell.amount) +
+                ', xem khoản chi'
+              "
+              [attr.title]="state.money(cell.amount)"
+              (click)="selectDay.emit(cell.date)"
+            >
+              <span class="month-day-amount">
+                @if (cell.amount) {
+                  @if (calendarOnly()) {
+                    <span class="exact-money">{{ state.money(cell.amount) }}</span>
+                  }
+                  <span class="short-money">{{ compact(cell.amount) }}</span>
+                }</span
+              >{{ ' ' }}
+              <time [attr.datetime]="cell.date">{{ cell.number }}</time>
+            </button>
+          } @else {
+            <span class="month-day-blank" aria-hidden="true"></span>
+          }
+          @if (calendarOnly() && $index % 7 === 6) {
+            @let week = weeks()[($index - 6) / 7];
+            <div class="week-sum" [attr.title]="state.money(week.amount)">
+              <span>{{ week.range }}</span>
+              <strong class="exact-money">{{ state.money(week.amount) }}</strong>
+              <strong class="short-money">{{ compact(week.amount) }}</strong>
+            </div>
+          }
+        }
+      </div>
+      @if (calendarOnly()) {
+        <div class="sheet-key"><span>Có chi</span><span>Hôm nay</span><span>Đang chọn</span></div>
+      } @else {
+        <p class="month-grid-hint muted">k = nghìn đồng · tr = triệu đồng.</p>
       }
     </div>
-    <p class="month-grid-hint muted">
-      k = nghìn đồng · tr = triệu đồng.
-    </p>
   </section>
 </section>

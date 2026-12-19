@@ -531,7 +531,7 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
  .expense-month-navigation button { padding:0; min-width:44px; border:1px solid var(--divider); border-radius:50%; font-size:22px; }
  .expense-month-weekdays,.expense-month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; }
  .expense-month-weekdays { padding:6px 0; text-align:center; color:var(--text-secondary); font-size:10px; }
- .expense-month-weekdays span:last-child { color:var(--sunday-small-text); }
+ .expense-month-weekdays span:nth-child(7) { color:var(--sunday-small-text); }
  .month-day { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:48px; min-width:0; padding:3px 0 7px; border:1px solid transparent; border-radius:10px; background:transparent; font-weight:400; }
  .month-day time { font-family:var(--calendar-serif); font-size:16px; line-height:20px; font-weight:500; }
  .month-day-amount { min-height:14px; max-width:100%; font-size:10px; line-height:14px; color:var(--sunday-small-text); white-space:nowrap; font-variant-numeric:tabular-nums; }

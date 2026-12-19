@@ -43,6 +43,13 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     if (desktop) await expect(page.locator('.expense-day')).toHaveCount(7);
     await page.getByRole('button', { name: desktop ? 'Tháng' : 'Theo ngày', exact: true }).click();
     await expect(page.locator('.month-day')).toHaveCount(31);
+    const weeks = page.locator('.week-sum');
+    await expect(weeks).toHaveCount(5);
+    await expect(weeks.first()).toHaveAttribute('title', '112.000 đ');
+    await expect(weeks.last()).toHaveAttribute('title', '40.000 đ');
+    await expect(page.locator('.sheet-totals')).toContainText('152.000 đ');
+    await page.locator('.schedule').screenshot({ path: 'tmp/ledger-' + width + '.png' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.locator('[data-month-date="2026-12-01"]').click();
     await expect(page.locator('.details')).toContainText('77.000 đ');
     await page
