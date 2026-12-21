@@ -13,7 +13,7 @@
     aria-label="Thanh Nhập nhanh"
     [style.--keyboard-offset.px]="keyboardOffset()"
   >
-    @if (!state.calendar.wide()) {
+    @if (!inline() && !state.calendar.wide()) {
       <div class="popup-heading"><h2>Nhập nhanh</h2><button type="button" class="popup-x" aria-label="Đóng Nhập nhanh" (click)="toggle()">×</button></div>
     }
     @if (result(); as answer) {
@@ -70,10 +70,10 @@
         aria-describedby="quick-limit"
         (paste)="paste($event)"
         autocomplete="off"
-        [placeholder]="inline() ? 'Nội dung và số tiền' : '7h mai đi học hoặc ăn cơm 40k'"
+        [placeholder]="inline() ? (state.calendar.wide() ? 'Nội dung và số tiền' : 'Nhập nhanh…') : '7h mai đi học hoặc ăn cơm 40k'"
       />
       <button type="submit" [disabled]="state.busy()">
-        Thực hiện
+        <span>Thực hiện</span>
         <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>

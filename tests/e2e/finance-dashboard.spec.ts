@@ -181,9 +181,17 @@ for (const width of [320, 1920]) {
     await page.setViewportSize({ width, height: 640 });
     await page.goto('/chi-tieu');
     const bar = page.locator('.expense-dashboard .capture-bar');
-    if (width < 1024) await bar.getByRole('button', { name: 'Nhập nhanh' }).click();
     const field = bar.getByRole('textbox', { name: 'Nhập nhanh' });
     await expect(field).toBeVisible();
+    await expect(field).not.toBeFocused();
+    if (width < 1024) {
+      await expect(page.locator('.modes button').first()).toHaveText('Theo ngày');
+      for (const name of ['Thực hiện', 'Quét ảnh & dán chữ', 'Hộp thư']) {
+        const action = bar.getByRole('button', { name });
+        await expect(action).toBeVisible();
+        expect(Math.abs((await action.boundingBox())!.y - (await field.boundingBox())!.y)).toBeLessThan(3);
+      }
+    }
     await expect(page.locator('.quick-panel')).toHaveCSS('position', 'static');
     await expect(page.locator('.quick-shade')).toHaveCount(0);
     const top = await field.evaluate((node) => node.getBoundingClientRect().top);
@@ -230,3 +238,21 @@ for (const width of [320, 390, 430]) {
     await expect(tabs).toHaveCSS('position', 'fixed');
   });
 }
+
+test('Vuốt theo thứ tự Theo ngày, Theo nhóm trên điện thoại', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/chi-tieu');
+  const modes = page.locator('.modes');
+  const swipe = async (from: number, to: number) => {
+    await modes.evaluate((target, [start, end]) => {
+      const point = (clientX: number) => new Touch({ identifier: 1, target, clientX, clientY: 250 });
+      target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [point(start)] }));
+      target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [point(end)] }));
+    }, [from, to]);
+  };
+  await expect(page.locator('.paper-month')).toBeVisible();
+  await swipe(290, 100);
+  await expect(page.locator('.breakdown')).toBeVisible();
+  await swipe(100, 290);
+  await expect(page.locator('.paper-month')).toBeVisible();
+});

@@ -359,18 +359,19 @@ app-finance-dashboard .finance .stats {
   }
   @media (max-width: 1023px) {
     .numbers {
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      flex-wrap: wrap;
     }
     .numbers > * {
+      flex: 1 1 30%;
+      min-width: max-content;
+      max-width: 100%;
       background: var(--paper);
-      padding: 8px;
+      padding: 8px 6px;
     }
-    .numbers > :last-child {
-      grid-column: 1/-1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
+    .numbers strong {
+      font-size: clamp(13px, 3.55vw, 16px);
+      margin-top: 2px;
     }
   }
 }
@@ -441,6 +442,14 @@ app-finance-dashboard {
   justify-content: space-between;
   flex-wrap: wrap;
 }
+.capture-bar .inbox-icon { display: none; }
+.capture-bar .queue-count {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-weight: inherit;
+}
+.capture-bar .queue-count::before { content: '· '; }
 .capture-bar {
   margin-top: 10px;
 }
@@ -760,11 +769,49 @@ app-finance-dashboard {
   display: none;
 }
 @media (max-width: 1023px) {
-  .expense-dashboard app-quick-entry { flex-basis: 100%; }
+  .expense-dashboard .capture-bar {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 6px;
+    margin-block: 8px;
+  }
+  .expense-dashboard .finance { margin-top: 10px; }
+  .expense-dashboard app-quick-entry { flex: 1; }
   .expense-dashboard .quick-toggle { width: 100%; justify-content: center; }
-  .expense-dashboard .quick-form { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .expense-dashboard .quick-form label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .expense-dashboard .quick-panel .popup-heading { position: static; margin: 0; padding: 0; }
+  .expense-dashboard .quick-form { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .expense-dashboard .quick-form input { min-height: 44px; padding-inline: 10px; }
+  .expense-dashboard .quick-form label,
+  .expense-dashboard .quick-form button span,
+  .expense-dashboard .capture-bar > button span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .expense-dashboard .quick-form button,
+  .expense-dashboard .capture-bar > button {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 12px;
+  }
+  .expense-dashboard .capture-bar > button svg { display: block; width: 22px; height: 22px; }
+  .expense-dashboard .capture-bar > button b {
+    position: absolute;
+    top: -5px;
+    right: -3px;
+    min-width: 18px;
+    padding: 0 4px;
+    background: var(--accent);
+    color: var(--paper);
+    font-size: 11px;
+    line-height: 18px;
+  }
+  .expense-dashboard .queue-count::before { content: none; }
+  .expense-dashboard .quick-limit { display: none; }
 }
 
 @media (max-width: 1023px) {

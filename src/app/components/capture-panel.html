@@ -36,13 +36,18 @@
         aria-hidden="true"
       >
         <path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5M3 12h18" /></svg
-      >Quét ảnh & dán chữ
+      ><span>Quét ảnh & dán chữ</span>
       @if (queue().length) {
-        · {{ queue().length }}
+        <b class="queue-count">{{ queue().length }}</b>
       }
     </button>
     <button (click)="open('inbox')">
-      Hộp thư
+      <svg class="inbox-icon" width="21" height="21" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m4 7 8 6 8-6" />
+      </svg>
+      <span>Hộp thư</span>
       @if (pending().length) {
         <b>{{ pending().length }}</b>
       }

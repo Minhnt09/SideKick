@@ -117,13 +117,13 @@ export class FinanceDashboard {
     if (!start || event.touches.length || this.wide()) return;
     const end = event.changedTouches[0];
     const dx = end.clientX - start.clientX;
-    const forward = dx < 0;
+    const toDay = dx > 0;
     if (
       Math.abs(dx) > 55 &&
       Math.abs(dx) > 2 * Math.abs(end.clientY - start.clientY) &&
-      this.byDay() !== forward
+      this.byDay() !== toDay
     )
-      this.tab(forward);
+      this.tab(toDay);
   }
   tab(day: boolean) {
     this.choose(null);

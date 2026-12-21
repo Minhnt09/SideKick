@@ -78,8 +78,8 @@
     </div>
     @if (!wide()) {
       <div class="switch modes">
-        <button [attr.aria-pressed]="!byDay()" (click)="tab(false)">Theo nhóm</button>
         <button [attr.aria-pressed]="byDay()" (click)="tab(true)">Theo ngày</button>
+        <button [attr.aria-pressed]="!byDay()" (click)="tab(false)">Theo nhóm</button>
       </div>
     }
     @if (wide() || byDay()) {

@@ -21,7 +21,7 @@ export class QuickEntry {
   readonly visible = computed(
     () =>
       !this.state.guest() &&
-      (this.state.calendar.wide() || this.open() || this.state.quickRequested()),
+      (this.inline() || this.state.calendar.wide() || this.open() || this.state.quickRequested()),
   );
   readonly result = signal<ParseResult | undefined>(undefined);
   readonly input = viewChild<ElementRef<HTMLInputElement>>('command');
@@ -37,7 +37,7 @@ export class QuickEntry {
     });
     effect(() => {
       const input = this.input()?.nativeElement;
-      if (input && !this.state.calendar.wide())
+      if (input && !this.state.calendar.wide() && (!this.inline() || this.state.quickRequested()))
         setTimeout(() => input.focus({ preventScroll: !this.inline() }));
     });
     effect((onCleanup) => {
