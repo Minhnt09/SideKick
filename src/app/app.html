@@ -178,6 +178,7 @@
         @defer (on immediate) {
           <app-date-field
             id="selected-date-editor"
+            [class.planner-date]="state.inPlanner()"
             label="Ngày đang chọn"
             [value]="state.selectedDate()"
             (valueChange)="$event && state.selectedDate.set($event)"
@@ -231,7 +232,13 @@
             (showDay)="state.showDay($event)"
             (reschedule)="state.moveTask($event)"
             (adjust)="state.open($event)"
-          />
+          >
+            @if (!state.calendar.wide()) {
+              @defer (on immediate) {
+                <app-quick-entry />
+              }
+            }
+          </app-calendar>
           @if (!state.calendar.wide()) {
             <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
             @defer (on immediate) {
@@ -355,7 +362,7 @@
         </div>
       </section>
     }
-    @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu' && state.screen() !== 'Chưa xếp lịch' && !(state.inPlanner() && state.calendar.wide())) {
+    @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu' && state.screen() !== 'Chưa xếp lịch' && !state.inPlanner()) {
       @defer (on immediate) {
         <app-quick-entry />
       }

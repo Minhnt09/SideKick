@@ -121,8 +121,8 @@ button.hour-line {
 }
 @media (max-width: 1023px) {
   .calendar-progress {
-    gap: 8px;
-    padding: 12px 0;
+    gap: 2px 8px;
+    padding: 8px 0;
   }
   .calendar-progress progress {
     width: 50px;
@@ -161,6 +161,11 @@ button.hour-line {
   }
   .active-day {
     background: transparent;
+  }
+}
+@media (max-width: 459px) {
+  .calendar-progress h2 {
+    flex-basis: 100%;
   }
 }
 @media (max-width: 374px) {

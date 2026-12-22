@@ -490,6 +490,35 @@ select:focus-visible {
     box-shadow: none;
   }
 }
+@media (max-width: 1023px) {
+  #selected-date-editor.planner-date:not(:has(.date-picker)) label:not(:focus-within) {
+    position: absolute;
+    clip-path: inset(50%);
+    right: 0;
+  }
+  .calendar:has(> app-quick-entry) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .calendar > app-quick-entry .quick-toggle {
+    position: static;
+    min-height: 44px;
+    padding: 0 10px;
+    gap: 4px;
+    border-radius: 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .calendar > app-quick-entry .quick-toggle::before {
+    font-size: 18px;
+  }
+  .calendar > app-quick-entry .quick-form label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
 @media (max-width: 374px) {
   #selected-date-editor label {
     position: absolute;

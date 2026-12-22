@@ -4,16 +4,19 @@
       <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-0" /></svg>
       Lịch tuần
     </h2>
-    <p>Đã xong {{ progress().done }}/{{ progress().total }}</p>
-    <progress
-      [value]="progress().done"
-      [max]="progress().total || 1"
-      aria-label="Tiến độ công việc trong tuần"
-    ></progress>
-    @if (progress().complete) {
-      <p>Đã xong mọi việc trong tuần này</p>
+    @if (state.wide() || progress().total) {
+      <p>Đã xong {{ progress().done }}/{{ progress().total }}</p>
+      <progress
+        [value]="progress().done"
+        [max]="progress().total || 1"
+        aria-label="Tiến độ công việc trong tuần"
+      ></progress>
+      @if (progress().complete) {
+        <p>Đã xong mọi việc trong tuần này</p>
+      }
     }
   </div>
+  <ng-content />
   <div class="calendar-actions">
     <button type="button" aria-label="Xem danh sách việc" (click)="selectDay(state.selectedDate())">
       <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-1" /></svg>

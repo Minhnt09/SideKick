@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test('ẩn bảng chi tiêu dưới lịch, cột nhập bên phải và lưu dữ liệu', async ({ page }) => {
+  // The first lane is Monday. Keep the same day selected after reloading the expense page.
+  await page.clock.setFixedTime(new Date('2026-12-21T10:00:00+07:00'));
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto('/');
   const calendar = page.locator('.calendar-pane');
