@@ -62,6 +62,7 @@
           >Tên<input
             appAutofocus
             name="title"
+            spellcheck="false"
             [(ngModel)]="state.title"
             (ngModelChange)="changed()"
             (keydown.enter)="enter($event)"
@@ -72,6 +73,7 @@
         <label class="note-body-field"
           >Nội dung<textarea
             name="body"
+            spellcheck="false"
             [(ngModel)]="state.body"
             (ngModelChange)="changed()"
             (keydown.control.enter)="$event.preventDefault(); flush()"

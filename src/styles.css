@@ -660,3 +660,9 @@ body dialog:not(app-finder dialog), .shell .leave-dialog,
     border-radius: 22px 22px 0 0;
   }
 }
+
+.note-title-field input:focus-visible,
+.note-body-field textarea:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 1px;
+}

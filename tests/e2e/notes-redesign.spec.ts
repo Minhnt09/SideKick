@@ -127,3 +127,16 @@ for (const width of [390, 1440]) {
     });
   }
 }
+
+test('tên và nội dung ghi chú tắt kiểm tra chính tả và có viền mảnh khi nhập', async ({ page }) => {
+  await page.goto('/note');
+  await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  for (const label of ['Tên', 'Nội dung']) {
+    const field = page.getByLabel(label, { exact: true });
+    await field.fill('Truyền video liên tục qua RTMP');
+    await expect(field).toBeFocused();
+    await expect(field).toHaveJSProperty('spellcheck', false);
+    await expect(field).toHaveCSS('outline-width', '1px');
+    await expect(field).toHaveCSS('outline-style', 'solid');
+  }
+});
