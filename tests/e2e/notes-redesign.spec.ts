@@ -128,7 +128,7 @@ for (const width of [390, 1440]) {
   }
 }
 
-test('tên và nội dung ghi chú tắt kiểm tra chính tả và có viền mảnh khi nhập', async ({ page }) => {
+test('tên và nội dung ghi chú tắt kiểm tra chính tả và không có viền khi nhập', async ({ page }) => {
   await page.goto('/note');
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   for (const label of ['Tên', 'Nội dung']) {
@@ -136,7 +136,9 @@ test('tên và nội dung ghi chú tắt kiểm tra chính tả và có viền m
     await field.fill('Truyền video liên tục qua RTMP');
     await expect(field).toBeFocused();
     await expect(field).toHaveJSProperty('spellcheck', false);
-    await expect(field).toHaveCSS('outline-width', '1px');
-    await expect(field).toHaveCSS('outline-style', 'solid');
+    await expect(field).toHaveCSS('border-width', '0px');
+    await expect(field).toHaveCSS('outline-style', 'none');
+    await expect(field).toHaveCSS('outline-width', '0px');
+    await expect(field).toHaveCSS('box-shadow', 'none');
   }
 });

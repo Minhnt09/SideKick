@@ -661,8 +661,12 @@ body dialog:not(app-finder dialog), .shell .leave-dialog,
   }
 }
 
-.note-title-field input:focus-visible,
-.note-body-field textarea:focus-visible {
-  outline: 1px solid var(--focus-ring);
-  outline-offset: 1px;
+.note-title-field input:focus,
+.note-body-field textarea:focus {
+  outline: 0 none;
+}
+
+.note-title-field:focus-within,
+.note-body-field:focus-within {
+  color: var(--accent);
 }
