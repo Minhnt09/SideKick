@@ -89,6 +89,19 @@ export class NotesPage {
           : undefined;
       if (!this.state.calendar.wide() && editor && editor !== previousEditor)
         document.querySelector('.note-editor')?.scrollIntoView({ block: 'start' });
+      if (!editor && previousEditor && this.returnPosition) {
+        const { top, id } = this.returnPosition;
+        this.returnPosition = undefined;
+        if (!this.state.calendar.wide()) {
+          const index = this.notes().findIndex(note => note.id === id);
+          const card = document.querySelectorAll<HTMLElement>('.notes-sidebar .note-open')[index];
+          window.scrollTo(0, top);
+          card?.focus({ preventScroll: true });
+          const rect = card?.getBoundingClientRect();
+          if (rect && (rect.top < 0 || rect.bottom > innerHeight - 80))
+            card?.scrollIntoView({ block: 'center' });
+        }
+      }
       previousEditor = editor;
     });
     effect(() => {
@@ -181,6 +194,11 @@ export class NotesPage {
     if (this.state.error()) return;
     this.query('');
     this.state.requestNote();
+  }
+  private returnPosition?: { top: number; id: string };
+  selectCard(note: Note): void {
+    if (!this.state.calendar.wide()) this.returnPosition = { top: window.scrollY, id: note.id };
+    void this.openNote(note);
   }
   async openNote(note: Note): Promise<void> {
     if (note.rev === 0 || (note.id === this.draftPreview()?.id && this.state.editing())) return;

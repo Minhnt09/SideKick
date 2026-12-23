@@ -141,7 +141,7 @@ export async function addNote(page: Page, title: string) {
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Nội dung', { exact: true }).fill('Synthetic Preview fixture only');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('button', { name: /^(Lưu thay đổi|Thêm việc|Thêm khoản chi|Thêm khoản thu)$/ }).click();
   await expect(
     page
       .getByRole('region', { name: 'Danh sách ghi chú', exact: true })

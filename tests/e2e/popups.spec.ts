@@ -16,10 +16,10 @@ test('Cuộn biểu mẫu vẫn thấy nút đóng, chạm ngoài giữ xác nh�
   const title = form.getByLabel('Nội dung', { exact: true });
   await title.fill('Ăn trưa');
   page.once('dialog', (dialog) => dialog.dismiss());
-  await page.touchscreen.tap(5, 200);
+  await page.touchscreen.tap(5, 5);
   await expect(title).toHaveValue('Ăn trưa');
   page.once('dialog', (dialog) => dialog.accept());
-  await page.touchscreen.tap(5, 200);
+  await page.touchscreen.tap(5, 5);
   await expect(form).toBeHidden();
 });
 
@@ -32,7 +32,7 @@ test('Chạm ngoài đóng tìm kiếm và nhập giao dịch', async ({ page })
     await trigger.tap();
     const dialog = page.locator('dialog[open]');
     await expect(dialog).toBeVisible();
-    await page.touchscreen.tap(4, 200);
+    await page.touchscreen.tap(5, 5);
     await expect(dialog).toBeHidden();
   }
 });
@@ -57,7 +57,7 @@ test('Chưa xếp lịch mở popup, ghim nút đóng và giữ nháp thêm nhan
   await expect(form).toBeHidden();
   await add.tap();
   await expect(close).toBeVisible();
-  await page.touchscreen.tap(5, 220);
+  await page.touchscreen.tap(5, 5);
   await expect(form).toBeHidden();
   await expect(quick).toHaveValue('Nháp thêm nhanh');
 });

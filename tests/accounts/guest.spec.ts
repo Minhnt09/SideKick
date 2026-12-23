@@ -76,7 +76,7 @@ for (const width of [1280, 390]) {
         await expect(trigger).toBeFocused();
       }
       await page.goto('/sao-luu');
-      await page.getByRole('button', { name: 'Chọn bản sao', exact: true }).click();
+      await page.getByRole('button', { name: 'Khôi phục từ tệp', exact: true }).click();
       await cancel(page);
       await page.goto('/');
       const cell = page.getByRole('button', { name: /Thêm việc .* lúc 14:00/ }).first();

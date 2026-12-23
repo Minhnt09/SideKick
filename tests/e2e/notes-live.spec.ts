@@ -8,8 +8,8 @@ for (const width of [390, 1440]) {
     const editor = page.locator('.note-editor');
     const list = page.locator('.notes-sidebar');
     await expect(editor.getByLabel('Tên', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: '+ Ghi chú', exact: true })).toBeVisible();
-    await expect(list.getByLabel('Tìm ghi chú')).not.toBeVisible();
+    if (width < 1024) await expect(list).toBeHidden();
+    else await expect(list.getByLabel('Tìm ghi chú')).toBeVisible();
     await editor.getByLabel('Tên', { exact: true }).fill('Ghi chú trực tiếp');
     await editor.getByLabel('Nội dung', { exact: true }).fill('Dòng đầu tiên');
     await expect(list.locator('.note-row')).toHaveCount(1);

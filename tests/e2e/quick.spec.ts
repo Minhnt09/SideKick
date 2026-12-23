@@ -14,7 +14,7 @@ test('câu rõ lưu ngay, có ngày giờ và Hoàn tác; Note ẩn nhập nhanh
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(page.locator('.calendar-task')).toHaveCount(0);
   await input.fill('Bản nháp câu');
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await expect(input).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Nhập nhanh', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();

@@ -1,6 +1,9 @@
 @if (showCreate() && financeDashboardV3) {
   <app-finance-dashboard />
 } @else {
+  @if (showCreate() && state.service.auth.user()?.id === state.service.scope()) {
+    <app-capture-panel [noticeOnly]="true" />
+  }
   <section class="expense-dashboard">
     <div class="expense-heading">
       <h2>Chi tiêu</h2>

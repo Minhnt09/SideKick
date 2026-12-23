@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 test('ảnh đang kéo ở tám cấu hình, reduced motion và không tràn ngang', async ({ page }) => {
@@ -7,7 +8,7 @@ test('ảnh đang kéo ở tám cấu hình, reduced motion và không tràn nga
   await page.getByLabel('Tên', { exact: true }).fill('Họp nhóm thiết kế');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.clock.runFor(5000);
   await expect(page.getByRole('status')).toHaveCount(0);
@@ -60,10 +61,10 @@ test('ảnh lịch Chi tiêu tháng ở tám cấu hình', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-23T12:00:00+07:00') });
   await page.goto('/');
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('50000');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.clock.runFor(5000);
   await expect(page.getByRole('status')).toHaveCount(0);

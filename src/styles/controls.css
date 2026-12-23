@@ -1,0 +1,167 @@
+/* Shared actions and surfaces across routes */
+:is(.shell, dialog) .primary-action,
+.shell .note-save,
+.shell .capture-panel .primary,
+.shell .record-editor button[type='submit'].primary-action {
+  background: var(--accent);
+  border: 1px solid transparent;
+  color: var(--paper);
+  min-height: var(--touch);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+.shell :is(button, summary):not(:disabled) {
+  cursor: pointer;
+}
+.shell :is(button, summary):focus-visible {
+  outline-width: 2px;
+}
+.shell :is(input, textarea, select):focus-visible {
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+.shell :is(.note-title-field input, .note-body-field textarea):focus {
+  outline: 0 none;
+}
+.shell :is(.planner-card, .calendar-pane, .notes-sidebar, .note-editor, .backup-summary) {
+  border-radius: var(--radius-card);
+}
+.shell .popup-heading h2 {
+  font-size: var(--type-section);
+  font-weight: 600;
+}
+.shell .backup-summary {
+  max-width: 680px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin: var(--space-4) auto;
+  padding: clamp(16px, 3vw, 32px);
+  display: grid;
+  line-height: 1.6;
+  gap: var(--space-4);
+}
+.backup-summary h2 {
+  font-size: var(--type-page);
+  font-weight: 600;
+}
+.backup-summary p {
+  margin: 0;
+}
+.backup-summary a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.backup-summary .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.backup-summary .upload {
+  margin: 0;
+}
+.settings-menu .settings-link,
+.settings-menu .offline-info {
+  grid-column: 1/-1;
+  order: 1;
+  text-align: left;
+}
+.settings-menu .settings-link,
+.offline-info summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--type-label);
+  min-height: var(--touch);
+  font-weight: 500;
+}
+.settings-menu .settings-link:hover,
+.offline-info summary:hover {
+  background: var(--soft);
+}
+.settings-menu .settings-link span,
+.offline-info summary::after {
+  font-size: 18px;
+  color: var(--accent);
+}
+.offline-info summary::after {
+  content: '+';
+}
+.offline-info[open] summary::after {
+  content: '−';
+}
+.offline-info summary::-webkit-details-marker {
+  display: none;
+}
+.shell .settings-menu {
+  gap: 4px;
+  box-shadow: var(--shadow-float);
+}
+.settings-menu .offline-info {
+  font-size: var(--type-label);
+  padding: 4px 0 0;
+}
+.settings-menu .offline-info[open] {
+  padding: 8px;
+}
+.account-panel dialog > button {
+  margin: 4px 6px 4px 0;
+  color: var(--accent);
+  border-color: transparent;
+}
+.account-panel dialog .password-visibility {
+  justify-self: start;
+}
+.account-panel dialog > p {
+  margin-top: 12px;
+  line-height: 1.6;
+}
+.account-panel dialog form {
+  gap: var(--space-2);
+}
+.account-panel dialog form label {
+  margin: 4px 0;
+}
+.account-panel dialog form input {
+  min-width: 0;
+}
+@media (max-width: 1023px) {
+  .shell:has(.expense-dashboard) {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+  .shell:has(.expense-dashboard :is(input, textarea):focus, app-record-form .record-editor)
+    .mobile-tabs {
+    display: none;
+  }
+  .shell > .planner-layout:not(.planner-wide) ~ app-record-form .form-panel.record-editor {
+    top: auto;
+    bottom: max(0px, calc(100dvh - var(--finance-height, 100dvh) - var(--finance-offset, 0px)));
+    transform: translateX(-50%);
+    width: min(100%, 540px);
+    max-height: min(92dvh, calc(var(--finance-height, 100dvh) - 12px));
+    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  body .shell dialog.capture-panel[open],
+  body .shell dialog[aria-label='Tài khoản SideKick'][open] {
+    margin: auto auto 0;
+    max-width: 100vw;
+    width: min(540px, 100vw);
+    max-height: 92dvh;
+    border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .shell .record-editor .actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .shell .record-editor .actions button {
+    flex: 1 0 auto;
+  }
+  .shell .record-editor :is(input, select, textarea):not([type='checkbox']) {
+    font-size: var(--type-body);
+  }
+}

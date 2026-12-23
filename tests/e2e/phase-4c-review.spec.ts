@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -25,21 +26,21 @@ for (const width of [390, 768, 1440])
         });
       }
       await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-      await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+      await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
       await page.getByLabel('Nội dung', { exact: true }).fill('Ăn cơm');
       await page.getByLabel('Số tiền VND').fill('40000');
       await page.getByLabel('Nhóm', { exact: true }).selectOption('food');
-      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+      await page.locator(editorSubmit).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await capture('expenses');
-      await page.getByRole('button', { name: 'Note', exact: true }).click();
+      await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
       await capture('notes-empty');
       await page.getByRole('button', { name: '+ Ghi chú' }).click();
       await page.getByLabel('Tên', { exact: true }).fill('Học dịch vụ');
       await page
         .getByLabel('Nội dung', { exact: true })
         .fill('Checklist tự gõ\nĐọc báo cáo\nKiểm tra cấu hình và dấu tiếng Việt.');
-      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+      await page.locator(editorSubmit).click();
       await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
       await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);

@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
@@ -10,22 +11,23 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await page.goto('/');
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Có lịch');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Chưa có lịch');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Tiền điện');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByLabel('Số tiền VND').fill('120000');
+  await page.locator(editorSubmit).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await page.getByRole('button', { name: '+ Ghi chú' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Ghi chép');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Xuất JSON' }).click();
+  await page.getByRole('button', { name: 'Xuất bản sao' }).click();
   const download = await downloading;
   expect(download.suggestedFilename()).toBe('sidekick-sao-luu-2026-12-01.json');
   const file = await download.path();
@@ -35,7 +37,7 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await empty.clock.setFixedTime(backupTime);
   await empty.goto('/');
   await empty.getByRole('button', { name: 'Sao lưu', exact: true }).click();
-  await empty.getByLabel('Chọn bản sao').setInputFiles(file);
+  await empty.getByLabel('Khôi phục từ tệp').setInputFiles(file);
   await expect(empty.getByText('Việc có lịch: 1')).toBeVisible();
   await expect(empty.getByText('Việc chưa xếp lịch: 1')).toBeVisible();
   await expect(empty.getByText('Khoản chi: 1')).toBeVisible();
@@ -44,7 +46,7 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await empty.getByRole('button', { name: 'Thay thế toàn bộ' }).click();
   expect((await safety).suggestedFilename()).toBe('sidekick-sao-luu-2026-12-01.json');
   await expect(empty.getByRole('status')).toContainText('Đã khôi phục');
-  for (const [screen, text] of [['Việc có lịch', 'Có lịch'], ['Công việc', 'Chưa có lịch'], ['Chi tiêu', 'Tiền điện'], ['Note', 'Ghi chép']]) {
+  for (const [screen, text] of [['Việc có lịch', 'Có lịch'], ['Công việc', 'Chưa có lịch'], ['Chi tiêu', 'Tiền điện'], ['Ghi chú', 'Ghi chép']]) {
     await empty.getByRole('button', { name: screen, exact: true }).click();
     if(screen==='Công việc') await expect(empty.locator('.record .title textarea')).toHaveValue(text);
     else await expect(empty.getByRole('region', {name:'Danh sách',exact:true}).getByText(text, { exact: true })).toBeVisible();
@@ -54,7 +56,7 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
 
 test('từ chối JSON hỏng trên 10 MB và vẫn khôi phục được tệp lich-ai cũ', async ({ page }) => {
   await page.goto('/sao-luu');
-  const input = page.getByLabel('Chọn bản sao');
+  const input = page.getByLabel('Khôi phục từ tệp');
   await input.setInputFiles({
     name: 'qua-lon.json',
     mimeType: 'application/json',
@@ -71,6 +73,6 @@ test('từ chối JSON hỏng trên 10 MB và vẫn khôi phục được tệp 
   await page.getByRole('button', { name: 'Thay thế toàn bộ' }).click();
   await downloading;
   await expect(page.getByRole('status')).toContainText('Đã khôi phục');
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await expect(page.getByText('Ghi chú từ bản sao cũ', { exact: true })).toBeVisible();
 });

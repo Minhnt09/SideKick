@@ -99,7 +99,7 @@ button.hour-line {
   left: 0;
   right: 0;
   border-top: 2px solid var(--amber);
-  z-index: 3;
+  z-index: 0;
   pointer-events: none;
 }
 .time-marker:before {

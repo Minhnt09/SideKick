@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 test('ảnh 2b nhiều việc trùng giờ ở tám cấu hình', async ({ page }) => {
@@ -18,7 +19,7 @@ test('ảnh 2b nhiều việc trùng giờ ở tám cấu hình', async ({ page 
     await page.getByLabel('Giờ bắt đầu').fill(start);
     await page.getByLabel('Giờ kết thúc').fill(end);
     await page.getByLabel('Màu', { exact: true }).selectOption(color);
-    await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+    await page.locator(editorSubmit).click();
     await expect(page.locator('form.form-panel')).toHaveCount(0);
   }
   await page.clock.runFor(5000);
@@ -33,7 +34,7 @@ test('ảnh 2b nhiều việc trùng giờ ở tám cấu hình', async ({ page 
     ]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator('.overlap-label')).toHaveText(width < 1024 ? '+3 việc' : '+2 việc');
+      await expect(page.locator('.overlap-label')).toHaveText(width < 1024 ? '+3 việc' : '+4 việc');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );

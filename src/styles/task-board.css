@@ -490,7 +490,7 @@ app-task-board {
     .num,
     .title strong,
     .title s,
-    .record:not(.expanded) :is(.priority, .stage, .due, .memo, .ops),
+    .record:not(.expanded) :is(.pct, .priority, .stage, .due, .memo, .ops),
     .expanded .summary {
       display: none;
     }
@@ -500,8 +500,7 @@ app-task-board {
       grid-template-columns: 40px 1fr 1fr 1fr 44px;
       grid-template-areas:
         'check title title title star'
-        '. summary summary summary more'
-        '. pct pct pct pct';
+        '. summary summary summary more';
       align-items: center;
       border-bottom: 1px solid var(--divider);
       padding: 5px 0;
@@ -591,6 +590,7 @@ app-task-board {
     .badge {
       padding: 4px 7px;
       background: var(--divider);
+      color: var(--text-primary);
       border-radius: 7px;
       font-weight: 600;
     }
@@ -695,4 +695,16 @@ app-task-board {
   min-width: 0;
   width: 100%;
   padding-inline: 4px;
+}
+
+@media (min-width:1024px) {
+  app-task-board .compact :is(th[data-column='progress'],th[data-column='description'],td.pct,td.memo) { display:none; }
+  app-task-board .compact th:nth-child(3) { width:38%; }
+  app-task-board table :is(td,th) { border-inline:0; }
+  app-task-board .compact-toggle { padding:4px 10px; font-size:13px; }
+}
+@media (max-width:1023px) {
+  app-task-board .compact-toggle { display:none; }
+  app-task-board .record:not(.expanded) .pct { display:none; }
+  app-task-board .summary button { min-height:40px; }
 }

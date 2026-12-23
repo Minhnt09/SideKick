@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test, type Page } from '@playwright/test';
 
 async function create(page: Page, title: string, start: string, end: string) {
@@ -5,7 +6,7 @@ async function create(page: Page, title: string, start: string, end: string) {
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Giờ bắt đầu').fill(start);
   await page.getByLabel('Giờ kết thúc').fill(end);
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 

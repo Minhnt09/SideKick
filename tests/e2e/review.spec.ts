@@ -11,7 +11,7 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/');
-      for (const screen of ['Việc có lịch', 'Công việc', 'Chi tiêu', 'Note', 'Sao lưu']) {
+      for (const screen of ['Việc có lịch', 'Công việc', 'Chi tiêu', 'Ghi chú', 'Sao lưu']) {
         await page
           .getByRole('button', {
             name: screen,
@@ -21,8 +21,9 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
         if (screen !== 'Sao lưu') {
           await page
             .getByRole('button', {
+              exact: true,
               name:
-                screen === 'Note'
+                screen === 'Ghi chú'
                   ? '+ Ghi chú'
                   : screen === 'Chi tiêu'
                     ? '+ Thêm khoản chi'
@@ -45,13 +46,13 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
               '-' +
               colorScheme +
               '-' +
-              ['Việc có lịch', 'Công việc', 'Chi tiêu', 'Note', 'Sao lưu'].indexOf(screen) +
+              ['Việc có lịch', 'Công việc', 'Chi tiêu', 'Ghi chú', 'Sao lưu'].indexOf(screen) +
               '.png',
           ),
           fullPage: true,
         });
         if (screen !== 'Sao lưu')
-          await page.getByRole('button', { name: screen === 'Note' ? 'Quay lại danh sách' : 'Bỏ thay đổi', exact: true }).click();
+          await page.getByRole('button', { name: screen === 'Ghi chú' ? 'Quay lại danh sách' : 'Bỏ thay đổi', exact: true }).click();
       }
     }
   }

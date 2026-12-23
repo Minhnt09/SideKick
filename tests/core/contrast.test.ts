@@ -15,12 +15,12 @@ function contrast(foreground: string, background: string): number {
 test('hai token Chủ nhật tối đạt ngưỡng số lớn và nhỏ trên ba nền', () => {
   const css = readFileSync('src/styles/tokens.css', 'utf8').split(':root[data-theme="dark"]')[1];
   const token = (name: string) => {
-    const result = new RegExp('--' + name + ': #([a-f0-9]{6});').exec(css);
+    const result = new RegExp('--' + name + ': #([a-f0-9]{6});', 'i').exec(css);
     if (!result) throw new Error('Thiếu token ' + name);
-    return result[1];
+    return result[1].toLowerCase();
   };
-  expect(token('sunday-large-text')).toBe('ff6b76');
-  expect(token('sunday-small-text')).toBe('ff9aa1');
+  expect(token('sunday-large-text')).toBe('e2a798');
+  expect(token('sunday-small-text')).toBe('e2a798');
   for (const name of ['calendar-background','surface-background','selected-date-background']) {
     expect(contrast(token('sunday-large-text'), token(name))).toBeGreaterThanOrEqual(3);
     expect(contrast(token('sunday-small-text'), token(name))).toBeGreaterThanOrEqual(4.5);

@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { test, expect } from '@playwright/test';
 import {
   fixtureAccounts,
@@ -25,15 +26,15 @@ test('two sessions retain both conflict versions and receive remote deletion', a
     await grantPreviewAccess(other);
     const second = await other.newPage();
     await login(second, a);
-    await second.getByRole('button', { name: 'Note', exact: true }).click();
+    await second.getByRole('button', { name: 'Ghi chú', exact: true }).click();
     await page.getByRole('button', { name: 'Sửa', exact: true }).click();
     await page.getByLabel('Nội dung', { exact: true }).fill('Bản sửa A');
     await second.getByRole('button', { name: 'Sửa', exact: true }).click();
     await second.getByLabel('Nội dung', { exact: true }).fill('Bản sửa B');
-    await second.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+    await second.locator(editorSubmit).click();
     await expect(second.locator('.notice [role=status]')).toContainText('Đã lưu thay đổi');
     await synced(second);
-    await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+    await page.locator(editorSubmit).click();
     await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toBeVisible();
     await page.getByText('Bản trên máy chủ', { exact: true }).click();
     await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toContainText('Bản sửa B');

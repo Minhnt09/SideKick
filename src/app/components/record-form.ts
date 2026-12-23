@@ -31,7 +31,6 @@ export class RecordForm {
       if (
         active instanceof HTMLElement &&
         host.contains(active) &&
-        this.state.formScreen() === 'Chi tiêu' &&
         !this.state.calendar.wide()
       ) {
         const rect = active.getBoundingClientRect();

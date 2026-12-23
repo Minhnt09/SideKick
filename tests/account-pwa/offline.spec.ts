@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { openAccountMenu } from '../account-menu';
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -35,18 +36,18 @@ test('installed production shell: write with real offline network, reload offlin
     await expect
       .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30000 })
       .toBe(true);
-    await page.getByRole('button', { name: 'Note', exact: true }).click();
+    await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
     await context.setOffline(true);
     await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
     await page.getByLabel('Tên', { exact: true }).fill('Offline PWA');
     await page.getByLabel('Nội dung', { exact: true }).fill('Giữ khi tải lại');
-    await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+    await page.locator(editorSubmit).click();
     await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toContainText(
       'Đã lưu trên máy',
     );
     await page.reload();
     await expect(page.getByRole('heading', { name: 'SideKick', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Note', exact: true }).click();
+    await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
       'Offline PWA',
     );
@@ -63,7 +64,7 @@ test('installed production shell: write with real offline network, reload offlin
     await second.getByLabel('Email', { exact: true }).fill(email);
     await second.getByLabel('Mật khẩu', { exact: true }).fill(password);
     await second.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-    await second.getByRole('button', { name: 'Note', exact: true }).click();
+    await second.getByRole('button', { name: 'Ghi chú', exact: true }).click();
     await expect(second.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
       'Giữ khi tải lại',
     );

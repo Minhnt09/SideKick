@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 
@@ -22,7 +23,7 @@ test('ảnh lịch 2a ở 390, 768, 1024 và 1440 sáng/tối', async ({ page })
     await page.getByLabel('Giờ bắt đầu', { exact: true }).fill(start);
     await page.getByLabel('Giờ kết thúc', { exact: true }).fill(end);
     await page.getByLabel('Màu', { exact: true }).selectOption(color);
-    await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+    await page.locator(editorSubmit).click();
     if (title === 'Viết ghi chú' || title === 'Đi bộ buổi sáng') {
       await page
         .locator('.record')

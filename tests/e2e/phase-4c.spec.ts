@@ -1,10 +1,11 @@
+import { editorSubmit } from '../editor-selectors';
 import { test, expect, type Page } from '@playwright/test';
 async function save(page: Page) {
   if (await page.getByRole('button', { name: 'Lưu ngay', exact: true }).count()) {
     await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
     await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
     await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
-  } else await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  } else await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 async function note(page: Page, title: string, body: string) {
@@ -21,7 +22,7 @@ test('bảng 7 nhóm đúng tháng/ngày, đổi tháng; sửa tiền/nhóm/ngà
   page,
 }) => {
   await page.goto('/chi-tieu?finance=classic');
-  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn cơm');
   await page.getByLabel('Số tiền VND').fill('40000');
   await page.getByLabel('Nhóm', { exact: true }).selectOption('food');
@@ -102,7 +103,7 @@ for (const width of [390, 1440])
     await page.setViewportSize({ width, height: 900 });
     const range = await page.getByLabel('Tuần đang xem').textContent();
     const date = await page.getByLabel('Ngày đang chọn', { exact: true }).inputValue();
-    await page.getByRole('button', { name: 'Note', exact: true }).click();
+    await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
     await expect(page.getByText('Chưa có ghi chú', { exact: true })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Nhập nhanh', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Nhập nhanh', exact: true })).toHaveCount(0);
@@ -111,10 +112,8 @@ for (const width of [390, 1440])
     await note(page, 'Học dịch vụ', 'Cấu hình hệ thống');
     await expect(page.locator('.note-row strong')).toHaveText(['Học dịch vụ', 'Họp nhóm']);
     await expect(page.locator('.note-open').first()).toHaveAttribute('title', /01\/12\/2026/);
-    await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
     await page.getByLabel('Tìm ghi chú').fill('DOC BAO CAO');
     await expect(page.locator('.note-row strong')).toHaveText(['Họp nhóm']);
-    await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
     await page.getByLabel('Tìm ghi chú').fill('khongtimthay');
     await expect(page.getByText('Không tìm thấy ghi chú', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Xóa từ khóa' }).click();
@@ -127,7 +126,7 @@ for (const width of [390, 1440])
     if (width === 390) {
       const box = await page.locator('.note-editor').boundingBox();
       expect(box?.width).toBeLessThanOrEqual(390);
-      await expect(page.locator('.notes-sidebar')).toBeVisible();
+      await expect(page.locator('.notes-sidebar')).toBeHidden();
     } else {
       const left = await page.locator('.notes-sidebar').boundingBox(),
         right = await page.locator('.note-editor').boundingBox();
@@ -163,7 +162,7 @@ for (const width of [390, 1440])
 test('Note tự lưu khi đổi ghi chú; rời trang và lỗi IndexedDB giữ nháp rồi thử lại', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await note(page, 'Ghi chú A', 'Nội dung A');
   await note(page, 'Ghi chú B', 'Nội dung B');
   await page.locator('.note-open').filter({ hasText: 'Ghi chú A' }).click();
@@ -199,7 +198,7 @@ test('Note tự lưu khi đổi ghi chú; rời trang và lỗi IndexedDB giữ 
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await page.locator('.note-open').filter({ hasText: 'Ghi chú B' }).click();
   await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('B cần lưu');
 });

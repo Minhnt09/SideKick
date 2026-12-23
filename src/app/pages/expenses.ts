@@ -1,3 +1,4 @@
+import { CapturePanel } from '../components/capture-panel';
 import { QuickEntry } from '../components/quick-entry';
 import { FinanceDashboard } from '../components/finance-dashboard';
 import { Component, inject, input, signal, afterEveryRender } from '@angular/core';
@@ -7,7 +8,7 @@ import { ExpenseSummary } from '../components/expense-summary';
 import { ExpenseMonth } from '../components/expense-month';
 @Component({
   selector: 'app-expenses',
-  imports: [QuickEntry, FinanceDashboard, ExpenseSummary, ExpenseMonth, RecordList],
+  imports: [CapturePanel, QuickEntry, FinanceDashboard, ExpenseSummary, ExpenseMonth, RecordList],
   templateUrl: './expenses.html',
 })
 export class ExpensesPage {

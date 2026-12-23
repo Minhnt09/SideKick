@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { openSettings, openAccountMenu, openAccountDetails } from '../account-menu';
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
@@ -60,11 +61,11 @@ async function retry(page: Page) {
   await page.getByRole('button', { name: 'Thử đồng bộ lại' }).click();
 }
 async function addNote(page: Page, title: string, body = 'Nội dung thử') {
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Nội dung', { exact: true }).fill(body);
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   await expect(
     page.getByRole('region', { name: 'Danh sách', exact: true }).getByText(title, { exact: true }),
@@ -83,7 +84,7 @@ test('v1 import previews counts, restores all groups from empty browser, reimpor
   await login(page, a.email);
   await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   const fixture = fileURLToPath(new URL('./fixtures/v1.json', import.meta.url));
-  await page.getByLabel('Chọn bản sao', { exact: true }).setInputFiles(fixture);
+  await page.getByLabel('Khôi phục từ tệp', { exact: true }).setInputFiles(fixture);
   await expect(page.getByText('Ghi chú: 1', { exact: true })).toBeVisible();
   const before = await a.api.rpc('account_snapshot');
   expect(before.data.notes).toHaveLength(0);
@@ -97,7 +98,7 @@ test('v1 import previews counts, restores all groups from empty browser, reimpor
   expect(snapshot.data.tasks).toHaveLength(2);
   expect(snapshot.data.expenses).toHaveLength(1);
   expect(snapshot.data.notes).toHaveLength(1);
-  await page.getByLabel('Chọn bản sao', { exact: true }).setInputFiles(fixture);
+  await page.getByLabel('Khôi phục từ tệp', { exact: true }).setInputFiles(fixture);
   await expect(
     page.getByText('Bản giống hệt được bỏ qua: 4. ID mới: 0.', { exact: true }),
   ).toBeVisible();
@@ -112,7 +113,7 @@ test('v1 import previews counts, restores all groups from empty browser, reimpor
   await login(second, a.email);
   await second.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   const downloading = second.waitForEvent('download');
-  await second.getByRole('button', { name: 'Xuất JSON', exact: true }).click();
+  await second.getByRole('button', { name: 'Xuất bản sao', exact: true }).click();
   const download = await downloading;
   const stream = await download.createReadStream();
   const parts = [];
@@ -133,7 +134,7 @@ test('v1 import previews counts, restores all groups from empty browser, reimpor
     expect(exported[table].map((r: { id: string }) => r.id).sort()).toEqual(
       snapshot.data[table].map((r: { id: string }) => r.id).sort(),
     );
-  await second.getByRole('button', { name: 'Note', exact: true }).click();
+  await second.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await expect(second.getByText('Ghi chú từ bản sao cũ', { exact: true })).toBeVisible();
   await fresh.close();
 });
@@ -146,7 +147,7 @@ test('forms, quick multi-expense, undo and task revision writes reach server', a
   await login(page, a.email);
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Form task');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('.notice [role=status]')).toContainText('Đã lưu thay đổi');
   await synced(page);
   let remote = await a.api.rpc('account_snapshot');
@@ -199,7 +200,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await context.route('**/rest/v1/**', (route) => route.abort('internetdisconnected'));
   await addNote(page, 'Offline còn nguyên');
   await page.reload();
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await expect(page.getByText('Offline còn nguyên', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   page.on('dialog', (dialog) => dialog.accept());
@@ -216,7 +217,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
   await context.unroute('**/rest/v1/**');
   await login(page, b.email);
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await page.locator('.find-trigger').click();
   await expect(page.locator('app-finder dialog')).not.toContainText('Offline còn nguyên');
   await page.locator('.finder-top').getByText('Lịch sử').click();
@@ -231,7 +232,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
   await login(page, a.email);
   await synced(page);
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await expect(page.getByText('Offline còn nguyên', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp riêng của A');
   expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(2);
@@ -250,16 +251,16 @@ test('two devices retain both conflict versions, remote deletion arrives, explic
   await configure(other);
   const second = await other.newPage();
   await login(second, a.email);
-  await second.getByRole('button', { name: 'Note', exact: true }).click();
+  await second.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await page.locator('.note-open').filter({ hasText: 'Chung' }).click();
   await page.clock.install();
   await page.getByLabel('Nội dung', { exact: true }).fill('Bản sửa A');
   await second.locator('.note-open').filter({ hasText: 'Chung' }).click();
   await second.getByLabel('Nội dung', { exact: true }).fill('Bản sửa B');
-  await second.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await second.locator(editorSubmit).click();
   await expect(second.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   await synced(second);
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await page.locator(editorSubmit).click();
   await openSettings(page);
   await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toBeVisible();
   await page.getByText('Bản trên máy chủ', { exact: true }).click();
@@ -301,7 +302,7 @@ test('account drag changes server schedule only after drop and undo writes a new
   await page.getByLabel('Tên', { exact: true }).fill('Kéo trên tài khoản');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await synced(page);
   await page.locator('.task-open').scrollIntoViewIfNeeded();
@@ -365,7 +366,7 @@ test('write outage keeps queued edit, read-only still exports, retry recovers', 
   await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toContainText('Chỉ đọc');
   await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Xuất JSON', exact: true }).click();
+  await page.getByRole('button', { name: 'Xuất bản sao', exact: true }).click();
   const download = await downloading;
   const stream = await download.createReadStream();
   const chunks = [];
@@ -385,7 +386,7 @@ test('account draft resumes on the right screen after reload and navigation from
   const a = await account();
   await configure(context);
   await login(page, a.email);
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   await page.clock.install();
   await page.getByLabel('Tên', { exact: true }).fill('Nháp cần khôi phục');
@@ -398,7 +399,7 @@ test('account draft resumes on the right screen after reload and navigation from
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp cần khôi phục');
   await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Chưa gửi lên máy chủ');
   expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(0);
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
   await synced(page);
   await openAccountDetails(page);
@@ -424,7 +425,7 @@ test('late backup read from A is discarded after switching to B in the same docu
     };
   });
   await page
-    .getByLabel('Chọn bản sao', { exact: true })
+    .getByLabel('Khôi phục từ tệp', { exact: true })
     .setInputFiles(fileURLToPath(new URL('./fixtures/v1.json', import.meta.url)));
   await expect
     .poll(() =>
@@ -446,7 +447,7 @@ test('late backup read from A is discarded after switching to B in the same docu
   await page.evaluate(() =>
     (window as unknown as { releaseSidekickRead: () => void }).releaseSidekickRead(),
   );
-  await expect(page.getByRole('button', { name: 'Xuất JSON', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Xuất bản sao', exact: true })).toBeEnabled();
   await expect(
     page.getByRole('heading', { name: 'Xác nhận nhập vào tài khoản', exact: true }),
   ).toHaveCount(0);
@@ -465,12 +466,12 @@ test('Shortcuts inbox accepts signed amounts, confirms once and undoes across sy
  expect((await receiver.rpc('capture_receive',movement)).data).toBe(true);
  await page.goto('/chi-tieu');
  await page.getByRole('button',{name:/Hộp thư\s*1/}).click();
- const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+ const dialog=page.getByRole('dialog', { name: /^(Nhập|Duyệt) giao dịch$/ });
  await dialog.getByText('Thiếu giao dịch từ ngân hàng?').click();
  await expect(dialog.getByText(/Máy chủ nhận giao dịch gần nhất/)).toBeVisible();
  await dialog.getByRole('button',{name:'Duyệt',exact:true}).click();
- await expect(dialog.getByLabel('Số tiền VND')).toHaveValue('215000');
- await dialog.getByRole('button',{name:'Lưu giao dịch'}).click();
+ await expect(dialog.locator('.review-amount')).toContainText('215.000');
+ await dialog.getByRole('button',{name:'Ghi khoản thu'}).click();
  const rows=async()=> (await a.api.rpc('account_snapshot_v2')).data.incomes;
  await expect.poll(rows).toHaveLength(1);
  page.once('dialog',d=>d.accept());
@@ -485,12 +486,12 @@ test('iPhone pairing QR, fallback code and cancellation keep the inbox clean',as
  await login(page,a.email);
  await page.setViewportSize({width:1280,height:850});
  await page.goto('/chi-tieu?shortcut=1');
- const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+ const dialog=page.getByRole('dialog', { name: /^(Nhập|Duyệt) giao dịch$/ });
  await dialog.getByText('Mở trên iPhone bằng mã QR').click();
  await expect(dialog.locator('img')).toHaveAttribute('src',/^data:image/);
  await page.setViewportSize({width:320,height:720});
  await expect(dialog.getByRole('link',{name:/Tải SideKick Auto/})).toHaveAttribute('href',/SideKick-Auto.shortcut$/);
- await dialog.getByText(/Tôi đã cài SideKick Auto/).click();
+ await dialog.getByText(/Ghép nối SideKick Auto/).click();
  await dialog.getByRole('button',{name:'Tạo mã ghép nối'}).click();
  await expect(dialog.getByRole('button',{name:'Sao chép mã dự phòng'})).toBeVisible();
  await expect(dialog.getByRole('button',{name:'Kết nối với SideKick'})).toBeVisible();
@@ -523,10 +524,10 @@ test('bank notice opens the inbox from Calendar, refreshes and clears after appr
   await expect(notice).not.toContainText('215');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await notice.click();
-  const dialog = page.getByRole('dialog', { name: 'Nhập giao dịch' });
+  const dialog = page.getByRole('dialog', { name: /^(Nhập|Duyệt) giao dịch$/ });
   await dialog.getByRole('button', { name: 'Duyệt', exact: true }).click();
-  await expect(dialog.getByLabel('Số tiền VND')).toHaveValue('215000');
-  await dialog.getByRole('button', { name: 'Lưu giao dịch' }).click();
+  await expect(dialog.locator('.review-amount')).toContainText('215.000');
+  await dialog.getByRole('button', { name: 'Ghi khoản chi' }).click();
   await expect(dialog.getByRole('button', { name: 'Hoàn tác giao dịch' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Đóng nhập giao dịch' }).click();
   await expect(notice).toHaveCount(0);
@@ -568,7 +569,7 @@ test('private push opt-in, reopen inbox, disable and revoke on logout', async ({
     })});
   },device);
   await page.goto('/chi-tieu?inbox=1');
-  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+  const dialog=page.getByRole('dialog', { name: /^(Nhập|Duyệt) giao dịch$/ });
   const enable=dialog.getByRole('button',{name:'Bật thông báo'});
   const disable=dialog.getByRole('button',{name:'Tắt thông báo'});
   await enable.click({timeout:10000});
@@ -712,7 +713,7 @@ test('receipt and notification race creates one review and one expense, with ind
   expect(await expenses()).toHaveLength(0);
   await page.goto('/chi-tieu');
   await page.getByRole('button',{name:/Hộp thư\s*1/}).click();
-  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+  const dialog=page.getByRole('dialog', { name: /^(Nhập|Duyệt) giao dịch$/ });
   await expect(dialog.getByText('Biên lai',{exact:true})).toBeVisible();
   await dialog.getByText('Chia sẻ biên lai từ iPhone').click();
   await expect(dialog.getByRole('link',{name:/Tải SideKick Receipt/})).toHaveAttribute('href','/SideKick-Receipt.shortcut');
@@ -720,7 +721,7 @@ test('receipt and notification race creates one review and one expense, with ind
   await dialog.getByRole('button',{name:'Hộp thư',exact:true}).click();
   await dialog.getByRole('button',{name:'Duyệt',exact:true}).click();
   await expect(dialog.locator('input[name=text]')).toHaveValue('Ăn trưa');
-  await dialog.getByRole('button',{name:'Lưu giao dịch'}).click();
+  await dialog.getByRole('button',{name:'Ghi khoản chi'}).click();
   await expect.poll(expenses).toHaveLength(1);
   expect((await phone.rpc('capture_receipt',payload)).data).toBe(2);
   expect((await a.api.rpc('capture_list')).data.items).toHaveLength(1);
@@ -744,11 +745,11 @@ test('TCB Smart suggests once, requires review and supports undo',async ({page, 
   const rows=async()=> (await a.api.rpc('account_snapshot_v2')).data.expenses;
   expect(await rows()).toHaveLength(0);
   await page.goto('/chi-tieu?inbox=1');
-  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+  const dialog=page.getByRole('dialog', { name: /^(Nhập|Duyệt) giao dịch$/ });
   await expect(dialog).toContainText('Gợi ý · GrabFood');
   await expect(dialog).toContainText('Chưa xác định được mục đích chi');
   await dialog.locator('article').filter({ hasText: 'GrabFood' }).getByText('Duyệt',{exact:true}).click();
-  await dialog.getByRole('button',{name:'Lưu giao dịch'}).click();
+  await dialog.getByRole('button',{name:'Ghi khoản chi'}).click();
   await expect.poll(rows).toMatchObject([{amount:55000,category:'food',text:'GrabFood'}]);
   page.once('dialog',d=>d.accept());
   await dialog.getByRole('button',{name:'Hoàn tác giao dịch'}).click();
@@ -781,7 +782,7 @@ test('MB Smart isolates diagnostics and holds a debit for its TCB counterpart',a
   await send(mb,'0','v2:missing');
   expect((await a.api.rpc('account_snapshot_v2')).data.expenses).toHaveLength(0);
   await page.goto('/chi-tieu?inbox=1');
-  const dialog=page.getByRole('dialog',{name:'Nhập giao dịch'});
+  const dialog=page.getByRole('dialog', { name: /^(Nhập|Duyệt) giao dịch$/ });
   await expect(dialog).toContainText('Có thể là chuyển nội bộ');
   await dialog.getByRole('button',{name:'Phím tắt',exact:true}).click();
   await dialog.getByLabel('Phím tắt kết nối').selectOption('MBSMART');

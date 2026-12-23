@@ -1,11 +1,6 @@
 <div class="notes-heading">
   <h2>Ghi chú</h2>
-  <button
-    type="button"
-    class="note-create"
-    [disabled]="state.busy()"
-    (click)="newNote()"
-  >
+  <button type="button" class="note-create" [disabled]="state.busy()" (click)="newNote()">
     + Ghi chú
   </button>
 </div>
@@ -25,7 +20,15 @@
             <span class="sr-only">Đã lưu</span>
           }
           <div class="actions">
-            <button type="button" (click)="state.closeNote()">Quay lại danh sách</button>
+            <button
+              type="button"
+              class="close-note"
+              aria-label="Quay lại danh sách"
+              title="Quay lại danh sách"
+              (click)="state.closeNote()"
+            >
+              <span aria-hidden="true">{{ state.calendar.wide() ? '×' : '‹ Danh sách' }}</span>
+            </button>
             <button type="submit" class="note-save" [disabled]="state.busy()">Lưu ngay</button>
           </div>
         </div>
@@ -40,7 +43,8 @@
           </div>
         }
         <label class="note-title-field"
-          ><span class="sr-only">Tên</span><input
+          ><span class="sr-only">Tên</span
+          ><input
             appAutofocus
             name="title"
             spellcheck="false"
@@ -52,7 +56,8 @@
             autocomplete="off"
         /></label>
         <label class="note-body-field"
-          ><span class="sr-only">Nội dung</span><textarea
+          ><span class="sr-only">Nội dung</span
+          ><textarea
             name="body"
             spellcheck="false"
             [(ngModel)]="state.body"
@@ -65,7 +70,9 @@
           ></textarea>
         </label>
         @if (state.body.length >= 49000) {
-          <div class="note-editor-footer muted">{{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</div>
+          <div class="note-editor-footer muted">
+            {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự
+          </div>
         }
       </form>
     } @else {
@@ -84,29 +91,37 @@
         {{ selecting() ? 'Xong' : 'Chọn' }}
       </button>
     </div>
-    <details class="note-search-tools">
-      <summary>Tìm và sắp xếp ghi chú</summary>
+    <div class="note-filters">
       <label class="note-search"
-        >Tìm ghi chú<input
+        ><span class="sr-only">Tìm ghi chú</span
+        ><input
           type="search"
           [ngModel]="state.query()"
           (ngModelChange)="query($event)"
-          placeholder="Tìm theo tên hoặc nội dung"
+          placeholder="Tìm ghi chú…"
       /></label>
-      <div class="notes-sort-row">
-        <span class="muted">{{ notes().length }} ghi chú</span>
-        <label
-          >Sắp xếp<select
-            aria-label="Sắp xếp ghi chú"
-            [ngModel]="sort()"
-            (ngModelChange)="sort.set($event)"
+      <details
+        class="note-search-tools"
+        #options
+        (keydown.escape)="options.open = false"
+        (focusout)="!options.contains($any($event.relatedTarget)) && (options.open = false)"
+      >
+        <summary aria-label="Tùy chọn sắp xếp" title="Sắp xếp ghi chú">⇅</summary>
+        <div class="notes-sort-row">
+          <span class="muted">{{ notes().length }} ghi chú</span>
+          <label
+            >Sắp xếp<select
+              aria-label="Sắp xếp ghi chú"
+              [ngModel]="sort()"
+              (ngModelChange)="sort.set($event); options.open = false"
+            >
+              <option value="updated">Mới cập nhật</option>
+              <option value="title">Tên A–Z</option>
+            </select></label
           >
-            <option value="updated">Mới cập nhật</option>
-            <option value="title">Tên A–Z</option>
-          </select></label
-        >
-      </div>
-    </details>
+        </div>
+      </details>
+    </div>
     @if (selecting()) {
       <div class="notes-selection-bar">
         <label class="checkbox"
@@ -146,7 +161,7 @@
           <button
             class="note-open"
             type="button"
-            (click)="openNote(note)"
+            (click)="selectCard(note)"
             [disabled]="state.busy()"
             [attr.title]="note.rev ? updated(note.updatedAt) : null"
             [attr.aria-pressed]="note.id === draftPreview()?.id"
@@ -161,10 +176,18 @@
             <details class="note-menu" name="note-options" #menu>
               <summary aria-label="Tùy chọn ghi chú">···</summary>
               <div class="note-menu-actions">
-                <button type="button" (click)="menu.open = false; openNote(note)" [disabled]="state.busy()">
+                <button
+                  type="button"
+                  (click)="menu.open = false; selectCard(note)"
+                  [disabled]="state.busy()"
+                >
                   Sửa
                 </button>
-                <button type="button" [disabled]="state.busy()" (click)="menu.open = false; askDelete([note])">
+                <button
+                  type="button"
+                  [disabled]="state.busy()"
+                  (click)="menu.open = false; askDelete([note])"
+                >
                   Xóa
                 </button>
               </div>
@@ -190,7 +213,12 @@
   class="notes-delete-dialog"
   (cancel)="$event.preventDefault(); cancelDelete()"
 >
-  <div class="popup-heading"><h2 id="delete-notes-title">Xóa {{ pendingDelete().length }} ghi chú?</h2><button type="button" class="popup-x" aria-label="Đóng xác nhận xóa" (click)="cancelDelete()">×</button></div>
+  <div class="popup-heading">
+    <h2 id="delete-notes-title">Xóa {{ pendingDelete().length }} ghi chú?</h2>
+    <button type="button" class="popup-x" aria-label="Đóng xác nhận xóa" (click)="cancelDelete()">
+      ×
+    </button>
+  </div>
   <p>Các ghi chú đã chọn sẽ bị xóa.</p>
   <div class="actions">
     <button type="button" (click)="cancelDelete()">Hủy</button

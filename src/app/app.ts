@@ -66,6 +66,10 @@ export class App {
       this.finderRequested.set(true);
     }
   }
+  openBank(mode: 'inbox' | 'setup'): void {
+    this.settingsOpen.set(false);
+    this.state.bankRequest.set(mode);
+  }
   readonly settingsOpen = signal(false);
   @HostListener('document:click', ['$event'])
   closeSettings(event: MouseEvent): void {

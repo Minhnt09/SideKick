@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả chưa ghi', async ({
   page,
@@ -10,7 +11,7 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
   await page.getByLabel('Tên', { exact: true }).fill('Cuộn sát mép');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('Đã lưu');
   await page.clock.runFor(5000);
@@ -50,7 +51,7 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
 test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiếp và quay lại', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('textbox', { name: 'Ngày đang chọn', exact: true }).fill('28/11/2026');
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await expect(page).toHaveURL(/\/note$/);
   await page.getByRole('button', { name: '+ Ghi chú' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Nháp route');
@@ -63,16 +64,14 @@ test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiế
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp route');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await expect(page).toHaveURL(/\/chi-tieu$/);
-  await expect(page.getByRole('textbox', { name: 'Ngày đang chọn', exact: true })).toHaveValue(
-    '28/11/2026',
-  );
+  await expect(page.locator('[data-month-date="2026-11-28"]')).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/sao-luu$/);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Xuất JSON' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Xuất bản sao' })).toBeVisible();
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
   await expect(page.locator('.calendar')).toBeVisible();
 });

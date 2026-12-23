@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test, type Page, type CDPSession } from '@playwright/test';
 test.use({ hasTouch: true });
 async function touch(cdp: CDPSession, page: Page, x: number, y: number, dy: number) {
@@ -23,7 +24,7 @@ for (const width of [390, 1180])
       await page.getByLabel('Tên', { exact: true }).fill('Cảm ứng');
       await page.getByLabel('Giờ bắt đầu').fill('07:00');
       await page.getByLabel('Giờ kết thúc').fill('10:00');
-      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+      await page.locator(editorSubmit).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       const cdp = await context.newCDPSession(page);
       await page.locator('.task-open').scrollIntoViewIfNeeded();

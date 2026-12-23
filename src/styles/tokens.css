@@ -1,11 +1,26 @@
 :root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-dialog: 18px;
+  --touch: 44px;
+  --type-page: 24px;
+  --type-section: 18px;
+  --type-body: 16px;
+  --type-label: 14px;
+  --type-meta: 12px;
+  --shadow-float: 0 8px 28px rgb(0 0 0 / 12%);
   color-scheme: light;
   --calendar-background: #F3F1EB;
   --surface-background: #FFFEF9;
   --text-primary: #272924;
   --text-secondary: #68665D;
   --accent: #32574C;
-  --divider: #D8D5CB;
+  --divider: #E5E2D9;
   --positive: #38664D;
   --negative: #A04435;
   --sunday-small-text: #984738;
@@ -39,7 +54,7 @@
   --drop-background: var(--amber-tint);
   --today-underline: var(--accent);
   --focus-ring: var(--accent);
-  --control-border: var(--divider);
+  --control-border: color-mix(in srgb, var(--text-secondary) 38%, var(--surface-background));
   --drop-border: var(--accent);
   --notice-background: var(--surface-background);
   --notice-text: var(--text-primary);
@@ -52,15 +67,17 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --calendar-background: #171A19;
-  --surface-background: #242826;
-  --text-primary: #EEEFE9;
-  --text-secondary: #B6BCB7;
-  --accent: #B0D4BF;
-  --divider: #404640;
-  --positive: #B0D4BF;
+  --calendar-background: #171A18;
+  --surface-background: #232824;
+  --text-primary: #ECEFE9;
+  --text-secondary: #B7BDB5;
+  --accent: #ADD2BE;
+  --divider: #383E3B;
+  --positive: #ADD2BE;
   --negative: #EDA998;
   --sunday-small-text: #E2A798;
+  --sunday-large-text: #E2A798;
+  --selected-date-background: #323935;
   --task-blue-background: #333835;
   --task-blue-text: #E2E4DE;
   --task-blue-border: #9FAAA1;

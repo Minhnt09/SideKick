@@ -105,12 +105,14 @@ for (const width of [320, 1440]) {
     const field = board.locator('.pct input');
     await expect(field).toHaveValue('35');
     await expect(board.locator('.stage select')).toHaveValue('1');
+    if (width < 1024) await board.getByLabel('Tùy chọn công việc').click();
     await field.fill('65');
     await field.press('Enter');
     await expect(board.locator('.meter i')).toHaveAttribute('style', /65%/);
     await page.reload();
     await expect(field).toHaveValue('65');
     await board.screenshot({ path: 'tmp/progress-' + width + '.png' });
+    if (width < 1024) await board.getByLabel('Tùy chọn công việc').click();
     await field.fill('100');
     await field.press('Enter');
     await expect(field).toHaveCount(0);
@@ -166,6 +168,7 @@ test.describe('Kéo cảm ứng', () => {
     const name = page.getByLabel('Tên việc mới');
     await name.fill('Thử chạm');
     await name.press('Enter');
+    await page.getByLabel('Tùy chọn công việc').click();
     const meter = page.locator('.meter'),
       field = page.locator('.pct input');
     await meter.scrollIntoViewIfNeeded();

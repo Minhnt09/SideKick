@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { reviewPath } from './review-output';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -30,7 +31,7 @@ for (const width of [390, 1440])
         }
         async function saveTitle(label: string, value: string) {
           await page.getByLabel(label, { exact: true }).fill(value);
-          await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+          await page.locator(editorSubmit).click();
           if (await page.locator('.note-composer').count()) {
             await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
             await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
@@ -65,10 +66,11 @@ for (const width of [390, 1440])
         await saveTitle('Tên', 'Gửi báo giá');
         await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
         await audit('expenses');
-        await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+        await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
         await audit('form-expense');
+        await page.getByLabel('Số tiền VND').fill('40000');
         await saveTitle('Nội dung', 'Ăn cơm');
-        await page.getByRole('button', { name: 'Note', exact: true }).click();
+        await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
         await audit('notes');
         await page.getByRole('button', { name: '+ Ghi chú' }).click();
         await audit('form-note');

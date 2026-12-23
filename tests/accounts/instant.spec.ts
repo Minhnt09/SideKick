@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { openAccountMenu } from '../account-menu';
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
@@ -76,7 +77,7 @@ for (const width of [1280, 390])
       );
       await page.getByLabel('Tên', { exact: true }).fill('Instant signup note');
       await page.getByLabel('Nội dung', { exact: true }).fill('No confirmation email required');
-      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+      await page.locator(editorSubmit).click();
       await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toHaveText('Đã đồng bộ');
       await openAccountMenu(page);
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();

@@ -70,7 +70,7 @@ test('hosted write outage: server readonly retains queue, reads and export work,
     await test.step('export preserves both synced data and queued local edit during actual server outage', async () => {
       await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
       const downloading = page.waitForEvent('download');
-      await page.getByRole('button', { name: 'Xuất JSON', exact: true }).click();
+      await page.getByRole('button', { name: 'Xuất bản sao', exact: true }).click();
       const stream = await (await downloading).createReadStream();
       const chunks = [];
       for await (const chunk of stream!) chunks.push(chunk);

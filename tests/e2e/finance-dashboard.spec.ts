@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { seed } from './seed-expenses';
@@ -46,7 +47,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     const food = page.locator('[data-category="food"]');
     await expect(food).toContainText('117.000 đ');
     await expect(food).toContainText('77%');
-    await expect(page.locator('.legend button')).toHaveCount(7);
+    await expect(page.locator('.legend button')).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
@@ -75,7 +76,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       .first()
       .click();
     await page.getByLabel('Số tiền VND').fill('23000');
-    await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+    await page.locator(editorSubmit).click();
     await expect(stats).toContainText('155.000 đ');
     if (!desktop) await page.getByRole('button', { name: 'Theo nhóm', exact: true }).click();
     await page.reload();
@@ -106,7 +107,7 @@ for (const width of [390, 1366]) {
     await page.getByRole('button', { name: 'Thu nhập', exact: true }).click();
     await page.getByLabel('Nội dung', { exact: true }).fill('Lương tháng 12');
     await page.getByLabel('Số tiền VND').fill('18000000');
-    await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    await page.locator(editorSubmit).click();
     await expect(stats).toContainText('17.848.000 đ');
     await expect(stats).toContainText('18.000.000 đ');
     await page.reload();
@@ -129,7 +130,7 @@ for (const width of [390, 1366]) {
     await income.click();
     await page.locator('.stats .match').first().click();
     await page.getByLabel('Số tiền VND').fill('12000000');
-    await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    await page.locator(editorSubmit).click();
     await expect(stats).toContainText('11.848.000 đ');
     await page.locator('.stats .match').first().click();
     await page.locator('form.record-editor').getByText('Xóa', { exact: true }).click();
@@ -223,14 +224,15 @@ test('Tổng quan và biểu đồ cuộn cùng lịch chi tiêu', async ({ page
 });
 
 for (const width of [320, 390, 430]) {
-  test('Tiêu đề và điều hướng cuộn cùng trang Chi tiêu ' + width, async ({ page }) => {
+  test('Tiêu đề cuộn, điều hướng cố định ở Chi tiêu ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.goto('/chi-tieu');
     await expect(page.locator('.capture-bar')).toBeVisible();
     const heading = page.locator('.expense-heading');
     const tabs = page.locator('.mobile-tabs');
     await expect(heading).toBeInViewport();
-    await expect(tabs).not.toBeInViewport();
+    await expect(tabs).toBeInViewport();
+    await expect(tabs).toHaveCSS('position', 'fixed');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(tabs).toBeInViewport({ ratio: 0.95 });
     await expect(heading).not.toBeInViewport();
@@ -255,4 +257,17 @@ test('Vuốt theo thứ tự Theo ngày, Theo nhóm trên điện thoại', asyn
   await expect(page.locator('.breakdown')).toBeVisible();
   await swipe(100, 290);
   await expect(page.locator('.paper-month')).toBeVisible();
+});
+
+test('số tiền mới để trống và vẫn cho phép nhập một đồng', async ({page}) => {
+  await page.goto('/chi-tieu');
+  await page.getByRole('button', {name:'+ Thêm khoản chi', exact:true}).click();
+  const amount = page.getByLabel('Số tiền VND');
+  const submit = page.locator('form.record-editor button[type="submit"]');
+  await expect(amount).toHaveValue('');
+  await expect(submit).toBeDisabled();
+  await amount.fill('1');
+  await expect(submit).toBeEnabled();
+  await amount.clear();
+  await expect(submit).toBeDisabled();
 });

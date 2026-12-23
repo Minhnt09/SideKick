@@ -28,7 +28,7 @@ export class DraftService {
     end: '10:00',
     color: 'blue',
     category: 'other',
-    amount: 1,
+    amount: 0,
     scheduled: false,
   });
   readonly pending = signal(false);

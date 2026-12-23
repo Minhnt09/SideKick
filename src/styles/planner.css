@@ -856,3 +856,22 @@ app-quick-entry {
     flex: 1;
   }
 }
+
+/* The date and week controls share a row when space allows. */
+@media (min-width:1024px) {
+  .date-line { grid-template-columns:auto auto 1fr; padding: 16px 24px; margin-bottom: 16px; }
+  .date-line .week-controls { grid-column:3; justify-self:end; background:var(--paper); border:1px solid var(--line); }
+  .date-number { font-size:58px; line-height:68px; }
+  .task-overflow summary { display:grid; place-items:center; list-style:none; min-width:44px; min-height:44px; color:var(--text-secondary); }
+  .task-overflow summary::-webkit-details-marker { display:none; }
+  .task-overflow[open] { background:var(--soft); border-radius:10px; }
+  .task-overflow[open] > div { padding:4px; }
+  .row-tools .task-overflow button { width:auto; padding:6px; white-space:nowrap; background:var(--paper); margin-top:4px; }
+  .row-tools .task-overflow button svg { display:none; }
+  .planner-tools .daily-tasks .record:has(.task-overflow[open]) { flex-wrap:wrap; }
+  .row-tools:has(details[open]) { align-items:start; flex-wrap:wrap; }
+}
+@media (max-width:1023px) {
+  .date-line { padding: 6px 12px; gap:4px 10px; }
+  .date-number { font-size:38px; line-height:42px; }
+}

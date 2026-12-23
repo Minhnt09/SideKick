@@ -11,7 +11,7 @@ for (const existing of [false, true]) {
   await page.getByLabel('Tên',{exact:true}).fill('Discard this edit');
   await page.getByRole('button',{name:'Việc có lịch',exact:true}).click();
   await page.getByRole('button',{name:'Bỏ thay đổi',exact:true}).click();
-  await page.getByRole('button',{name:'Note',exact:true}).click();
+  await page.getByRole('button',{name:'Ghi chú',exact:true}).click();
   await page.clock.runFor(1500);
   await expect(page.getByLabel('Tên',{exact:true})).toHaveValue('');
   await expect(page.locator('.notes-sidebar')).not.toContainText('Discard this edit');

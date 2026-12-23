@@ -42,7 +42,7 @@ for (const width of [1280, 390]) {
         ['/note', '+ Ghi chú', 'form'],
         ['/', 'Nhập nhanh', 'quick'],
         ['/chua-xep-lich', 'Thêm dòng', 'unscheduled'],
-        ['/sao-luu', 'Chọn bản sao', 'import'],
+        ['/sao-luu', 'Khôi phục từ tệp', 'import'],
       ] as const) {
         await page.goto(path);
         const trigger = page.getByRole('button', { name, exact: true });
@@ -68,7 +68,7 @@ for (const width of [1280, 390]) {
           if (width === 390) await page.getByRole('button', { name: 'Đóng Nhập nhanh' }).click();
         } else if (kind === 'unscheduled')
           await expect(page.getByLabel('Tên việc mới', { exact: true })).toBeFocused();
-        else await expect(page.getByLabel('Chọn bản sao', { exact: true })).toHaveCount(1);
+        else await expect(page.getByLabel('Khôi phục từ tệp', { exact: true })).toHaveCount(1);
         await accountMenu(page);
         await logout(page);
         await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);

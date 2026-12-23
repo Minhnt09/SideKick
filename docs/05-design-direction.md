@@ -1,5 +1,29 @@
 # SideKick — Định hướng thiết kế
 
+## Giao diện hiện hành · 24/12/2026
+
+Bảng màu và kích thước dùng chung nằm trong [tokens.css](../src/styles/tokens.css). Khi thay đổi chủ đề, cập nhật biểu tượng PWA bằng lệnh build và chạy kiểm tra độ tương phản ở cả hai chế độ.
+
+| Vai trò | Sáng | Tối |
+|---|---|---|
+| Nền trang | `#F3F1EB` | `#171A18` |
+| Bề mặt | `#FFFEF9` | `#232824` |
+| Chữ chính | `#272924` | `#ECEFE9` |
+| Chữ phụ | `#68665D` | `#B7BDB5` |
+| Nhấn và focus | `#32574C` | `#ADD2BE` |
+| Đường phân cách | `#E5E2D9` | `#383E3B` |
+| Số Chủ nhật | `#984738` | `#E2A798` |
+
+- Dùng Be Vietnam Pro cho giao diện và Lora cho các chi tiết lịch. Các cỡ chữ chính là 24, 18, 16, 14 và 12 px. Dùng bước 4 px cho khoảng cách, bo góc 10, 14 và 18 px cho điều khiển, thẻ và hộp thoại.
+- Ưu tiên một hành động chính trong mỗi nhóm. Vùng chạm mục tiêu 44 px. Hành động phụ của công việc nằm trong menu mở rộng. Giữ cảnh báo, lỗi, xác nhận và hoàn tác ở nơi cần quyết định.
+- Từ 1024 px, đặt thẻ ghi chú bên trái và trình soạn bên phải. Ở màn hình nhỏ, chỉ hiện danh sách hoặc trình soạn. Khi đóng, trả tiêu điểm về thẻ vừa mở.
+- Biểu mẫu di động mở sát đáy. Giữ chỗ cho bàn phím và vùng an toàn. Giữ dữ liệu nháp khi thay đổi kích thước màn hình.
+- Khoản chi mới bắt đầu với ô số tiền trống. Dùng dấu chấm phân cách hàng nghìn. Tách hàng chờ ảnh và văn bản khỏi hộp thư ngân hàng. Luôn yêu cầu xác nhận trước khi ghi giao dịch.
+
+## Tài liệu thiết kế ban đầu
+
+Các mục 1–9 bên dưới ghi lại thiết kế cũ và số đo của phiên bản đó. Khi triển khai giao diện hiện hành, dùng quy ước ở đầu trang và các giá trị trong mã nguồn.
+
 ## 1. Hướng thị giác
 
 - Dùng số ngày lớn kiểu lịch bloc Việt Nam làm điểm nhìn của ngày đang chọn. Mọi số ngày Chủ nhật dùng đỏ, kể cả số lớn khi chọn Chủ nhật. Đặt thứ, tháng và năm gần số ngày để đọc được ngày đầy đủ.

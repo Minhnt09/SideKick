@@ -52,7 +52,7 @@ test('Preview UI: real login, JSON v1 retry, empty browser recovery and account 
         } else await route.continue();
       });
       await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
-      await page.getByLabel('Chọn bản sao', { exact: true }).setInputFiles(file);
+      await page.getByLabel('Khôi phục từ tệp', { exact: true }).setInputFiles(file);
       for (const text of ['Việc có lịch: 1', 'Việc chưa xếp lịch: 1', 'Khoản chi: 1', 'Ghi chú: 1'])
         await expect(page.getByText(text, { exact: true })).toBeVisible();
       expect((await snapshot(a)).tasks).toHaveLength(0);
@@ -69,7 +69,7 @@ test('Preview UI: real login, JSON v1 retry, empty browser recovery and account 
       await retry(page);
       await synced(page);
       await context.unroute('**/rest/v1/rpc/apply_command');
-      await page.getByLabel('Chọn bản sao', { exact: true }).setInputFiles(file);
+      await page.getByLabel('Khôi phục từ tệp', { exact: true }).setInputFiles(file);
       await expect(
         page.getByText('Bản giống hệt được bỏ qua: 4. ID mới: 0.', { exact: true }),
       ).toBeVisible();
@@ -86,7 +86,7 @@ test('Preview UI: real login, JSON v1 retry, empty browser recovery and account 
       await login(second, a);
       await second.getByRole('button', { name: 'Sao lưu', exact: true }).click();
       const downloading = second.waitForEvent('download');
-      await second.getByRole('button', { name: 'Xuất JSON', exact: true }).click();
+      await second.getByRole('button', { name: 'Xuất bản sao', exact: true }).click();
       const stream = await (await downloading).createReadStream();
       const chunks = [];
       for await (const chunk of stream!) chunks.push(chunk);
@@ -107,7 +107,7 @@ test('Preview UI: real login, JSON v1 retry, empty browser recovery and account 
         text: 'Cơm',
       });
       expect(exported.notes[0].body).toBe(fixture.notes[0].body);
-      await second.getByRole('button', { name: 'Note', exact: true }).click();
+      await second.getByRole('button', { name: 'Ghi chú', exact: true }).click();
       await expect(
         second
           .getByRole('region', { name: 'Danh sách ghi chú', exact: true })
@@ -123,7 +123,7 @@ test('Preview UI: real login, JSON v1 retry, empty browser recovery and account 
         'Đã lưu trên máy',
       );
       await page.reload();
-      await page.getByRole('button', { name: 'Note', exact: true }).click();
+      await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
       await expect(
         page
           .getByRole('region', { name: 'Danh sách ghi chú', exact: true })
@@ -133,7 +133,7 @@ test('Preview UI: real login, JSON v1 retry, empty browser recovery and account 
       await logout(page);
       await context.unroute('**/rest/v1/**');
       await login(page, b);
-      await page.getByRole('button', { name: 'Note', exact: true }).click();
+      await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
       await expect(
         page
           .getByRole('region', { name: 'Danh sách ghi chú', exact: true })
@@ -146,7 +146,7 @@ test('Preview UI: real login, JSON v1 retry, empty browser recovery and account 
       await logout(page);
       await login(page, a);
       await synced(page);
-      await page.getByRole('button', { name: 'Note', exact: true }).click();
+      await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
       await expect(
         page
           .getByRole('region', { name: 'Danh sách ghi chú', exact: true })

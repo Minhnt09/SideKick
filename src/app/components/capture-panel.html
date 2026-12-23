@@ -1,5 +1,5 @@
 <div aria-live="polite" aria-atomic="true">
-  @if (remote && pending().length) {
+  @if (!hideNotice() && remote && pending().length) {
     <button type="button" class="bank-notice" (click)="open('inbox')" aria-haspopup="dialog">
       <svg
         width="24"
@@ -42,8 +42,17 @@
       }
     </button>
     <button (click)="open('inbox')">
-      <svg class="inbox-icon" width="21" height="21" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="inbox-icon"
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <rect x="3" y="5" width="18" height="14" rx="2" />
         <path d="m4 7 8 6 8-6" />
       </svg>
@@ -66,7 +75,7 @@
   (paste)="$event.clipboardData?.files?.length && scan($event.clipboardData?.files ?? null)"
 >
   <header>
-    <h2 id="capture-title">Nhập giao dịch</h2>
+    <h2 id="capture-title">{{ reviewDraft() ? 'Duyệt giao dịch' : 'Nhập giao dịch' }}</h2>
     <button aria-label="Đóng nhập giao dịch" [disabled]="busy()" (click)="panel.close()">×</button>
   </header>
   <nav aria-label="Cách nhập">
@@ -76,7 +85,7 @@
         [attr.aria-pressed]="tab() === opt"
         (click)="change($any(opt))"
       >
-        {{ ['Quét ảnh', 'Hộp thư', 'Phím tắt'][$index] }}
+        {{ ['Nhập', 'Hộp thư', 'Phím tắt'][$index] }}
       </button>
     }
   </nav>
@@ -86,48 +95,60 @@
   @if (info()) {
     <p role="status">{{ info() }}</p>
   }
-  @if (tab() === 'scan') {
+  @if (tab() === 'scan' || reviewDraft()) {
     @if (progress()) {
       <p role="status">{{ progress() }}</p>
       <button (click)="cancel()">Dừng quét</button>
     }
-    @if (queue()[0]; as row) {
+    @if (reviewDraft() || queue()[0]; as row) {
       <form (ngSubmit)="save(row)">
-        <strong>{{ row.origin }} · Còn {{ queue().length }} mục</strong>
-        @if (row.warning) {
-          <p>{{ row.warning }}</p>
+        @if (row.item; as item) {
+          <div class="review-amount">
+            <span
+              >{{ item.bank }} · {{ row.direction === 'expense' ? 'Khoản chi' : 'Khoản thu' }}</span
+            >
+            <strong>{{ state.money(item.amount) }}</strong>
+            <span>{{ state.formattedDate(row.date) }} · {{ item.time.slice(11, 16) }}</span>
+          </div>
+        } @else {
+          <strong>{{ row.origin }} · Còn {{ queue().length }} mục</strong>
         }
-        <label
-          >Loại giao dịch<select
-            name="direction"
-            [disabled]="!!row.item || busy()"
-            [(ngModel)]="row.direction"
-            (ngModelChange)="row.group = 'other'; row.confirmed = false"
+        @if (row.warning) {
+          <p class="caution">{{ row.warning }}</p>
+        }
+        @if (!row.item) {
+          <label
+            >Loại giao dịch<select
+              name="direction"
+              [disabled]="!!row.item || busy()"
+              [(ngModel)]="row.direction"
+              (ngModelChange)="row.group = 'other'; row.confirmed = false"
+            >
+              <option value="unknown">Chọn thu hoặc chi</option>
+              <option value="expense">Khoản chi</option>
+              <option value="income">Khoản thu</option>
+            </select></label
           >
-            <option value="unknown">Chọn thu hoặc chi</option>
-            <option value="expense">Khoản chi</option>
-            <option value="income">Khoản thu</option>
-          </select></label
-        >
-        <label
-          >Số tiền VND<input
-            [type]="state.finance.hidden() ? 'password' : 'text'"
-            inputmode="numeric"
-            name="amount"
-            autocomplete="off"
-            [disabled]="!!row.item || busy()"
-            [ngModel]="row.amount"
-            (ngModelChange)="amountInput(row, $event)"
-            maxlength="11"
-        /></label>
-        <label
-          >Ngày giao dịch<input
-            type="date"
-            name="date"
-            [disabled]="!!row.item || busy()"
-            [(ngModel)]="row.date"
-            (ngModelChange)="row.confirmed = false"
-        /></label>
+          <label
+            >Số tiền VND<input
+              [type]="state.finance.hidden() ? 'password' : 'text'"
+              inputmode="numeric"
+              name="amount"
+              autocomplete="off"
+              [disabled]="!!row.item || busy()"
+              #amountField
+              [value]="editingAmount() ?? row.amount?.toLocaleString('vi-VN') ?? ''"
+              (focus)="editingAmount.set(row.amount?.toString() ?? '')"
+              (blur)="editingAmount.set(null)"
+              (input)="amountInput(row, amountField.value)"
+              maxlength="11"
+          /></label>
+          <app-date-field
+            label="Ngày giao dịch"
+            [value]="row.date"
+            (valueChange)="row.date = $event; row.confirmed = false"
+          />
+        }
         <label
           >Nội dung giao dịch<input
             type="text"
@@ -164,7 +185,7 @@
         @if (row.item; as item) {
           <div class="buttons">
             <button type="button" [disabled]="busy()" (click)="action(item, 'internal')">
-              Nội bộ
+              Chuyển nội bộ
             </button>
             <button type="button" [disabled]="busy()" (click)="action(item, 'skip')">Bỏ qua</button>
           </div>
@@ -174,46 +195,68 @@
             {{ row.item ? 'Để sau' : 'Bỏ qua' }}
           </button>
           <button class="primary" type="submit" [disabled]="!valid(row) || busy() || !!progress()">
-            Lưu giao dịch
+            {{
+              row.item
+                ? row.direction === 'expense'
+                  ? 'Ghi khoản chi'
+                  : 'Ghi khoản thu'
+                : 'Lưu giao dịch'
+            }}
           </button>
         </div>
       </form>
     } @else if (!progress()) {
-      <h3>Hóa đơn hoặc ảnh chuyển khoản</h3>
-      <p>
-        Ảnh được đọc trên máy. Lần đầu cần mạng để tải bộ nhận diện. Kiểm tra số tiền và ngày trước
-        khi lưu.
-      </p>
-      <input
-        type="file"
-        hidden
-        #camera
-        accept="image/*"
-        capture="environment"
-        (change)="files(camera)"
-      />
-      <input type="file" hidden #library accept="image/*" multiple (change)="files(library)" />
-      <div class="buttons">
-        <button class="primary" (click)="library.click()">Chọn ảnh</button
-        ><button (click)="camera.click()">Chụp ảnh</button>
+      <div class="buttons scan-method">
+        <button [attr.aria-pressed]="scanMode() === 'photo'" (click)="scanMode.set('photo')">
+          Ảnh
+        </button>
+        <button [attr.aria-pressed]="scanMode() === 'text'" (click)="scanMode.set('text')">
+          Văn bản
+        </button>
       </div>
-      <p>Tối đa 10 ảnh.</p>
-      <label
-        >Thông báo ngân hàng<textarea
-          [(ngModel)]="raw"
-          maxlength="6000"
-          rows="3"
-          placeholder="Dán nội dung biến động số dư, không dán OTP"
-          autocomplete="off"
-          spellcheck="false"
-        ></textarea>
-      </label>
-      <button class="primary" [disabled]="!raw.trim()" (click)="parse()">Nhận diện văn bản</button>
+      @if (scanMode() === 'photo') {
+        <h3>Hóa đơn hoặc ảnh chuyển khoản</h3>
+        <p>
+          Ảnh được đọc trên máy. Lần đầu cần mạng để tải bộ nhận diện. Kiểm tra số tiền và ngày
+          trước khi lưu.
+        </p>
+        <input
+          type="file"
+          hidden
+          #camera
+          accept="image/*"
+          capture="environment"
+          (change)="files(camera)"
+        />
+        <input type="file" hidden #library accept="image/*" multiple (change)="files(library)" />
+        <div class="buttons">
+          <button class="primary" (click)="library.click()">Chọn ảnh</button
+          ><button (click)="camera.click()">Chụp ảnh</button>
+        </div>
+        <p>Tối đa 10 ảnh.</p>
+      } @else {
+        <p>Không dán mã OTP, mật khẩu hoặc thông tin đăng nhập.</p>
+        <label
+          >Thông báo ngân hàng<textarea
+            [(ngModel)]="raw"
+            maxlength="6000"
+            rows="3"
+            placeholder="Dán nội dung biến động số dư, không dán OTP"
+            autocomplete="off"
+            spellcheck="false"
+          ></textarea>
+        </label>
+        <button class="primary" [disabled]="!raw.trim()" (click)="parse()">
+          Nhận diện văn bản
+        </button>
+      }
     }
-    <p>
-      Bản xem trước chỉ giữ đến khi rời trang. Chữ bạn dán có thể chứa số tiền kể cả khi bật chế độ
-      ẩn.
-    </p>
+    @if (!reviewDraft() && (scanMode() === 'text' || queue().length)) {
+      <p>
+        Bản xem trước chỉ giữ đến khi rời trang. Chữ bạn dán có thể chứa số tiền kể cả khi bật chế
+        độ ẩn.
+      </p>
+    }
   } @else if (tab() === 'inbox') {
     @if (remote) {
       <app-bank-push />
@@ -252,7 +295,7 @@
               <p>Có thể là chuyển nội bộ. Kiểm tra khoản đối ứng trong 5 phút.</p>
             }
             <button class="primary" [disabled]="busy()" (click)="review(i)">Duyệt</button>
-            <button [disabled]="busy()" (click)="action(i, 'internal')">Nội bộ</button
+            <button [disabled]="busy()" (click)="action(i, 'internal')">Chuyển nội bộ</button
             ><button [disabled]="busy()" (click)="action(i, 'skip')">Bỏ qua</button>
           </div>
         </article>
@@ -306,7 +349,6 @@
       </p>
     }
   } @else {
-    <button (click)="clearRules()">Xóa nhóm đã ghi nhớ khi quét</button>
     <h3>Kết nối ngân hàng · iPhone</h3>
     <p>
       Mọi giao dịch cần bạn xác nhận trước khi ghi sổ. Khóa Auto dùng chung cho các ngân hàng đã
@@ -321,11 +363,14 @@
         >
           @for (b of banks; track b) {
             <option [value]="b">
-              {{ bankNames[b] }}{{ connected().includes(b) ? ' · Đã cấp khóa' : '' }}
+              {{ bankNames[b].split(' · ')[0] }}
             </option>
           }
         </select></label
       >
+      <p class="connection-name">
+        {{ bankNames[bank] }}{{ connected().includes(bank) ? ' · Đã cấp khóa' : '' }}
+      </p>
       @if (desktop) {
         <details (toggle)="$any($event.target).open && !qr() && showQr()">
           <summary>Mở trên iPhone bằng mã QR</summary>
@@ -359,9 +404,13 @@
         </article>
       }
       <button (click)="alert.set(''); refresh()" [disabled]="busy()">Kiểm tra trạng thái</button>
-      @if (connected().includes(bank)) {
-        <button [disabled]="busy()" (click)="pair(true)">Thu hồi khóa</button>
-      }
+      <details>
+        <summary>Quản lý kết nối</summary>
+        <p>{{ bankNames[bank] }}</p>
+        @if (connected().includes(bank)) {
+          <button class="danger" [disabled]="busy()" (click)="pair(true)">Thu hồi khóa</button>
+        }
+      </details>
       <h3>1. Thêm {{ shortcutName }} trên iPhone</h3>
       <a [href]="template" target="_blank" rel="noopener noreferrer"
         >Tải {{ shortcutName }} · iOS 27+ ↗</a
@@ -448,7 +497,7 @@
       }
       <details [open]="bank === 'BILL' || smart">
         <summary>
-          2. Tôi đã cài {{ shortcutName
+          2. Ghép nối {{ shortcutName
           }}{{ bank === 'BILL' || smart ? '' : reviewAuto ? ' · Review' : ' v0.4.1' }}
         </summary>
         <p>Chỉ tiếp tục với Phím tắt tin cậy, đúng tên. Không chia sẻ mã ghép nối.</p>
@@ -473,9 +522,12 @@
         @if (code() || details()[bank]?.pending) {
           <button (click)="startPair(true)" [disabled]="busy()">Hủy mã chờ</button>
         }
+      </details>
+      <details>
+        <summary>3. Kiểm tra và bật tự động hóa</summary>
         @if (smart) {
           <p>
-            3. Trong Phím tắt → Tự động hóa → Thông báo, chỉ chọn {{ smartBank }}. Đưa phần nội dung
+            Trong Phím tắt → Tự động hóa → Thông báo, chỉ chọn {{ smartBank }}. Đưa phần nội dung
             (Body) của thông báo vào Chạy phím tắt → {{ shortcutName }}, chọn Chạy ngay.
           </p>
           <p>
@@ -485,7 +537,7 @@
           </p>
         } @else if (bank === 'BILL') {
           <p>
-            3. Trong ứng dụng ngân hàng hoặc Ảnh, chọn Chia sẻ → SideKick Receipt. Chọn ngân hàng
+            Trong ứng dụng ngân hàng hoặc Ảnh, chọn Chia sẻ → SideKick Receipt. Chọn ngân hàng
             chuyển đi, kiểm tra nội dung và xác nhận. Mở Hộp thư để duyệt.
           </p>
           <p>
@@ -493,8 +545,8 @@
           </p>
         } @else {
           <p>
-            3. Sau khi xác nhận trên iPhone, bật Tự động hóa trong Phím tắt. Kiểm tra Hộp thư khi
-            phát sinh giao dịch đầu tiên.
+            Sau khi xác nhận trên iPhone, bật Tự động hóa trong Phím tắt. Kiểm tra Hộp thư khi phát
+            sinh giao dịch đầu tiên.
           </p>
         }
       </details>
@@ -552,5 +604,9 @@
         <button (click)="login()">Đăng nhập để kết nối</button>
       }
     }
+    <details>
+      <summary>Tùy chọn quét</summary>
+      <button (click)="clearRules()">Xóa nhóm đã ghi nhớ khi quét</button>
+    </details>
   }
 </dialog>

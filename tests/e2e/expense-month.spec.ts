@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { seed } from './seed-expenses';
@@ -64,7 +65,7 @@ test('chạm ngày để sửa khoản chi, tổng ngày/tháng/nhóm cùng cậ
   await details.getByRole('button', { name: 'Sửa', exact: true }).first().click();
   await expect(page.getByLabel('Nội dung', { exact: true })).toBeInViewport();
   await page.getByLabel('Số tiền VND').fill('23000');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('.month-total-card strong')).toHaveText('155.000 đ');
   await expect(page.locator('[data-month-date="2026-12-01"] .month-day-amount')).toHaveText('80k');
   await expect(page.locator('.expense-summary [data-category="food"] td')).toHaveText('120.000 đ');
@@ -122,7 +123,7 @@ test('giao diện sáng, tháng sáu hàng và số tiền triệu vẫn rõ tr�
   await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Khoản chi tháng tám');
   await page.getByLabel('Số tiền VND').fill('1250000');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('[data-month-date="2026-08-02"] .month-day-amount')).toHaveText(
     '1,25tr',
   );

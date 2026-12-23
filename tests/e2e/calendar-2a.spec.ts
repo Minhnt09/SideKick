@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test, type Page } from '@playwright/test';
 
 async function createTask(page: Page, title: string, start: string, end: string, done = false) {
@@ -5,7 +6,7 @@ async function createTask(page: Page, title: string, start: string, end: string,
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Giờ bắt đầu', { exact: true }).fill(start);
   await page.getByLabel('Giờ kết thúc', { exact: true }).fill(end);
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await page.locator(editorSubmit).click();
   if (done)
     await page
       .locator('.record')
@@ -26,7 +27,7 @@ test('quy tắc chọn ngày, đổi tuần, Hôm nay và giữ tuần khi mở 
   await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('16/11/2026');
   await page.getByRole('button', { name: 'Chọn ngày 18/11/2026' }).click();
   await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('18/11/2026');
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
   await expect(page.locator('.week-range')).toHaveText('16/11–22/11/2026');
   await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue('18/11/2026');

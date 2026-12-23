@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { test, expect, type Page } from '@playwright/test';
 
 async function savedNote(page: Page) {
@@ -31,7 +32,7 @@ test('editing another task preserves the draft until an explicit choice; save ke
   await page.getByLabel('Tên', { exact: true }).fill('Việc có sẵn');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');
   await page.getByLabel('Giờ kết thúc').fill('08:00');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Bản nháp quan trọng');
@@ -59,6 +60,7 @@ test('scheduling a different record does not mutate a draft before confirming di
   await expect(page.getByLabel('Tên việc mới')).toHaveValue('');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Nháp chưa lịch');
+  await page.getByLabel('Tùy chọn công việc').press('Enter');
   // The floating editor covers the list on mobile. Exercise keyboard activation.
   await page.getByRole('button', { name: 'Xếp lịch', exact: true }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'Thay đổi chưa lưu' })).toBeVisible();
@@ -110,7 +112,7 @@ test('large JSON backup imports intact and remains exportable through the UI', a
   await expect(page.getByRole('status')).toContainText('Đã khôi phục');
   await expect.poll(async () => (await savedBodies(page)).length).toBe(210);
   const pending = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Xuất JSON', exact: true }).click();
+  await page.getByRole('button', { name: 'Xuất bản sao', exact: true }).click();
   const download = await pending;
   const stream = await download.createReadStream();
   const parts: Buffer[] = [];
@@ -138,7 +140,7 @@ test('amount groups thousands while typing, pasting and editing, and saves a num
   await expect(amount).toHaveValue('');
   await amount.fill('1234567');
   await expect(amount).toHaveValue('1.234.567');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.reload();
   await page.getByRole('button', {name: 'Theo ngày', exact: true}).click();

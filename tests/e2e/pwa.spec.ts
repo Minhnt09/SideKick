@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -27,7 +28,7 @@ async function controlled(page: Page) {
   await expect(page.locator('.offline-state')).toBeHidden();
 }
 async function save(page: Page) {
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
+  await page.locator(editorSubmit).click();
   if (await page.locator('.note-editor-toolbar').count()) {
     await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
     await page.getByRole('button', { name: 'Quay lại danh sách', exact: true }).click();
@@ -130,10 +131,11 @@ test('offline reload mở đủ route và giữ việc/khoản chi/Note, phông 
   await expect(input).toHaveValue('');
 
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chi offline');
+  await page.getByLabel('Số tiền VND').fill('60000');
   await save(page);
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await page.getByRole('button', { name: '+ Ghi chú' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Note offline');
   await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung giữ trong IndexedDB');
@@ -174,7 +176,7 @@ for (const width of [390, 1440])
       await page.getByLabel('Tên việc mới').fill('Giữ qua cập nhật');
       await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
       await expect(page.getByLabel('Tên việc mới')).toHaveValue('');
-      await page.getByRole('button', { name: 'Note', exact: true }).click();
+      await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
       await page.getByRole('button', { name: '+ Ghi chú' }).click();
       const pausedAt = new Date(Date.now() + 1000);
       await page.clock.install({ time: new Date(pausedAt.getTime() - 1000) });
@@ -357,6 +359,7 @@ test('chẩn đoán hiển thị tài nguyên thật, giữ mốc sẵn sàng v�
   await page.goto('/');
   await controlled(page);
   await page.getByRole('button', { name: 'Cài đặt', exact: true }).click();
+  await page.locator('.offline-info > summary').click();
   const open = page.getByRole('button', { name: 'Chẩn đoán PWA' });
   await open.click();
   const dialog = page.getByRole('dialog', { name: 'Chẩn đoán PWA' });
@@ -389,6 +392,7 @@ test('chẩn đoán cho phép sao chép thủ công khi trình duyệt chặn cl
   await page.goto('/');
   await controlled(page);
   await page.locator('.settings-toggle').click();
+  await page.locator('.offline-info > summary').click();
   await page.getByRole('button', { name: 'Chẩn đoán PWA' }).click();
   const dialog = page.getByRole('dialog', { name: 'Chẩn đoán PWA' });
   await dialog.getByRole('button', { name: 'Sao chép báo cáo' }).click();
@@ -419,6 +423,7 @@ test('đo CDN bỏ qua service worker, đổi mạng và sao chép kết quả m
     });
   });
   await page.locator('.settings-toggle').click();
+  await page.locator('.offline-info > summary').click();
   await page.getByRole('button', { name: 'Chẩn đoán PWA' }).click();
   const dialog = page.getByRole('dialog', { name: 'Chẩn đoán PWA' });
   const result = dialog.locator('.cdn-result');
@@ -460,7 +465,7 @@ test('offline OCR models are requested only on demand and reused after reload',a
  if(offline){await context.setOffline(true);await page.reload()}
  await page.getByRole('button',{name:/Quét ảnh & dán chữ/}).click();
  await page.locator('input[multiple]').setInputFiles({name:'bill.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
- await expect(page.getByLabel('Số tiền VND')).toHaveValue('350000',{timeout:30000});
+ await expect(page.getByLabel('Số tiền VND')).toHaveValue('350.000',{timeout:30000});
  }
 });
 
@@ -478,7 +483,7 @@ test.describe('stylesheet recovery', () => {
     );
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/chi-tieu?inbox=1');
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(23, 26, 25)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(23, 26, 24)');
     expect(retries).toBe(1);
     expect(documents).toBe(1);
   });

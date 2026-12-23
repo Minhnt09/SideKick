@@ -1,25 +1,41 @@
 @if (state.editing()) {
-  <div class="popup-shade editor-shade" aria-hidden="true" (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"></div>
+  <div
+    class="popup-shade editor-shade"
+    aria-hidden="true"
+    (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
+  ></div>
   <form
     class="form-panel record-editor"
-    [class.task-editor]="state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch'"
+    [class.task-editor]="
+      state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch'
+    "
     [class.calendar-editor]="state.formScreen() === 'Việc có lịch'"
     (keydown.escape)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
     (ngSubmit)="state.save()"
     novalidate
   >
-    <div class="popup-heading"><h2>
-      {{ state.id ? 'Sửa' : 'Thêm' }}
-      {{
-        state.formScreen() === 'Note'
-          ? 'ghi chú'
-          : state.formScreen() === 'Chi tiêu'
-            ? state.incomeSource
-              ? 'khoản thu'
-              : 'khoản chi'
-            : 'việc'
-      }}
-    </h2><button type="button" class="popup-x" aria-label="Đóng biểu mẫu" (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()">×</button></div>
+    <div class="popup-heading">
+      <h2>
+        {{ state.id ? 'Sửa' : 'Thêm' }}
+        {{
+          state.formScreen() === 'Note'
+            ? 'ghi chú'
+            : state.formScreen() === 'Chi tiêu'
+              ? state.incomeSource
+                ? 'khoản thu'
+                : 'khoản chi'
+              : 'việc'
+        }}
+      </h2>
+      <button
+        type="button"
+        class="popup-x"
+        aria-label="Đóng biểu mẫu"
+        (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
+      >
+        ×
+      </button>
+    </div>
     @if (state.formScreen() === 'Chi tiêu' && !state.id) {
       <div class="finance-options">
         <button
@@ -44,17 +60,45 @@
       }}<input appAutofocus name="title" [(ngModel)]="state.title" maxlength="120"
     /></label>
     @if (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch') {
-      @if(state.formScreen()==='Chưa xếp lịch'){
-        @let meta=state.draft.value().board;
+      @if (state.formScreen() === 'Chưa xếp lịch') {
+        @let meta = state.draft.value().board;
         <div class="task-options">
-          <label>Ưu tiên<select #priority (change)="setField('priority',priority.value)">
-            @for(name of ['Cao','Vừa','Thấp'];track name){<option [value]="$index" [selected]="(meta?.priority??1)===$index">{{name}}</option>}
-          </select></label>
-          <label>Trạng thái<select #stage (change)="setField('stage',stage.value)">
-            @for(name of ['Cần làm','Đang làm','Đang chờ'];track name){<option [value]="$index" [selected]="(meta?.stage??0)===$index">{{name}}</option>}
-          </select></label>
-          <label>Hạn<input type="date" #due [value]="meta?.due??''" (change)="setField('due',due.value)"></label>
-          <label class="form-percent">Tiến độ (%)<input type="number" min="0" max="100" step="1" inputmode="numeric" #pct [value]="meta?.progress??0" (input)="setField('progress',pct.value)"></label>
+          <label
+            >Ưu tiên<select #priority (change)="setField('priority', priority.value)">
+              @for (name of ['Cao', 'Vừa', 'Thấp']; track name) {
+                <option [value]="$index" [selected]="(meta?.priority ?? 1) === $index">
+                  {{ name }}
+                </option>
+              }
+            </select></label
+          >
+          <label
+            >Trạng thái<select #stage (change)="setField('stage', stage.value)">
+              @for (name of ['Cần làm', 'Đang làm', 'Đang chờ']; track name) {
+                <option [value]="$index" [selected]="(meta?.stage ?? 0) === $index">
+                  {{ name }}
+                </option>
+              }
+            </select></label
+          >
+          <label
+            >Hạn<input
+              type="date"
+              #due
+              [value]="meta?.due ?? ''"
+              (change)="setField('due', due.value)"
+          /></label>
+          <label class="form-percent"
+            >Tiến độ (%)<input
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              inputmode="numeric"
+              #pct
+              [value]="meta?.progress ?? 0"
+              (input)="setField('progress', pct.value)"
+          /></label>
         </div>
       }
       <label class="checkbox"
@@ -84,9 +128,13 @@
         <app-date-field label="Ngày" [(value)]="state.date" />
         <label
           >Số tiền VND<input
-            [type]="state.finance.hidden()?'password':'text'" autocomplete="off" enterkeyhint="done"
+            [type]="state.finance.hidden() ? 'password' : 'text'"
+            autocomplete="off"
+            enterkeyhint="done"
             inputmode="numeric"
             name="amount"
+            required
+            placeholder="Nhập số tiền"
             [value]="formattedAmount"
             (beforeinput)="beforeAmountInput($event)"
             (input)="amountInput($event)"
@@ -136,8 +184,20 @@
       @if (state.formScreen() === 'Note') {
         <button type="button" (click)="state.closeNote()">Quay lại danh sách</button>
       }
-      <button type="submit" [disabled]="state.busy()">Lưu thay đổi</button
-      ><button
+      <button
+        type="submit"
+        class="primary-action"
+        [disabled]="state.busy() || (state.formScreen() === 'Chi tiêu' && !state.amount)"
+      >
+        {{
+          state.id
+            ? 'Lưu thay đổi'
+            : state.formScreen() === 'Chi tiêu'
+              ? state.incomeSource
+                ? 'Thêm khoản thu'
+                : 'Thêm khoản chi'
+              : 'Thêm việc'
+        }}</button><button
         type="button"
         (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
       >

@@ -37,6 +37,7 @@ export class Workspace {
   readonly guest = computed(
     () => this.service.scope() === 'signed-out',
   );
+  readonly bankRequest = signal<'inbox' | 'setup' | null>(null);
   readonly accountMode = signal<'login' | 'signup'>('login');
   readonly accountOpen = signal(false);
   private accountTrigger?: HTMLElement;
@@ -609,7 +610,7 @@ export class Workspace {
     this.color = row && 'color' in row ? row.color : 'blue';
     this.incomeSource=row && 'source' in row ? row.source : undefined;
     this.category = row && 'category' in row ? row.category : this.finance.category();
-    this.amount = row && 'amount' in row ? row.amount : 1;
+    this.amount = row && 'amount' in row ? row.amount : 0;
     this.original = this.formState();
     // Populating the editor writes through DraftService. Only subsequent edits are unsaved.
     this.draft.markSaved();

@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 
 test('ẩn bảng chi tiêu dưới lịch, cột nhập bên phải và lưu dữ liệu', async ({ page }) => {
@@ -29,7 +30,7 @@ test('ẩn bảng chi tiêu dưới lịch, cột nhập bên phải và lưu d�
   await expect(writing.getByLabel('Giờ bắt đầu')).toHaveValue(time);
   await writing.getByLabel('Tên', { exact: true }).fill('Việc từ lịch');
   await writing.getByLabel('Mô tả').fill('Chi tiết cần nhớ');
-  await writing.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await writing.locator(editorSubmit).click();
   await expect(page.locator('.calendar-task')).toContainText('Việc từ lịch');
   await page.getByRole('button', { name: 'Xem danh sách việc' }).click();
   await expect(writing.locator('.daily-tasks')).toBeVisible();
@@ -39,7 +40,7 @@ test('ẩn bảng chi tiêu dưới lịch, cột nhập bên phải và lưu d�
   await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('40000');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(report).toContainText('Ăn trưa');
   await page.reload();
   await expect(report).toContainText('Ăn trưa');

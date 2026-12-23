@@ -129,6 +129,7 @@
             </div>
             <div class="legend">
               @for (g of groups(); track g.category) {
+                @if (g.amount || filter() === g.category) {
                 <button
                   [attr.data-category]="g.category"
                   [attr.aria-pressed]="filter() === g.category"
@@ -137,6 +138,7 @@
                   <i [style.background]="g.color"></i>{{ g.label }}<span>{{ g.percent }}</span
                   ><b [class.sr-only]="!wide()">{{ state.money(g.amount) }}</b>
                 </button>
+                }
               }
             </div>
           </div>

@@ -5,6 +5,7 @@ import { weekProgress } from '../../core/calendar/progress';
 import {
   Component,
   DestroyRef,
+  effect,
   signal,
   ElementRef,
   computed,
@@ -212,6 +213,7 @@ export class Calendar {
   readonly hourHeight = HOUR_HEIGHT;
   readonly time = formatTime;
   readonly date = formatDate;
+  private readonly laneWidth = signal(0);
   readonly placed = computed(() => {
     const days = this.state.wide() ? this.state.days() : [this.state.selectedDate()];
     const byDay = new Map(days.map((day) => [day, [] as Task[]]));
@@ -219,7 +221,8 @@ export class Calendar {
       if (task.date && (task.end ?? 0) > this.startMinute) byDay.get(task.date)?.push(task);
     }
     return days.map((day) => {
-      const rows = layoutTasks(byDay.get(day) ?? [], this.state.wide() ? 3 : 2);
+      const limit = Math.max(1, Math.min(this.state.wide() ? 3 : 2, Math.floor(this.laneWidth() / 90)));
+      const rows = layoutTasks(byDay.get(day) ?? [], limit);
       return {
         day,
         tasks: rows
@@ -287,6 +290,21 @@ export class Calendar {
   }
   readonly now = signal(this.minute());
   constructor() {
+    effect((onCleanup) => {
+      const scroll = this.scroll()?.nativeElement;
+      if (!scroll) return;
+      this.state.wide();
+      const measure = () => this.laneWidth.set(scroll.querySelector('.calendar-lane')?.getBoundingClientRect().width ?? 0);
+      if (typeof ResizeObserver === 'undefined') {
+        measure();
+        window.addEventListener('resize', measure);
+        onCleanup(() => window.removeEventListener('resize', measure));
+        return;
+      }
+      const observer = new ResizeObserver(measure);
+      observer.observe(scroll);
+      onCleanup(() => observer.disconnect());
+    });
     const refresh = () => this.now.set(this.minute());
     const timer = window.setInterval(refresh, 30000);
     document.addEventListener('visibilitychange', refresh);

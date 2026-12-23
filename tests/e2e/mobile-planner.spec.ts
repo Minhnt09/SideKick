@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -77,7 +78,7 @@ test('thêm khoản chi mở ngay ô nhập; thông báo trạng thái và hoàn
   await page.screenshot({ path: 'tmp/mobile-expense-editor.png' });
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('45000');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.locator(editorSubmit).click();
   await page.getByRole('button', {name: 'Theo ngày', exact: true}).click();
   await page.locator('.month-day[aria-pressed=true]').click();
   await expect(page.locator('.expense-day-details')).toContainText('Ăn trưa');
@@ -89,7 +90,7 @@ test('thêm khoản chi mở ngay ô nhập; thông báo trạng thái và hoàn
   await page.getByLabel('Tên', { exact: true }).fill('Đi làm');
   await page.getByLabel('Giờ bắt đầu').fill('08:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
-  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('.calendar-task')).toContainText('Đi làm');
   await page.clock.install();
   await page.locator('.calendar-task .task-check').click();
@@ -121,7 +122,7 @@ test('Note mở danh sách ngay; chọn ghi chú mới mở ô soạn và không
     .getByRole('button', { name: 'Việc có lịch', exact: true })
     .click();
   await page.locator('.calendar-hour').last().scrollIntoViewIfNeeded();
-  await page.locator('.mobile-tabs').getByRole('button', { name: 'Note', exact: true }).click();
+  await page.locator('.mobile-tabs').getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await expect(page.locator('.note-row').first()).toBeInViewport();
   await expect(page.locator('.note-preview')).toHaveText('Ghi chú đã lưu của tôi');
   await page.reload();

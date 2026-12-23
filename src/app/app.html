@@ -79,7 +79,13 @@
           role="group"
           aria-label="Cài đặt ứng dụng"
         >
-          <div class="offline-info">
+          <button class="settings-link" (click)="settingsOpen.set(false); state.changeScreen('Sao lưu')">Dữ liệu và sao lưu <span>›</span></button>
+          @if (state.service.auth.user()) {
+            <button class="settings-link" (click)="openBank('inbox')">Thông báo giao dịch <span>›</span></button>
+            <button class="settings-link" (click)="openBank('setup')">Kết nối ngân hàng <span>›</span></button>
+          }
+          <details class="offline-info">
+            <summary>Nâng cao</summary>
             @switch (pwa.offline()) {
               @case ('ready') {
                 {{ pwa.online() ? 'Có thể mở SideKick khi mất mạng.' : 'Đang dùng ngoại tuyến.' }}
@@ -93,8 +99,8 @@
               }
               @case ('unsupported') { Trình duyệt này chưa hỗ trợ lưu ứng dụng ngoại tuyến. }
             }
-            <app-pwa-diagnostics />
-          </div>
+            @defer (when settingsOpen()) { <app-pwa-diagnostics /> }
+          </details>
           @defer (when state.service.auth.config()?.enabled) {
             <app-account />
           }
@@ -169,10 +175,10 @@
           <svg class="symbol" aria-hidden="true">
             <use href="/icons/mobile-navigation.svg#tab-3" />
           </svg>
-          Note
+          Ghi chú
         </button>
       </nav>
-      @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu') {
+      @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu' && state.screen() !== 'Sao lưu') {
         @defer (on immediate) {
           <app-date-field
             id="selected-date-editor"
@@ -186,7 +192,7 @@
     </header>
     @if (state.screen() !== 'Chi tiêu' && state.service.auth.user()?.id === state.service.scope()) {
       @defer (on immediate) {
-        <app-capture-panel [noticeOnly]="true" />
+        <app-capture-panel [noticeOnly]="true" [hideNotice]="state.screen() === 'Sao lưu'" />
       }
     }
     @if (state.service.auth.feedback()) {
@@ -360,11 +366,7 @@
         </div>
       </section>
     }
-    @if (state.screen() !== 'Note' && state.screen() !== 'Chi tiêu' && state.screen() !== 'Chưa xếp lịch' && !state.inPlanner()) {
-      @defer (on immediate) {
-        <app-quick-entry />
-      }
-    }
+    @if (state.screen() !== 'Sao lưu') {
     <footer class="app-footer">
       @if (state.service.scope() === 'device') {
         <span class="muted">Chỉ lưu trong trình duyệt này.</span>
@@ -379,6 +381,7 @@
         Sao lưu
       </button>
     </footer>
+    }
     <nav class="mobile-tabs" aria-label="Điều hướng nhanh">
       <button
         type="button"
@@ -452,7 +455,7 @@
         >
           <use href="/icons/mobile-navigation.svg#tab-3" />
         </svg>
-        <span>Note</span>
+        <span>Ghi chú</span>
       </button>
     </nav>
   </main>

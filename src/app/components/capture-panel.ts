@@ -1,5 +1,16 @@
+import { DateField } from './date-field';
 import { BankPush } from './bank-push';
-import { Component, inject, input, signal, DestroyRef, viewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  signal,
+  effect,
+  untracked,
+  DestroyRef,
+  viewChild,
+  ElementRef,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Workspace } from '../workspace';
 import { capture, plain, type Candidate } from '../../core/parser/capture';
@@ -23,10 +34,13 @@ type Item = {
 type Draft = Candidate & { origin: string; item?: Item; remember?: boolean; confirmed?: boolean };
 @Component({
   selector: 'app-capture-panel',
-  imports: [FormsModule, BankPush],
+  imports: [FormsModule, BankPush, DateField],
   templateUrl: './capture-panel.html',
 })
 export class CapturePanel {
+  readonly hideNotice = input(false);
+  readonly reviewDraft = signal<Draft | null>(null);
+  readonly scanMode = signal<'photo' | 'text'>('photo');
   readonly noticeOnly = input(false);
   readonly state = inject(Workspace);
   readonly scope = this.state.service.scope();
@@ -240,6 +254,14 @@ export class CapturePanel {
     return base + '/rest/v1/rpc/capture_receive';
   }
   constructor() {
+    effect(() => {
+      const request = this.state.bankRequest();
+      if (!request || !this.active || !this.remote) return;
+      untracked(() => {
+        this.state.bankRequest.set(null);
+        this.open(request);
+      });
+    });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       this.resetCode();
@@ -301,7 +323,9 @@ export class CapturePanel {
   }
   change(mode: 'scan' | 'inbox' | 'setup') {
     this.resetCode();
+    this.reviewDraft.set(null);
     this.tab.set(mode);
+    this.panel().nativeElement.scrollTop = 0;
     this.secret.set('');
     this.alert.set('');
     this.info.set('');
@@ -316,6 +340,7 @@ export class CapturePanel {
   }
   close() {
     this.reviewId = '';
+    this.reviewDraft.set(null);
     if (this.tab() === 'inbox') this.tab.set('scan');
     this.resetCode();
     this.cancel();
@@ -361,7 +386,7 @@ export class CapturePanel {
     }
   }
   async scan(input: FileList | null) {
-    if (!input?.length || this.progress() || this.busy()) return;
+    if (this.tab() !== 'scan' || !input?.length || this.progress() || this.busy()) return;
     const files = Array.from(input);
     if (files.length > 10 || files.length + this.queue().length > 20) {
       this.alert.set('Chọn tối đa 10 ảnh mỗi lần, hàng chờ tối đa 20 mục.');
@@ -411,7 +436,9 @@ export class CapturePanel {
     void this.scan(el.files);
     el.value = '';
   }
+  readonly editingAmount = signal<string | null>(null);
   amountInput(row: Draft, text: string) {
+    this.editingAmount.set(text);
     const value = text.trim();
     row.amount = /^(?:[0-9]{1,9}|[0-9]{1,3}(?:[.,][0-9]{3}){1,2})$/.test(value)
       ? Number(value.replace(/[.,]/g, ''))
@@ -438,10 +465,12 @@ export class CapturePanel {
     );
   }
   discard() {
-    const review = this.queue()[0]?.item;
+    if (this.reviewDraft()) {
+      this.change('inbox');
+      return;
+    }
     this.queue.update((q) => q.slice(1));
     this.alert.set('');
-    if (review && !this.queue().length) this.change('inbox');
   }
   async save(row: Draft) {
     if (this.busy() || !this.active || !this.valid(row) || this.state.busy()) return;
@@ -483,10 +512,13 @@ export class CapturePanel {
         }
       }
       if (!this.active) return;
+      if (row.item) {
+        this.reviewDraft.set(null);
+        return;
+      }
       this.queue.update((q) => q.slice(1));
       if (!this.queue().length) {
-        if (row.item) this.change('inbox');
-        else this.panel().nativeElement.close();
+        this.panel().nativeElement.close();
       } else this.info.set('Đã lưu. Kiểm tra giao dịch tiếp theo.');
     } catch (e) {
       if (e instanceof Error && e.message === 'confirm_duplicate') {
@@ -591,23 +623,22 @@ export class CapturePanel {
     }
   }
   review(i: Item) {
-    this.change('scan');
-    this.queue.update((q) => [
-      {
-        item: i,
-        origin: i.bank + ' · ' + i.time.slice(11),
-        amount: Math.abs(i.amount),
-        date: i.time.slice(0, 10),
-        text: i.receipt || i.label || 'Giao dịch ' + i.bank,
-        direction: i.amount > 0 ? 'income' : 'expense',
-        group: i.category || 'other',
-        warning:
-          (i.similar ? 'Có mục gần giờ và cùng số tiền. Đối chiếu trước khi lưu. ' : '') +
-          (this.transfer(i) ? 'Có thể là chuyển nội bộ. ' : '') +
-          'Nếu số tiền hoặc ngày chưa đúng, bỏ qua và nhập tay.',
-      },
-      ...q.filter((r) => r.item?.id !== i.id),
-    ]);
+    this.alert.set('');
+    this.info.set('');
+    this.panel().nativeElement.scrollTop = 0;
+    this.reviewDraft.set({
+      item: i,
+      origin: i.bank + ' · ' + i.time.slice(11),
+      amount: Math.abs(i.amount),
+      date: i.time.slice(0, 10),
+      text: i.receipt || i.label || 'Giao dịch ' + i.bank,
+      direction: i.amount > 0 ? 'income' : 'expense',
+      group: i.category || 'other',
+      warning:
+        (i.similar ? 'Có mục gần giờ và cùng số tiền. Đối chiếu trước khi lưu. ' : '') +
+        (this.transfer(i) ? 'Có thể là chuyển nội bộ. ' : '') +
+        'Nếu số tiền hoặc ngày chưa đúng, bỏ qua và nhập tay.',
+    });
   }
   async decide(i: Item, decision: string, details: Record<string, string> = {}) {
     if (!this.active || !this.remote || !navigator.onLine || !this.state.service.db.writable)
@@ -643,8 +674,7 @@ export class CapturePanel {
     this.alert.set('');
     try {
       await this.decide(i, decision);
-      this.queue.update((q) => q.filter((r) => r.item?.id !== i.id));
-      if (this.tab() === 'scan' && !this.queue().length) this.change('inbox');
+      if (this.reviewDraft()?.item?.id === i.id) this.reviewDraft.set(null);
     } catch {
       this.alert.set('Không thể cập nhật. Kiểm tra giao dịch và tải lại hộp thư.');
       await this.refresh();

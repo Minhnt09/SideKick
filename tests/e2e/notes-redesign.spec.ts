@@ -30,13 +30,12 @@ test('danh sách bên trái, soạn bên phải, tìm không dấu và sắp x�
   expect(editor.width).toBeGreaterThan(list.width * 1.5);
   await note(page, 'Ý tưởng ứng dụng', 'Ghi lại ý tưởng học tiếng Anh');
   await note(page, 'Bảo hành', 'Thông tin máy tính và số hóa đơn');
-  await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
   await page.getByLabel('Tìm ghi chú').fill('Y TUONG HOC');
   await expect(page.locator('.note-row strong')).toHaveText(['Ý tưởng ứng dụng']);
-  await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
   await page.getByLabel('Tìm ghi chú').fill('khongtimthay');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy ghi chú' })).toBeVisible();
   await page.getByRole('button', { name: 'Xóa từ khóa' }).click();
+  await page.locator('.note-search-tools summary').click();
   await page.getByLabel('Sắp xếp ghi chú').selectOption('title');
   await expect(page.locator('.note-row strong')).toHaveText(['Bảo hành', 'Ý tưởng ứng dụng']);
   await page.reload();
@@ -70,7 +69,6 @@ test('xóa ghi chú đang sửa hỏi giữ bản nháp; chọn tất cả chỉ
   await note(page, 'Thông tin', 'Không xóa');
   await page.locator('.note-open').filter({ hasText: 'Ý tưởng' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chưa lưu');
-  await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
   await page.getByLabel('Tìm ghi chú').fill('y tuong');
   await page.getByRole('button', { name: 'Chọn', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Chọn tất cả kết quả' }).check();
@@ -175,4 +173,18 @@ test('ghi chú chỉ hiển thị nội dung và thao tác sau khi lưu', async 
   await expect(page.locator('.note-editor-footer')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeVisible();
   await expect(page.locator('.notice [role=status]')).toHaveCSS('width', '1px');
+});
+
+test('điện thoại trở về đúng thẻ sau khi đọc ghi chú', async ({ page }) => {
+  await page.setViewportSize({width: 390, height: 600});
+  await page.goto('/note');
+  for (let i = 0; i < 8; i++) await note(page, 'Trang ' + i, 'Nội dung ' + i);
+  const card = page.locator('.note-open').last();
+  await card.scrollIntoViewIfNeeded();
+  await card.click();
+  await expect(page.locator('.notes-sidebar')).toBeHidden();
+  await expect(page.locator('.note-body-field textarea')).toHaveAttribute('spellcheck', 'false');
+  await page.getByRole('button', {name:'Quay lại danh sách'}).click();
+  await expect(card).toBeFocused();
+  await expect(card).toBeInViewport();
 });

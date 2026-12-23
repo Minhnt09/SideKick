@@ -42,6 +42,8 @@
       }
     </div>
     <div class="filters">
+      <button class="compact-toggle" [attr.aria-pressed]="compact()" (click)="compact.set(!compact())"
+        title="Ẩn hoặc hiện cột tiến độ và ghi chú">{{ compact() ? 'Đủ cột' : 'Thu gọn' }}</button>
       <input
         type="search"
         placeholder="Tìm công việc…"
@@ -85,13 +87,13 @@
     }
   </div>
   <div class="gridbox">
-    <table aria-label="Bảng công việc">
+    <table [class.compact]="compact()" aria-label="Bảng công việc">
       <thead>
         <tr>
           <th>#</th>
           <th>✓</th>
           @for (col of columns; track col[0]) {
-            <th
+            <th [attr.data-column]="col[0]"
               [attr.aria-sort]="
                 sort()?.key === col[0] ? (sort()?.dir === 1 ? 'ascending' : 'descending') : null
               "
@@ -247,6 +249,9 @@
                   t.status === 'done' ? 'Đã xong' : labels.stage[stage]
                 }}</span>
                 <span [attr.data-priority]="priority">⚑ {{ labels.priority[priority] }}</span>
+                @if (percent(t) && t.status !== 'done') {
+                  <span>{{ percent(t) }}%</span>
+                }
                 @if (t.due) {
                   <span [class.late]="t.due < state.calendar.today() && t.status !== 'done'">
                     {{

@@ -814,18 +814,6 @@ app-finance-dashboard {
   .expense-dashboard .quick-limit { display: none; }
 }
 
-@media (max-width: 1023px) {
-  .shell:has(.expense-dashboard) {
-    padding-bottom: 0;
-  }
-  .shell:has(.expense-dashboard) > .mobile-tabs {
-    position: static;
-    margin-top: 16px;
-    padding-inline: 0;
-    box-shadow: none;
-  }
-}
-
 /* Monthly ledger on the expense dashboard */
 app-finance-dashboard .schedule:has(.paper-month) {
   background: transparent;
@@ -966,3 +954,30 @@ app-finance-dashboard .schedule:has(.paper-month) {
     }
   }
 }
+
+.finance .numbers > :is(div,button) strong { font-variant-numeric:tabular-nums; font-weight:650; }
+.finance .numbers > div:last-child { background:var(--soft); color:var(--accent); }
+.capture-panel .review-amount {
+  display:grid;
+  gap:4px;
+  text-align:center;
+  background:var(--soft);
+  padding:16px;
+  border-radius:var(--radius-card);
+  color:var(--accent);
+  font-variant-numeric:tabular-nums;
+}
+.review-amount strong { font-size:var(--type-page); }
+.capture-panel .scan-method button[aria-pressed=true] { background:var(--soft); border-color:var(--accent); }
+.capture-panel .connection-name { overflow-wrap:anywhere; color:var(--accent); }
+.capture-panel details { margin-block:12px; }
+.capture-panel details summary { padding-block:12px; font-weight:600; }
+.capture-panel .danger { color: var(--negative); margin:4px; }
+.capture-panel form .buttons:not(:last-child) { position:static; }
+.capture-panel .buttons { flex-wrap:wrap; }
+.capture-panel .buttons button { min-width:0; }
+.capture-panel .date-field { flex-wrap: nowrap; align-items: end; }
+.capture-panel .date-field label { flex: 1; min-width: 0; margin: 0; }
+.capture-panel .date-field button { min-height: 46px; }
+.capture-panel .date-field button span { display: none; }
+.capture-panel .picker-grid button { min-width: 0; padding-inline: 0; }

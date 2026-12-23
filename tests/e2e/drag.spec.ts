@@ -1,10 +1,11 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test, type Page } from '@playwright/test';
 async function create(page: Page, title = 'Kéo việc', start = '07:00', end = '09:00') {
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Giờ bắt đầu').fill(start);
   await page.getByLabel('Giờ kết thúc').fill(end);
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 async function drag(page: Page, selector: string, dx: number, dy: number, drop = true) {
@@ -74,7 +75,7 @@ test('lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày v
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Kéo việc');
   await page.getByLabel('Ngày', { exact: true }).fill('24/11/2026');
   await page.getByLabel('Giờ kết thúc').fill('10:00');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('24/11/2026');
   await expect(page.locator('.task-time')).toHaveText('07:15–10:00');
 });
@@ -98,7 +99,7 @@ test('kéo bám biên 06:00 và 24:00, không vượt khung giờ', async ({ pag
     .click();
   await page.getByLabel('Giờ bắt đầu').fill('23:00');
   await page.getByLabel('Giờ kết thúc').fill('23:30');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.locator('.task-time')).toHaveText('23:00–23:30');
   await expect(page.locator('.notice')).toHaveCount(0, { timeout: 8000 });
@@ -116,10 +117,10 @@ test('kéo bám biên 06:00 và 24:00, không vượt khung giờ', async ({ pag
 });
 test('lịch tháng cập nhật sau khi thêm khoản chi và Hoàn tác', async ({ page }) => {
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
   await page.getByLabel('Số tiền VND').fill('50000');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   const day = page.locator('[data-month-date="2026-11-23"]');
   await expect(day).toHaveClass(/has-spending/);
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();

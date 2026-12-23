@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { test, expect } from '@playwright/test';
 import {
   stagingKeys,
@@ -16,7 +17,7 @@ const taskTitle = 'Việc thử offline Preview';
 const expenseText = 'Khoản chi thử offline Preview';
 
 async function expectOfflineRecords(page: Page) {
-  await page.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
   await expect(page.getByText(noteTitle, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await expect(page.getByLabel('Tên công việc', {exact:true})).toHaveValue(taskTitle);
@@ -39,7 +40,7 @@ test('Preview PWA: actual network offline, offline reload, reconnect and recover
     await expect
       .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30000 })
       .toBe(true);
-    await page.getByRole('button', { name: 'Note', exact: true }).click();
+    await page.getByRole('button', { name: 'Ghi chú', exact: true }).click();
     await expect(page.getByRole('button', { name: '+ Ghi chú', exact: true })).toBeVisible();
     // Control is claimed before the prefetch finishes on a hosted connection.
     // Offline reload requires the entire shell to have finished installing.
@@ -66,13 +67,13 @@ test('Preview PWA: actual network offline, offline reload, reconnect and recover
       await page.getByRole('button', { name: 'Công việc', exact: true }).click();
       await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
       await page.getByLabel('Tên', { exact: true }).fill(taskTitle);
-      await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+      await page.locator(editorSubmit).click();
       await expect(page.getByLabel('Tên công việc', {exact:true})).toHaveValue(taskTitle);
       await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
       await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
       await page.getByLabel('Nội dung', { exact: true }).fill(expenseText);
       await page.getByLabel('Số tiền VND').fill('12345');
-      await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+      await page.locator(editorSubmit).click();
       await expect(page.getByText(expenseText, { exact: true })).toBeVisible();
       await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toContainText(
         'Đã lưu trên máy',

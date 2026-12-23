@@ -1,3 +1,4 @@
+import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 for (const width of [1024, 1440])
   test(
@@ -42,7 +43,7 @@ for (const width of [1024, 1440])
       await sidebar.getByRole('button', { name: 'Xếp lịch', exact: true }).click();
       await page.getByLabel('Giờ bắt đầu').fill('07:00');
       await page.getByLabel('Giờ kết thúc').fill('08:00');
-      await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+      await page.locator(editorSubmit).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await expect(calendar.locator('.calendar-task')).toContainText('Gửi báo giá');
       await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
@@ -59,7 +60,7 @@ test('breakpoint giữ tab, ngày/tháng và tất cả nháp khoản chi; lịc
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await expect(page.locator('.expense-month-navigation h3')).toHaveText('Tháng 12/2026');
   const range = await page.locator('.expense-month-navigation h3').textContent();
-  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Tiền học');
   await page.getByLabel('Số tiền VND').fill('120000');
   await page.getByLabel('Nhóm', { exact: true }).selectOption('other');
@@ -75,16 +76,14 @@ test('breakpoint giữ tab, ngày/tháng và tất cả nháp khoản chi; lịc
       await expect(page.locator('.expense-month-navigation h3')).toHaveText(range ?? '');
     } else await expect(page.locator('.details h3')).toContainText('01/12/2026');
 
-    const nav = page.getByRole('navigation', {
-      name: width >= 1024 ? 'Điều hướng chính' : 'Điều hướng nhanh',
-    });
-    await expect(nav.getByRole('button', { name: 'Chi tiêu', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const nav = width >= 1024
+      ? page.getByRole('navigation', { name: 'Điều hướng chính' })
+      : page.locator('.mobile-tabs');
+    if (width < 1024) await expect(nav).toBeHidden();
+    await expect(nav.locator('button[aria-pressed=true]')).toHaveText('Chi tiêu');
     await expect(page.locator(width >= 1024 ? '.expense-month' : '.modes')).toBeVisible();
   }
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.locator('[data-month-date="2026-12-02"]').click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true })).toContainText(
@@ -102,7 +101,7 @@ test('thêm việc từ lưới cùng bảng Chi tiêu ghi đúng bảng; danh s
   await slot.focus();
   await page.keyboard.press('Enter');
   await page.getByLabel('Tên', { exact: true }).fill('Lịch từ sidebar');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.locator('.calendar-task')).toContainText('Lịch từ sidebar');
   await expect(page.locator('.month-day.has-spending')).toHaveCount(0);
@@ -111,10 +110,10 @@ test('thêm việc từ lưới cùng bảng Chi tiêu ghi đúng bảng; danh s
   await expect(page.locator('.day-task-row')).toContainText('Lịch từ sidebar');
   await page.goto('/chi-tieu?finance=classic');
   await expect(page.locator('.month-day.has-spending')).toHaveCount(0);
-  await page.getByRole('button', { name: '+ Thêm khoản chi' }).click();
+  await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chi thử');
   await page.getByLabel('Số tiền VND').fill('40000');
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page
     .getByRole('region', { name: 'Danh sách', exact: true })
@@ -147,18 +146,16 @@ test('Chưa xếp lịch giữ tab, ô thêm nhanh và nháp đầy đủ qua 10
     await expect(page.getByLabel('Tên việc mới')).toHaveValue('Nháp thêm nhanh');
     await expect(page.getByLabel('Ngày đang chọn', { exact: true })).toHaveValue(date);
     await expect(page.locator('app-task-board .dates span')).toHaveText(week ?? '');
-    const tabs = page.getByRole('navigation', {
-      name: width >= 1024 ? 'Điều hướng chính' : 'Điều hướng nhanh',
-    });
-    await expect(tabs.getByRole('button', { name: 'Công việc', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const tabs = width >= 1024
+      ? page.getByRole('navigation', { name: 'Điều hướng chính' })
+      : page.locator('.mobile-tabs');
+    if (width < 1024) await expect(tabs).toBeHidden();
+    await expect(tabs.locator('button[aria-pressed=true]')).toHaveText('Công việc');
     await expect(
       page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
     ).toHaveCount(0);
   }
-  await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/ }).click();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.getByLabel('Tên việc mới')).toHaveValue('Nháp thêm nhanh');
   await expect(

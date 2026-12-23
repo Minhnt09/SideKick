@@ -61,6 +61,7 @@ test('history restores a deleted task after reload, rejects repeat undo and keep
     .locator('form.record-editor')
     .getByRole('button', { name: 'Bỏ thay đổi', exact: true })
     .click();
+  await page.locator('.daily-tasks .task-overflow summary').first().click();
   await page.locator('.daily-tasks button[aria-label="Xóa"]').first().click();
   await expect(page.locator('.notice')).toContainText('Đã xóa');
   await page.reload();

@@ -201,7 +201,7 @@ import { PwaService } from '../services/pwa.service';
                 >
                   {{ passwordVisible() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu' }}
                 </button>
-                <button [disabled]="busy()">
+                <button class="primary-action" [disabled]="busy()">
                   {{
                     busy() && (activeAction() === 'login' || activeAction() === 'signup')
                       ? 'Đang xử lý…'
@@ -216,7 +216,6 @@ import { PwaService } from '../services/pwa.service';
                   {{ state.accountMode() === 'signup' ? 'Đăng nhập bằng email' : 'Đăng ký' }}
                 </button>
                 @if (
-                  auth.config()?.emailConfirmationRequired !== false ||
                   auth.needsEmailConfirmation()
                 ) {
                   <button (click)="run('resend')" [disabled]="busy() || cooldown() > 0">
@@ -321,7 +320,7 @@ import { PwaService } from '../services/pwa.service';
           </details>
           <p
             class="sync-status"
-            [class.sync-ok]="data.status() === 'synced'"
+            [class.sr-only]="data.status() === 'synced' && !data.pendingCount()"
             aria-live="polite"
             aria-label="Trạng thái đồng bộ"
           >

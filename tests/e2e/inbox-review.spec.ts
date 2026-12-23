@@ -78,6 +78,7 @@ test('device data persists, stays separate and is previewed before account impor
   });
   await page.goto('/chi-tieu');
   await page.getByRole('button', { name: /Quét ảnh & dán chữ/ }).click();
+  await page.getByRole('button', { name: 'Văn bản', exact: true }).click();
   await page.getByLabel('Thông báo ngân hàng').fill('GD -85,000 VND HIGHLANDS');
   await page.getByRole('button', { name: 'Nhận diện văn bản' }).click();
   await page.getByRole('button', { name: 'Lưu giao dịch' }).click();
@@ -106,9 +107,16 @@ test('push opens the matching pending item and requires explicit approval', asyn
   await expect(page.locator('h1')).toBeVisible();
   await session(page);
   await page.goto('/chi-tieu?inbox=1#review=' + review);
-  await expect(page.getByLabel('Số tiền VND')).toHaveValue('65000');
-  await expect(page.getByRole('button', { name: 'Lưu giao dịch' })).toBeEnabled();
+  await expect(page.locator('.review-amount')).toContainText('65.000');
+  await expect(page.locator('.review-amount')).toContainText('17/12/2026');
+  await expect(page.locator('.capture-panel nav button[aria-pressed=true]')).toHaveText('Hộp thư');
+  await expect(page.getByRole('button', { name: 'Ghi khoản chi' })).toBeEnabled();
   await expect(page.locator('.stats')).not.toContainText('65.000');
+  await page.getByRole('button', { name: 'Để sau' }).click();
+  await expect(page.locator('.review-amount')).toHaveCount(0);
+  await page.locator('.capture-panel nav').getByText('Nhập', { exact: true }).click();
+  await expect(page.locator('.scan-method')).toBeVisible();
+  await expect(page.locator('.capture-panel form')).toHaveCount(0);
   expect(decisions).toEqual([]);
 });
 test('signed shortcut and local bank samples', async ({ page }) => {
@@ -121,4 +129,36 @@ test('signed shortcut and local bank samples', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Sao chép mẫu (MB|VCB|Techcombank)/ })).toHaveCount(
     3,
   );
+});
+
+test('cài đặt mở đúng kết nối ngân hàng từ ngoài trang chi tiêu', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+  await session(page);
+  await page.goto('/sao-luu');
+  await page.getByRole('button', {name:'Cài đặt', exact:true}).click();
+  await page.locator('.settings-link').filter({hasText:'Kết nối ngân hàng'}).click();
+  await expect(page.locator('dialog[open] a[href="/SideKick-Auto.shortcut"]')).toBeVisible();
+});
+
+test('duyệt khoản thu giữ riêng bản nháp nhập từ văn bản', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+  await session(page);
+  await page.goto('/chi-tieu');
+  await page.getByRole('button', { name: /Quét ảnh & dán chữ/ }).click();
+  const panel = page.locator('dialog.capture-panel');
+  await panel.getByText('Văn bản', { exact: true }).click();
+  await panel.getByLabel('Thông báo ngân hàng').fill('GD -30,000 VND HIGHLANDS');
+  await panel.getByText('Nhận diện văn bản', { exact: true }).click();
+  await expect(panel.getByLabel('Số tiền VND')).toHaveValue('30.000');
+  await panel.locator('nav').getByText('Hộp thư').click();
+  await panel.locator('article').filter({ hasText: 'TCB' }).getByText('Duyệt', {exact:true}).click();
+  await expect(panel.locator('.review-amount')).toContainText('85.000');
+  const request = page.waitForRequest(r => r.url().endsWith('/capture_decide'));
+  await panel.getByRole('button', { name: 'Ghi khoản thu' }).click();
+  expect((await request).postDataJSON()).toMatchObject({ item_id: account, decision: 'save' });
+  await expect(panel.locator('.review-amount')).toHaveCount(0);
+  await panel.locator('nav').getByText('Nhập', { exact: true }).click();
+  await expect(panel.getByLabel('Số tiền VND')).toHaveValue('30.000');
 });
