@@ -19,21 +19,11 @@
         novalidate
       >
         <div class="note-editor-toolbar">
-          <span class="muted">{{
-            state.busy()
-              ? 'Đang lưu…'
-              : state.error()
-                ? 'Chưa lưu được'
-                : state.hasChanges()
-                  ? 'Đang chờ tự lưu…'
-                  : state.id
-                    ? state.service.db.accountId
-                      ? state.service.status() === 'synced'
-                        ? 'Đã lưu · Đã đồng bộ'
-                        : 'Đã lưu trên thiết bị · Chưa đồng bộ'
-                      : 'Đã lưu trên thiết bị'
-                    : 'Ghi chú mới'
-          }}</span>
+          @if (state.error()) {
+            <span>Chưa lưu được</span>
+          } @else if (state.id && !state.hasChanges() && !state.busy()) {
+            <span class="sr-only">Đã lưu</span>
+          }
           <div class="actions">
             <button type="button" (click)="state.closeNote()">Quay lại danh sách</button>
             <button type="submit" class="note-save" [disabled]="state.busy()">Lưu ngay</button>
@@ -50,7 +40,7 @@
           </div>
         }
         <label class="note-title-field"
-          >Tên<input
+          ><span class="sr-only">Tên</span><input
             appAutofocus
             name="title"
             spellcheck="false"
@@ -62,7 +52,7 @@
             autocomplete="off"
         /></label>
         <label class="note-body-field"
-          >Nội dung<textarea
+          ><span class="sr-only">Nội dung</span><textarea
             name="body"
             spellcheck="false"
             [(ngModel)]="state.body"
@@ -74,9 +64,9 @@
             placeholder="Viết điều bạn muốn giữ lại…"
           ></textarea>
         </label>
-        <div class="note-editor-footer muted">
-          <span>{{ words() }} từ · {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</span>
-        </div>
+        @if (state.body.length >= 49000) {
+          <div class="note-editor-footer muted">{{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự</div>
+        }
       </form>
     } @else {
       <div class="note-blank">
@@ -158,20 +148,13 @@
             type="button"
             (click)="openNote(note)"
             [disabled]="state.busy()"
+            [attr.title]="note.rev ? updated(note.updatedAt) : null"
             [attr.aria-pressed]="note.id === draftPreview()?.id"
           >
             <strong>{{ note.title }}</strong>
             <span class="note-preview">{{ note.body.slice(0, 160) || 'Chưa có nội dung' }}</span>
-            @if (note.id === draftPreview()?.id) {
-              <span class="note-live-status">{{
-                state.error()
-                  ? 'Chưa lưu · Nội dung nháp được giữ lại'
-                  : state.hasChanges()
-                    ? 'Đang nhập…'
-                    : 'Đã lưu'
-              }}</span>
-            } @else {
-              <time [attr.datetime]="note.updatedAt">{{ updated(note.updatedAt) }}</time>
+            @if (note.id === draftPreview()?.id && state.error()) {
+              <span class="note-live-status">Chưa lưu</span>
             }
           </button>
           @if (!selecting() && note.rev > 0) {

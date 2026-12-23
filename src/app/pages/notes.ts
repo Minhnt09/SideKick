@@ -63,9 +63,6 @@ export class NotesPage {
       this.notes().some((note) => note.rev > 0) &&
       this.selectedNotes().length === this.notes().filter((note) => note.rev > 0).length,
   );
-  readonly words = computed(
-    () => this.state.draft.value().body.trim().split(/\s+/).filter(Boolean).length,
-  );
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     afterNextRender(() => {

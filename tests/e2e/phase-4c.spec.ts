@@ -110,7 +110,7 @@ for (const width of [390, 1440])
     await page.clock.setFixedTime(new Date('2026-12-01T12:00:00+07:00'));
     await note(page, 'Học dịch vụ', 'Cấu hình hệ thống');
     await expect(page.locator('.note-row strong')).toHaveText(['Học dịch vụ', 'Họp nhóm']);
-    await expect(page.locator('.note-row time').first()).toContainText('01/12/2026');
+    await expect(page.locator('.note-open').first()).toHaveAttribute('title', /01\/12\/2026/);
     await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
     await page.getByLabel('Tìm ghi chú').fill('DOC BAO CAO');
     await expect(page.locator('.note-row strong')).toHaveText(['Họp nhóm']);

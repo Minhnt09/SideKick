@@ -832,11 +832,8 @@ app-quick-entry {
   border-radius: 50%;
   background: currentColor;
 }
-.offline-state[data-state='ready'] {
-  color: var(--accent);
-}
-.offline-state[data-state='ready']::before {
-  background: var(--mint);
+.offline-state:is([data-state='ready'], [data-state='loading']) {
+  display: none;
 }
 .offline-state:is([data-state='failed'], [data-state='paused'])::before {
   background: var(--task-orange-border);

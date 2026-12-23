@@ -163,3 +163,16 @@ test('thẻ gọn một dòng, mở toàn văn và chuyển thẻ vẫn giữ n�
   await card.click();
   await expect(editor).toHaveValue(body + ' đã sửa');
 });
+
+test('ghi chú chỉ hiển thị nội dung và thao tác sau khi lưu', async ({ page }) => {
+  await page.goto('/note');
+  await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).fill('Buổi họp');
+  await page.getByLabel('Nội dung', { exact: true }).fill('Tóm tắt');
+  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar .sr-only')).toHaveCSS('width', '1px');
+  await expect(page.locator('.note-open')).toHaveText('Buổi họpTóm tắt');
+  await expect(page.locator('.note-editor-footer')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeVisible();
+  await expect(page.locator('.notice [role=status]')).toHaveCSS('width', '1px');
+});

@@ -35,8 +35,6 @@
         <h1 class="brand"><img src="/icons/mark.svg" width="32" height="32" alt="" />SideKick</h1>
         <span class="offline-state" [attr.data-state]="pwa.offline()" aria-live="polite">
           @switch (pwa.offline()) {
-            @case ('ready') { Sẵn sàng ngoại tuyến }
-            @case ('loading') { Đang chuẩn bị… }
             @case ('paused') { Chờ kết nối }
             @case ('failed') { Chưa sẵn sàng }
             @case ('unsupported') { Chỉ trực tuyến }
@@ -330,7 +328,7 @@
           state.screen() === 'Note' && !state.calendar.wide() ? 64 : state.noticeInset()
         "
       >
-        <span role="status">✓ {{ state.notice() }}</span>
+        <span role="status" [class.sr-only]="state.undoEntry() && state.notice().startsWith('Đã lưu ')">✓ {{ state.notice() }}</span>
         @if (state.undoEntry()) {
           <button
             class="primary"

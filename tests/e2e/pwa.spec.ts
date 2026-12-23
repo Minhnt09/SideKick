@@ -23,7 +23,8 @@ async function controlled(page: Page) {
       timeout: 30000,
     })
     .toContain('/ngsw-worker.js');
-  await expect(page.locator('.offline-state')).toHaveText('Sẵn sàng ngoại tuyến', { timeout: 30000 });
+  await expect(page.locator('.offline-state')).toHaveAttribute('data-state', 'ready', { timeout: 30000 });
+  await expect(page.locator('.offline-state')).toBeHidden();
 }
 async function save(page: Page) {
   await page.getByRole('button', { name: /^(Lưu thay đổi|Lưu ngay)$/, exact: true }).click();
