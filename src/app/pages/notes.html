@@ -1,11 +1,8 @@
 <div class="notes-heading">
-  <div>
-    <p class="notes-eyebrow">KHÔNG GIAN CỦA BẠN</p>
-    <h2>Ghi chú</h2>
-  </div>
+  <h2>Ghi chú</h2>
   <button
     type="button"
-    class="note-create mobile-note-create"
+    class="note-create"
     [disabled]="state.busy()"
     (click)="newNote()"
   >
@@ -14,12 +11,6 @@
 </div>
 <div class="notes-layout" [class.note-editing]="state.editing()">
   <section class="note-editor" aria-label="Trình soạn ghi chú">
-    <div class="note-input-heading">
-      <h3>Nhập ghi chú</h3>
-      <button type="button" class="note-create" [disabled]="state.busy()" (click)="newNote()">
-        + Ghi chú
-      </button>
-    </div>
     @if (state.editing()) {
       <form
         class="form-panel note-composer"
@@ -90,7 +81,7 @@
     } @else {
       <div class="note-blank">
         <span class="note-blank-icon" aria-hidden="true">✎</span>
-        <h3>Một nơi cho những điều đáng nhớ</h3>
+        <h3>Chọn một ghi chú hoặc tạo ghi chú mới</h3>
       </div>
     }
   </section>
@@ -149,10 +140,9 @@
     <section class="notes-list" aria-label="Danh sách">
       @for (note of notes(); track note.id) {
         <article
-          class="record note-row"
-          [class.note-selected]="state.editing() && state.id === note.id"
+          class="note-row"
+          [class.note-selected]="note.id === draftPreview()?.id"
           [class.note-checked]="selected().has(note.id)"
-          [class.note-live]="note.id === draftPreview()?.id"
         >
           @if (selecting() && note.rev > 0) {
             <label class="note-select-checkbox"
@@ -168,30 +158,30 @@
             type="button"
             (click)="openNote(note)"
             [disabled]="state.busy()"
-            [attr.aria-pressed]="state.editing() && state.id === note.id"
+            [attr.aria-pressed]="note.id === draftPreview()?.id"
           >
             <strong>{{ note.title }}</strong>
-            <span class="note-preview">{{ note.body || 'Chưa có nội dung' }}</span>
+            <span class="note-preview">{{ note.body.slice(0, 160) || 'Chưa có nội dung' }}</span>
             @if (note.id === draftPreview()?.id) {
               <span class="note-live-status">{{
                 state.error()
                   ? 'Chưa lưu · Nội dung nháp được giữ lại'
                   : state.hasChanges()
-                    ? 'Đang nhập · tự lưu sau khi ngừng gõ'
+                    ? 'Đang nhập…'
                     : 'Đã lưu'
               }}</span>
             } @else {
-              <time [attr.datetime]="note.updatedAt">Cập nhật {{ updated(note.updatedAt) }}</time>
+              <time [attr.datetime]="note.updatedAt">{{ updated(note.updatedAt) }}</time>
             }
           </button>
           @if (!selecting() && note.rev > 0) {
-            <details class="note-menu" #menu>
+            <details class="note-menu" name="note-options" #menu>
               <summary aria-label="Tùy chọn ghi chú">···</summary>
               <div class="note-menu-actions">
                 <button type="button" (click)="menu.open = false; openNote(note)" [disabled]="state.busy()">
                   Sửa
                 </button>
-                <button type="button" [disabled]="state.busy()" (click)="askDelete([note])">
+                <button type="button" [disabled]="state.busy()" (click)="menu.open = false; askDelete([note])">
                   Xóa
                 </button>
               </div>

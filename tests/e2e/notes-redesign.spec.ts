@@ -19,15 +19,15 @@ async function confirmDelete(page: Page, count: number) {
   await page.getByRole('dialog', { name: `Xóa ${count} ghi chú?` }).getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
 }
 
-test('soạn bên trái, danh sách bên phải, tìm không dấu và sắp xếp', async ({ page }) => {
+test('danh sách bên trái, soạn bên phải, tìm không dấu và sắp xếp', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/note');
   await expect(page.getByLabel('Ngày đang chọn')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Tuần trước', exact: true })).toHaveCount(0);
   const editor = (await page.locator('.note-editor').boundingBox())!;
   const list = (await page.locator('.notes-sidebar').boundingBox())!;
-  expect(list.x).toBeGreaterThan(editor.x + editor.width);
-  expect(list.width).toBeGreaterThan(editor.width);
+  expect(editor.x).toBeGreaterThan(list.x + list.width);
+  expect(editor.width).toBeGreaterThan(list.width * 1.5);
   await note(page, 'Ý tưởng ứng dụng', 'Ghi lại ý tưởng học tiếng Anh');
   await note(page, 'Bảo hành', 'Thông tin máy tính và số hóa đơn');
   await page.locator('.note-search-tools').evaluate(node => (node as HTMLDetailsElement).open = true);
@@ -141,4 +141,25 @@ test('tên và nội dung ghi chú tắt kiểm tra chính tả và không có v
     await expect(field).toHaveCSS('outline-width', '0px');
     await expect(field).toHaveCSS('box-shadow', 'none');
   }
+});
+
+test('thẻ gọn một dòng, mở toàn văn và chuyển thẻ vẫn giữ nội dung đã sửa', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/note');
+  const body = 'Dòng đầu tiên\n' + 'Nội dung dài '.repeat(700) + '\nDòng cuối cùng';
+  await note(page, 'Bản dài', body);
+  await note(page, 'Bản ngắn', 'Tóm tắt');
+  const card = page.locator('.note-open').filter({ hasText: 'Bản dài' });
+  await expect(card.locator('.note-preview')).toHaveCSS('white-space', 'nowrap');
+  await expect(card.locator('.note-preview')).toHaveCSS('overflow', 'hidden');
+  expect((await card.boundingBox())!.height).toBeLessThan(100);
+  await card.click();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  const editor = page.getByLabel('Nội dung', { exact: true });
+  await expect(editor).toHaveValue(body);
+  await editor.fill(body + ' đã sửa');
+  await page.locator('.note-open').filter({ hasText: 'Bản ngắn' }).click();
+  await expect(editor).toHaveValue('Tóm tắt');
+  await card.click();
+  await expect(editor).toHaveValue(body + ' đã sửa');
 });

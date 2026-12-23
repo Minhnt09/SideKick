@@ -131,7 +131,7 @@ for (const width of [390, 1440])
     } else {
       const left = await page.locator('.notes-sidebar').boundingBox(),
         right = await page.locator('.note-editor').boundingBox();
-      expect(left && right && left.x >= right.x + right.width).toBeTruthy();
+      expect(left && right && left.x + left.width <= right.x).toBeTruthy();
     }
     await page.getByLabel('Nội dung', { exact: true }).fill('Bản nháp mới');
     await page.getByRole('button', { name: 'Quay lại danh sách' }).click();

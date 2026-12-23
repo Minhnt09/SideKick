@@ -48,13 +48,12 @@ export class NotesPage {
   readonly deleteDialog = viewChild<ElementRef<HTMLDialogElement>>('deleteDialog');
   readonly notes = computed(() => {
     const draft = this.draftPreview();
-    const notes = searchNotes(
-      this.state.service.data().notes.filter((note) => note.id !== draft?.id),
-      this.state.query(),
-    );
+    const saved = this.state.service.data().notes;
+    const rows = draft ? saved.filter((note) => note.id !== draft.id) : saved;
+    const notes = searchNotes(draft ? [draft, ...rows] : rows, this.state.query());
     if (this.sort() === 'title')
       notes.sort((a, b) => a.title.localeCompare(b.title, 'vi') || a.id.localeCompare(b.id));
-    return draft ? [draft, ...notes] : notes;
+    return notes;
   });
   readonly selectedNotes = computed(() =>
     this.notes().filter((note) => note.rev > 0 && this.selected().has(note.id)),

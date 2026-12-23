@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [390, 1440]) {
-  test(`nhập trái hiện ngay bên phải, Enter và tự lưu không trùng ở ${width}px`, async ({ page }) => {
+  test(`thẻ xem trước cập nhật ngay khi nhập, Enter và tự lưu không trùng ở ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1100 });
     await page.goto('/note');
     if (width < 1024) await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
@@ -34,7 +34,7 @@ test('nhập nội dung không cần tiêu đề, thêm mới lưu ghi chú trư
   await page.goto('/note');
   await page.getByLabel('Nội dung', { exact: true }).fill('Ý tưởng vừa nghĩ ra\nChi tiết ý tưởng');
   await expect(page.locator('.note-row strong')).toHaveText('Ý tưởng vừa nghĩ ra');
-  await page.locator('.note-editor').getByRole('button', { name: '+ Ghi chú' }).click();
+  await page.getByRole('button', { name: '+ Ghi chú' }).click();
   await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('');
   await expect(page.locator('.note-row')).toHaveCount(1);
   await page.getByLabel('Tên', { exact: true }).fill('Ghi chú thứ hai');
