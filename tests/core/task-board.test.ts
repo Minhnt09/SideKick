@@ -47,3 +47,13 @@ it('round trips progress and reads old task records', () => {
   for (const progress of [-1, 100, 1.5])
     expect(taskSchema.safeParse({ ...row, progress }).success).toBe(false);
 });
+
+it('round trips both additional calendar colors through the six-color account format', () => {
+  for (const color of ['lavender', 'rose'] as const)
+    for (const description of [undefined, '', 'Họp nhóm', '\n[SideKick:todo:1:|||||0]'])
+      for (const progress of [undefined, 0, 72]) {
+        const task = { ...row, color, description, progress };
+        expect(encode(task).color).toBe('purple');
+        expect(decode('tasks', encode(task))).toEqual(task);
+      }
+});

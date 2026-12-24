@@ -1,3 +1,4 @@
+import { preference } from './services/view-preferences';
 import { FinancePreferences } from './services/finance-preferences';
 import { CalendarState } from './services/calendar-state.service';
 import { DraftService, type Draft } from './services/draft.service';
@@ -168,7 +169,10 @@ export class Workspace {
     'Sức khỏe',
     'Khác',
   ];
-  readonly colorLabels = ['Bạc', 'Xanh lá', 'Cam hổ phách', 'Đất nung', 'Xanh lơ', 'Xám đá'];
+  readonly colorNames = preference('palette');
+  readonly defaults = ['Xanh biển', 'Bạc hà', 'Vàng mật ong', 'Cam đào', 'Xanh ngọc', 'Xám bạc', 'Tím lavender', 'Hồng san hô'];
+  readonly palette = computed(() => this.colors.map((c,i) => this.colorNames.get(c) || this.defaults[i]));
+  get colorLabels() { return this.palette(); }
   readonly quickText = signal('');
   readonly quickRequested = signal(false);
   readonly noticeInset = signal(16);

@@ -10,6 +10,7 @@
 @import './styles/notes.css';
 @import './styles/controls.css';
 @import './styles/graphite.css';
+@import './styles/refinements.css';
 
 @source './app';
 
@@ -106,12 +107,14 @@
   .task-check { position:absolute; right:0; top:0; width:44px; height:44px; padding:0; background:inherit; color:inherit; }
   .calendar-task.completed { background:var(--task-done-background); color:var(--task-done-text); }
   .calendar-task.completed strong { text-decoration:line-through; }
-  [data-color=blue] { --task-background:light-dark(#DDE6F7,#324766); --task-text:light-dark(#213557,#E2EEFF); --task-border:light-dark(#5371A6,#99BFFF); }
-  [data-color=green] { --task-background:light-dark(#BEEBC9,#1C5238); --task-text:light-dark(#124529,#CCFFDC); --task-border:light-dark(#29834C,#73DA92); }
-  [data-color=orange] { --task-background:light-dark(#FFE1A3,#654410); --task-text:light-dark(#603900,#FFEAC0); --task-border:light-dark(#A66308,#FFC364); }
-  [data-color=purple] { --task-background:light-dark(#FFC8B8,#6A342C); --task-text:light-dark(#6F271B,#FFE0D6); --task-border:light-dark(#BB4D36,#FF9982); }
-  [data-color=cyan] { --task-background:light-dark(#ACEBF3,#105367); --task-text:light-dark(#084452,#C6F8FF); --task-border:light-dark(#087D91,#55D8EB); }
-  [data-color=slate] { --task-background:light-dark(#CED1D5,#424349); --task-text:light-dark(#252B34,#F4F4F7); --task-border:light-dark(#555F6E,#B7BBC5); }
+  [data-color=lavender] { --task-background:light-dark(#DCCAFF,#4D396E); --task-text:light-dark(#43246A,#F0DFFF); --task-border:light-dark(#7246A8,#C8A4FF); }
+  [data-color=rose] { --task-background:light-dark(#FFB9CA,#762F48); --task-text:light-dark(#6B1735,#FFE2EE); --task-border:light-dark(#AD2F5B,#FF97BB); }
+  [data-color=blue] { --task-background:light-dark(#BBD9FF,#324766); --task-text:light-dark(#213557,#E2EEFF); --task-border:light-dark(#5371A6,#99BFFF); }
+  [data-color=green] { --task-background:light-dark(#BCE8CE,#1C5238); --task-text:light-dark(#124529,#CCFFDC); --task-border:light-dark(#29834C,#73DA92); }
+  [data-color=orange] { --task-background:light-dark(#FFE09A,#654410); --task-text:light-dark(#603900,#FFEAC0); --task-border:light-dark(#A66308,#FFC364); }
+  [data-color=purple] { --task-background:light-dark(#FFC2A8,#6A342C); --task-text:light-dark(#6F271B,#FFE0D6); --task-border:light-dark(#BB4D36,#FF9982); }
+  [data-color=cyan] { --task-background:light-dark(#A9E8E8,#105367); --task-text:light-dark(#084452,#C6F8FF); --task-border:light-dark(#087D91,#55D8EB); }
+  [data-color=slate] { --task-background:light-dark(#D3D7DF,#424349); --task-text:light-dark(#252B34,#F4F4F7); --task-border:light-dark(#555F6E,#B7BBC5); }
   @media(max-width:1023px){
     .calendar-grid { grid-template-columns:56px minmax(0,1fr); }
     .calendar-lane.day-hidden { display:none; }

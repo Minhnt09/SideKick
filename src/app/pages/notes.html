@@ -4,13 +4,13 @@
     + Ghi chú
   </button>
 </div>
-<div class="notes-layout" [class.note-editing]="state.editing()">
+<div class="notes-layout" [class.quiet]="quiet() && state.editing()" [class.full-writing]="full() && state.editing()" [class.note-editing]="state.editing()">
   <section class="note-editor" aria-label="Trình soạn ghi chú">
     @if (state.editing()) {
       <form
         class="form-panel note-composer"
         (ngSubmit)="flush(true)"
-        (keydown.escape)="state.closeNote()"
+        (keydown.escape)="$event.stopPropagation(); exitWriting()"
         novalidate
       >
         <div class="note-editor-toolbar">
@@ -25,9 +25,15 @@
               class="close-note"
               aria-label="Quay lại danh sách"
               title="Quay lại danh sách"
-              (click)="state.closeNote()"
+              (click)="quiet.set(false); full.set(false); state.closeNote()"
             >
               <span aria-hidden="true">{{ state.calendar.wide() ? '×' : '‹ Danh sách' }}</span>
+            </button>
+            @if(state.calendar.wide() && !full()){
+              <button type="button" class="quiet-button" (click)="quiet.set(!quiet())">{{quiet() ? 'Hiện danh sách' : 'Ẩn danh sách'}}</button>
+            }
+            <button type="button" [attr.aria-label]="full() ? 'Thoát toàn màn hình' : 'Toàn màn hình'" [attr.aria-pressed]="full()" (click)="full.set(!full())">
+              <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="full() ? 'M9 3v6H3m12-6v6h6M9 21v-6H3m12 0h-6v6' : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'"/></svg>
             </button>
             <button type="submit" class="note-save" [disabled]="state.busy()">Lưu ngay</button>
           </div>
@@ -166,7 +172,7 @@
             [attr.title]="note.rev ? updated(note.updatedAt) : null"
             [attr.aria-pressed]="note.id === draftPreview()?.id"
           >
-            <strong>{{ note.title }}</strong>
+            <strong>@if(pins.get(note.id)){<span aria-label="Đã ghim">★ </span>}{{ note.title }}</strong>
             <span class="note-preview">{{ note.body.slice(0, 160) || 'Chưa có nội dung' }}</span>
             @if (note.id === draftPreview()?.id && state.error()) {
               <span class="note-live-status">Chưa lưu</span>
@@ -176,6 +182,7 @@
             <details class="note-menu" name="note-options" #menu>
               <summary aria-label="Tùy chọn ghi chú">···</summary>
               <div class="note-menu-actions">
+                <button type="button" (click)="menu.open=false; pins.set(note.id,pins.get(note.id) ? '' : '1')">{{pins.get(note.id) ? 'Bỏ ghim' : 'Ghim'}}</button>
                 <button
                   type="button"
                   (click)="menu.open = false; selectCard(note)"

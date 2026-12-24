@@ -22,6 +22,8 @@ export function encode(row: RecordValue): Record<string, unknown> {
   const payload: Record<string, unknown> = { ...row };
   if ('status' in row) {
     for (const key of ['job', 'priority', 'stage', 'progress', 'due', 'focusDay']) delete payload[key];
+    // Older account databases accept only the original six color codes.
+    if (row.color === 'lavender' || row.color === 'rose') payload['color'] = 'purple';
     payload['description'] = wireDescription(row);
   }
   return Object.fromEntries(

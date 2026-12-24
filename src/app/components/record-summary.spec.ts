@@ -11,7 +11,7 @@ describe('record comparison', () => {
     await fixture.whenStable();
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('09:00–10:00');
-    expect(text).toContain('Bạc');
+    expect(text).toContain('Xanh biển');
     expect(text).toContain('Khác nhau: Giờ bắt đầu, Giờ kết thúc, Màu');
   });
   it('shows expense categories so category-only conflicts can be compared', async () => {

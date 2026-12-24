@@ -15,9 +15,6 @@
       <button type="button" aria-label="Tháng sau" (click)="changeMonth(1)">›</button>
     </div>
     <div class="month-sheet">
-      @if (calendarOnly()) {
-        <div class="month-binding" aria-hidden="true"></div>
-      }
       <div class="expense-month-weekdays" aria-hidden="true">
         <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span
         ><span>CN</span>
@@ -29,6 +26,7 @@
               type="button"
               class="month-day"
               [attr.data-month-date]="cell.date"
+              [style.--heat]="calendarOnly() && !state.finance.hidden() ? cell.heat : null"
               [class.has-spending]="cell.amount > 0"
               [class.is-today]="cell.date === state.calendar.today()"
               [class.is-sunday]="cell.sunday"

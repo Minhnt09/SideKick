@@ -27,6 +27,65 @@ export class TaskBoard {
     ['focusDay', '★'],
   ];
   readonly view = signal(0);
+  readonly kanban = signal(false);
+  readonly stages = [...this.labels.stage, 'Đã xong'];
+  readonly moving = signal<Task | null>(null);
+  readonly over = signal(-1);
+  readonly lanes = computed(() =>
+    this.stages.map((label, index) => ({
+      label,
+      index,
+      cards: this.rows().filter((t) => this.lane(t) === index),
+    })),
+  );
+  lane(t: Task) {
+    return t.status === 'done' ? 3 : this.option(t, 'stage');
+  }
+  switchLayout() {
+    this.kanban.update((v) => !v);
+    this.view.set(0);
+    this.filter('stage', '-1');
+  }
+  begin(e: DragEvent, t: Task) {
+    if (!e.dataTransfer || this.state.busy()) {
+      e.preventDefault();
+      return;
+    }
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('application/x-sidekick-task', t.id);
+    this.moving.set(t);
+  }
+  end() {
+    this.over.set(-1);
+    this.moving.set(null);
+  }
+  drop(e: DragEvent, index: number) {
+    e.preventDefault();
+    const t = this.moving();
+    this.end();
+    if (t && e.dataTransfer?.getData('application/x-sidekick-task') === t.id)
+      void this.transfer(t, index);
+  }
+  async transfer(t: Task, index: number, el?: HTMLSelectElement) {
+    if (index === this.lane(t)) return;
+    const patch: Partial<Task> =
+      index === 3 ? { status: 'done' } : { status: 'todo', stage: index };
+    if (index === 1 && !this.picked(t)) patch.focusDay = this.date();
+    if (!(await this.patch(t, patch)) && el) el.value = String(this.lane(t));
+  }
+  dueLabel(t: Task) {
+    if (!t.due) return '＋ Hạn';
+    const today = this.state.calendar.today();
+    if (t.status !== 'done') {
+      if (t.due < today)
+        return (
+          'Quá hạn ' + Math.round((Date.parse(today) - Date.parse(t.due)) / 86400000) + ' ngày'
+        );
+      if (t.due === today) return 'Hôm nay';
+      if (t.due === shiftDate(today, 1)) return 'Ngày mai';
+    }
+    return this.state.formattedDate(t.due);
+  }
   readonly compact = signal(false);
   readonly showFilters = signal(false);
   readonly expanded = signal<string | null>(null);
@@ -53,10 +112,13 @@ export class TaskBoard {
     const q = this.query().trim().toLowerCase(),
       f = this.filters(),
       sort = this.sort();
-    const result = this.lists()[this.view()].filter(
+    const source = this.kanban() ? this.tasks() : this.lists()[this.view()];
+    const result = source.filter(
       (t) =>
         this.choices.every(
-          (k) => f[k] < 0 || (k === 'stage' && t.status === 'done') || this.option(t, k) === f[k],
+          (k) =>
+            f[k] < 0 ||
+            (k === 'stage' && t.status === 'done' ? !this.kanban() : this.option(t, k) === f[k]),
         ) && [t.title, t.description].join(' ').toLowerCase().includes(q),
     );
     if (sort) {

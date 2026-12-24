@@ -89,7 +89,7 @@ test.describe('Lịch giấy', () => {
     const active = page.locator('.calendar-task.in-progress');
     await expect(active).toHaveCount(1);
     await expect(active).toContainText('Đang họp');
-    await expect(active).toHaveCSS('outline-color', 'rgb(34, 38, 32)');
+    await expect(active).toHaveCSS('border-left-color', 'rgb(83, 113, 166)');
     await active.locator('.task-check').click();
     await expect(active).toHaveCount(0);
     await expect(page.locator('.calendar-task.completed')).toHaveCSS('border-left-color', 'rgb(83, 113, 166)');
@@ -125,10 +125,10 @@ test('ca đi làm gọn, không chiếm cột của cuộc họp và giữ đún
   await expect(page.locator('.calendar-task').filter({ hasText: 'Đi làm' })).toHaveCSS('height', '48px');
 });
 
-test('sáu màu công việc có nền riêng cả sáng và tối', async ({ page }) => {
+test('tám màu công việc có nền riêng cả sáng và tối', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 26, 18));
   await page.goto('/');
-  const colors = ['blue', 'green', 'orange', 'purple', 'cyan', 'slate'];
+  const colors = ['blue', 'green', 'orange', 'purple', 'cyan', 'slate', 'lavender', 'rose'];
   for (const [i, color] of colors.entries()) {
     await create(page, color, (10+i)+':00', (11+i)+':00', color);
   }
@@ -136,7 +136,7 @@ test('sáu màu công việc có nền riêng cả sáng và tối', async ({ pa
     await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
     const fills = await page.locator('.calendar-task').evaluateAll(cards =>
       cards.map(card => getComputedStyle(card).backgroundColor));
-    expect(new Set(fills).size).toBe(6);
+    expect(new Set(fills).size).toBe(8);
     expect(fills).not.toContain('rgba(0, 0, 0, 0)');
   }
 

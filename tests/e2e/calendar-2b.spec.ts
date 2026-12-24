@@ -78,9 +78,10 @@ test('bốn việc trùng có một cột ở 1024px, hai cột mobile; nhãn m�
     .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().width));
   expect(widths[0]).toBeGreaterThan(48);
   await page.locator('.overlap-label').click();
-  await expect(
-    page.getByRole('region', { name: 'Việc trong ngày' }).locator('.day-task-row'),
-  ).toHaveCount(4);
+  const overlap = page.getByRole('dialog', { name: 'Việc trùng giờ' });
+  await expect(overlap.locator('.collision')).toHaveCount(4);
+  await page.keyboard.press('Escape');
+  await expect(overlap).not.toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.calendar-task')).toHaveCount(2);
   await expect(page.locator('.overlap-label')).toHaveText('+2 việc');

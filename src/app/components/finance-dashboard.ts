@@ -2,7 +2,7 @@ import { QuickEntry } from './quick-entry';
 import { CapturePanel } from './capture-panel';
 import { Component, computed, inject, signal, linkedSignal } from '@angular/core';
 import { Workspace } from '../workspace';
-import { ExpenseMonth } from './expense-month';
+import { ExpenseMonth, shiftMonth } from './expense-month';
 import { RecordList } from './record-list';
 import type { Expense } from '../../core/db/schemas';
 
@@ -54,6 +54,21 @@ export class FinanceDashboard {
   readonly rows = computed(() =>
     this.state.service.data().expenses.filter((r) => r.date.startsWith(this.month() + '-')),
   );
+  readonly recent = computed(() => this.rows().slice().sort((a,b) =>
+    b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)).slice(0,4));
+  readonly previous = computed(() => {
+    const month = shiftMonth(this.state.selectedDate(), -1).slice(0,7);
+    if (month === this.month()) return null;
+    const rows = this.state.service.data().expenses.filter(r => r.date.startsWith(month+'-'));
+    return rows.length ? rows.reduce((sum,r) => sum+r.amount,0) : null;
+  });
+  readonly comparison = computed(() => {
+    if (this.state.finance.hidden()) return '';
+    const prior = this.previous();
+    if (!prior) return '';
+    const delta = this.state.monthTotal() - prior;
+    return delta ? 'Chi ' + (delta > 0 ? 'tăng ' : 'giảm ') + this.state.money(Math.abs(delta)) + ' so với tháng trước' : 'Chi bằng tháng trước';
+  });
   readonly byDay = signal(true);
   readonly filter = linkedSignal<Group | null>(() => {
     this.state.service.scope();

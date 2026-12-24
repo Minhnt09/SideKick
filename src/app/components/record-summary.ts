@@ -67,12 +67,14 @@ export class RecordSummary {
   };
   readonly time = formatTime;
   readonly colors = {
-    blue: 'Bạc',
-    green: 'Xanh lá',
-    orange: 'Cam hổ phách',
-    purple: 'Đất nung',
-    cyan: 'Xanh lơ',
-    slate: 'Xám đá',
+    blue: 'Xanh biển',
+    green: 'Bạc hà',
+    orange: 'Vàng mật ong',
+    purple: 'Cam đào',
+    cyan: 'Xanh ngọc',
+    slate: 'Xám bạc',
+    lavender: 'Tím lavender',
+    rose: 'Hồng san hô',
   };
   readonly differences = (row: RecordValue) => {
     const other = this.compare()?.find((value) => value.id === row.id);

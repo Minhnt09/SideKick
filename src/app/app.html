@@ -228,8 +228,10 @@
     <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
       @if (state.inPlanner()) {
         <section class="calendar-pane" aria-label="Lịch và việc">
+          @defer (on immediate) {
           <app-calendar
             [tasks]="state.service.data().tasks"
+            [saving]="state.busy()" [failure]="state.error() || ''"
             (edit)="state.showDetails($event)"
             (toggle)="state.toggle($event)"
             (create)="state.createAt($event)"
@@ -243,6 +245,7 @@
               }
             }
           </app-calendar>
+          } @placeholder { <p role="status">Đang mở lịch…</p> } @error { <button (click)="reloadPage()">Tải lại lịch</button> }
           @if (!state.calendar.wide()) {
             <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
             @defer (on immediate) {

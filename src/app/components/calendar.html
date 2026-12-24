@@ -18,12 +18,38 @@
   </div>
   <ng-content />
   <div class="calendar-actions">
+    @if (hasShift()) {
+      <button
+        type="button"
+        [title]="expanded() ? 'Thu gọn ca làm' : 'Mở rộng ca làm'"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-label]="expanded() ? 'Thu gọn ca làm' : 'Mở rộng ca làm'"
+        (click)="expanded.set(!expanded())"
+      >
+        <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 3h16M4 21h16M12 6v12m-4-8 4-4 4 4m-8 4 4 4 4-4" />
+        </svg>
+        {{ expanded() ? 'Gọn ca' : 'Mở ca' }}
+      </button>
+    }
+    <button
+      type="button"
+      aria-label="Tập trung"
+      title="Tập trung"
+      (click)="chosen.set(''); focusPanel.showModal()"
+    >
+      <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="4" />
+      </svg>
+      Tập trung
+    </button>
     <button type="button" aria-label="Xem danh sách việc" (click)="selectDay(state.selectedDate())">
       <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-1" /></svg>
       Danh sách
     </button>
   </div>
-  <div class="calendar-days">
+  <div class="calendar-days" [class.condensed]="condensed()">
     <span class="calendar-gutter" aria-hidden="true"></span>
     @for (slot of state.slots(); track slot.id) {
       @let day = slot.date;
@@ -49,8 +75,15 @@
     aria-label="Lưới giờ từ 06:00 đến 24:00"
     (scroll)="hoverSlot.set(undefined)"
   >
-    <div class="calendar-grid" [style.height.px]="dayHeight" [style.margin-top.px]="shiftSpace() || null">
+    <div
+      class="calendar-grid"
+      [style.height.px]="dayHeight"
+      [style.margin-top.px]="shiftSpace() || null"
+    >
       <div class="calendar-gutter hours" aria-hidden="true">
+        @if (now() >= startMinute && todayVisible()) {
+          <span class="clock-label" [style.top.px]="timeTop(now())">{{ time(now()) }}</span>
+        }
         @for (hour of hours; track hour) {
           <span class="calendar-hour" [style.top.px]="(hour - startHour) * hourHeight"
             >{{ hour.toString().padStart(2, '0') }}:00</span
@@ -116,11 +149,15 @@
               [class.drag-origin]="dragging()?.id === task.id"
               [attr.data-color]="task.color"
               [class.in-progress]="
-                task.status !== 'done' && lane.day === state.today() &&
-                (task.start ?? 0) <= now() && now() < (task.end ?? 0)
+                task.status !== 'done' &&
+                lane.day === state.today() &&
+                (task.start ?? 0) <= now() &&
+                now() < (task.end ?? 0)
               "
               [class.completed]="task.status === 'done'"
               [class.short-task]="task.height < 36"
+              [class.roomy]="task.height >= 56 && task.top >= 0"
+              [class.spacious]="task.height >= 72 && task.top >= 0"
               [class.tall-task]="task.height >= 88"
               [class.extra-tall-task]="task.height >= 132"
               [class.stacked-time]="state.wide() && task.columns > 1 && task.height >= 64"
@@ -186,7 +223,7 @@
               class="overlap-label"
               type="button"
               [style.top.px]="group.top"
-              (click)="selectDay(lane.day)"
+              (click)="showGroup($event, group.id, conflicts)"
             >
               +{{ group.hidden }} việc
             </button>
@@ -221,4 +258,66 @@
   @if (dragMessage()) {
     <p class="drag-feedback" role="status">{{ dragMessage() }}</p>
   }
+  <dialog #conflicts aria-label="Việc trùng giờ" class="collisions" (close)="overlap.set('')">
+    <header>
+      <h2>Việc trùng giờ</h2>
+      <button type="button" (click)="conflicts.close()" aria-label="Đóng">×</button>
+    </header>
+    @for (t of overlapping(); track t.id) {
+      <button
+        class="collision"
+        [attr.data-color]="t.color"
+        (click)="conflicts.close(); edit.emit(t)"
+      >
+        <b>{{ time(t.start!) }}–{{ time(t.end!) }}</b> {{ t.title }}
+      </button>
+    } @empty {
+      <p>Không còn việc trùng giờ.</p>
+    }
+  </dialog>
+  <dialog #focusPanel class="focus-view" aria-label="Tập trung" (close)="chosen.set('')">
+    <header>
+      <strong>Hôm nay · {{ date(state.today()) }}</strong
+      ><button aria-label="Thoát tập trung" (click)="focusPanel.close()">×</button>
+    </header>
+    @if (current(); as t) {
+      <article>
+        @if (t.start !== undefined && t.end !== undefined) {
+          <p>
+            {{ time(t.start) }}–{{ time(t.end) }} ·
+            @if (now() < t.start) {
+              Bắt đầu sau {{ t.start - now() }} phút
+            } @else if (now() < t.end) {
+              Còn {{ t.end - now() }} phút
+            } @else {
+              Đã hết giờ
+            }
+          </p>
+        }
+        <h2>{{ t.title }}</h2>
+        @if (t.description) {
+          <p>{{ t.description }}</p>
+        }
+        <button class="finish" [disabled]="saving()" (click)="toggle.emit(t)">✓ Hoàn thành</button>
+        @if (failure()) {
+          <p role="alert">{{ failure() }}</p>
+        }
+      </article>
+      @if (next(); as n) {
+        <p class="up-next">Tiếp theo · {{ time(n.start!) }} · {{ n.title }}</p>
+      }
+      <h3>Việc còn lại · {{ focusTasks().length }}</h3>
+      @for (item of focusTasks(); track item.id) {
+        <button
+          class="focus-item"
+          [attr.aria-pressed]="item.id === t.id"
+          (click)="chosen.set(item.id); focusPanel.scrollTop = 0"
+        >
+          <span>{{ item.start === undefined ? 'Tự do' : time(item.start) }}</span>{{ item.title }}
+        </button>
+      }
+    } @else {
+      <h2>Không còn việc hôm nay</h2>
+    }
+  </dialog>
 </section>

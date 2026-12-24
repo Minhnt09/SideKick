@@ -39,7 +39,7 @@ const noNull = () =>
     'Nội dung không được chứa ký tự rỗng.',
   );
 const title = string().check(trim(), minLength(1), maxLength(120), noNull());
-export const colors = ['blue', 'green', 'orange', 'purple', 'cyan', 'slate'] as const;
+export const colors = ['blue', 'green', 'orange', 'purple', 'cyan', 'slate', 'lavender', 'rose'] as const;
 export const categories = [
   'food',
   'transport',

@@ -194,6 +194,7 @@ test.describe('Kéo cảm ứng', () => {
 });
 
 test('Chạm tên để sửa trong bảng dưới, giữ ghi chú và hạn trên danh sách', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 24, 12));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/chua-xep-lich');
   const name = page.getByLabel('Tên việc mới');

@@ -4,9 +4,9 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
-  --radius-control: 10px;
-  --radius-card: 14px;
-  --radius-dialog: 18px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-dialog: 12px;
   --touch: 44px;
   --type-page: 24px;
   --type-section: 18px;
@@ -74,11 +74,11 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --calendar-background: #161816;
-  --surface-background: #212420;
+  --surface-background: #252924;
   --text-primary: #F5F7F1;
   --text-secondary: #BFC5BB;
   --accent: #D0F685;
-  --divider: #3E433A;
+  --divider: #474E43;
   --positive: var(--accent);
   --negative: #FFAB90;
   --sunday-small-text: #FFAB90;

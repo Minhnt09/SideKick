@@ -34,6 +34,8 @@
     <button class="gold" (click)="openForm()">+ Thêm việc</button>
   </div>
   <div class="toolbar">
+    <button class="mode-switch" [class.active]="kanban()" [attr.aria-label]="kanban() ? 'Xem danh sách công việc' : 'Kanban'" (click)="switchLayout()">{{kanban() ? 'Danh sách' : 'Kanban'}}</button>
+    @if (!kanban()) {
     <div class="tabs">
       @for (name of tabs(); track $index) {
         <button [attr.aria-pressed]="view() === $index" (click)="view.set($index)">
@@ -41,8 +43,9 @@
         </button>
       }
     </div>
+    }
     <div class="filters">
-      <button class="compact-toggle" [attr.aria-pressed]="compact()" (click)="compact.set(!compact())"
+      <button [hidden]="kanban()" class="compact-toggle" [attr.aria-pressed]="compact()" (click)="compact.set(!compact())"
         title="Ẩn hoặc hiện cột tiến độ và ghi chú">{{ compact() ? 'Đủ cột' : 'Thu gọn' }}</button>
       <input
         type="search"
@@ -56,6 +59,7 @@
         <select
           [attr.aria-label]="'Lọc ' + names[k]"
           [disabled]="k === 'stage' && view() === 2"
+          [value]="filters()[k]"
           #filterBox
           (change)="filter(k, filterBox.value)"
         >
@@ -87,6 +91,28 @@
     }
   </div>
   <div class="gridbox">
+    @if (kanban()) {
+      <div class="lanes">
+        @for(lane of lanes(); track lane.index){
+          <div class="board-column" [class.over]="over()===lane.index"
+            (dragover)="moving() && $event.preventDefault(); moving() && over.set(lane.index)"
+            (drop)="drop($event,lane.index)">
+            <h3>{{lane.label}} <small>{{lane.cards.length}}</small></h3>
+            @for(t of lane.cards;track t.id){
+              <article draggable="true" (dragstart)="begin($event,t)" (dragend)="end()"
+                [class.moving]="moving()?.id===t.id">
+                <button class="card-title" (click)="state.open(t)">{{t.title}}</button>
+                <small [class.late]="t.due && t.due < state.calendar.today() && t.status !== 'done'">{{labels.priority[option(t,'priority')]}} · {{percent(t)}}% {{t.due ? '· '+dueLabel(t) : ''}}</small>
+                <select #destination [attr.aria-label]="'Chuyển '+t.title" [disabled]="state.busy()"
+                  (change)="transfer(t,+destination.value,destination)">
+                  @for(label of stages;track $index){<option [value]="$index" [selected]="lane.index===$index">{{label}}</option>}
+                </select>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    } @else {
     <table [class.compact]="compact()" aria-label="Bảng công việc">
       <thead>
         <tr>
@@ -204,7 +230,7 @@
             <td class="due">
               <div [class.late]="t.due && t.due < state.calendar.today() && t.status !== 'done'">
                 <span aria-hidden="true">{{
-                  t.due ? state.formattedDate(t.due) : '＋ Hạn'
+                  dueLabel(t)
                 }}</span><input
                   type="date"
                   aria-label="Hạn hoàn thành"
@@ -254,17 +280,7 @@
                 }
                 @if (t.due) {
                   <span [class.late]="t.due < state.calendar.today() && t.status !== 'done'">
-                    {{
-                      t.due === state.calendar.today()
-                        ? 'Hạn hôm nay'
-                        : 'Hạn ' +
-                          state
-                            .formattedDate(t.due)
-                            .slice(
-                              0,
-                              t.due.slice(0, 4) === state.calendar.today().slice(0, 4) ? 5 : 10
-                            )
-                    }}
+                    {{ t.due < state.calendar.today() && t.status !== "done" ? dueLabel(t) : "Hạn " + dueLabel(t) }}
                   </span>
                 }
                 @if (t.description) {
@@ -318,6 +334,7 @@
         }
       </tbody>
     </table>
+    }
     @if (!rows().length) {
       <div class="empty">Không có công việc trong mục này.</div>
     }

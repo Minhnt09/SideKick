@@ -57,6 +57,7 @@
           ><strong [class.spent]="income() > 0 && income() < state.monthTotal()">{{ income() ? state.money(income() - state.monthTotal()) : '—' }}</strong>
         </div>
       </div>
+      @if(comparison()){ <p class="comparison">{{comparison()}}</p> }
       @if (incomeOpen()) {
         <section aria-label="Thu nhập trong tháng">
           @for (row of incomeRows().slice(0, incomeLimit()); track row.id) {
@@ -109,7 +110,7 @@
                       fill="none"
                       pathLength="100"
                       [attr.stroke]="g.color"
-                      [attr.stroke-width]="filter() === g.category ? 35 : 30"
+                      [attr.stroke-width]="filter() === g.category ? 26 : 21"
                       [attr.stroke-dasharray]="g.dash"
                       [attr.stroke-dashoffset]="g.offset"
                       transform="rotate(-90 110 110)"
@@ -144,6 +145,14 @@
           </div>
         } @else {
           <p class="empty">Chưa có khoản chi trong tháng {{ label() }}.</p>
+        }
+        @if(wide() && recent().length && !state.finance.hidden()){
+          <div class="latest">
+            <h3>Khoản chi gần nhất</h3>
+            @for(row of recent(); track row.id){
+              <button (click)="state.open(row,'Chi tiêu')"><small>{{state.formattedDate(row.date).slice(0,5)}}</small><span>{{row.text}}</span><b>{{state.money(row.amount)}}</b></button>
+            }
+          </div>
         }
       </section>
     }

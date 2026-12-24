@@ -22,7 +22,7 @@ for (const colorScheme of ['light','dark'] as const) {
     const selected = page.getByRole('button',{name:'Việc có lịch',exact:true});
     await expect(selected).toHaveAttribute('aria-pressed','true');
     await expect(selected).toHaveCSS('text-decoration-line','underline');
-    await expect(selected).toHaveCSS('background-color','rgb(201, 237, 99)');
+    await expect(selected).toHaveCSS('background-color',colorScheme === 'dark' ? 'rgb(55, 70, 39)' : 'rgb(231, 239, 219)');
     await page.getByRole('button',{name:'+ Thêm việc'}).click();
     await page.getByLabel('Tên',{exact:true}).fill('Phân cấp nút');
     await expect(page.locator(editorSubmit)).toHaveCSS('background-color',rgb(primaryButton));
@@ -31,15 +31,15 @@ for (const colorScheme of ['light','dark'] as const) {
   });
 }
 
-test('Thẻ đang mở giữ nền xanh chanh và menu dùng màu chữ trên nền tối', async ({ page }) => {
+test('Thẻ đang mở dùng nền dịu và menu dùng màu chữ trên nền tối', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/note');
   await page.getByLabel('Tên', { exact: true }).fill('Kiểm tra màu');
   await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
   const card = page.locator('.note-selected');
-  await expect(card).toHaveCSS('background-color', 'rgb(201, 237, 99)');
-  await expect(card.locator('.note-preview')).toHaveCSS('color', 'rgb(28, 36, 19)');
+  await expect(card).toHaveCSS('background-color', 'rgb(55, 70, 39)');
+  await expect(card.locator('.note-preview')).toHaveCSS('color', 'rgb(191, 197, 187)');
   await card.locator('summary').click();
   await expect(card.getByRole('button', { name: 'Sửa', exact: true })).toHaveCSS('color', 'rgb(245, 247, 241)');
 });

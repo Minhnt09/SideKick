@@ -68,16 +68,6 @@
 .shell .calendar-task:not(.completed):not(.in-progress) {
   border-left-width: 4px;
 }
-.shell .note-row.note-selected {
-  border-color: transparent;
-  box-shadow: none;
-  --focus-ring: var(--pop-ink);
-  background: var(--pop);
-  color: var(--pop-ink);
-}
-.shell .note-selected :is(.note-open, .note-preview, .note-live-status, summary) {
-  color: var(--pop-ink);
-}
 @media (max-width: 1023px) {
   .shell .date-line .week-controls {
     width: 100%;

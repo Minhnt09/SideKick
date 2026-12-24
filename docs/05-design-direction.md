@@ -7,21 +7,29 @@ Bảng màu và kích thước dùng chung nằm trong [tokens.css](../src/style
 | Vai trò | Sáng | Tối |
 |---|---|---|
 | Nền trang | `#F3F4F2` | `#161816` |
-| Bề mặt | `#FFFFFF` | `#212420` |
+| Bề mặt | `#FFFFFF` | `#252924` |
 | Chữ chính | `#202320` | `#F5F7F1` |
 | Chữ phụ | `#595E58` | `#BFC5BB` |
 | Nhấn và focus | `#252A23` | `#D0F685` |
-| Đường phân cách | `#D7DBD5` | `#3E433A` |
+| Đường phân cách | `#D7DBD5` | `#474E43` |
 | Nền xanh chanh | `#C9ED63` | `#C9ED63` |
 | Chữ trên nền xanh chanh | `#1E2414` | `#1C2413` |
 | Chủ nhật chưa chọn | `#AA392B` | `#FFAB90` |
 
-- Dùng Be Vietnam Pro cho giao diện và Lora cho các chi tiết lịch. Các cỡ chữ chính là 24, 18, 16, 14 và 12 px. Dùng bước 4 px cho khoảng cách, bo góc 3 px cho thẻ lịch, thẻ ghi chú và nút nhấn chính theo [graphite.css](../src/styles/graphite.css).
-- Dùng xanh chanh cho ngày, mục điều hướng và ghi chú đang chọn, số dư còn lại và các nút tạo mới. Giữ chữ đậm màu trên nền xanh chanh ở cả hai chế độ.
+- Dùng Be Vietnam Pro cho giao diện và Lora cho các chi tiết lịch. Các cỡ chữ chính là 24, 18, 16, 14 và 12 px. Dùng bước 4 px cho khoảng cách, bo góc 3 px cho khối giờ, 6 px cho nút và 8 px cho thẻ theo [quy tắc giao diện](../src/styles/refinements.css).
+- Dùng xanh chanh cho ngày đang chọn, số dư còn lại và nút tạo mới. Dùng nền dịu và vạch nhấn khi chọn trang hoặc ghi chú. Giữ chữ đậm màu trên nền xanh chanh ở cả hai chế độ.
 - Ưu tiên một hành động chính trong mỗi nhóm. Vùng chạm mục tiêu 44 px. Hành động phụ của công việc nằm trong menu mở rộng. Giữ cảnh báo, lỗi, xác nhận và hoàn tác ở nơi cần quyết định.
 - Từ 1024 px, đặt thẻ ghi chú bên trái và trình soạn bên phải. Ở màn hình nhỏ, chỉ hiện danh sách hoặc trình soạn. Khi đóng, trả tiêu điểm về thẻ vừa mở.
 - Biểu mẫu di động mở sát đáy. Giữ chỗ cho bàn phím và vùng an toàn. Giữ dữ liệu nháp khi thay đổi kích thước màn hình.
 - Khoản chi mới bắt đầu với ô số tiền trống. Dùng dấu chấm phân cách hàng nghìn. Tách hàng chờ ảnh và văn bản khỏi hộp thư ngân hàng. Luôn yêu cầu xác nhận trước khi ghi giao dịch.
+
+### Chế độ xem và dữ liệu
+
+- Lịch thu gọn ca “Đi làm” từ bốn giờ vào hàng riêng. Nút mở ca trả các khối về đúng lưới giờ. Tập trung luôn dùng ngày hôm nay và ưu tiên cuộc hẹn đang diễn ra trong ca.
+- Kanban và danh sách dùng chung dữ liệu công việc chưa xếp lịch. Cột Đã xong dùng trường trạng thái hoàn thành. Đổi cột bằng cách kéo hoặc dùng ô chọn trên thẻ.
+- Màu tím lavender và hồng san hô dùng mã dự phòng `purple` cùng thông tin bổ sung trong phần mô tả khi đồng bộ. Phiên bản cũ có thể hiển thị màu dự phòng và phần thông tin này. Giới hạn 2.000 ký tự khi đồng bộ bao gồm phần bổ sung.
+- Tên nhóm màu và ghi chú ghim lưu trong trình duyệt theo tài khoản. Xóa dữ liệu trang web sẽ xóa các tùy chọn này.
+- Lịch chi tiêu so sánh tổng của tháng đang xem với tổng của cả tháng trước khi có dữ liệu. Khi ẩn tiền, bỏ màu theo mức chi, dòng so sánh và các khoản gần nhất.
 
 ## Tài liệu thiết kế ban đầu
 

@@ -1,0 +1,641 @@
+/* Graphite surfaces and interaction states */
+.shell
+  :is(
+    .calendar-pane,
+    .planner-card,
+    .note-editor,
+    .notes-sidebar,
+    .finance .panel,
+    .note-row,
+    .gridbox
+  ) {
+  border-radius: 8px;
+}
+.shell
+  :is(
+    .app-header,
+    .calendar-actions,
+    .planner-card,
+    .note-editor-toolbar,
+    .notes-heading,
+    .toolbar,
+    .heading,
+    .expense-heading
+  )
+  button:not(.popup-x),
+.shell .main-navigation button[aria-pressed],
+.shell .mobile-tabs button[aria-pressed] {
+  border-radius: 6px;
+}
+.shell h2 {
+  letter-spacing: -0.025em;
+}
+.shell .symbol {
+  stroke-width: 1.8;
+}
+.shell :is(.mobile-tabs, .main-navigation) button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--text-primary);
+  box-shadow: inset 0 -3px var(--pop);
+}
+.shell .main-navigation button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px color-mix(in srgb, var(--pop), var(--accent) 25%);
+}
+@media (hover: hover) {
+  .shell
+    :is(.row-tools, .calendar-actions, .app-header, .note-editor-toolbar, .latest)
+    button:not(:disabled):hover,
+  .shell .note-row:not(.note-selected):hover {
+    box-shadow: inset 0 0 0 1px var(--control-border);
+    background: var(--soft);
+    color: var(--text-primary);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell :is(button, .note-row, .board-column) {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      box-shadow 0.16s;
+  }
+  .shell :is(.focus-view, .collisions)[open] {
+    animation: enter-panel 0.18s ease-out;
+  }
+  @keyframes enter-panel {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+}
+/* Palette */
+.palette {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: end;
+}
+.palette label {
+  min-width: 0;
+}
+.palette summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.palette details[open] {
+  grid-column: 1/-1;
+}
+.swatches {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: repeat(8, 1fr);
+}
+.record-editor .swatches button {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.swatches span {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--task-text);
+  background: var(--task-background);
+  border: 1px solid var(--task-border);
+}
+.swatches [aria-pressed='true'] span {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+/* Week grid */
+.calendar-actions {
+  gap: 4px;
+}
+.calendar-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.calendar-actions .symbol {
+  width: 18px;
+  height: 18px;
+}
+.calendar-task.in-progress {
+  outline: 0;
+  border-left: 4px solid var(--task-border);
+  box-shadow: inset 0 0 0 1px var(--task-border);
+}
+.calendar-task.in-progress strong::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+  background: var(--task-text);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.calendar-task.completed {
+  --task-done-background: color-mix(in srgb, var(--task-background) 36%, var(--paper));
+  --task-done-text: color-mix(in srgb, var(--task-text), var(--text-secondary) 55%);
+}
+.calendar .time-marker {
+  border-top: 1px solid #e85e4a;
+  z-index: 2;
+}
+.time-marker:before {
+  z-index: 3;
+  background: #e85e4a;
+  top: -4px;
+}
+.clock-label {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  transform: translateY(-50%);
+  background: light-dark(#a73221, #ffad99);
+  color: light-dark(white, #27100d);
+  font: 600 11px/16px monospace;
+  border-radius: 4px;
+  padding: 0 3px;
+}
+.shell .calendar-task.roomy:not(.stacked-time) .task-open {
+  grid-template-rows: auto 14px;
+  gap: 2px;
+}
+.calendar-task.roomy:not(.stacked-time) .task-open strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 16px;
+}
+.calendar-task.spacious:not(.stacked-time) .task-open strong {
+  -webkit-line-clamp: 3;
+}
+.calendar-task .task-open {
+  background: transparent;
+}
+@container (max-width:104px) {
+  .work-shift.in-progress strong::before {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .calendar-actions {
+    gap: 0;
+  }
+  .calendar .calendar-actions button {
+    padding: 6px;
+    gap: 0;
+  }
+  .calendar .calendar-progress {
+    min-width: 0;
+  }
+  .calendar:has(.calendar-actions button[aria-expanded]) .calendar-progress {
+    grid-column: 1/-1;
+    padding: 5px;
+    justify-content: space-between;
+  }
+  .calendar:has(.calendar-actions button[aria-expanded]) .calendar-actions {
+    grid-column: 2/-1;
+  }
+  .calendar .calendar-days {
+    background: var(--paper);
+  }
+  .calendar-days.condensed .day-heading {
+    padding: 1px 0;
+    gap: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .calendar-days.condensed time {
+    width: 24px;
+    height: 28px;
+  }
+  .calendar-days.condensed .weekday {
+    font-size: 10px;
+  }
+}
+@media (max-width: 374px) {
+  .calendar .calendar-progress h2 {
+    font-size: 13px;
+  }
+  .calendar .calendar-actions button {
+    min-width: 38px;
+  }
+  .calendar > app-quick-entry .quick-toggle {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+}
+/* Focus and overlapping appointments */
+.focus-view,
+.collisions {
+  overscroll-behavior: contain;
+}
+.focus-view header,
+.collisions header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.focus-view header button,
+.collisions header button {
+  font-size: 24px;
+  min-width: 44px;
+}
+.collision {
+  display: block;
+  background: var(--task-background);
+  color: var(--task-text);
+  margin: 6px 0;
+  text-align: left;
+  width: 100%;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-inline-start: 4px solid var(--task-border);
+}
+.collision b {
+  display: block;
+  font: 600 13px monospace;
+}
+.shell .calendar dialog.focus-view[open] {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, calc((100vw - 680px) / 2)) 60px;
+  overflow-wrap: anywhere;
+}
+.focus-view article {
+  margin: 8vh 0 24px;
+}
+.focus-view article p,
+.focus-view .up-next {
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+.focus-view h2 {
+  font-size: clamp(26px, 4vw, 44px);
+  line-height: 1.28;
+  margin: 16px 0;
+}
+.focus-view .finish {
+  background: var(--pop);
+  color: var(--pop-ink);
+  margin-top: 24px;
+  font-weight: 600;
+  padding: 12px 24px;
+}
+.focus-view h3 {
+  margin: 38px 0 12px;
+}
+.focus-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px;
+}
+.focus-item span {
+  font-family: monospace;
+  flex: none;
+  color: var(--text-secondary);
+}
+.focus-item[aria-pressed='true'] {
+  background: var(--soft);
+  font-weight: 600;
+}
+/* Table and board */
+app-task-board .toolbar .tabs {
+  margin-right: auto;
+}
+app-task-board .toolbar .mode-switch {
+  padding: 6px 12px;
+  background: var(--paper);
+}
+app-task-board .toolbar .mode-switch.active {
+  background: var(--soft);
+  color: var(--text-primary);
+}
+app-task-board .record td {
+  border-color: color-mix(in srgb, var(--divider) 62%, transparent);
+}
+app-task-board .record .stage select {
+  border-radius: 7px;
+  min-height: 34px;
+  font-size: 13px;
+}
+app-task-board .due span {
+  font-size: 12px;
+  white-space: normal;
+  line-height: 1.25;
+}
+@media (min-width: 1024px) and (hover: hover) {
+  app-task-board .record:not(:hover, :focus-within) .ops div {
+    opacity: 0;
+  }
+}
+app-task-board .gridbox:has(.lanes) {
+  background: none;
+  overflow: visible;
+  border: none;
+}
+.lanes {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0;
+}
+.board-column {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 10px;
+  min-height: 180px;
+  background: var(--wash);
+}
+.board-column.over {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.board-column h3 {
+  font-size: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 2px 12px;
+}
+.board-column h3::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+.board-column:nth-child(2) h3::before {
+  background: #5899dd;
+}
+.board-column:nth-child(3) h3::before {
+  background: #d9982b;
+}
+.board-column:last-child h3::before {
+  background: #70aa58;
+}
+.board-column h3 small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.board-column article {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  cursor: grab;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.board-column article.moving {
+  opacity: 0.48;
+}
+.board-column article small:not(.late) {
+  color: var(--text-secondary);
+}
+.board-column article .card-title {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 0;
+  min-height: 32px;
+}
+.board-column article select {
+  width: 100%;
+  padding: 5px;
+  font-size: 13px;
+  background: var(--wash);
+}
+@media (max-width: 1100px) {
+  .lanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .lanes {
+    grid-template-columns: 1fr;
+  }
+  .board-column {
+    min-height: 60px;
+  }
+  app-task-board .toolbar .mode-switch {
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  app-task-board .toolbar .tabs {
+    flex: 1;
+    width: auto;
+  }
+  app-task-board .tabs button {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 374px) {
+  app-task-board .toolbar .tabs {
+    flex-basis: 100%;
+  }
+}
+/* Notes */
+.shell .note-row.note-selected {
+  border-color: transparent;
+  background: var(--soft);
+  box-shadow: inset 4px 0 color-mix(in srgb, var(--pop) 75%, var(--text-primary));
+  color: var(--text-primary);
+  --focus-ring: var(--accent);
+}
+.shell .note-row.note-selected :is(.note-open, strong, summary) {
+  color: var(--text-primary);
+}
+.shell .note-row.note-selected :is(.note-preview, .note-live-status) {
+  color: var(--text-secondary);
+}
+.shell .note-open strong span {
+  color: var(--text-primary);
+}
+.note-editor .note-editor-toolbar .actions {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.note-editor-toolbar .actions .close-note {
+  margin-right: auto;
+}
+.note-editor-toolbar .actions button {
+  padding: 6px 10px;
+}
+.note-editor-toolbar .actions .symbol {
+  width: 18px;
+  height: 18px;
+}
+.note-composer :is(.note-body-field, .note-title-field) {
+  display: block;
+  width: 100%;
+  max-width: 74ch;
+  margin-inline: auto;
+}
+.notes-layout:is(.quiet, .full-writing) .notes-sidebar {
+  display: none;
+}
+.notes-layout:is(.quiet, .full-writing) .note-editor {
+  grid-column: 1/-1;
+}
+body:has(.full-writing) {
+  overflow: hidden;
+}
+.shell:has(.full-writing) :is(.notes-heading, .mobile-tabs, .app-header, .main-navigation) {
+  display: none;
+}
+.shell .full-writing .note-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: auto;
+  background: var(--paper);
+  border: 0;
+  border-radius: 0;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.full-writing .note-editor .note-composer {
+  max-width: 900px;
+  margin: auto;
+}
+.full-writing .note-editor .note-body-field textarea {
+  height: calc(100dvh - 250px);
+}
+@media (max-width: 400px) {
+  .note-editor-toolbar .actions button {
+    padding: 4px 7px;
+    font-size: 13px;
+  }
+}
+/* Monthly totals */
+.shell .finance .numbers > * {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  background: var(--paper);
+  color: var(--text-primary);
+}
+.shell .finance .numbers > :last-child {
+  background: var(--pop);
+  color: var(--pop-ink);
+  border-color: transparent;
+}
+.shell .finance .numbers strong {
+  font-family: inherit;
+  letter-spacing: -0.02em;
+}
+.shell .finance .numbers .income-total {
+  color: var(--text-primary);
+}
+.shell .finance .numbers > :last-child .spent {
+  color: #792217;
+}
+.shell .finance .paper-month .month-day.has-spending:not([aria-pressed='true']) {
+  background: color-mix(in srgb, light-dark(#77aa50, #679a4d) var(--heat, 0%), var(--paper));
+}
+.shell .finance .month-day.is-today time {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.comparison,
+.latest small {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.latest {
+  margin-top: 20px;
+  border-top: 1px solid var(--divider);
+  padding-top: 14px;
+}
+.latest h3 {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.latest button {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  background: none;
+  text-align: left;
+}
+.latest span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.latest b {
+  white-space: nowrap;
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .shell .finance .numbers > * {
+    padding: 8px 5px;
+  }
+}
+.shell dialog[open] header button:focus-visible {
+  outline-offset: -3px;
+}
+body:has(.focus-view[open]) {
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .shell dialog.collisions[open] {
+    width: 360px;
+    max-height: min(440px, 80dvh);
+    position: fixed;
+    margin: 0;
+    bottom: auto;
+    right: auto;
+    top: clamp(12px, var(--anchor-y), 100dvh - min(440px, 80dvh) - 12px);
+    left: clamp(12px, var(--anchor-x), 100vw - 380px);
+  }
+}
+.shell .calendar-task:not(.drag-preview) {
+  z-index: 1;
+}
+.shell .calendar-task.in-progress:not(.completed) {
+  outline: 0;
+}
+.calendar-lane:has(.calendar-task.in-progress:not(.work-shift)) .time-marker {
+  width: 7px;
+  right: auto;
+  left: -3px;
+}
+.calendar-lane:has(.calendar-task.in-progress:not(.work-shift)) .time-marker::before {
+  left: 0;
+}

@@ -115,13 +115,28 @@
           /></label>
         </div>
       }
-      <label
-        >Màu<select aria-label="Màu" name="color" [(ngModel)]="state.color">
+      <div class="palette">
+        <div class="swatches" role="group" aria-label="Chọn màu công việc">
+          @for (value of state.colors; track value; let i = $index) {
+            <button type="button" [attr.data-color]="value" [attr.aria-pressed]="state.color === value"
+              [attr.aria-label]="state.colorLabels[i]" [title]="state.colorLabels[i]"
+              (click)="state.color = value"><span>{{state.color === value ? '✓' : ''}}</span></button>
+          }
+        </div>
+        <label>Màu<select aria-label="Màu" name="color" [(ngModel)]="state.color">
           @for (value of state.colors; track value; let i = $index) {
             <option [value]="value">{{ state.colorLabels[i] }}</option>
           }
-        </select></label
-      >
+        </select></label>
+        <details><summary>Đặt tên nhóm màu</summary>
+          <label>Tên trên thiết bị này
+            <input #label maxlength="26" [value]="state.colorNames.get(state.color) || ''"
+              [placeholder]="state.defaults[state.colors.indexOf(state.color)]"
+              (keydown.enter)="$event.preventDefault(); label.blur()"
+              (change)="state.colorNames.set(state.color,label.value.trim())" />
+          </label>
+        </details>
+      </div>
     }
     @if (state.formScreen() === 'Chi tiêu') {
       <div class="fields">

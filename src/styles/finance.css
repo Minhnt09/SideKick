@@ -102,7 +102,7 @@ app-finance-dashboard {
     cursor: pointer;
   }
   .finance-ring circle:hover {
-    stroke-width: 35;
+    stroke-width: 26;
   }
   .finance-ring div {
     position: absolute;
@@ -854,21 +854,7 @@ app-finance-dashboard .schedule:has(.paper-month) {
     padding: clamp(6px, 2.5cqi, 24px);
     background: var(--paper);
     border: 1px solid var(--divider);
-    border-top: 10px solid var(--accent);
-    border-radius: 10px;
-    box-shadow:
-      0 3px 0 -1px var(--paper),
-      0 4px 0 -1px var(--line);
-  }
-  .month-binding {
-    position: absolute;
-    top: -19px;
-    left: 7%;
-    width: 86%;
-    height: 26px;
-    background: url("/icons/calendar-ring.svg") center / 34px 100% space
-      no-repeat;
-    pointer-events: none;
+    border-radius: 8px;
   }
   .expense-month-weekdays,
   .expense-month-grid {
@@ -933,14 +919,9 @@ app-finance-dashboard .schedule:has(.paper-month) {
     }
   }
   @container (max-width: 450px) {
-    .month-binding {
-      height: 20px;
-      top: -14px;
-      background-size: 24px 100%;
-    }
     .month-sheet {
       padding: 12px 5px 5px;
-      border-top-width: 8px;
+
     }
     .month-day {
       padding: 3px 1px;

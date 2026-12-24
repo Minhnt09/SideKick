@@ -127,10 +127,7 @@ export class Calendar {
       ...range,
       left: (event.mode === 'resize' ? origin : target)?.offsetLeft ?? 0,
       width: (event.mode === 'resize' ? origin : target)?.clientWidth ?? 0,
-      valid:
-        !!lane &&
-        event.y >= viewport.top &&
-        event.y < viewport.bottom,
+      valid: !!lane && event.y >= viewport.top && event.y < viewport.bottom,
     });
   }
   private visibleBounds(scroll: HTMLElement) {
@@ -151,11 +148,7 @@ export class Calendar {
       left: rect.left,
       right: rect.right,
       top: Math.max(0, rect.top),
-      bottom: Math.min(
-        window.innerHeight,
-        rect.bottom,
-        ...overlays.map((box) => box.top),
-      ),
+      bottom: Math.min(window.innerHeight, rect.bottom, ...overlays.map((box) => box.top)),
     };
   }
   private autoScroll(): void {
@@ -214,9 +207,68 @@ export class Calendar {
   readonly time = formatTime;
   readonly date = formatDate;
   private readonly laneWidth = signal(0);
+  readonly todayVisible = computed(() => this.placed().some((l) => l.day === this.state.today()));
+  readonly condensed = signal(false);
+  readonly expanded = signal(false);
+  readonly isShift = (task: Task) =>
+    (task.end ?? 0) - (task.start ?? 0) >= 240 &&
+    /^di\s+lam(?:\s+co\s+dinh)?$/.test(normalize(task.title.trim()));
+  readonly hasShift = computed(() =>
+    this.tasks().some(
+      (t) =>
+        t.date &&
+        (t.end ?? 0) > this.startMinute &&
+        (this.state.wide()
+          ? this.state.days().includes(t.date)
+          : t.date === this.state.selectedDate()) &&
+        this.isShift(t),
+    ),
+  );
+  readonly saving = input(false);
+  readonly failure = input('');
+  readonly overlap = signal('');
+  showGroup(event: MouseEvent, id: string, panel: HTMLDialogElement) {
+    this.overlap.set(id);
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    panel.style.setProperty('--anchor-x', box.left + 'px');
+    panel.style.setProperty('--anchor-y', box.top + 'px');
+    panel.showModal();
+  }
+  readonly overlapping = computed(
+    () =>
+      this.placed()
+        .flatMap((l) => l.groups)
+        .find((g) => g.id === this.overlap())?.items ?? [],
+  );
+  readonly focusTasks = computed(() => {
+    const today = this.state.today();
+    return this.tasks()
+      .filter(
+        (t) =>
+          t.status !== 'done' &&
+          (t.date === today || (!t.date && t.focusDay && t.focusDay <= today)),
+      )
+      .sort((a, b) => (a.start ?? 1440) - (b.start ?? 1440));
+  });
+  readonly chosen = signal('');
+  readonly current = computed(() => {
+    const list = this.focusTasks(),
+      now = this.now();
+    const active = list.filter((t) => (t.start ?? 1440) <= now && (t.end ?? 0) > now);
+    return (
+      list.find((t) => t.id === this.chosen()) ??
+      active.find((t) => !this.isShift(t)) ??
+      active[0] ??
+      list.find((t) => !t.date) ??
+      list[0]
+    );
+  });
+  readonly next = computed(() =>
+    this.focusTasks().find((t) => t !== this.current() && (t.start ?? -1) > this.now()),
+  );
   readonly shiftHeight = 60;
-  readonly shiftSpace = computed(() =>
-    Math.max(0, ...this.placed().map((lane) => lane.shifts.length)) * this.shiftHeight,
+  readonly shiftSpace = computed(
+    () => Math.max(0, ...this.placed().map((lane) => lane.shifts.length)) * this.shiftHeight,
   );
   readonly placed = computed(() => {
     const days = this.state.wide() ? this.state.days() : [this.state.selectedDate()];
@@ -225,12 +277,15 @@ export class Calendar {
       if (task.date && (task.end ?? 0) > this.startMinute) byDay.get(task.date)?.push(task);
     }
     return days.map((day) => {
-      const limit = Math.max(1, Math.min(this.state.wide() ? 3 : 2, Math.floor(this.laneWidth() / 90)));
+      const limit = Math.max(
+        1,
+        Math.min(this.state.wide() ? 3 : 2, Math.floor(this.laneWidth() / 90)),
+      );
       // Work shifts keep their real times, but never consume a timed overlap column.
-      const shifts: Task[] = [], timed: Task[] = [];
+      const shifts: Task[] = [],
+        timed: Task[] = [];
       for (const task of byDay.get(day) ?? []) {
-        const shift = (task.end ?? 0) - (task.start ?? 0) >= 240 &&
-          /^di\s+lam(?:\s+co\s+dinh)?$/.test(normalize(task.title.trim()));
+        const shift = !this.expanded() && this.isShift(task);
         (shift ? shifts : timed).push(task);
       }
       shifts.sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
@@ -240,7 +295,10 @@ export class Calendar {
         shifts,
         tasks: [
           ...shifts.map((task, index) => ({
-            ...task, original: task, column: 0, columns: 1,
+            ...task,
+            original: task,
+            column: 0,
+            columns: 1,
             top: (index - shifts.length) * this.shiftHeight,
             height: this.shiftHeight - 4,
           })),
@@ -265,6 +323,7 @@ export class Calendar {
           .filter((row) => row.groupFirst && row.hiddenCount > 0)
           .map((row) => ({
             id: row.groupId,
+            items: rows.filter((r) => r.groupId === row.groupId).map((r) => r.task),
             top: Math.max(0, this.timeTop(row.task.start ?? this.startMinute) - 44),
             hidden: row.hiddenCount,
           })),
@@ -316,7 +375,10 @@ export class Calendar {
       const scroll = this.scroll()?.nativeElement;
       if (!scroll) return;
       this.state.wide();
-      const measure = () => this.laneWidth.set(scroll.querySelector('.calendar-lane')?.getBoundingClientRect().width ?? 0);
+      const measure = () =>
+        this.laneWidth.set(
+          scroll.querySelector('.calendar-lane')?.getBoundingClientRect().width ?? 0,
+        );
       if (typeof ResizeObserver === 'undefined') {
         measure();
         window.addEventListener('resize', measure);
@@ -327,6 +389,9 @@ export class Calendar {
       observer.observe(scroll);
       onCleanup(() => observer.disconnect());
     });
+    const onScroll = () => this.condensed.set(window.scrollY > 200);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('scroll', onScroll));
     const refresh = () => this.now.set(this.minute());
     const timer = window.setInterval(refresh, 30000);
     document.addEventListener('visibilitychange', refresh);

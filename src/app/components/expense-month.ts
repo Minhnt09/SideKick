@@ -26,12 +26,14 @@ export class ExpenseMonth {
     const totals = new Map<string, number>();
     for (const row of this.monthRows())
       totals.set(row.date, (totals.get(row.date) ?? 0) + row.amount);
+    const peak = Math.max(1, ...totals.values());
     const length = Math.ceil((offset + count) / 7) * 7;
     return Array.from({ length }, (_, index) => {
       const number = index - offset + 1;
       if (number < 1 || number > count) return null;
       const date = month + '-' + String(number).padStart(2, '0');
-      return { date, number, amount: totals.get(date) ?? 0, sunday: index % 7 === 6 };
+      const amount = totals.get(date) ?? 0;
+      return { date, number, amount, heat: amount ? Math.round(8+Math.sqrt(amount/peak)*32)+'%' : null, sunday: index % 7 === 6 };
     });
   });
   compact(amount: number): string {

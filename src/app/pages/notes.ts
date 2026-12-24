@@ -10,6 +10,7 @@ import {
   afterEveryRender,
   DestroyRef,
 } from '@angular/core';
+import { preference } from '../services/view-preferences';
 import { Workspace } from '../workspace';
 import { FormsModule } from '@angular/forms';
 import { Autofocus } from '../components/autofocus';
@@ -41,6 +42,14 @@ export class NotesPage {
     };
   });
   private seenId?: string;
+  readonly pins = preference('pinned-notes');
+  readonly quiet = signal(false);
+  readonly full = signal(false);
+  exitWriting() {
+    if (this.full()) this.full.set(false);
+    else if (this.quiet()) this.quiet.set(false);
+    else this.state.closeNote();
+  }
   readonly sort = signal('updated');
   readonly selecting = signal(false);
   readonly selected = signal(new Set<string>());
@@ -53,7 +62,7 @@ export class NotesPage {
     const notes = searchNotes(draft ? [draft, ...rows] : rows, this.state.query());
     if (this.sort() === 'title')
       notes.sort((a, b) => a.title.localeCompare(b.title, 'vi') || a.id.localeCompare(b.id));
-    return notes;
+    return notes.sort((a,b) => Number(!!this.pins.get(b.id)) - Number(!!this.pins.get(a.id)));
   });
   readonly selectedNotes = computed(() =>
     this.notes().filter((note) => note.rev > 0 && this.selected().has(note.id)),
