@@ -31,7 +31,7 @@ test('logo SideKick và favicon theo giao diện sáng tối', async ({ page }) 
     await expect(logo).toHaveAttribute('src', '/icons/mark.svg');
     await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
     await page.reload();
-    await expect(page.locator('body')).toHaveCSS('background-color', theme === 'dark' ? 'rgb(23, 26, 24)' : 'rgb(243, 241, 235)');
+    await expect(page.locator('body')).toHaveCSS('background-color', theme === 'dark' ? 'rgb(22, 24, 22)' : 'rgb(243, 244, 242)');
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', `/icons/${theme}.svg`);
   }
 });

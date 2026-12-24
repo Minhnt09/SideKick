@@ -196,6 +196,7 @@
     box-shadow: 0 3px 10px #0002;
   }
   .note-menu-actions button {
+    color: var(--text-primary);
     border: 0;
     min-width: 56px;
     min-height: 40px;

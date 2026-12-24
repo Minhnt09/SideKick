@@ -225,11 +225,11 @@ button.hour-line {
   box-shadow: none;
 }
 .calendar-task.completed {
-  --task-done-background: color-mix(in srgb, var(--mint) 7%, var(--paper));
-  --task-done-text: var(--positive);
-  --task-border: var(--task-green-border);
+  --task-done-background: color-mix(in srgb, var(--line) 43%, var(--paper));
+  --task-done-text: var(--text-secondary);
+  --task-border: var(--line);
 }
 .calendar-task.completed .task-check span {
   background: var(--paper);
-  color: var(--positive);
+  color: var(--text-secondary);
 }

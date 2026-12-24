@@ -19,8 +19,8 @@ test('hai token Chủ nhật tối đạt ngưỡng số lớn và nhỏ trên b
     if (!result) throw new Error('Thiếu token ' + name);
     return result[1].toLowerCase();
   };
-  expect(token('sunday-large-text')).toBe('e2a798');
-  expect(token('sunday-small-text')).toBe('e2a798');
+  expect(token('sunday-large-text')).toBe('ffab90');
+  expect(token('sunday-small-text')).toBe('ffab90');
   for (const name of ['calendar-background','surface-background','selected-date-background']) {
     expect(contrast(token('sunday-large-text'), token(name))).toBeGreaterThanOrEqual(3);
     expect(contrast(token('sunday-small-text'), token(name))).toBeGreaterThanOrEqual(4.5);

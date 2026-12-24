@@ -8,8 +8,8 @@
   "display": "standalone",
   "start_url": "/",
   "scope": "/",
-  "theme_color": "#171A18",
-  "background_color": "#171A18",
+  "theme_color": "#161816",
+  "background_color": "#161816",
   "icons": [
     {
       "src": "/icons/dark-192.png",

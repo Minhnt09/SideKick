@@ -88,9 +88,9 @@ test.describe('Lịch giấy', () => {
     const active = page.locator('.calendar-task.in-progress');
     await expect(active).toHaveCount(1);
     await expect(active).toContainText('Đang họp');
-    await expect(active).toHaveCSS('border-left-color', 'rgb(50, 87, 76)');
+    await expect(active).toHaveCSS('border-left-color', 'rgb(34, 38, 32)');
     await active.locator('.task-check').click();
     await expect(active).toHaveCount(0);
-    await expect(page.locator('.calendar-task.completed')).toHaveCSS('border-left-color', 'rgb(99, 132, 115)');
+    await expect(page.locator('.calendar-task.completed')).toHaveCSS('border-left-color', 'rgb(215, 219, 213)');
   });
 });

@@ -312,12 +312,12 @@ app-task-board {
     color: var(--task-blue-text);
   }
   .stage [data-option='2'] {
-    background: var(--task-purple-background);
-    color: var(--task-purple-text);
+    background: var(--wait-bg);
+    color: var(--wait);
   }
   .stage [data-option='1'] {
-    background: var(--amber-tint);
-    color: var(--amber-ink);
+    background: var(--work-bg);
+    color: var(--work);
   }
   .priority select {
     background: transparent;
@@ -595,16 +595,16 @@ app-task-board {
       font-weight: 600;
     }
     [data-stage='1'] {
-      background: var(--amber-tint);
-      color: var(--amber-ink);
+      background: var(--work-bg);
+      color: var(--work);
     }
     [data-stage='2'] {
-      background: var(--task-purple-background);
-      color: var(--task-purple-text);
+      background: var(--wait-bg);
+      color: var(--wait);
     }
-    [data-stage='3'],
+    [data-stage='3'] { color: var(--positive); }
     [data-priority='2'] {
-      color: var(--positive);
+      color: var(--text-secondary);
     }
     [data-priority='1'] {
       color: var(--amber-ink);

@@ -1,20 +1,23 @@
 # SideKick — Định hướng thiết kế
 
-## Giao diện hiện hành · 24/12/2026
+## Than chì gốc · 24/12/2026
 
 Bảng màu và kích thước dùng chung nằm trong [tokens.css](../src/styles/tokens.css). Khi thay đổi chủ đề, cập nhật biểu tượng PWA bằng lệnh build và chạy kiểm tra độ tương phản ở cả hai chế độ.
 
 | Vai trò | Sáng | Tối |
 |---|---|---|
-| Nền trang | `#F3F1EB` | `#171A18` |
-| Bề mặt | `#FFFEF9` | `#232824` |
-| Chữ chính | `#272924` | `#ECEFE9` |
-| Chữ phụ | `#68665D` | `#B7BDB5` |
-| Nhấn và focus | `#32574C` | `#ADD2BE` |
-| Đường phân cách | `#E5E2D9` | `#383E3B` |
-| Số Chủ nhật | `#984738` | `#E2A798` |
+| Nền trang | `#F3F4F2` | `#161816` |
+| Bề mặt | `#FFFFFF` | `#212420` |
+| Chữ chính | `#202320` | `#F5F7F1` |
+| Chữ phụ | `#595E58` | `#BFC5BB` |
+| Nhấn và focus | `#252A23` | `#D0F685` |
+| Đường phân cách | `#D7DBD5` | `#3E433A` |
+| Nền xanh chanh | `#C9ED63` | `#C9ED63` |
+| Chữ trên nền xanh chanh | `#1E2414` | `#1C2413` |
+| Chủ nhật chưa chọn | `#AA392B` | `#FFAB90` |
 
-- Dùng Be Vietnam Pro cho giao diện và Lora cho các chi tiết lịch. Các cỡ chữ chính là 24, 18, 16, 14 và 12 px. Dùng bước 4 px cho khoảng cách, bo góc 10, 14 và 18 px cho điều khiển, thẻ và hộp thoại.
+- Dùng Be Vietnam Pro cho giao diện và Lora cho các chi tiết lịch. Các cỡ chữ chính là 24, 18, 16, 14 và 12 px. Dùng bước 4 px cho khoảng cách, bo góc 3 px cho thẻ lịch, thẻ ghi chú và nút nhấn chính theo [graphite.css](../src/styles/graphite.css).
+- Dùng xanh chanh cho ngày, mục điều hướng và ghi chú đang chọn, số dư còn lại và các nút tạo mới. Giữ chữ đậm màu trên nền xanh chanh ở cả hai chế độ.
 - Ưu tiên một hành động chính trong mỗi nhóm. Vùng chạm mục tiêu 44 px. Hành động phụ của công việc nằm trong menu mở rộng. Giữ cảnh báo, lỗi, xác nhận và hoàn tác ở nơi cần quyết định.
 - Từ 1024 px, đặt thẻ ghi chú bên trái và trình soạn bên phải. Ở màn hình nhỏ, chỉ hiện danh sách hoặc trình soạn. Khi đóng, trả tiêu điểm về thẻ vừa mở.
 - Biểu mẫu di động mở sát đáy. Giữ chỗ cho bàn phím và vùng an toàn. Giữ dữ liệu nháp khi thay đổi kích thước màn hình.

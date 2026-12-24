@@ -347,8 +347,8 @@ app-finance-dashboard .finance .stats {
     font-size: clamp(15px, 1.25vw, 21px);
   }
   .numbers > :last-child {
-    background: var(--soft);
-    color: var(--accent);
+    background: var(--pop);
+    color: var(--pop-ink);
   }
   .add-income {
     color: var(--accent);
@@ -956,7 +956,6 @@ app-finance-dashboard .schedule:has(.paper-month) {
 }
 
 .finance .numbers > :is(div,button) strong { font-variant-numeric:tabular-nums; font-weight:650; }
-.finance .numbers > div:last-child { background:var(--soft); color:var(--accent); }
 .capture-panel .review-amount {
   display:grid;
   gap:4px;

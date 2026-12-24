@@ -483,7 +483,7 @@ test.describe('stylesheet recovery', () => {
     );
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/chi-tieu?inbox=1');
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(23, 26, 24)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 24, 22)');
     expect(retries).toBe(1);
     expect(documents).toBe(1);
   });

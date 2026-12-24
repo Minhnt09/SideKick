@@ -216,51 +216,28 @@ select:focus-visible {
   grid-template-columns: auto 1fr;
   gap: 4px 16px;
   align-items: center;
-  margin: 0 0 20px;
-  padding: 16px 28px;
-  border-radius: 10px;
-  background: var(--paper);
-  color: var(--text-primary);
-  border: 1px solid var(--line);
-  box-shadow: 0 3px 0 -1px var(--paper), 0 4px 0 -1px var(--line);
-}
-.date-line::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 0 36%;
-  z-index: -1;
-  background: var(--accent);
-  mask: url('/icons/paper-hills.svg') right bottom / contain no-repeat;
-  opacity: .42;
-  pointer-events: none;
-}
-.date-line::after {
-  content: '';
-  position: absolute;
-  inset: 5px 12px auto;
-  border-top: 1px dashed var(--line);
-  pointer-events: none;
+  margin-bottom: 6px;
+  padding: 4px 0 10px;
+  overflow: hidden;
+  border-radius: 3px;
 }
 .date-number, .selected-date-label {
   font-family: var(--calendar-serif);
 }
-.date-number.sunday { color: var(--sunday-large-text); }
 .date-number {
-  color: var(--accent);
+  background: var(--pop);
+  color: var(--pop-ink);
+  padding: 0 10px;
   font-size: 68px;
   line-height: 76px;
-  font-weight: 500;
-  letter-spacing: -3px;
+  letter-spacing: -2px;
   font-variant-numeric: lining-nums;
 }
 .selected-date-label {
   white-space: pre-line;
   font-size: 16px;
-  line-height: 27px;
-  max-width: none;
+  line-height: 1.4;
   color: var(--text-secondary);
-  padding-left: 18px;
-  border-left: 1px solid var(--line);
 }
 .selected-date-label:first-line {
   color: var(--text-primary);
@@ -442,30 +419,10 @@ select:focus-visible {
     font-size: 13px;
     padding: 6px;
   }
-  .date-line {
-    padding: 10px 12px;
-    gap: 9px;
-    margin-bottom: 12px;
-    border-radius: 16px;
-  }
-  .date-number {
-    font-size: 44px;
-    line-height: 52px;
-    letter-spacing: -2px;
-  }
-  .selected-date-label {
-    padding-left: 10px;
-    font-size: 13px;
-    line-height: 20px;
-  }
-  .selected-date-label:first-line {
-    font-size: 16px;
-  }
-  .date-line::before {
-    inset: 0 0 54px 56%;
-    mask-size: 100% 100%;
-    opacity: .52;
-  }
+  .date-line { gap: 8px; }
+  .date-number { font-size: 36px; line-height: 42px; }
+  .selected-date-label { font-size: 12px; }
+  .selected-date-label:first-line { font-size: 16px; }
   .week-controls {
     width: 100%;
     max-width: 328px;
@@ -556,9 +513,6 @@ select:focus-visible {
 @media (max-width: 374px) {
   .week-controls button[aria-label] {
     width: 40px;
-  }
-  .date-line {
-    padding-inline: 7px;
   }
 }
 .planner-tools .record-editor,
@@ -859,7 +813,7 @@ app-quick-entry {
 
 /* The date and week controls share a row when space allows. */
 @media (min-width:1024px) {
-  .date-line { grid-template-columns:auto auto 1fr; padding: 16px 24px; margin-bottom: 16px; }
+  .date-line { grid-template-columns:auto auto 1fr; }
   .date-line .week-controls { grid-column:3; justify-self:end; background:var(--paper); border:1px solid var(--line); }
   .date-number { font-size:58px; line-height:68px; }
   .task-overflow summary { display:grid; place-items:center; list-style:none; min-width:44px; min-height:44px; color:var(--text-secondary); }
@@ -870,8 +824,4 @@ app-quick-entry {
   .row-tools .task-overflow button svg { display:none; }
   .planner-tools .daily-tasks .record:has(.task-overflow[open]) { flex-wrap:wrap; }
   .row-tools:has(details[open]) { align-items:start; flex-wrap:wrap; }
-}
-@media (max-width:1023px) {
-  .date-line { padding: 6px 12px; gap:4px 10px; }
-  .date-number { font-size:38px; line-height:42px; }
 }

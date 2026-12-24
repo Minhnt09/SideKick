@@ -15,15 +15,15 @@
   --type-meta: 12px;
   --shadow-float: 0 8px 28px rgb(0 0 0 / 12%);
   color-scheme: light;
-  --calendar-background: #F3F1EB;
-  --surface-background: #FFFEF9;
-  --text-primary: #272924;
-  --text-secondary: #68665D;
-  --accent: #32574C;
-  --divider: #E5E2D9;
-  --positive: #38664D;
-  --negative: #A04435;
-  --sunday-small-text: #984738;
+  --calendar-background: #F3F4F2;
+  --surface-background: #FFFFFF;
+  --text-primary: #202320;
+  --text-secondary: #595E58;
+  --accent: #252A23;
+  --divider: #D7DBD5;
+  --positive: var(--accent);
+  --negative: #AA392B;
+  --sunday-small-text: #AA392B;
   --task-blue-background: #EEEDE6;
   --task-blue-text: #373932;
   --task-blue-border: #77786F;
@@ -43,14 +43,14 @@
   --task-slate-text: #383E3D;
   --task-slate-border: #69716C;
   --calendar-serif: 'Lora Variable', Georgia, serif;
-  --amber: var(--accent);
+  --amber: #222620;
   --amber-ink: var(--accent);
-  --on-amber: var(--surface-background);
-  --amber-tint: color-mix(in srgb, var(--accent) 10%, var(--surface-background));
+  --on-amber: #FFFFFF;
+  --amber-tint: var(--selected-date-background);
   --mint: var(--accent);
   --coral: var(--negative);
   --sunday-large-text: var(--sunday-small-text);
-  --selected-date-background: var(--amber-tint);
+  --selected-date-background: #E7EFDB;
   --drop-background: var(--amber-tint);
   --today-underline: var(--accent);
   --focus-ring: var(--accent);
@@ -63,21 +63,27 @@
   --undo-text: var(--surface-background);
   --task-done-background: var(--calendar-background);
   --task-done-text: var(--text-secondary);
+  --pop: #C9ED63;
+  --pop-ink: #1E2414;
+  --work: #245891;
+  --work-bg: #E1EDFE;
+  --wait: #7B4D0C;
+  --wait-bg: #FFF0CF;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --calendar-background: #171A18;
-  --surface-background: #232824;
-  --text-primary: #ECEFE9;
-  --text-secondary: #B7BDB5;
-  --accent: #ADD2BE;
-  --divider: #383E3B;
-  --positive: #ADD2BE;
-  --negative: #EDA998;
-  --sunday-small-text: #E2A798;
-  --sunday-large-text: #E2A798;
-  --selected-date-background: #323935;
+  --calendar-background: #161816;
+  --surface-background: #212420;
+  --text-primary: #F5F7F1;
+  --text-secondary: #BFC5BB;
+  --accent: #D0F685;
+  --divider: #3E433A;
+  --positive: var(--accent);
+  --negative: #FFAB90;
+  --sunday-small-text: #FFAB90;
+  --sunday-large-text: #FFAB90;
+  --selected-date-background: #374627;
   --task-blue-background: #333835;
   --task-blue-text: #E2E4DE;
   --task-blue-border: #9FAAA1;
@@ -96,6 +102,13 @@
   --task-slate-background: #383E3B;
   --task-slate-text: #E0E4E0;
   --task-slate-border: #A8B3AB;
+  --amber: #C9ED63;
+  --on-amber: #20251A;
+  --pop-ink: #1C2413;
+  --work: #B0DDFF;
+  --work-bg: #244261;
+  --wait: #FFD896;
+  --wait-bg: #493820;
 }
 
 @theme {

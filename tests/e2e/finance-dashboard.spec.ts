@@ -17,6 +17,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.emulateMedia({ colorScheme: [390, 1024].includes(width) ? 'dark' : 'light' });
     await page.goto('/chi-tieu');
     await expect(page.locator('.month-day')).toHaveCount(31);
+    await expect(page.locator('.numbers > :last-child')).toHaveCSS('background-color', 'rgb(201, 237, 99)');
     await expect(page.locator('.date-line, #selected-date-editor')).toHaveCount(0);
     await expect(page.locator('.finance')).not.toContainText('Ngân sách');
     await expect(page.locator('.schedule')).not.toContainText(/Tiền ra|Tiền vào|Chi tuần/);

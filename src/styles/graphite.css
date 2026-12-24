@@ -1,0 +1,121 @@
+.shell
+  :is(
+    .calendar-pane,
+    .planner-card,
+    .note-editor,
+    .notes-sidebar,
+    .backup-summary,
+    .finance .panel
+  ) {
+  border-radius: 3px;
+  box-shadow: none;
+}
+.shell .primary-action,
+.shell .record-editor button[type='submit'].primary-action,
+.shell .capture-panel .primary {
+  background: var(--amber);
+  color: var(--on-amber);
+}
+.shell .finance .month-day[aria-pressed='true'] {
+  background: var(--pop);
+  color: var(--pop-ink);
+  box-shadow: none;
+}
+.shell .finance .month-day[aria-pressed='true'] :is(time, .month-day-amount) {
+  color: inherit;
+}
+.shell .mobile-tabs button[aria-pressed='true'],
+.shell .main-navigation button[aria-pressed='true'] {
+  border: none;
+  padding-bottom: 8px;
+}
+.shell .expense-heading {
+  background: var(--wash);
+}
+.shell .record-editor :is(input, textarea, select):not(:focus) {
+  border-color: color-mix(in srgb, var(--text-secondary) 57%, var(--paper));
+}
+.shell .app-header .brand {
+  color: var(--text-primary);
+}
+.shell :is(.planner-card, .calendar-pane, .notes-sidebar, .note-editor) {
+  border-top: 2px solid var(--text-primary);
+}
+.shell :is(.main-navigation, .mobile-tabs) button[aria-pressed='true'],
+.shell .day-heading.selected time,
+.shell .quick-form button[type='submit'],
+.shell :is(.gold, .note-save, .note-create, .expense-create) {
+  background: var(--pop);
+  color: var(--pop-ink);
+  border-radius: 3px;
+}
+.shell
+  :is(
+    .week-controls,
+    .planner-card button,
+    .calendar-task,
+    .note-row,
+    .settings-toggle,
+    .find-trigger,
+    .date-field,
+    .task-open
+  ) {
+  border-radius: 3px;
+}
+.shell :is(.calendar-hour, .week-range, .task-time, .numbers strong) {
+  font-family: ui-monospace, monospace;
+}
+.shell .calendar-task:not(.completed):not(.in-progress) {
+  --task-background: var(--wash);
+  --task-text: var(--text-primary);
+  border-left-width: 4px;
+}
+.shell .note-row.note-selected {
+  border-color: transparent;
+  box-shadow: none;
+  --focus-ring: var(--pop-ink);
+  background: var(--pop);
+  color: var(--pop-ink);
+}
+.shell .note-selected :is(.note-open, .note-preview, .note-live-status, summary) {
+  color: var(--pop-ink);
+}
+@media (max-width: 1023px) {
+  .shell .date-line .week-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+.shell .planner-wide .quick-pane .quick-panel {
+  background: transparent;
+}
+.shell .calendar-task:not(.short-task, .stacked-time) .task-open {
+  padding-block: 1px;
+  grid-template-rows: 17px 14px;
+  line-height: 17px;
+}
+.shell .calendar-task .task-time {
+  line-height: 14px;
+}
+.shell app-task-board .gridbox {
+  border-radius: 3px;
+}
+.shell .finance .numbers .spent {
+  color: var(--negative);
+}
+.shell .finance .numbers .income-total {
+  color: var(--accent);
+}
+.shell :is(.note-editor, .notes-sidebar) .note-open:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.shell .finance .numbers > :last-child :is(span, strong) {
+  color: inherit;
+}
+.shell .quick-toggle,
+.shell app-task-board .tabs button[aria-pressed='true'] {
+  background: var(--pop);
+  color: var(--pop-ink);
+  border-radius: 3px;
+}
