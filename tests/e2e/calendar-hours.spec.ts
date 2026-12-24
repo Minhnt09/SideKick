@@ -1,11 +1,12 @@
 import { editorSubmit } from '../editor-selectors';
 import { expect, test, type Page } from '@playwright/test';
 
-async function create(page: Page, title: string, start: string, end: string) {
+async function create(page: Page, title: string, start: string, end: string, color?: string) {
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Giờ bắt đầu').fill(start);
   await page.getByLabel('Giờ kết thúc').fill(end);
+  if (color) await page.getByLabel('Màu', { exact: true }).selectOption(color);
   await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
@@ -80,7 +81,7 @@ for (const width of [390, 1440]) {
 
 test.describe('Lịch giấy', () => {
   test.use({ timezoneId: 'Asia/Ho_Chi_Minh' });
-  test('chỉ nhấn màu việc đang diễn ra và chuyển sang xanh nhạt khi hoàn thành', async ({ page }) => {
+  test('việc đang diễn ra có viền nổi bật và giữ sắc màu sau khi hoàn thành', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+07:00'));
     await page.goto('/');
     await create(page, 'Việc trước', '09:00', '10:00');
@@ -88,9 +89,64 @@ test.describe('Lịch giấy', () => {
     const active = page.locator('.calendar-task.in-progress');
     await expect(active).toHaveCount(1);
     await expect(active).toContainText('Đang họp');
-    await expect(active).toHaveCSS('border-left-color', 'rgb(34, 38, 32)');
+    await expect(active).toHaveCSS('outline-color', 'rgb(34, 38, 32)');
     await active.locator('.task-check').click();
     await expect(active).toHaveCount(0);
-    await expect(page.locator('.calendar-task.completed')).toHaveCSS('border-left-color', 'rgb(215, 219, 213)');
+    await expect(page.locator('.calendar-task.completed')).toHaveCSS('border-left-color', 'rgb(83, 113, 166)');
   });
+});
+
+test('ca đi làm gọn, không chiếm cột của cuộc họp và giữ đúng giờ sau khi mở lại', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await create(page, 'Đi làm', '08:00', '17:00');
+  await create(page, 'Họp', '09:00', '10:00');
+  await page.reload();
+  const shift = page.locator('.work-shift');
+  const meeting = page.locator('.calendar-task').filter({ hasText: 'Họp' });
+  for (const width of [1440, 390, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(shift).toHaveCSS('height', '56px');
+    await expect(shift.locator('.task-time span').last()).toBeVisible();
+    await expect(shift.locator('.task-time')).toHaveText('08:00–17:00');
+    await expect(shift).toBeVisible();
+    await expect.poll(() => shift.locator('.task-open').evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
+    await expect(meeting).toHaveCSS('top', '144px');
+    expect(await meeting.evaluate(el => (el as HTMLElement).style.width)).toBe('100%');
+    expect((await shift.boundingBox())!.y + 56).toBeLessThanOrEqual((await page.locator('.calendar-grid').boundingBox())!.y);
+  }
+  await shift.locator('.task-open').click();
+  await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Đổi lịch', exact: true }).click();
+  await expect(page.getByLabel('Giờ bắt đầu')).toHaveValue('08:00');
+  await expect(page.getByLabel('Giờ kết thúc')).toHaveValue('17:00');
+  await page.getByLabel('Giờ kết thúc').fill('09:00');
+  await page.locator(editorSubmit).click();
+  await expect(shift).toHaveCount(0);
+  await expect(page.locator('.calendar-task').filter({ hasText: 'Đi làm' })).toHaveCSS('height', '48px');
+});
+
+test('sáu màu công việc có nền riêng cả sáng và tối', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 26, 18));
+  await page.goto('/');
+  const colors = ['blue', 'green', 'orange', 'purple', 'cyan', 'slate'];
+  for (const [i, color] of colors.entries()) {
+    await create(page, color, (10+i)+':00', (11+i)+':00', color);
+  }
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(value => document.documentElement.dataset.theme = value, theme);
+    const fills = await page.locator('.calendar-task').evaluateAll(cards =>
+      cards.map(card => getComputedStyle(card).backgroundColor));
+    expect(new Set(fills).size).toBe(6);
+    expect(fills).not.toContain('rgba(0, 0, 0, 0)');
+  }
+
+  const first = page.locator('.calendar-task').filter({ hasText: 'blue' });
+  const green = await page.locator('[data-color="green"]').evaluate(el => getComputedStyle(el).backgroundColor);
+  await first.locator('.task-open').click();
+  await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Sửa', exact: true }).click();
+  await page.getByLabel('Màu', { exact: true }).selectOption('green');
+  await page.locator(editorSubmit).click();
+  await expect(first).toHaveCSS('background-color', green);
+  await page.reload();
+  await expect(first).toHaveAttribute('data-color', 'green');
 });

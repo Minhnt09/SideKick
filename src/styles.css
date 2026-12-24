@@ -106,12 +106,12 @@
   .task-check { position:absolute; right:0; top:0; width:44px; height:44px; padding:0; background:inherit; color:inherit; }
   .calendar-task.completed { background:var(--task-done-background); color:var(--task-done-text); }
   .calendar-task.completed strong { text-decoration:line-through; }
-  [data-color=blue] { --task-background:var(--task-blue-background); --task-text:var(--task-blue-text); --task-border:var(--task-blue-border); }
-  [data-color=green] { --task-background:var(--task-green-background); --task-text:var(--task-green-text); --task-border:var(--task-green-border); }
-  [data-color=orange] { --task-background:var(--task-orange-background); --task-text:var(--task-orange-text); --task-border:var(--task-orange-border); }
-  [data-color=purple] { --task-background:var(--task-purple-background); --task-text:var(--task-purple-text); --task-border:var(--task-purple-border); }
-  [data-color=cyan] { --task-background:var(--task-cyan-background); --task-text:var(--task-cyan-text); --task-border:var(--task-cyan-border); }
-  [data-color=slate] { --task-background:var(--task-slate-background); --task-text:var(--task-slate-text); --task-border:var(--task-slate-border); }
+  [data-color=blue] { --task-background:light-dark(#DDE6F7,#324766); --task-text:light-dark(#213557,#E2EEFF); --task-border:light-dark(#5371A6,#99BFFF); }
+  [data-color=green] { --task-background:light-dark(#BEEBC9,#1C5238); --task-text:light-dark(#124529,#CCFFDC); --task-border:light-dark(#29834C,#73DA92); }
+  [data-color=orange] { --task-background:light-dark(#FFE1A3,#654410); --task-text:light-dark(#603900,#FFEAC0); --task-border:light-dark(#A66308,#FFC364); }
+  [data-color=purple] { --task-background:light-dark(#FFC8B8,#6A342C); --task-text:light-dark(#6F271B,#FFE0D6); --task-border:light-dark(#BB4D36,#FF9982); }
+  [data-color=cyan] { --task-background:light-dark(#ACEBF3,#105367); --task-text:light-dark(#084452,#C6F8FF); --task-border:light-dark(#087D91,#55D8EB); }
+  [data-color=slate] { --task-background:light-dark(#CED1D5,#424349); --task-text:light-dark(#252B34,#F4F4F7); --task-border:light-dark(#555F6E,#B7BBC5); }
   @media(max-width:1023px){
     .calendar-grid { grid-template-columns:56px minmax(0,1fr); }
     .calendar-lane.day-hidden { display:none; }

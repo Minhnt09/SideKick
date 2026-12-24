@@ -210,7 +210,7 @@ button.hour-line {
     padding-inline: 3px;
     font-size: 12px;
   }
-  .calendar-task:not(.short-task):not(.stacked-time) .task-time span:not(:first-child) {
+  .calendar-task:not(.short-task,.stacked-time,.work-shift) .task-time span:not(:first-child) {
     display: none;
   }
 }
@@ -219,17 +219,35 @@ button.hour-line {
   color: var(--amber-ink);
 }
 .calendar-task.in-progress {
-  --task-background: color-mix(in srgb, var(--amber) 15%, var(--paper));
-  --task-text: var(--text-primary);
-  --task-border: var(--amber);
-  box-shadow: none;
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
 }
 .calendar-task.completed {
-  --task-done-background: color-mix(in srgb, var(--line) 43%, var(--paper));
-  --task-done-text: var(--text-secondary);
-  --task-border: var(--line);
+  --task-done-background: color-mix(in srgb, var(--task-background) 60%, var(--paper));
+  --task-done-text: var(--task-text);
 }
 .calendar-task.completed .task-check span {
   background: var(--paper);
   color: var(--text-secondary);
+}
+
+.calendar-task .task-check span { border-color: var(--task-border); }
+.shell .work-shift .task-open { align-content: center; gap: 0; }
+.calendar-grid:has(.work-shift) .hours::before {
+  content: 'Ca làm';
+  position: absolute;
+  top: -40px;
+  font-weight: 600;
+}
+@container (max-width: 104px) {
+  .shell .calendar-task.work-shift .task-open {
+    grid-template-rows: 17px 28px;
+    padding-block: 0;
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+  .work-shift .task-open strong { padding-right: 17px; }
+  .calendar-task.work-shift .task-check { width: 28px; padding: 4px 3px; }
+  .work-shift .task-time span { display: block; }
+  .work-shift .task-time .time-separator { display: none; }
 }

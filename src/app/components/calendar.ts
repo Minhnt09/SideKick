@@ -19,7 +19,7 @@ import { CalendarState } from '../services/calendar-state.service';
 import type { Task } from '../../core/db/schemas';
 import { HOUR_HEIGHT, DAY_HEIGHT } from '../../core/calendar-view';
 import { formatDate } from '../../core/lib/date';
-import { formatTime } from '../../core/lib/time';
+import { formatTime, normalize } from '../../core/lib/time';
 
 @Component({
   selector: 'app-calendar',
@@ -214,6 +214,10 @@ export class Calendar {
   readonly time = formatTime;
   readonly date = formatDate;
   private readonly laneWidth = signal(0);
+  readonly shiftHeight = 60;
+  readonly shiftSpace = computed(() =>
+    Math.max(0, ...this.placed().map((lane) => lane.shifts.length)) * this.shiftHeight,
+  );
   readonly placed = computed(() => {
     const days = this.state.wide() ? this.state.days() : [this.state.selectedDate()];
     const byDay = new Map(days.map((day) => [day, [] as Task[]]));
@@ -222,23 +226,41 @@ export class Calendar {
     }
     return days.map((day) => {
       const limit = Math.max(1, Math.min(this.state.wide() ? 3 : 2, Math.floor(this.laneWidth() / 90)));
-      const rows = layoutTasks(byDay.get(day) ?? [], limit);
+      // Work shifts keep their real times, but never consume a timed overlap column.
+      const shifts: Task[] = [], timed: Task[] = [];
+      for (const task of byDay.get(day) ?? []) {
+        const shift = (task.end ?? 0) - (task.start ?? 0) >= 240 &&
+          /^di\s+lam(?:\s+co\s+dinh)?$/.test(normalize(task.title.trim()));
+        (shift ? shifts : timed).push(task);
+      }
+      shifts.sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
+      const rows = layoutTasks(timed, limit);
       return {
         day,
-        tasks: rows
-          .filter((row) => !row.hidden)
-          .map((row) => ({
-            ...row.task,
-            ...row,
-            top: Math.max(0, this.timeTop(row.task.start ?? this.startMinute)),
-            height: Math.max(
-              20,
-              minutesToPixels(
-                (row.task.end ?? this.startMinute) -
-                  Math.max(this.startMinute, row.task.start ?? this.startMinute),
-              ),
-            ),
+        shifts,
+        tasks: [
+          ...shifts.map((task, index) => ({
+            ...task, original: task, column: 0, columns: 1,
+            top: (index - shifts.length) * this.shiftHeight,
+            height: this.shiftHeight - 4,
           })),
+          ...rows
+            .filter((row) => !row.hidden)
+            .map((row) => ({
+              ...row.task,
+              original: row.task,
+              column: row.column,
+              columns: row.columns,
+              top: Math.max(0, this.timeTop(row.task.start ?? this.startMinute)),
+              height: Math.max(
+                20,
+                minutesToPixels(
+                  (row.task.end ?? this.startMinute) -
+                    Math.max(this.startMinute, row.task.start ?? this.startMinute),
+                ),
+              ),
+            })),
+        ],
         groups: rows
           .filter((row) => row.groupFirst && row.hiddenCount > 0)
           .map((row) => ({

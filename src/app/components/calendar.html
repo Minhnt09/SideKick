@@ -49,7 +49,7 @@
     aria-label="Lưới giờ từ 06:00 đến 24:00"
     (scroll)="hoverSlot.set(undefined)"
   >
-    <div class="calendar-grid" [style.height.px]="dayHeight">
+    <div class="calendar-grid" [style.height.px]="dayHeight" [style.margin-top.px]="shiftSpace() || null">
       <div class="calendar-gutter hours" aria-hidden="true">
         @for (hour of hours; track hour) {
           <span class="calendar-hour" [style.top.px]="(hour - startHour) * hourHeight"
@@ -110,8 +110,9 @@
           @for (task of lane.tasks; track task.id) {
             <div
               class="calendar-task"
+              [class.work-shift]="task.top < 0"
               appPointerDrag
-              (gesture)="gesture($event, task)"
+              (gesture)="gesture($event, task.original)"
               [class.drag-origin]="dragging()?.id === task.id"
               [attr.data-color]="task.color"
               [class.in-progress]="
@@ -139,7 +140,7 @@
                   '–' +
                   time(task.end ?? 0)
                 "
-                (click)="edit.emit(task)"
+                (click)="edit.emit(task.original)"
               >
                 <strong>{{ task.status === 'done' ? '✓ ' : '' }}{{ task.title }}</strong
                 >{{ ' ' }}
@@ -153,7 +154,7 @@
                 class="resize-handle"
                 data-drag-mode="resize"
                 [attr.aria-label]="'Đổi độ dài ' + task.title"
-                (click)="adjust.emit(task)"
+                (click)="adjust.emit(task.original)"
               >
                 ↕
               </button>
@@ -162,7 +163,7 @@
                 class="move-handle"
                 data-drag-mode="move"
                 [attr.aria-label]="'Đổi lịch ' + task.title"
-                (click)="adjust.emit(task)"
+                (click)="adjust.emit(task.original)"
               >
                 ⠿
               </button>
@@ -173,7 +174,7 @@
                   [attr.aria-label]="
                     (task.status === 'done' ? 'Bỏ tích ' : 'Tích xong ') + task.title
                   "
-                  (click)="toggle.emit(task)"
+                  (click)="toggle.emit(task.original)"
                 >
                   <span aria-hidden="true">{{ task.status === 'done' ? '✓' : '' }}</span>
                 </button>

@@ -66,8 +66,6 @@
   font-family: ui-monospace, monospace;
 }
 .shell .calendar-task:not(.completed):not(.in-progress) {
-  --task-background: var(--wash);
-  --task-text: var(--text-primary);
   border-left-width: 4px;
 }
 .shell .note-row.note-selected {
@@ -89,7 +87,7 @@
 .shell .planner-wide .quick-pane .quick-panel {
   background: transparent;
 }
-.shell .calendar-task:not(.short-task, .stacked-time) .task-open {
+.shell .calendar-task:not(.short-task, .stacked-time, .work-shift) .task-open {
   padding-block: 1px;
   grid-template-rows: 17px 14px;
   line-height: 17px;
