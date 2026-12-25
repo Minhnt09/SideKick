@@ -476,6 +476,7 @@ export class Workspace {
   private timer?: ReturnType<typeof setTimeout>;
   private original = '';
   private formVersion = 0;
+  get editorVersion() { return this.formVersion; }
   readonly time = formatTime;
   readonly formattedDate = formatDate;
   readonly money = (value: number) => this.finance.hidden() ? '••••' : dong.format(value) + ' đ';

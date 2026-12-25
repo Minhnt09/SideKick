@@ -1,3 +1,4 @@
+import { noteText } from '../../core/lib/note-content';
 import { decode } from '../../core/sync/transport';
 import {
   Component,
@@ -252,7 +253,7 @@ export class Finder {
     return 'text' in row ? row.text : row.title;
   }
   description(row: RecordValue) {
-    if ('body' in row) return row.body;
+    if ('body' in row) return noteText(row.body);
     if ('cap' in row) return row.cap ? this.state.money(row.cap) : 'Đã tắt ngân sách';
     if ('amount' in row)
       return (

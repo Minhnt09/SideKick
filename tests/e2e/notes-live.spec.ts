@@ -72,3 +72,58 @@ test('lỗi ghi giữ nội dung xem ngay; thử lại lưu đúng một ghi ch�
   await expect(page.locator('.note-row')).toHaveCount(1);
   await expect(page.locator('.note-preview')).toHaveText('Nội dung phải còn nguyên');
 });
+
+for (const width of [390, 1440]) {
+  test('Bảng, chia cột, tải và dán ảnh trong ghi chú ' + width, async ({page})=>{
+    await page.setViewportSize({width,height:900});
+    await page.goto('/note');
+    await page.getByRole('button',{name:'+ Ghi chú',exact:true}).click();
+    const field=(name:string)=>page.getByLabel(name,{exact:true});
+    await field('Tên').fill('Thực đơn');
+    await field('Nội dung').fill('ĐầuCuối');
+    await field('Nội dung').evaluate((el:HTMLTextAreaElement)=>el.setSelectionRange(3,3));
+    await field('Chèn bảng').click();
+    await expect(field('Nội dung')).toHaveValue('Đầu');
+    await expect(field('Đoạn văn 2')).toHaveValue('Cuối');
+    await field('Hàng 1, cột 1').fill('Bữa sáng');
+    await field('Thêm hàng').click();
+    await field('Hàng 3, cột 1').fill('Bữa tối');
+    await field('Thêm cột').click();
+    await field('Hàng 1, cột 3').fill('Chi phí');
+    await page.getByText('Chia cột',{exact:true}).click();
+    await field('Cột 1').fill('Món chính');
+    await field('Cột 2').fill('Tráng miệng');
+    const data=await page.evaluate(()=>{
+      const canvas=document.createElement('canvas');
+      canvas.getContext('2d')!.fillRect(10,10,40,40);
+      return canvas.toDataURL().split(',')[1];
+    });
+    await page.locator('app-note-editor input[type=file]').setInputFiles({name:'hinh.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')});
+    const images=page.locator('.note-block img');
+    await expect(images).toHaveCount(1);
+    await field('Đoạn văn 4').evaluate((el,data)=>{
+      const clipboardData = new DataTransfer();
+      clipboardData.items.add(new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'test.png',{type:'image/png'}));
+      const ev=new Event('paste',{bubbles:true,cancelable:true});
+      Object.defineProperty(ev,'clipboardData',{value:clipboardData});
+      el.dispatchEvent(ev);
+    },data);
+    await expect(images).toHaveCount(2);
+    await page.getByRole('button',{name:'Lưu ngay'}).click();
+    await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+    await page.reload();
+    await page.locator('.note-open').filter({hasText:'Thực đơn'}).click();
+    await expect(field('Cột 2')).toHaveValue('Tráng miệng');
+    await expect(field('Hàng 3, cột 1')).toHaveValue('Bữa tối');
+    await expect(field('Đoạn văn 5')).toHaveValue('Cuối');
+    await expect(images).toHaveCount(2);
+    await expect.poll(()=>images.first().evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(300);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await expect(page.locator('.note-preview')).not.toContainText('base64');
+    page.on('dialog',dialog=>dialog.accept());
+    await field('Xóa ảnh').first().click();
+    await expect(images).toHaveCount(1);
+    await field('Xóa bảng').click();
+    await expect(field('Cột 1')).toHaveValue('Món chính');
+  });
+}

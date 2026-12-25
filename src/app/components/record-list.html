@@ -57,7 +57,7 @@
                   <p>{{ state.time(row.start) }}–{{ state.time(row.end) }}</p>
                 }
                 @if ('body' in row) {
-                  <p class="note-body">{{ row.body }}</p>
+                  <p class="note-body">{{ noteText(row.body) }}</p>
                 }
               </div>
             }

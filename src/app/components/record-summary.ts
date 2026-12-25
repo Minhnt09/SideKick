@@ -1,3 +1,4 @@
+import { noteText } from '../../core/lib/note-content';
 import { Component, input } from '@angular/core';
 import { formatTime } from '../../core/lib/time';
 import type { RecordValue } from '../../core/db/schemas';
@@ -34,7 +35,7 @@ import type { RecordValue } from '../../core/db/schemas';
           }
         }
         @if ('body' in row) {
-          <p class="record-content">{{ row.body }}</p>
+          <p class="record-content">{{ noteText(row.body) }}</p>
         }
         @if (differences(row).length) {
           <p class="record-differences">
@@ -49,6 +50,7 @@ import type { RecordValue } from '../../core/db/schemas';
   `,
 })
 export class RecordSummary {
+  readonly noteText = noteText;
   readonly sources = {
     salary: 'Lương',
     bonus: 'Thưởng',

@@ -1,3 +1,4 @@
+import { noteText } from '../../core/lib/note-content';
 import {
   Component,
   computed,
@@ -19,8 +20,13 @@ import { formatDate } from '../../core/lib/date';
 import { searchNotes } from '../../core/db/queries';
 import type { Note } from '../../core/db/schemas';
 
-@Component({ imports: [FormsModule, Autofocus], templateUrl: './notes.html' })
+import { NoteEditor } from './note-editor';
+@Component({ imports: [FormsModule, Autofocus, NoteEditor], templateUrl: './notes.html' })
 export class NotesPage {
+  readonly noteText = noteText;
+  private automaticTitle(body: string) {
+    return noteText(body).trim().split('\n')[0].slice(0,120) || 'Ghi chú';
+  }
   readonly state = inject(Workspace);
   private timer?: ReturnType<typeof setTimeout>;
   private pendingSave?: Promise<void>;
@@ -34,7 +40,7 @@ export class NotesPage {
     const now = this.state.service.clock.now().toISOString();
     return {
       id: this.state.id ?? 'note-live-draft',
-      title: title.trim() || body.trim().split('\n')[0].slice(0, 120),
+      title: title.trim() || this.automaticTitle(body),
       body,
       createdAt: saved?.createdAt ?? now,
       updatedAt: saved?.updatedAt ?? now,
@@ -173,7 +179,7 @@ export class NotesPage {
       return;
     if (!this.state.title.trim() && !this.state.body.trim()) return;
     if (!this.state.title.trim())
-      this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
+      this.state.title = this.automaticTitle(this.state.body);
     this.pendingSave = this.state.save(true, explicit);
     try {
       await this.pendingSave;
@@ -190,7 +196,7 @@ export class NotesPage {
     this.state.id = undefined;
     this.state.draft.set('expectedRev', undefined);
     if (!this.state.title.trim())
-      this.state.title = this.state.body.trim().split('\n')[0].slice(0, 120);
+      this.state.title = this.automaticTitle(this.state.body);
     await this.state.save(true);
     if (scope !== this.state.service.scope()) return;
     if (this.state.error()) {

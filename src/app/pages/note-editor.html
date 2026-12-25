@@ -1,0 +1,155 @@
+<div class="insert-tools" role="group" aria-label="Chèn vào ghi chú">
+  <button type="button" (click)="add('table')" [disabled]="loading()" aria-label="Chèn bảng">
+    <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 9h18M3 14h18M11 9v11" /></svg
+    >Bảng
+  </button>
+  <button type="button" (click)="add('columns')" [disabled]="loading()">
+    <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M12 4v16" /></svg
+    >Chia cột
+  </button>
+  <button
+    type="button"
+    (click)="picker.click()"
+    [disabled]="loading()"
+    aria-label="Chèn ảnh"
+    title="Tải ảnh lên hoặc dán trực tiếp vào ghi chú"
+  >
+    <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="9" r="1.5" />
+      <path d="m4 18 5-5 3 3 4-5 5 6" /></svg
+    >Ảnh
+  </button>
+  <input
+    hidden
+    type="file"
+    accept="image/*"
+    #picker
+    (change)="upload(picker.files?.[0]); picker.value = ''"
+  />
+</div>
+@if (loading()) {
+  <small role="status">Đang xử lý ảnh…</small>
+}
+@if (message()) {
+  <p role="alert" class="error">{{ message() }}</p>
+}
+<div class="note-stream" [class.structured]="parts().length > 1">
+  @for (part of parts(); track $index; let i = $index) {
+    @if (typeof part === 'string') {
+      <textarea
+        #text
+        [id]="'paragraph-' + i"
+        [attr.data-paragraph]="i"
+        [attr.name]="i === 0 ? 'body' : null"
+        [attr.aria-label]="i === 0 ? 'Nội dung' : 'Đoạn văn ' + (i / 2 + 1)"
+        spellcheck="false"
+        [value]="part"
+        (input)="edit(i, text)"
+        (blur)="remember(i, text)"
+        (select)="remember(i, text)"
+        [attr.maxlength]="limit"
+        [rows]="parts().length === 1 ? 16 : 1"
+        [placeholder]="
+          parts().length === 1 ? 'Viết điều bạn muốn giữ lại…' : $last ? 'Viết tiếp…' : ' '
+        "
+      ></textarea>
+    } @else {
+      <div class="note-block" [class.note-columns]="part.kind === 'columns'">
+        @if (part.kind === 'image') {
+          <a [href]="part.src" download="anh-ghi-chu" title="Tải ảnh đã nén"
+            ><img [src]="part.src" alt="Ảnh trong ghi chú"
+          /></a>
+        } @else {
+          <div class="grid-scroll">
+            <div
+              class="note-grid"
+              [style.grid-template-columns]="
+                'repeat(' + part.rows[0].length + ', minmax(102px, 1fr))'
+              "
+            >
+              @for (row of part.rows; track $index; let r = $index) {
+                @for (value of row; track $index; let c = $index) {
+                  <textarea
+                    #field
+                    [attr.data-heading]="r === 0 ? true : null"
+                    [id]="'cell-' + i + '-' + r + '-' + c"
+                    [attr.aria-label]="
+                      part.kind === 'table'
+                        ? 'Hàng ' + (r + 1) + ', cột ' + (c + 1)
+                        : 'Cột ' + (c + 1)
+                    "
+                    [rows]="part.kind === 'table' ? 1 : 3"
+                    [value]="value"
+                    spellcheck="false"
+                    (focus)="cell(i, r, c)"
+                    (input)="edit(i, field, r, c)"
+                    [placeholder]="part.kind === 'columns' ? 'Cột ' + (c + 1) : ''"
+                  ></textarea>
+                }
+              }
+            </div>
+          </div>
+        }
+        <div class="block-tools">
+          @if (part.kind !== 'image') {
+            @if (part.kind === 'table') {
+              <button
+                type="button"
+                (click)="changeGrid(i, 'row', 1)"
+                [disabled]="part.rows.length >= 100"
+                aria-label="Thêm hàng"
+              >
+                + Hàng
+              </button>
+              <button
+                type="button"
+                (click)="changeGrid(i, 'row', -1)"
+                [disabled]="part.rows.length <= 1"
+                aria-label="Xóa hàng"
+              >
+                − Hàng
+              </button>
+            }
+            <button
+              type="button"
+              (click)="changeGrid(i, 'col', 1)"
+              [disabled]="part.rows[0].length >= (part.kind === 'table' ? 12 : 4)"
+              aria-label="Thêm cột"
+            >
+              + Cột
+            </button>
+            <button
+              type="button"
+              (click)="changeGrid(i, 'col', -1)"
+              [disabled]="part.rows[0].length <= (part.kind === 'table' ? 1 : 2)"
+              aria-label="Xóa cột"
+            >
+              − Cột
+            </button>
+          }
+          <button
+            type="button"
+            class="remove-block"
+            (click)="remove(i)"
+            [attr.aria-label]="
+              part.kind === 'table'
+                ? 'Xóa bảng'
+                : part.kind === 'image'
+                  ? 'Xóa ảnh'
+                  : 'Xóa khối cột'
+            "
+          >
+            <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

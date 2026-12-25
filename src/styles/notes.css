@@ -481,3 +481,82 @@
     width: 100%;
   }
 }
+
+/* Inline inserts share the writing column, including in full-screen mode. */
+.note-editor .insert-tools,.note-editor .block-tools {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px;
+}
+.note-editor .insert-tools {
+  padding:4px 0;
+  margin-bottom:8px;
+  border-block:1px solid var(--line);
+}
+.note-editor :is(.insert-tools,.block-tools) button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:36px;
+  padding:5px 10px;
+  background:transparent;
+  color:var(--text-secondary);
+  border:0;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:500;
+}
+.note-editor :is(.insert-tools,.block-tools) button:hover {
+  background:var(--wash);
+  color:var(--text-primary);
+}
+.note-editor :is(.insert-tools,.block-tools) .symbol {width:18px;height:18px}
+.note-editor .block-tools {gap:0;margin-top:4px}
+.note-editor .block-tools button {padding:4px 8px;font-size:13px}
+.note-editor .block-tools .remove-block {margin-left:auto}
+.note-editor .remove-block:hover {color:var(--negative)}
+.note-editor .note-stream {min-width:0}
+.shell .note-editor .note-stream.structured textarea {
+  display:block;
+  min-width:0;
+  min-height:42px;
+  height:auto;
+  field-sizing:content;
+  resize:none;
+  border-radius:0;
+  padding:6px 0;
+  line-height:1.6;
+  background:transparent;
+  color:inherit;
+}
+.note-editor .note-stream {color:var(--text-primary)}
+.note-editor .note-block {min-width:0;margin:4px 0}
+.note-editor app-note-editor.note-body-field:focus-within::before {display:none}
+.shell .note-editor .note-stream.structured > textarea:not(:last-child):not(:focus):placeholder-shown {
+  min-height:28px;
+  padding-block:1px;
+}
+.shell .note-editor .note-stream.structured .note-block:not(.note-columns) .note-grid textarea[data-heading] {
+  font-weight:600;
+  background:color-mix(in srgb,var(--wash) 72%,var(--surface-background));
+}
+@supports not (field-sizing:content) {
+  .shell .note-editor .note-stream.structured textarea {resize:vertical;min-height:78px}
+}
+.note-editor .note-block img {display:block;max-width:100%;max-height:540px;border-radius:10px;object-fit:contain}
+.note-editor .grid-scroll {overflow-x:auto;border-radius:9px;border:1px solid var(--line)}
+.note-editor .note-grid {display:grid;gap:1px;background:var(--line)}
+.shell .note-editor .note-stream.structured .note-grid textarea {
+  padding:8px 10px;
+  background:var(--surface-background);
+  align-self:stretch;
+}
+.shell .note-editor .note-stream.structured .note-block .note-grid textarea:focus {background:color-mix(in srgb,var(--accent) 9%,var(--surface-background))}
+.note-editor .note-columns .grid-scroll {border:0;border-radius:0}
+.shell .note-editor .note-stream.structured .note-columns textarea {min-height:100px}
+@media(max-width:600px){
+  .note-editor .insert-tools button {padding-inline:6px;min-height:44px}
+  .note-editor .block-tools button {padding-inline:5px;min-height:44px}
+}

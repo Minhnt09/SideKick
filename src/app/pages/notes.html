@@ -10,6 +10,7 @@
       <form
         class="form-panel note-composer"
         (ngSubmit)="flush(true)"
+        (paste)="editor.paste($event)"
         (keydown.escape)="$event.stopPropagation(); exitWriting()"
         novalidate
       >
@@ -61,20 +62,9 @@
             placeholder="Tiêu đề ghi chú"
             autocomplete="off"
         /></label>
-        <label class="note-body-field"
-          ><span class="sr-only">Nội dung</span
-          ><textarea
-            name="body"
-            spellcheck="false"
-            [(ngModel)]="state.body"
-            (ngModelChange)="changed()"
-            (keydown.control.enter)="$event.preventDefault(); flush()"
-            (keydown.meta.enter)="$event.preventDefault(); flush()"
-            maxlength="50000"
-            rows="16"
-            placeholder="Viết điều bạn muốn giữ lại…"
-          ></textarea>
-        </label>
+        <app-note-editor #editor class="note-body-field" (changed)="changed()"
+          (keydown.control.enter)="$event.preventDefault(); flush()"
+          (keydown.meta.enter)="$event.preventDefault(); flush()" />
         @if (state.body.length >= 49000) {
           <div class="note-editor-footer muted">
             {{ state.body.length.toLocaleString('vi-VN') }}/50.000 ký tự
@@ -173,7 +163,7 @@
             [attr.aria-pressed]="note.id === draftPreview()?.id"
           >
             <strong>@if(pins.get(note.id)){<span aria-label="Đã ghim">★ </span>}{{ note.title }}</strong>
-            <span class="note-preview">{{ note.body.slice(0, 160) || 'Chưa có nội dung' }}</span>
+            <span class="note-preview">{{ noteText(note.body).slice(0, 160) || 'Chưa có nội dung' }}</span>
             @if (note.id === draftPreview()?.id && state.error()) {
               <span class="note-live-status">Chưa lưu</span>
             }

@@ -1,3 +1,4 @@
+import { noteText } from '../lib/note-content';
 import type { Database } from './database';
 import { normalize } from '../lib/time';
 export async function snapshot(db: Database) {
@@ -19,6 +20,6 @@ export function searchNotes<
   T extends { title: string; body: string; updatedAt: string; id: string },
 >(notes: T[], query: string): T[] {
   return notes
-    .filter((note) => normalize(note.title + '\n' + note.body).includes(normalize(query)))
+    .filter((note) => normalize(note.title + '\n' + noteText(note.body)).includes(normalize(query)))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
 }

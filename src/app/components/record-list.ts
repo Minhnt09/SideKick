@@ -1,7 +1,9 @@
+import { noteText } from '../../core/lib/note-content';
 import { Component, inject, computed, input } from '@angular/core';
 import { Workspace, type Screen } from '../workspace';
 @Component({ selector: 'app-record-list', imports: [], templateUrl: './record-list.html' })
 export class RecordList {
+  readonly noteText = noteText;
   readonly state = inject(Workspace);
   readonly context = input<Screen>();
   readonly screen = computed(() => this.context() ?? this.state.screen());
