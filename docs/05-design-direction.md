@@ -32,7 +32,7 @@ Bảng màu và kích thước dùng chung nằm trong [tokens.css](../src/style
 - Chuột phải hoặc nhấn giữ mở các thao tác nhanh. Ctrl+D trên khối đang chọn mở bản sao chưa lưu. Alt + kéo tạo bản sao ngay khi thả. Bản sao giữ thời lượng, màu và mô tả, bắt đầu ở trạng thái chưa hoàn thành.
 - Ctrl+Enter lưu biểu mẫu. Esc đóng, hỏi lại nếu có thay đổi. Ctrl+Z hoàn tác giao dịch công việc gần nhất khi con trỏ ở ngoài ô nhập.
 - Lịch thu gọn ca “Đi làm” từ bốn giờ vào hàng riêng. Nút mở ca trả các khối về đúng lưới giờ.
-- Kanban và danh sách dùng chung dữ liệu công việc chưa xếp lịch. Cột Đã xong dùng trường trạng thái hoàn thành. Đổi cột bằng cách kéo hoặc dùng ô chọn trên thẻ.
+- Kanban và danh sách mặc định xếp việc theo thời điểm tạo, việc tạo trước đứng trên. Sửa tên không làm đổi thứ tự. Bấm tiêu đề cột để sắp xếp tăng dần, giảm dần, rồi trở về thứ tự tạo. Cột Đã xong dùng trường trạng thái hoàn thành. Đổi cột bằng cách kéo hoặc dùng ô chọn trên thẻ.
 - Màu tím lavender và hồng san hô dùng mã dự phòng `purple` cùng thông tin bổ sung trong phần mô tả khi đồng bộ. Phiên bản cũ có thể hiển thị màu dự phòng và phần thông tin này. Giới hạn 2.000 ký tự khi đồng bộ bao gồm phần bổ sung.
 - Tên nhóm màu và ghi chú ghim lưu trong trình duyệt theo tài khoản. Xóa dữ liệu trang web sẽ xóa các tùy chọn này.
 - Tiền vào, tiền ra và số dư chỉ tính theo tháng đang xem. Tháng chưa có giao dịch hiển thị 0 đ ở cả ba ô. Lịch chi tiêu so sánh tổng của tháng đang xem với tổng của cả tháng trước khi có dữ liệu. Khi ẩn tiền, bỏ màu theo mức chi, dòng so sánh và các khoản gần nhất.

@@ -239,3 +239,35 @@ test('Ghi chú tự giãn theo nội dung khi nhập, tải lại và xóa bớt
   await memo.fill('Xong');
   expect(await height()).toBe(initial);
 });
+
+test('Việc mới đứng cuối theo thời điểm tạo, kể cả khi sửa tên và tải lại', async ({ page }) => {
+  await page.goto('/chua-xep-lich');
+  const board = page.locator('app-task-board');
+  const add = board.getByLabel('Tên việc mới');
+  const names = ['Xử lý email', 'Báo cáo', 'Gọi khách hàng'];
+  for (const name of names) {
+    await add.fill(name);
+    await add.press('Enter');
+    await expect(add).toHaveValue('');
+  }
+  const titles = board.locator('tbody .title textarea');
+  const values = () => titles.evaluateAll((rows: HTMLTextAreaElement[]) => rows.map(row => row.value));
+  await expect.poll(values).toEqual(names);
+  await titles.first().fill('Xác nhận lịch');
+  await titles.first().blur();
+  await expect(titles.first()).toHaveAttribute('title', 'Xác nhận lịch');
+  const expected = ['Xác nhận lịch', 'Báo cáo', 'Gọi khách hàng'];
+  await page.reload();
+  await expect.poll(values).toEqual(expected);
+  const byName = board.getByRole('columnheader', { name: /Công việc/ }).getByRole('button');
+  await byName.click();
+  await expect.poll(values).toEqual(['Báo cáo', 'Gọi khách hàng', 'Xác nhận lịch']);
+  await byName.click();
+  await byName.click();
+  await expect.poll(values).toEqual(expected);
+  await board.getByRole('button', { name: 'Kanban' }).click();
+  await expect(board.locator('.card-title')).toHaveText(expected);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(board.locator('.mobileTitle')).toHaveText(expected);
+});

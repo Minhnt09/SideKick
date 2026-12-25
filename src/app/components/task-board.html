@@ -79,7 +79,7 @@
       #sortBy
       (change)="sortBy.value ? order(columns[+sortBy.value - 1][0]) : sort.set(null)"
     >
-      <option value="">Thứ tự mặc định</option>
+      <option value="">Thứ tự tạo</option>
       @for (col of columns; track col[0]) {
         <option [value]="$index + 1">{{ col[1] }}</option>
       }

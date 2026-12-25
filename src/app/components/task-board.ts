@@ -92,7 +92,12 @@ export class TaskBoard {
   readonly query = signal('');
   readonly filters = signal({ priority: -1, stage: -1 });
   readonly sort = signal<{ key: Column; dir: number } | null>(null);
-  readonly tasks = computed(() => this.state.service.data().tasks.filter((t) => !t.date));
+  readonly tasks = computed(() =>
+    this.state.service
+      .data()
+      .tasks.filter((t) => !t.date)
+      .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)),
+  );
   readonly lists = computed(() => {
     const active = this.tasks().filter((t) => t.status !== 'done');
     return [
