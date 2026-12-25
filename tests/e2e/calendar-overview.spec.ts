@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+test.use({ timezoneId: 'Asia/Ho_Chi_Minh' });
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.clock.setFixedTime(new Date('2026-12-25T14:15:00+07:00'));
