@@ -40,8 +40,7 @@ for (const width of [390, 768, 1440])
       await page
         .getByLabel('Nội dung', { exact: true })
         .fill('Checklist tự gõ\nĐọc báo cáo\nKiểm tra cấu hình và dấu tiếng Việt.');
-      await page.locator(editorSubmit).click();
-      await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+      await expect(page.locator('.note-saved')).toContainText('Đã lưu');
       await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
       await expect(page.locator('form.form-panel')).toHaveCount(0);
       await capture('notes-list');

@@ -513,6 +513,11 @@ export class Workspace {
     return true;
   }
   changeScreen(screen: Screen): void {
+    if (this.screen() === 'Note' && this.editing() && this.formScreen() === 'Note' && screen !== 'Note') {
+      // The note route waits for the editor's pending writes before leaving.
+      void this.router.navigateByUrl(this.paths[screen]);
+      return;
+    }
     if (this.editing() && this.formState() !== this.original) {
       this.leaveFor.set(screen);
       return;
@@ -716,7 +721,7 @@ export class Workspace {
     this.undoEntry.set(entry);
     this.timer = setTimeout(() => this.notice.set(''), entry && this.calendar.wide() ? 4500 : 1000);
   }
-  async save(keepNoteOpen = false, explicit = false): Promise<void> {
+  async save(keepNoteOpen = false): Promise<void> {
     await this.perform(async () => {
       const scope = this.service.scope();
       const version = this.formVersion;
@@ -781,7 +786,6 @@ export class Workspace {
         this.original = savedForm;
         if (this.formState() === savedForm) {
           this.draft.markSaved();
-          if (explicit) this.success('Đã lưu ghi chú.', entry);
         }
       } else {
         this.editing.set(false);

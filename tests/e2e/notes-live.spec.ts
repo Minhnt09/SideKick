@@ -18,7 +18,7 @@ for (const width of [390, 1440]) {
     await editor.getByLabel('Nội dung', { exact: true }).press('Enter');
     await editor.getByLabel('Nội dung', { exact: true }).pressSequentially('Dòng tiếp theo');
     await expect(list.locator('.note-preview')).toHaveText('Dòng đầu tiên\nDòng tiếp theo');
-    await expect(editor.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+    await expect(editor.locator('.note-saved')).toContainText('Đã lưu');
     await expect(editor.getByLabel('Nội dung', { exact: true })).toHaveValue('Dòng đầu tiên\nDòng tiếp theo');
     await editor.getByLabel('Tên', { exact: true }).press('Enter');
     await expect(list.locator('.note-row')).toHaveCount(1);
@@ -39,12 +39,11 @@ test('nhập nội dung không cần tiêu đề, thêm mới lưu ghi chú trư
   await expect(page.locator('.note-row')).toHaveCount(1);
   await page.getByLabel('Tên', { exact: true }).fill('Ghi chú thứ hai');
   await page.getByLabel('Tên', { exact: true }).press('Enter');
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   await expect(page.locator('.note-row')).toHaveCount(2);
   await page.locator('.note-open').filter({ hasText: 'Ý tưởng vừa nghĩ ra' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ý tưởng đã bổ sung');
-  await page.getByRole('button', { name: 'Lưu ngay' }).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   await expect(page.locator('.note-row')).toHaveCount(2);
   await page.reload();
   await expect(page.locator('.note-row')).toHaveCount(2);
@@ -66,8 +65,8 @@ test('lỗi ghi giữ nội dung xem ngay; thử lại lưu đúng một ghi ch�
   await expect(page.getByRole('alert')).toContainText('Lỗi lưu thử nghiệm');
   await expect(page.locator('.notes-sidebar .note-preview')).toHaveText('Nội dung phải còn nguyên');
   await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Nội dung phải còn nguyên');
-  await page.getByRole('button', { name: 'Lưu ngay' }).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await page.getByRole('button', {name:'Thử lại',exact:true}).click();
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   await page.reload();
   await expect(page.locator('.note-row')).toHaveCount(1);
   await expect(page.locator('.note-preview')).toHaveText('Nội dung phải còn nguyên');
@@ -109,8 +108,7 @@ for (const width of [390, 1440]) {
       el.dispatchEvent(ev);
     },data);
     await expect(images).toHaveCount(2);
-    await page.getByRole('button',{name:'Lưu ngay'}).click();
-    await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+    await expect(page.locator('.note-saved')).toContainText('Đã lưu');
     await page.reload();
     await page.locator('.note-open').filter({hasText:'Thực đơn'}).click();
     await expect(field('Cột 2')).toHaveValue('Tráng miệng');
@@ -127,3 +125,24 @@ for (const width of [390, 1440]) {
     await expect(field('Cột 1')).toHaveValue('Món chính');
   });
 }
+
+test('Gõ liên tục vẫn lưu định kỳ mà không làm mất tiêu điểm', async ({ page }) => {
+  await page.goto('/note');
+  const body = page.getByLabel('Nội dung', {exact: true});
+  await body.waitFor();
+  const now = Date.now();
+  await page.clock.install({time: new Date(now)});
+  await page.clock.pauseAt(new Date(now + 2000));
+  for (let n = 1; n <= 6; n++) {
+    await body.fill('Nội dung ' + n);
+    await page.clock.runFor(500);
+  }
+  await page.clock.runFor(80);
+  // The periodic save starts before the 650 ms idle delay has elapsed.
+  expect(await page.getByLabel('Tên', {exact: true}).inputValue()).toBe('Nội dung 6');
+  await page.clock.resume();
+  await expect(page.locator('.note-saved')).toBeAttached();
+  await expect(body).toBeFocused();
+  await page.reload();
+  await expect(page.locator('.note-preview')).toHaveText('Nội dung 6');
+});

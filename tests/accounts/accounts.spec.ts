@@ -65,8 +65,7 @@ async function addNote(page: Page, title: string, body = 'Nội dung thử') {
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill(title);
   await page.getByLabel('Nội dung', { exact: true }).fill(body);
-  await page.locator(editorSubmit).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   await expect(
     page.getByRole('region', { name: 'Danh sách', exact: true }).getByText(title, { exact: true }),
   ).toBeVisible();
@@ -206,7 +205,7 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await expect(page.getByText('Offline còn nguyên', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '+ Ghi chú', exact: true }).click();
   page.on('dialog', (dialog) => dialog.accept());
-  // Finish the network retry and menu navigation before starting the 900 ms
+  // Finish the network retry and menu navigation before starting the 650 ms
   // autosave window. The editor remains available beside account details.
   await retry(page);
   const logout = page.getByRole('button', { name: 'Đăng xuất', exact: true });
@@ -261,10 +260,9 @@ test('two devices retain both conflict versions, remote deletion arrives, explic
   await page.getByLabel('Nội dung', { exact: true }).fill('Bản sửa A');
   await second.locator('.note-open').filter({ hasText: 'Chung' }).click();
   await second.getByLabel('Nội dung', { exact: true }).fill('Bản sửa B');
-  await second.locator(editorSubmit).click();
-  await expect(second.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(second.locator('.note-saved')).toContainText('Đã lưu');
   await synced(second);
-  await page.locator(editorSubmit).click();
+  await page.getByLabel('Nội dung', {exact:true}).press('Control+Enter');
   await openSettings(page);
   await expect(page.getByRole('region', { name: 'Xử lý xung đột' })).toBeVisible();
   await page.getByText('Bản trên máy chủ', { exact: true }).click();
@@ -404,8 +402,7 @@ test('account draft resumes on the right screen after reload and navigation from
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Nháp cần khôi phục');
   await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Chưa gửi lên máy chủ');
   expect((await a.api.rpc('account_snapshot')).data.notes).toHaveLength(0);
-  await page.locator(editorSubmit).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   await synced(page);
   await openAccountDetails(page);
   await expect(

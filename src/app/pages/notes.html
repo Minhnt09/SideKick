@@ -4,44 +4,23 @@
     + Ghi chú
   </button>
 </div>
-<div class="notes-layout" [class.quiet]="quiet() && state.editing()" [class.full-writing]="full() && state.editing()" [class.note-editing]="state.editing()">
+<div class="notes-layout" [class.note-editing]="state.editing()">
   <section class="note-editor" aria-label="Trình soạn ghi chú">
     @if (state.editing()) {
       <form
         class="form-panel note-composer"
-        (ngSubmit)="flush(true)"
+        (ngSubmit)="flush()"
         (paste)="editor.paste($event)"
         (keydown.escape)="$event.stopPropagation(); exitWriting()"
         novalidate
       >
-        <div class="note-editor-toolbar">
-          @if (state.error()) {
-            <span>Chưa lưu được</span>
-          } @else if (state.id && !state.hasChanges() && !state.busy()) {
-            <span class="sr-only">Đã lưu</span>
-          }
-          <div class="actions">
-            <button
-              type="button"
-              class="close-note"
-              aria-label="Quay lại danh sách"
-              title="Quay lại danh sách"
-              (click)="quiet.set(false); full.set(false); state.closeNote()"
-            >
-              <span aria-hidden="true">{{ state.calendar.wide() ? '×' : '‹ Danh sách' }}</span>
-            </button>
-            @if(state.calendar.wide() && !full()){
-              <button type="button" class="quiet-button" (click)="quiet.set(!quiet())">{{quiet() ? 'Hiện danh sách' : 'Ẩn danh sách'}}</button>
-            }
-            <button type="button" [attr.aria-label]="full() ? 'Thoát toàn màn hình' : 'Toàn màn hình'" [attr.aria-pressed]="full()" (click)="full.set(!full())">
-              <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="full() ? 'M9 3v6H3m12-6v6h6M9 21v-6H3m12 0h-6v6' : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'"/></svg>
-            </button>
-            <button type="submit" class="note-save" [disabled]="state.busy()">Lưu ngay</button>
-          </div>
-        </div>
+        @if (state.id && !state.hasChanges() && !state.busy() && !state.error()) {
+          <span class="sr-only note-saved">Đã lưu</span>
+        }
         @if (state.error()) {
           <div class="note-save-recovery">
-            <p>{{ state.error() }}</p>
+            <p>Chưa lưu được. {{ state.error() }}</p>
+            <button type="button" [disabled]="state.busy()" (click)="flush()">Thử lại</button>
             @if (state.id) {
               <button type="button" [disabled]="state.busy()" (click)="saveCopy()">
                 Lưu thành ghi chú mới
@@ -49,7 +28,13 @@
             }
           </div>
         }
-        <label class="note-title-field"
+        <div class="note-title-row">
+          @if (!state.calendar.wide()) {
+            <button type="button" class="note-back" aria-label="Quay lại danh sách" (click)="exitWriting()">
+              <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+          }
+          <label class="note-title-field"
           ><span class="sr-only">Tên</span
           ><input
             appAutofocus
@@ -61,7 +46,8 @@
             maxlength="120"
             placeholder="Tiêu đề ghi chú"
             autocomplete="off"
-        /></label>
+          /></label>
+        </div>
         <app-note-editor #editor class="note-body-field" (changed)="changed()"
           (keydown.control.enter)="$event.preventDefault(); flush()"
           (keydown.meta.enter)="$event.preventDefault(); flush()" />

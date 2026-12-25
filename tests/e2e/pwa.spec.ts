@@ -22,11 +22,10 @@ async function controlled(page: Page) {
   await expect(page.locator('.offline-state')).toBeHidden();
 }
 async function save(page: Page) {
-  await page.locator(editorSubmit).click();
-  if (await page.locator('.note-editor-toolbar').count()) {
-    await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
-    await page.getByRole('button', { name: 'Quay lại danh sách', exact: true }).click();
-  }
+  if (await page.locator('.note-composer').count()) {
+    await expect(page.locator('.note-saved')).toContainText('Đã lưu');
+    await page.getByLabel('Tên', { exact: true }).press('Escape');
+  } else await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
 test('startup reuses a single config request and preloads only versioned offline modules', async ({ page, request }) => {

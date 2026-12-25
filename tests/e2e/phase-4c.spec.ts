@@ -1,10 +1,9 @@
 import { editorSubmit } from '../editor-selectors';
 import { test, expect, type Page } from '@playwright/test';
 async function save(page: Page) {
-  if (await page.getByRole('button', { name: 'Lưu ngay', exact: true }).count()) {
-    await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
-    await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
-    await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  if (await page.locator('.note-composer').count()) {
+    await expect(page.locator('.note-saved')).toContainText('Đã lưu');
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
   } else await page.locator(editorSubmit).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
 }
@@ -132,21 +131,21 @@ for (const width of [390, 1440])
       expect(left && right && left.x + left.width <= right.x).toBeTruthy();
     }
     await page.getByLabel('Nội dung', { exact: true }).fill('Bản nháp mới');
-    await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
     const dialog = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
     await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Bản nháp mới');
-    await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
     await dialog.getByRole('button', { name: 'Lưu', exact: true }).click();
     await expect(page.locator('form.form-panel')).toHaveCount(0);
     await page.locator('.note-open').filter({ hasText: 'Họp nhóm' }).click();
     await page.getByLabel('Nội dung', { exact: true }).fill('Bỏ bản này');
-    await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
     await dialog.getByRole('button', { name: 'Bỏ thay đổi' }).click();
     await page.locator('.note-open').filter({ hasText: 'Họp nhóm' }).click();
     await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('Bản nháp mới');
-    await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
     const row = page.locator('.note-row').filter({ hasText: 'Họp nhóm' });
     await row.locator('summary').click();
     await row.getByRole('button', { name: 'Xóa', exact: true }).click();

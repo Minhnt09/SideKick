@@ -31,11 +31,10 @@ for (const width of [390, 1440])
         }
         async function saveTitle(label: string, value: string) {
           await page.getByLabel(label, { exact: true }).fill(value);
-          await page.locator(editorSubmit).click();
           if (await page.locator('.note-composer').count()) {
-            await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
-            await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
-          }
+            await expect(page.locator('.note-saved')).toContainText('Đã lưu');
+            await page.getByLabel('Tên', { exact: true }).press('Escape');
+          } else await page.locator(editorSubmit).click();
           await expect(page.locator('form.form-panel')).toHaveCount(0);
         }
         await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();

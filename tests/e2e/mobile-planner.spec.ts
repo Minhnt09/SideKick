@@ -113,8 +113,7 @@ test('Note mở danh sách ngay; chọn ghi chú mới mở ô soạn và không
   await expect(page.getByLabel('Tên', { exact: true })).toBeInViewport();
   await page.getByLabel('Tên', { exact: true }).fill('Việc cần nhớ');
   await page.getByLabel('Nội dung', { exact: true }).fill('Ghi chú đã lưu của tôi');
-  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   await page.getByRole('button', { name: 'Quay lại danh sách', exact: true }).click();
   await expect(page.locator('.note-editor')).toBeHidden();
   await page

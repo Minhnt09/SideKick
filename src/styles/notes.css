@@ -19,8 +19,7 @@
     flex-shrink: 0;
     white-space: nowrap;
   }
-  .note-create,
-  .note-save {
+  .note-create {
     background: var(--text-primary);
     color: var(--surface-background);
   }
@@ -260,19 +259,6 @@
     margin: 0;
     border-radius: 0;
   }
-  .note-editor-toolbar {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding-bottom: 16px;
-    background: var(--surface-background);
-    border-bottom: 1px solid var(--divider);
-  }
   .note-title-field,
   .note-body-field {
     color: var(--text-secondary);
@@ -403,8 +389,7 @@
   min-width: 0;
   background: var(--wash);
 }
-.note-search-tools summary,
-.close-note {
+.note-search-tools summary {
   cursor: pointer;
   min-width: var(--touch);
   min-height: var(--touch);
@@ -453,16 +438,6 @@
   font-size: 16px;
   line-height: 1.75;
 }
-@media (min-width: 1024px) {
-  .note-editor-toolbar .actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .close-note {
-    font-size: 22px;
-    background: transparent;
-  }
-}
 @media (max-width: 1023px) {
   .notes-layout.note-editing .notes-sidebar {
     display: none;
@@ -476,13 +451,27 @@
   .note-editor .note-title-field input {
     font-size: 21px;
   }
-  .note-editor-toolbar .actions {
-    justify-content: space-between;
-    width: 100%;
-  }
 }
 
-/* Inline inserts share the writing column, including in full-screen mode. */
+.note-title-row {
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-width:0;
+}
+.note-title-row .note-title-field {min-width:0}
+.note-editor .note-back {
+  display:grid;
+  place-items:center;
+  flex:none;
+  border:0;
+  background:transparent;
+  padding:0;
+  width:44px;
+  margin-left:-12px;
+}
+.note-editor .note-back .symbol {width:22px;height:22px}
+
 .note-editor .insert-tools,.note-editor .block-tools {
   display:flex;
   align-items:center;

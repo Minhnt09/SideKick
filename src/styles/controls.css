@@ -1,6 +1,5 @@
 /* Shared actions and surfaces across routes */
 :is(.shell, dialog) .primary-action,
-.shell .note-save,
 .shell .capture-panel .primary,
 .shell .record-editor button[type='submit'].primary-action {
   background: var(--accent);

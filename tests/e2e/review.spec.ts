@@ -51,8 +51,9 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
           ),
           fullPage: true,
         });
-        if (screen !== 'Sao lưu')
-          await page.getByRole('button', { name: screen === 'Ghi chú' ? 'Quay lại danh sách' : 'Bỏ thay đổi', exact: true }).click();
+        if (screen === 'Ghi chú') await page.getByLabel('Tên', { exact: true }).press('Escape');
+        else if (screen !== 'Sao lưu')
+          await page.getByRole('button', { name: 'Bỏ thay đổi', exact: true }).click();
       }
     }
   }

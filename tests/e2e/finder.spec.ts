@@ -108,8 +108,7 @@ test('an untouched note editor never blocks search after reload and navigation',
   const title = page.getByLabel('Tên', { exact: true });
   await title.fill('Ghi chú riêng');
   await page.getByLabel('Nội dung', { exact: true }).fill('Địa điểm họp');
-  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   await page.reload();
   await expect(title).toBeVisible();
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();

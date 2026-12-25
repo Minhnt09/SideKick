@@ -16,7 +16,6 @@
     .app-header,
     .calendar-actions,
     .planner-card,
-    .note-editor-toolbar,
     .notes-heading,
     .toolbar,
     .heading,
@@ -43,7 +42,7 @@
 }
 @media (hover: hover) {
   .shell
-    :is(.row-tools, .calendar-actions, .app-header, .note-editor-toolbar, .latest)
+    :is(.row-tools, .calendar-actions, .app-header, .latest)
     button:not(:disabled):hover,
   .shell .note-row:not(.note-selected):hover {
     box-shadow: inset 0 0 0 1px var(--control-border);
@@ -421,60 +420,11 @@ app-task-board .gridbox:has(.lanes) {
 .shell .note-open strong span {
   color: var(--text-primary);
 }
-.note-editor .note-editor-toolbar .actions {
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.note-editor-toolbar .actions .close-note {
-  margin-right: auto;
-}
-.note-editor-toolbar .actions button {
-  padding: 6px 10px;
-}
-.note-editor-toolbar .actions .symbol {
-  width: 18px;
-  height: 18px;
-}
 .note-composer :is(.note-body-field, .note-title-field) {
   display: block;
   width: 100%;
   max-width: 74ch;
   margin-inline: auto;
-}
-.notes-layout:is(.quiet, .full-writing) .notes-sidebar {
-  display: none;
-}
-.notes-layout:is(.quiet, .full-writing) .note-editor {
-  grid-column: 1/-1;
-}
-body:has(.full-writing) {
-  overflow: hidden;
-}
-.shell:has(.full-writing) :is(.notes-heading, .mobile-tabs, .app-header, .main-navigation) {
-  display: none;
-}
-.shell .full-writing .note-editor {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  overflow: auto;
-  background: var(--paper);
-  border: 0;
-  border-radius: 0;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-}
-.full-writing .note-editor .note-composer {
-  max-width: 900px;
-  margin: auto;
-}
-.full-writing .note-editor .note-body-field textarea {
-  height: calc(100dvh - 250px);
-}
-@media (max-width: 400px) {
-  .note-editor-toolbar .actions button {
-    padding: 4px 7px;
-    font-size: 13px;
-  }
 }
 /* Monthly totals */
 .shell .finance .numbers > * {

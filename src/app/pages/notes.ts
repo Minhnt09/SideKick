@@ -21,7 +21,11 @@ import { searchNotes } from '../../core/db/queries';
 import type { Note } from '../../core/db/schemas';
 
 import { NoteEditor } from './note-editor';
-@Component({ imports: [FormsModule, Autofocus, NoteEditor], templateUrl: './notes.html' })
+@Component({
+  imports: [FormsModule, Autofocus, NoteEditor],
+  templateUrl: './notes.html',
+  host: { '(document:visibilitychange)': 'onVisibilityChange()' },
+})
 export class NotesPage {
   readonly noteText = noteText;
   private automaticTitle(body: string) {
@@ -29,6 +33,12 @@ export class NotesPage {
   }
   readonly state = inject(Workspace);
   private timer?: ReturnType<typeof setTimeout>;
+  private deadline?: ReturnType<typeof setTimeout>;
+  private stopTimers() {
+    clearTimeout(this.timer);
+    clearTimeout(this.deadline);
+    this.deadline = undefined;
+  }
   private pendingSave?: Promise<void>;
   readonly deleting = signal(false);
   readonly draftPreview = computed<Note | undefined>(() => {
@@ -49,12 +59,12 @@ export class NotesPage {
   });
   private seenId?: string;
   readonly pins = preference('pinned-notes');
-  readonly quiet = signal(false);
-  readonly full = signal(false);
-  exitWriting() {
-    if (this.full()) this.full.set(false);
-    else if (this.quiet()) this.quiet.set(false);
-    else this.state.closeNote();
+  async exitWriting() {
+    await this.flush();
+    if (!this.state.error()) this.state.closeNote();
+  }
+  onVisibilityChange() {
+    if (document.hidden && !this.state.error()) void this.flush();
   }
   readonly sort = signal('updated');
   readonly selecting = signal(false);
@@ -79,7 +89,7 @@ export class NotesPage {
       this.selectedNotes().length === this.notes().filter((note) => note.rev > 0).length,
   );
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    inject(DestroyRef).onDestroy(() => this.stopTimers());
     afterNextRender(() => {
       if (!this.state.guest() && !this.state.editing()) {
         const draft = this.state.draft.value();
@@ -147,7 +157,7 @@ export class NotesPage {
     });
     effect(() => {
       this.state.service.scope();
-      clearTimeout(this.timer);
+      this.stopTimers();
       this.selected.set(new Set());
       this.selecting.set(false);
       this.pendingDelete.set([]);
@@ -165,22 +175,23 @@ export class NotesPage {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       void this.flush();
-    }, 900);
+    }, 650);
+    this.deadline ??= setTimeout(() => void this.flush(), 3000);
   }
-  async flush(explicit = false): Promise<void> {
-    clearTimeout(this.timer);
+  async flush(): Promise<void> {
+    this.stopTimers();
     if (this.deleting() || this.state.noteAction() || this.state.leaveFor()) return;
     if (this.pendingSave) {
       await this.pendingSave;
       if (this.state.error()) return;
-      return this.flush(explicit);
+      return this.flush();
     }
     if (!this.state.editing() || this.state.formScreen() !== 'Note' || !this.state.hasChanges())
       return;
     if (!this.state.title.trim() && !this.state.body.trim()) return;
     if (!this.state.title.trim())
       this.state.title = this.automaticTitle(this.state.body);
-    this.pendingSave = this.state.save(true, explicit);
+    this.pendingSave = this.state.save(true);
     try {
       await this.pendingSave;
     } finally {
@@ -188,7 +199,7 @@ export class NotesPage {
     }
   }
   async saveCopy(): Promise<void> {
-    clearTimeout(this.timer);
+    this.stopTimers();
     if (this.state.busy() || this.pendingSave || this.state.guest()) return;
     const scope = this.state.service.scope();
     const { id, expectedRev } = this.state.draft.value();
@@ -249,7 +260,7 @@ export class NotesPage {
   }
   askDelete(rows: Note[]): void {
     if (!rows.length) return;
-    clearTimeout(this.timer);
+    this.stopTimers();
     this.deleting.set(true);
     this.pendingDelete.set(rows);
     this.deleteDialog()?.nativeElement.showModal();

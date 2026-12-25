@@ -9,7 +9,11 @@ export const routes: Routes = [
   { path: 'chua-xep-lich', component: TaskPage, canDeactivate: [canLeave] },
   {
     path: 'note',
-    canDeactivate: [canLeave],
+    canDeactivate: [async (editor: import('./pages/notes').NotesPage, _route, _state, next) => {
+      const workspace = inject(Workspace);
+      await editor.flush();
+      return workspace.canLeave(next.url);
+    }],
     loadComponent: () => import('./pages/notes').then((m) => m.NotesPage),
   },
   {

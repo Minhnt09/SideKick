@@ -44,7 +44,7 @@
 .shell :is(.main-navigation, .mobile-tabs) button[aria-pressed='true'],
 .shell .day-heading.selected time,
 .shell .quick-form button[type='submit'],
-.shell :is(.gold, .note-save, .note-create, .expense-create) {
+.shell :is(.gold, .note-create, .expense-create) {
   background: var(--pop);
   color: var(--pop-ink);
   border-radius: 3px;

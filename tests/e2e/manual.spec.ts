@@ -46,9 +46,8 @@ test('sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn 
   await page.getByRole('button', { name: '+ Ghi chú' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Họp nhóm');
   await page.getByLabel('Nội dung', { exact: true }).fill('Đọc báo cáo');
-  await page.locator(editorSubmit).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
-  await page.getByRole('button', {name: 'Quay lại danh sách'}).click();
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Đọc báo cáo', { exact: true })).toBeVisible();
   await page.reload();
@@ -57,9 +56,9 @@ test('sửa khoản chi và Note lưu sau reload, tìm không dấu, xóa hoàn 
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Họp nhóm', { exact: true })).toBeVisible();
   await page.locator('.note-open').click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Đọc báo cáo đã cập nhật');
-  await page.locator(editorSubmit).click();
+  await expect(page.locator('.note-saved')).toBeAttached();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Đọc báo cáo đã cập nhật', { exact: true })).toBeVisible();
-  await page.getByRole('button', {name: 'Quay lại danh sách'}).click();
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
   await page.locator('.note-menu summary').click();
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   await page.getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
@@ -135,7 +134,8 @@ test('khoản chi và Note có Hoàn tác sau mỗi lần ghi', async ({ page })
     await page.getByRole('button', {name:screen === 'Ghi chú' ? '+ Ghi chú' : '+ Thêm khoản chi',exact:true}).click();
     await page.getByLabel(screen === 'Ghi chú' ? 'Tên' : 'Nội dung',{exact:true}).fill('Mục kiểm tra');
     if (screen === 'Chi tiêu') await page.getByLabel('Số tiền VND').fill('50000');
-    await page.locator(editorSubmit).click();
+    if (screen === 'Ghi chú') await expect(page.locator('.note-saved')).toBeAttached();
+    else await page.locator(editorSubmit).click();
     await expect(page.getByRole('button',{name:'Hoàn tác',exact:true})).toBeEnabled();
     if (screen === 'Ghi chú') await page.locator('.note-menu summary').click();
     await page.getByRole('button',{name:'Sửa',exact:true}).click();

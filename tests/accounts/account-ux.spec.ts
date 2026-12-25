@@ -45,7 +45,7 @@ for (const width of [1280, 390]) {
       await expect(page.getByText('✓ Đăng nhập thành công.', { exact: true })).toBeVisible();
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
-      await page.getByRole('button', { name: 'Quay lại danh sách', exact: true }).click();
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
       await expect(page.locator('.account-avatar')).toHaveAttribute(
         'aria-label',
         `Đã đăng nhập: ${email}`,

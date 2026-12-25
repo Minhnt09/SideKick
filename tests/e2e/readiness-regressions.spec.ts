@@ -5,8 +5,7 @@ async function savedNote(page: Page) {
   await page.goto('/note');
   await page.getByLabel('Tên', { exact: true }).fill('Ghi chú đã lưu');
   await page.getByLabel('Nội dung', { exact: true }).fill('Nội dung cũ');
-  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
 }
 async function savedBodies(page: Page): Promise<string[]> {
   return page.evaluate(async () => {
@@ -69,7 +68,7 @@ test('scheduling a different record does not mutate a draft before confirming di
 
 test('deleting an opened saved note clears its draft and reload does not resurrect it', async ({ page }) => {
   await savedNote(page);
-  await page.getByRole('button', { name: 'Quay lại danh sách' }).click();
+  await page.getByLabel('Tên', { exact: true }).press('Escape');
   await page.locator('.note-open').click();
   await page.locator('.note-menu summary').click();
   await page.locator('.note-menu').getByRole('button', { name: 'Xóa', exact: true }).click();
@@ -91,7 +90,7 @@ for (const cancel of ['button', 'escape']) {
     if (cancel === 'button') await page.getByRole('dialog').getByRole('button', { name: 'Hủy', exact: true }).click();
     else await page.keyboard.press('Escape');
     await expect.poll(() => savedBodies(page)).toEqual(['Nội dung mới cần tự lưu']);
-    await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+    await expect(page.locator('.note-saved')).toContainText('Đã lưu');
     await page.reload();
     await expect(page.locator('.notes-sidebar')).toContainText('Nội dung mới cần tự lưu');
   });
@@ -156,13 +155,13 @@ test('orphaned legacy note draft is preserved and can be explicitly saved under 
     }));
   });
   await page.goto('/note');
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Chưa lưu được');
+  await expect(page.locator('.note-save-recovery')).toContainText('Chưa lưu được');
   await expect(page.locator('.note-save-recovery')).toContainText('Bản ghi gốc không còn tồn tại');
   await expect(page.locator('.note-live-status')).toContainText('Chưa lưu');
   await expect(page.getByLabel('Nội dung', { exact: true })).toHaveValue('skill: hướng dẫn\ntools: code chạy\n/update ngày xưa đưa vào tools');
   expect(await savedBodies(page)).toEqual([]);
   await page.getByRole('button', { name: 'Lưu thành ghi chú mới', exact: true }).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   expect(await savedBodies(page)).toEqual(['skill: hướng dẫn\ntools: code chạy\n/update ngày xưa đưa vào tools']);
   await page.reload();
   await expect(page.locator('.note-row')).toHaveCount(1);
@@ -188,7 +187,7 @@ test('stale revision never overwrites another edit; saving a copy retains both v
   await expect(page.locator('.note-save-recovery')).toContainText('Bản ghi đã thay đổi từ khi mở');
   expect(await savedBodies(page)).toEqual(['Bản cập nhật khác']);
   await page.getByRole('button', { name: 'Lưu thành ghi chú mới', exact: true }).click();
-  await expect(page.locator('.note-editor-toolbar')).toContainText('Đã lưu');
+  await expect(page.locator('.note-saved')).toContainText('Đã lưu');
   expect((await savedBodies(page)).sort()).toEqual(['Bản cập nhật khác', 'Bản nháp riêng của tôi'].sort());
 });
 

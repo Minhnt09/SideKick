@@ -35,7 +35,7 @@ test('Thẻ đang mở dùng nền dịu và menu dùng màu chữ trên nền t
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/note');
   await page.getByLabel('Tên', { exact: true }).fill('Kiểm tra màu');
-  await page.getByRole('button', { name: 'Lưu ngay', exact: true }).click();
+  await expect(page.locator('.note-saved')).toBeAttached();
   const card = page.locator('.note-selected');
   await expect(card).toHaveCSS('background-color', 'rgb(55, 70, 39)');
   await expect(card.locator('.note-preview')).toHaveCSS('color', 'rgb(191, 197, 187)');

@@ -59,10 +59,10 @@ test('Kanban kéo thả, đổi trạng thái trên điện thoại và lưu sau
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('ghim, ẩn cột và viết toàn màn hình không mất bản nháp', async ({ page }) => {
+test('ghim và tự lưu khi không có thanh thao tác', async ({ page }) => {
   await page.goto('/note');
   await page.getByLabel('Tên', { exact: true }).fill('Lưu ý');
-  await page.locator('.note-save').click();
+  await expect(page.locator('.note-saved')).toBeAttached();
   await page.locator('.note-menu summary').click();
   await page.getByRole('button', { name: 'Ghim', exact: true }).click();
   await page.reload();
@@ -70,12 +70,11 @@ test('ghim, ẩn cột và viết toàn màn hình không mất bản nháp', as
   await page.locator('.note-open').click();
   const body = page.getByLabel('Nội dung', { exact: true });
   await body.fill('Đang viết');
-  await page.getByText('Ẩn danh sách', { exact: true }).click();
-  await expect(page.locator('.notes-sidebar')).toBeHidden();
-  await page.getByLabel('Toàn màn hình', { exact: true }).click();
-  await expect(page.locator('.app-header')).toBeHidden();
-  await body.press('Escape');
-  await page.getByText('Hiện danh sách', { exact: true }).click();
+  await expect(page.locator('.note-editor-toolbar, .note-save, .close-note')).toHaveCount(0);
+  await expect(page.getByRole('button', {name:/Ẩn danh sách|Toàn màn hình|Lưu ngay|Quay lại danh sách/i})).toHaveCount(0);
+  await expect(page.locator('.note-saved')).toBeAttached();
+  await page.reload();
+  await page.locator('.note-open').click();
   await expect(page.locator('.notes-sidebar')).toBeVisible();
   await expect(body).toHaveValue('Đang viết');
 });
