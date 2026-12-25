@@ -46,7 +46,7 @@
           (click)="incomeOpen.set(!incomeOpen()); incomeLimit.set(20)"
         >
           <span>Tiền vào</span>
-          <strong>{{ income() ? state.money(income()) : 'Chưa ghi thu' }}</strong>
+          <strong>{{ state.money(income()) }}</strong>
         </button>
         <div>
           <span>Tiền ra</span
@@ -54,7 +54,7 @@
         </div>
         <div>
           <span>Còn lại</span
-          ><strong [class.spent]="income() > 0 && income() < state.monthTotal()">{{ income() ? state.money(income() - state.monthTotal()) : '—' }}</strong>
+          ><strong [class.spent]="balance() < 0">{{ state.money(balance()) }}</strong>
         </div>
       </div>
       @if(comparison()){ <p class="comparison">{{comparison()}}</p> }

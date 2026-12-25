@@ -224,8 +224,6 @@ export class Calendar {
         this.isShift(t),
     ),
   );
-  readonly saving = input(false);
-  readonly failure = input('');
   readonly overlap = signal('');
   showGroup(event: MouseEvent, id: string, panel: HTMLDialogElement) {
     this.overlap.set(id);
@@ -239,32 +237,6 @@ export class Calendar {
       this.placed()
         .flatMap((l) => l.groups)
         .find((g) => g.id === this.overlap())?.items ?? [],
-  );
-  readonly focusTasks = computed(() => {
-    const today = this.state.today();
-    return this.tasks()
-      .filter(
-        (t) =>
-          t.status !== 'done' &&
-          (t.date === today || (!t.date && t.focusDay && t.focusDay <= today)),
-      )
-      .sort((a, b) => (a.start ?? 1440) - (b.start ?? 1440));
-  });
-  readonly chosen = signal('');
-  readonly current = computed(() => {
-    const list = this.focusTasks(),
-      now = this.now();
-    const active = list.filter((t) => (t.start ?? 1440) <= now && (t.end ?? 0) > now);
-    return (
-      list.find((t) => t.id === this.chosen()) ??
-      active.find((t) => !this.isShift(t)) ??
-      active[0] ??
-      list.find((t) => !t.date) ??
-      list[0]
-    );
-  });
-  readonly next = computed(() =>
-    this.focusTasks().find((t) => t !== this.current() && (t.start ?? -1) > this.now()),
   );
   readonly shiftHeight = 60;
   readonly shiftSpace = computed(

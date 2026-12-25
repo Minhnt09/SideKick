@@ -204,6 +204,18 @@ export class Workspace {
     'Sao lưu': '/sao-luu',
   };
   constructor() {
+    // Follow the month change even if another day of that month was selected.
+    // Browsing historical months and editing a dated record remain independent.
+    let financeMonth = this.calendar.today().slice(0, 7);
+    effect(() => {
+      if (this.screen() !== 'Chi tiêu') return;
+      const today = this.calendar.today();
+      const month = today.slice(0, 7);
+      if (month !== financeMonth && untracked(this.selectedDate).slice(0, 7) === financeMonth) {
+        this.calendar.select(today);
+      }
+      financeMonth = month;
+    });
     effect(() => {
       if (!this.service.ready()) return;
       const user = this.service.auth.user();

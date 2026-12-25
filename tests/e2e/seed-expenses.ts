@@ -1,5 +1,19 @@
 import type { Page } from '@playwright/test';
 export async function seed(page: Page) {
+  // WebKit can list the database before Dexie finishes creating its stores.
+  await page.waitForFunction(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const request = indexedDB.open('lich-ai');
+        request.onupgradeneeded = () => request.transaction?.abort();
+        request.onerror = () => resolve(false);
+        request.onsuccess = () => {
+          const db = request.result;
+          resolve(['expenses', 'settings'].every((name) => db.objectStoreNames.contains(name)));
+          db.close();
+        };
+      }),
+  );
   await page.evaluate(async () => {
     const request = indexedDB.open('lich-ai');
     const db = await new Promise<IDBDatabase>((resolve, reject) => {

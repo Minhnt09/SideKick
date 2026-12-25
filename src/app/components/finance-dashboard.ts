@@ -38,6 +38,8 @@ export class FinanceDashboard {
       .sort((a, b) => b.date.localeCompare(a.date)),
   );
   readonly income = computed(() => this.incomeRows().reduce((a, r) => a + r.amount, 0));
+  // Both totals use only entries dated in the selected month.
+  readonly balance = computed(() => this.income() - this.state.monthTotal());
   readonly incomeOpen = linkedSignal(() => {
     this.month();
     this.state.service.scope();
@@ -63,7 +65,7 @@ export class FinanceDashboard {
     return rows.length ? rows.reduce((sum,r) => sum+r.amount,0) : null;
   });
   readonly comparison = computed(() => {
-    if (this.state.finance.hidden()) return '';
+    if (this.state.finance.hidden() || !this.rows().length) return '';
     const prior = this.previous();
     if (!prior) return '';
     const delta = this.state.monthTotal() - prior;

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { editorSubmit } from '../editor-selectors';
 import { seed } from './seed-expenses';
 
-test('ca làm, tập trung, hoàn thành và màu tự đặt', async ({ page }) => {
+test('ca làm, bỏ tập trung, hoàn thành và màu tự đặt', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 24, 9, 15));
   await page.goto('/');
   const quick = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
@@ -26,14 +26,11 @@ test('ca làm, tập trung, hoàn thành và màu tự đặt', async ({ page })
   await page.locator(editorSubmit).click();
   await expect(page.locator('.calendar-task[data-color=rose]')).toHaveCount(1);
   await page.reload();
-  await page.getByRole('button', { name: 'Tập trung', exact: true }).click();
-  const focus = page.locator('.focus-view');
-  await expect(focus.locator('h2')).toHaveText('Duyệt giao diện');
-  await expect(focus).toContainText('Còn 45 phút');
-  await focus.locator('.finish').click();
-  await expect(focus.locator('h2')).toHaveText('đi làm', { ignoreCase: true });
-  await page.keyboard.press('Escape');
-  await expect(focus).not.toBeVisible();
+  await expect(page.locator('.calendar-actions')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tập trung' })).toHaveCount(0);
+  const card = page.locator('.calendar-task[data-color=rose]');
+  await card.locator('.task-check').click();
+  await expect(card).toHaveClass(/completed/);
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await expect(page.locator('.swatches [data-color=rose]')).toHaveAttribute(
     'aria-label',
@@ -95,4 +92,51 @@ test('so sánh tháng và màu chi tiêu tuân theo nút ẩn tiền', async ({ 
   await page.locator('.privacy-toggle').click();
   await expect(page.locator('.comparison,.latest')).toHaveCount(0);
   expect(await day.evaluate((el) => getComputedStyle(el).getPropertyValue('--heat'))).toBe('');
+});
+
+test.describe('Tách số dư theo tháng', () => {
+  test.use({ timezoneId: 'Asia/Ho_Chi_Minh' });
+
+  for (const resume of [false, true]) {
+    test(
+      resume
+        ? 'mở lại sau khi máy ngủ qua năm mới'
+        : 'qua nửa đêm khi đang xem ngày khác trong tháng',
+      async ({ page }) => {
+        await page.setViewportSize({ width: resume ? 390 : 1440, height: 900 });
+        await page.clock.install({ time: new Date('2026-12-31T23:55:00+07:00') });
+        await page.goto('/chi-tieu');
+        await expect(page.locator('.stats')).toBeVisible();
+        await seed(page);
+        const amounts = page.locator('.numbers strong');
+        const december = ['1.000.000 đ', '152.000 đ', '848.000 đ'];
+        const add = page.getByRole('button', { name: '+ Thêm khoản chi', exact: true });
+        await add.click();
+        await page.getByRole('button', { name: 'Thu nhập', exact: true }).click();
+        await page.getByLabel('Nội dung', { exact: true }).fill('Lương tháng 12');
+        await page.getByLabel('Số tiền VND').fill('1000000');
+        await page.locator(editorSubmit).click();
+        await expect(amounts).toHaveText(december);
+        await page.locator('[data-month-date="2026-12-02"]').click();
+        if (resume) {
+          await page.clock.setSystemTime(new Date('2027-01-03T08:00:00+07:00'));
+          await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+        } else {
+          await page.clock.fastForward(5 * 60 * 1000);
+        }
+        await expect(page.locator('.expense-month-navigation h3')).toHaveText('Tháng 1/2027');
+        await expect(amounts).toHaveText(['0 đ', '0 đ', '0 đ']);
+        await expect(page.locator('.comparison, .latest')).toHaveCount(0);
+        await add.click();
+        await page.getByLabel('Nội dung', { exact: true }).fill('Bữa sáng');
+        await page.getByLabel('Số tiền VND').fill('30000');
+        await page.locator(editorSubmit).click();
+        await expect(amounts).toHaveText(['0 đ', '30.000 đ', '-30.000 đ']);
+        await page.getByLabel('Tháng trước', { exact: true }).click();
+        await expect(amounts).toHaveText(december);
+        await page.reload();
+        await expect(amounts).toHaveText(['0 đ', '30.000 đ', '-30.000 đ']);
+      },
+    );
+  }
 });

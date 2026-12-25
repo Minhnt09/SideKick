@@ -25,11 +25,11 @@ Bảng màu và kích thước dùng chung nằm trong [tokens.css](../src/style
 
 ### Chế độ xem và dữ liệu
 
-- Lịch thu gọn ca “Đi làm” từ bốn giờ vào hàng riêng. Nút mở ca trả các khối về đúng lưới giờ. Tập trung luôn dùng ngày hôm nay và ưu tiên cuộc hẹn đang diễn ra trong ca.
+- Lịch thu gọn ca “Đi làm” từ bốn giờ vào hàng riêng. Nút mở ca trả các khối về đúng lưới giờ.
 - Kanban và danh sách dùng chung dữ liệu công việc chưa xếp lịch. Cột Đã xong dùng trường trạng thái hoàn thành. Đổi cột bằng cách kéo hoặc dùng ô chọn trên thẻ.
 - Màu tím lavender và hồng san hô dùng mã dự phòng `purple` cùng thông tin bổ sung trong phần mô tả khi đồng bộ. Phiên bản cũ có thể hiển thị màu dự phòng và phần thông tin này. Giới hạn 2.000 ký tự khi đồng bộ bao gồm phần bổ sung.
 - Tên nhóm màu và ghi chú ghim lưu trong trình duyệt theo tài khoản. Xóa dữ liệu trang web sẽ xóa các tùy chọn này.
-- Lịch chi tiêu so sánh tổng của tháng đang xem với tổng của cả tháng trước khi có dữ liệu. Khi ẩn tiền, bỏ màu theo mức chi, dòng so sánh và các khoản gần nhất.
+- Tiền vào, tiền ra và số dư chỉ tính theo tháng đang xem. Tháng chưa có giao dịch hiển thị 0 đ ở cả ba ô. Lịch chi tiêu so sánh tổng của tháng đang xem với tổng của cả tháng trước khi có dữ liệu. Khi ẩn tiền, bỏ màu theo mức chi, dòng so sánh và các khoản gần nhất.
 
 ## Tài liệu thiết kế ban đầu
 

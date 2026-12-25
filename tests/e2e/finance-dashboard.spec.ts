@@ -135,11 +135,11 @@ for (const width of [390, 1366]) {
     await expect(stats).toContainText('11.848.000 đ');
     await page.locator('.stats .match').first().click();
     await page.locator('form.record-editor').getByText('Xóa', { exact: true }).click();
-    await expect(stats).toContainText('Chưa ghi thu');
+    await expect(stats.locator('.numbers strong')).toHaveText(['0 đ', '152.000 đ', '-152.000 đ']);
     await page.getByText('Hoàn tác', { exact: true }).click();
     await expect(stats).toContainText('11.848.000 đ');
     await page.getByRole('button', { name: 'Tháng sau', exact: true }).click();
-    await expect(stats).toContainText('Chưa ghi thu');
+    await expect(stats.locator('.numbers strong')).toHaveText(['0 đ', '0 đ', '0 đ']);
   });
 }
 

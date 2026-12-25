@@ -231,7 +231,6 @@
           @defer (on immediate) {
           <app-calendar
             [tasks]="state.service.data().tasks"
-            [saving]="state.busy()" [failure]="state.error() || ''"
             (edit)="state.showDetails($event)"
             (toggle)="state.toggle($event)"
             (create)="state.createAt($event)"

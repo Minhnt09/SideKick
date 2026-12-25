@@ -32,18 +32,6 @@
         {{ expanded() ? 'Gọn ca' : 'Mở ca' }}
       </button>
     }
-    <button
-      type="button"
-      aria-label="Tập trung"
-      title="Tập trung"
-      (click)="chosen.set(''); focusPanel.showModal()"
-    >
-      <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="4" />
-      </svg>
-      Tập trung
-    </button>
     <button type="button" aria-label="Xem danh sách việc" (click)="selectDay(state.selectedDate())">
       <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-1" /></svg>
       Danh sách
@@ -273,51 +261,6 @@
       </button>
     } @empty {
       <p>Không còn việc trùng giờ.</p>
-    }
-  </dialog>
-  <dialog #focusPanel class="focus-view" aria-label="Tập trung" (close)="chosen.set('')">
-    <header>
-      <strong>Hôm nay · {{ date(state.today()) }}</strong
-      ><button aria-label="Thoát tập trung" (click)="focusPanel.close()">×</button>
-    </header>
-    @if (current(); as t) {
-      <article>
-        @if (t.start !== undefined && t.end !== undefined) {
-          <p>
-            {{ time(t.start) }}–{{ time(t.end) }} ·
-            @if (now() < t.start) {
-              Bắt đầu sau {{ t.start - now() }} phút
-            } @else if (now() < t.end) {
-              Còn {{ t.end - now() }} phút
-            } @else {
-              Đã hết giờ
-            }
-          </p>
-        }
-        <h2>{{ t.title }}</h2>
-        @if (t.description) {
-          <p>{{ t.description }}</p>
-        }
-        <button class="finish" [disabled]="saving()" (click)="toggle.emit(t)">✓ Hoàn thành</button>
-        @if (failure()) {
-          <p role="alert">{{ failure() }}</p>
-        }
-      </article>
-      @if (next(); as n) {
-        <p class="up-next">Tiếp theo · {{ time(n.start!) }} · {{ n.title }}</p>
-      }
-      <h3>Việc còn lại · {{ focusTasks().length }}</h3>
-      @for (item of focusTasks(); track item.id) {
-        <button
-          class="focus-item"
-          [attr.aria-pressed]="item.id === t.id"
-          (click)="chosen.set(item.id); focusPanel.scrollTop = 0"
-        >
-          <span>{{ item.start === undefined ? 'Tự do' : time(item.start) }}</span>{{ item.title }}
-        </button>
-      }
-    } @else {
-      <h2>Không còn việc hôm nay</h2>
     }
   </dialog>
 </section>
