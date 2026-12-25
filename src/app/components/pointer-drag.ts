@@ -1,6 +1,7 @@
 import { Directive, DestroyRef, ElementRef, inject, output } from '@angular/core';
 
 export type PointerGesture = {
+  copy?: boolean;
   phase: 'start' | 'move' | 'drop' | 'cancel';
   mode: 'move' | 'resize';
   x: number;
@@ -33,6 +34,7 @@ export class PointerDrag {
     lastY: number;
     mode: 'move' | 'resize';
     active: boolean;
+    copy: boolean;
   };
   private suppressClick = false;
   constructor() {
@@ -67,6 +69,7 @@ export class PointerDrag {
       lastY: event.clientY,
       mode,
       active: false,
+      copy: event.altKey && mode === 'move',
     };
     this.pointer.capture.setPointerCapture(event.pointerId);
     if (handle) event.preventDefault();
@@ -104,7 +107,7 @@ export class PointerDrag {
   private emit(phase: PointerGesture['phase']): void {
     const p = this.pointer;
     if (p)
-      this.gesture.emit({ phase, mode: p.mode, x: p.lastX, y: p.lastY, startX: p.x, startY: p.y });
+      this.gesture.emit({ phase, copy: p.copy, mode: p.mode, x: p.lastX, y: p.lastY, startX: p.x, startY: p.y });
   }
   private finish(phase: 'drop' | 'cancel'): void {
     const p = this.pointer;

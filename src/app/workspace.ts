@@ -18,7 +18,7 @@ import {
 import { type UndoEntry } from '../core/operations/operations';
 import { type Backup } from '../core/backup/backup';
 import { formatTime, parseTime, today } from '../core/lib/time';
-import { formatDate } from '../core/lib/date';
+import { shiftDate, formatDate } from '../core/lib/date';
 import { expenseSummary } from '../core/lib/expense-summary';
 import { searchNotes } from '../core/db/queries';
 
@@ -29,6 +29,7 @@ type AccountIntent = {
   screen: Screen;
   date: string;
   start?: number;
+  end?: number;
 };
 export type Screen = 'Việc có lịch' | 'Chưa xếp lịch' | 'Chi tiêu' | 'Note' | 'Sao lưu';
 @Injectable({ providedIn: 'root' })
@@ -117,7 +118,12 @@ export class Workspace {
       intent.start! >= 0 &&
       intent.start! < 1440
     )
-      this.createAt({ date: intent.date, start: intent.start! });
+      this.createAt({
+        date: intent.date,
+        start: intent.start!,
+        end: Number.isInteger(intent.end) && intent.end! > intent.start! && intent.end! <= 1440
+          ? intent.end : undefined,
+      });
     else if (intent.kind === 'form') this.open(undefined, intent.screen);
     else if (intent.kind === 'import') this.notice.set('Đã đăng nhập. Chọn bản sao để nhập.');
     else if (intent.kind === 'quick') this.quickRequested.set(true);
@@ -308,13 +314,14 @@ export class Workspace {
       list?.focus();
     });
   }
-  createAt(slot: { date: string; start: number }): void {
+  createAt(slot: { date: string; start: number; end?: number }): void {
     if (
       !this.requireAccount(() => this.createAt(slot), {
         kind: 'slot',
         screen: 'Việc có lịch',
         date: slot.date,
         start: slot.start,
+        end: slot.end,
       })
     )
       return;
@@ -323,7 +330,7 @@ export class Workspace {
       this.date = slot.date;
       this.scheduled = true;
       this.start = formatTime(slot.start);
-      this.end = formatTime(Math.min(slot.start + 60, 1440));
+      this.end = formatTime(slot.end ?? Math.min(slot.start + 60, 1440));
       this.original = this.formState();
     });
   }
@@ -585,6 +592,9 @@ export class Workspace {
     )
       return;
     this.formVersion++;
+    this.focusTime = false;
+    this.copying.set(false);
+    this.error.set('');
     this.formScreen.set(
       row
         ? 'body' in row
@@ -688,8 +698,10 @@ export class Workspace {
     this.editing.set(true);
   }
   cancel(): void {
+    if (this.busy() && this.inPlanner()) return;
     if (this.formState() === this.original || window.confirm('Bỏ thay đổi đang nhập?')) {
       this.formVersion++;
+      this.error.set('');
       this.draft.discard();
       this.editing.set(false);
     }
@@ -824,6 +836,72 @@ export class Workspace {
         entry,
       );
     });
+  }
+  focusTime = false;
+  readonly copying = signal(false);
+  readonly editingTask = computed(() => this.service.data().tasks.find(t => t.id === this.id));
+  readonly clash = computed(() => {
+    if (!this.editing() || !this.scheduled || !this.inPlanner()) return;
+    try {
+      const start = parseTime(this.start);
+      const end = this.end ? parseTime(this.end, true) : Math.min(start + 60, 1440);
+      if (end > start) return this.conflict(this.date, start, end, this.id);
+    } catch {
+      // Incomplete time inputs are validated when saving.
+    }
+    return undefined;
+  });
+  conflict(date: string, start: number, end: number, except?: string) {
+    return this.service.data().tasks.find(t => t.id !== except && t.date === date &&
+      t.start !== undefined && t.end !== undefined && start < t.end && end > t.start);
+  }
+  duplicate(task: Task) {
+    const { date, start, end } = task;
+    if (!date || start === undefined || end === undefined || this.busy()) return;
+    if (this.editing() && this.hasChanges()) {
+      if (!window.confirm('Bỏ thay đổi và nhân đôi công việc gốc?')) return;
+      this.draft.discard();
+      this.editing.set(false);
+    }
+    const duration = end - start;
+    const tomorrow = end + duration > 1440;
+    this.open(undefined, 'Việc có lịch', () => {
+      this.copying.set(true);
+      this.title = task.title;
+      this.body = task.description ?? '';
+      this.color = task.color;
+      this.date = tomorrow ? shiftDate(date, 1) : date;
+      this.start = formatTime(tomorrow ? start : end);
+      this.end = formatTime(tomorrow ? end : end + duration);
+      this.original = this.formState();
+    });
+  }
+  async copyAt(task: Task, date: string, start: number, end: number) {
+    const clash = this.conflict(date, start, end);
+    if (clash && !window.confirm('Trùng giờ với “' + clash.title + '”. Vẫn nhân đôi?')) return;
+    await this.perform(async () => {
+      const entry = await this.service.operations.applyBatch([{
+        table: 'tasks', patch: { title: task.title, color: task.color, description: task.description,
+          status: 'todo', createdBy: 'manual', date, start, end }
+      }]);
+      this.success('Đã nhân đôi công việc.', entry);
+    });
+  }
+  async recolor(task: Task, color: Task['color']) {
+    if (task.color === color) return;
+    await this.perform(async () => {
+      const entry = await this.service.operations.applyBatch([{
+        table: 'tasks', id: task.id, expectedRev: task.rev, patch: { color }
+      }]);
+      this.success('Đã đổi màu.', entry);
+    });
+  }
+  async moveTomorrow(task: Task) {
+    if (task.start === undefined || task.end === undefined) return;
+    const date = shiftDate(this.calendar.today(), 1);
+    const clash = this.conflict(date, task.start, task.end, task.id);
+    if (clash && !window.confirm('Trùng giờ với “' + clash.title + '”. Vẫn chuyển?')) return;
+    await this.moveTask({ task, date, start: task.start, end: task.end });
   }
   async moveTask(change: { task: Task; date: string; start: number; end: number }): Promise<void> {
     await this.perform(async () => {

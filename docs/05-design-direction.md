@@ -25,6 +25,9 @@ Bảng màu và kích thước dùng chung nằm trong [tokens.css](../src/style
 
 ### Chế độ xem và dữ liệu
 
+- Lịch tuần dùng hết chiều ngang. Nhập nhanh ở trên, danh sách ngày ở dưới. Mở trình sửa giữa màn hình và giữ vị trí cuộn khi lưu hoặc đóng.
+- Chuột phải hoặc nhấn giữ mở các thao tác nhanh. Ctrl+D trên khối đang chọn mở bản sao chưa lưu. Alt + kéo tạo bản sao ngay khi thả. Bản sao giữ thời lượng, màu và mô tả, bắt đầu ở trạng thái chưa hoàn thành.
+- Ctrl+Enter lưu biểu mẫu. Esc đóng, hỏi lại nếu có thay đổi. Ctrl+Z hoàn tác giao dịch công việc gần nhất khi con trỏ ở ngoài ô nhập.
 - Lịch thu gọn ca “Đi làm” từ bốn giờ vào hàng riêng. Nút mở ca trả các khối về đúng lưới giờ.
 - Kanban và danh sách dùng chung dữ liệu công việc chưa xếp lịch. Cột Đã xong dùng trường trạng thái hoàn thành. Đổi cột bằng cách kéo hoặc dùng ô chọn trên thẻ.
 - Màu tím lavender và hồng san hô dùng mã dự phòng `purple` cùng thông tin bổ sung trong phần mô tả khi đồng bộ. Phiên bản cũ có thể hiển thị màu dự phòng và phần thông tin này. Giới hạn 2.000 ký tự khi đồng bộ bao gồm phần bổ sung.

@@ -1,24 +1,23 @@
 import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 
-test('ẩn bảng chi tiêu dưới lịch, cột nhập bên phải và lưu dữ liệu', async ({ page }) => {
+test('ẩn bảng chi tiêu dưới lịch, nhập nhanh phía trên và lưu dữ liệu', async ({ page }) => {
   // The first lane is Monday. Keep the same day selected after reloading the expense page.
   await page.clock.setFixedTime(new Date('2026-12-21T10:00:00+07:00'));
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto('/');
   const calendar = page.locator('.calendar-pane');
   const quick = page.locator('.quick-pane');
-  const writing = page.locator('.writing-pane');
+  const writing = page.locator('.planner-dialog');
   await expect(page.getByText('Chi tiêu trong ngày', { exact: true })).toHaveCount(0);
   const report = page.locator('app-expenses');
   await expect(quick.getByRole('textbox', { name: 'Nhập nhanh', exact: true })).toBeVisible();
   await expect(calendar.locator('.calendar-lane').first()).toBeVisible();
   await expect(report).toHaveCount(0);
-  const boxes = await Promise.all([calendar, quick, writing].map(node => node.boundingBox()));
-  const [c, q, w] = boxes.map(box => box!);
-  expect(q.x).toBeGreaterThan(c.x + c.width);
-  expect(w.x).toBe(q.x);
-  expect(w.y).toBeGreaterThan(q.y + q.height);
+  const c = (await calendar.boundingBox())!;
+  const q = (await quick.boundingBox())!;
+  expect(q.y + q.height).toBeLessThan(c.y);
+  expect(q.width).toBe(c.width);
   const lane = page.locator('.calendar-lane').first();
   const laneBox = (await lane.boundingBox())!;
   const scrollBox = (await page.locator('.calendar-scroll').boundingBox())!;
@@ -33,9 +32,10 @@ test('ẩn bảng chi tiêu dưới lịch, cột nhập bên phải và lưu d�
   await writing.locator(editorSubmit).click();
   await expect(page.locator('.calendar-task')).toContainText('Việc từ lịch');
   await page.getByRole('button', { name: 'Xem danh sách việc' }).click();
-  await expect(writing.locator('.daily-tasks')).toBeVisible();
+  await expect(page.locator('.daily-tasks')).toBeVisible();
   await page.locator('.calendar-task .task-open').click();
-  await expect(writing.getByRole('dialog', { name: 'Chi tiết việc' })).toContainText('Chi tiết cần nhớ');
+  await expect(writing.getByLabel('Mô tả')).toHaveValue('Chi tiết cần nhớ');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm khoản chi', exact: true }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Ăn trưa');
@@ -53,20 +53,19 @@ test('giữ bản nháp khi chuyển màn hình rộng sang điện thoại', as
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
-  await page.locator('.writing-pane').getByRole('button', { name: 'Đóng', exact: true }).click();
+  await page.locator('.planner-dialog').getByRole('button', { name: 'Đóng biểu mẫu', exact: true }).click();
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Bản nháp');
   page.once('dialog', dialog => dialog.dismiss());
-  await page.locator('.writing-pane').getByRole('button', { name: 'Đóng', exact: true }).click();
+  await page.locator('.planner-dialog').getByRole('button', { name: 'Đóng biểu mẫu', exact: true }).click();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp');
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect(page.locator('.writing-pane').getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp');
-  await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Thay đổi chưa lưu' })).toBeVisible();
-  await page.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
+  await expect(page.locator('.planner-dialog').getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.keyboard.press('Escape');
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp');
 });
 
@@ -75,7 +74,7 @@ for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
     await expect(page.locator('.calendar-pane')).toBeVisible();
-    await expect(page.locator('.planner-tools .planner-card')).toHaveCount(2);
+    await expect(page.locator('.planner-wide > .planner-card')).toHaveCount(2);
     await expect(page.locator('app-expenses')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

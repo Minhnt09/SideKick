@@ -20,6 +20,12 @@ export class RecordForm {
       board.focusDay = this.state.selectedDate();
     this.state.draft.set('board', board);
   }
+  deleteTask() {
+    const task = this.state.editingTask();
+    if (task && window.confirm('Xóa “' + task.title + '”?')) {
+      void this.state.remove({ ...task, rev: this.state.draft.value().expectedRev ?? task.rev });
+    }
+  }
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     const viewport = window.visualViewport;

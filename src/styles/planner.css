@@ -277,8 +277,8 @@ select:focus-visible {
   font-size: 13px;
 }
 .planner-wide {
-  grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 388px);
-  grid-template-areas: 'calendar tools';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "quick" "calendar" "tools";
 }
 .planner-wide .calendar-pane,
 .planner-card,
@@ -515,29 +515,6 @@ select:focus-visible {
     width: 40px;
   }
 }
-.planner-tools .record-editor,
-.planner-tools .task-details {
-  scroll-margin-top: 18px;
-}
-.planner-tools .record-editor label:not(.checkbox) {
-  font-size: 13px;
-  font-weight: 600;
-}
-.planner-tools .record-editor input:not([type='checkbox']),
-.planner-tools .record-editor textarea,
-.planner-tools .record-editor select {
-  background: var(--wash);
-  font-size: 14px;
-  font-weight: 400;
-}
-.planner-tools .record-editor .date-field label {
-  flex: 1;
-  min-width: 120px;
-}
-.planner-tools .record-editor p {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
 .record-editor button[type='submit'] {
   color: var(--accent);
   border-color: var(--accent);
@@ -549,11 +526,6 @@ select:focus-visible {
   max-height: 330px;
   overflow: auto;
   scroll-margin: 18px;
-}
-.planner-tools .daily-tasks h2,
-.planner-tools :is(.record-editor, .task-details) ~ app-record-list .writing-placeholder,
-.writing-pane:has(.record-editor) .writing-placeholder {
-  display: none;
 }
 .planner-tools .daily-tasks .record {
   display: grid;

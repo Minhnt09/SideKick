@@ -2,7 +2,7 @@ import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 for (const width of [1024, 1440])
   test(
-    'cột nhập đúng vị trí, bảng chi tiêu, đầu cột và thêm nhanh/Hoàn tác ' + width,
+    'danh sách dưới lịch, bảng chi tiêu, đầu cột và thêm nhanh/Hoàn tác ' + width,
     async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 });
       await page.clock.setFixedTime(new Date('2026-11-30T12:00:00+07:00'));
@@ -15,7 +15,7 @@ for (const width of [1024, 1440])
       const calendar = page.getByRole('region', { name: 'Lịch kế hoạch' });
       const left = await calendar.boundingBox(),
         right = await tools.boundingBox();
-      expect(left && right && right.x >= left.x + left.width).toBeTruthy();
+      expect(left && right && right.y >= left.y + left.height).toBeTruthy();
       await expect(tools.locator('.expense-entry-pane')).toHaveCount(0);
       await expect(report).toHaveCount(0);
       await page.goto('/chi-tieu?finance=classic');

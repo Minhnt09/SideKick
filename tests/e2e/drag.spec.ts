@@ -62,7 +62,7 @@ test('kéo mép dưới đổi độ dài, thả ngoài và Escape trả về d�
   await page.keyboard.press('Escape');
   await page.mouse.up();
   await expect(page.locator('.task-time')).toHaveText('07:00–09:00');
-  await expect(page.getByRole('dialog', { name: 'Chi tiết việc' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toHaveCount(0);
 });
 test('lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày và độ dài', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -76,6 +76,7 @@ test('lịch ngày kéo chỉ đổi giờ, bàn phím dùng form đổi ngày v
   await page.getByLabel('Ngày', { exact: true }).fill('24/11/2026');
   await page.getByLabel('Giờ kết thúc').fill('10:00');
   await page.locator(editorSubmit).click();
+  await expect(page.locator('.planner-dialog')).toHaveCount(0);
   await page.getByLabel('Ngày đang chọn', { exact: true }).fill('24/11/2026');
   await expect(page.locator('.task-time')).toHaveText('07:15–10:00');
 });
@@ -93,10 +94,7 @@ test('kéo bám biên 06:00 và 24:00, không vượt khung giờ', async ({ pag
   await expect(page.locator('.task-time')).toHaveText('06:00–07:00');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await page.locator('.task-open').click();
-  await page
-    .getByRole('dialog', { name: 'Chi tiết việc' })
-    .getByRole('button', { name: 'Đổi lịch', exact: true })
-    .click();
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
   await page.getByLabel('Giờ bắt đầu').fill('23:00');
   await page.getByLabel('Giờ kết thúc').fill('23:30');
   await page.locator(editorSubmit).click();

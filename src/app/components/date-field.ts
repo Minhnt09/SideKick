@@ -70,6 +70,7 @@ export class DateField {
   }
   escape(event: Event) {
     if (!this.opened()) return;
+    event.preventDefault();
     event.stopPropagation();
     this.opened.set(false);
     this.host.nativeElement.querySelector<HTMLButtonElement>('button[aria-expanded]')?.focus();

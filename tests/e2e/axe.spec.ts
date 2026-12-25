@@ -50,7 +50,7 @@ for (const width of [390, 1440])
         await audit('calendar-done');
         await page.locator('.task-open').click();
         await audit('task-details');
-        await page.getByRole('button', { name: 'Đóng chi tiết' }).click();
+        await page.getByRole('button', { name: 'Đóng biểu mẫu' }).click();
         if (width < 1024)
           await page.getByRole('button', { name: 'Nhập nhanh', exact: true }).click();
         const input = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });

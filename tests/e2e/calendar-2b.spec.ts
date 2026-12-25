@@ -7,6 +7,7 @@ async function createTask(page: Page, title: string, start = '07:00', end = '08:
   await page.getByLabel('Giờ bắt đầu', { exact: true }).fill(start);
   await page.getByLabel('Giờ kết thúc', { exact: true }).fill(end);
   await page.locator(editorSubmit).click();
+  await expect(page.locator(".planner-dialog")).toHaveCount(0);
 }
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00+07:00'));
@@ -44,25 +45,29 @@ test('chi tiết việc ngắn có đủ hành động, tích xong, đổi lịc
     .locator('.calendar-task')
     .getByRole('button', { name: 'Việc một phút 07:00–07:01', exact: true })
     .click();
-  const detail = page.getByRole('dialog', { name: 'Chi tiết việc' });
-  for (const name of ['Sửa', 'Đổi lịch', 'Bỏ xếp lịch', 'Xóa', 'Tích xong'])
+  const detail = page.getByRole('dialog', { name: 'Sửa việc' });
+  for (const name of ['Nhân đôi', 'Xóa', 'Lưu thay đổi'])
     await expect(detail.getByRole('button', { name, exact: true })).toBeVisible();
-  await detail.getByRole('button', { name: 'Tích xong', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await page.locator('.task-open').click({button:'right'});
+  await page.getByRole('button',{name:'Đánh dấu hoàn thành'}).click();
   await expect(page.locator('.calendar-task')).toHaveClass(/completed/);
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(page.locator('.calendar-task')).not.toHaveClass(/completed/);
   await page.locator('.calendar-task .task-open').click();
-  await detail.getByRole('button', { name: 'Đổi lịch', exact: true }).click();
+  await expect(detail).toBeVisible();
   await page.getByLabel('Giờ bắt đầu').fill('08:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
   await page.locator(editorSubmit).click();
   await expect(page.locator('.calendar-task .task-time')).toHaveText('08:00–09:00');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await page.locator('.calendar-task .task-open').click();
-  await detail.getByRole('button', { name: 'Bỏ xếp lịch', exact: true }).click();
+  await detail.getByRole('checkbox', {name:'Xếp lịch'}).uncheck();
+  await page.locator(editorSubmit).click();
   await expect(page.locator('.calendar-task')).toHaveCount(0);
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await page.locator('.calendar-task .task-open').click();
+  page.once('dialog',d=>d.accept());
   await detail.getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.locator('.calendar-task')).toHaveCount(0);
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
@@ -111,10 +116,7 @@ test('bàn phím mở ô trống, đổi lịch bằng form, giữ bản nháp q
   await opener.focus();
   await expect(opener).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
-  await page
-    .getByRole('dialog', { name: 'Chi tiết việc' })
-    .getByRole('button', { name: 'Sửa', exact: true })
-    .click();
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp từ lưới');
 });
 test('tiến độ tuần không tính chưa lịch, tuần khác và không chúc mừng tuần trống', async ({
@@ -151,9 +153,9 @@ test('danh sách ngày xếp theo giờ, bàn phím mở chi tiết; ngày trố
   await expect(list.locator('.day-task-row strong')).toHaveText(['Việc sớm', 'Việc muộn']);
   await list.locator('.day-task-row').first().focus();
   await page.keyboard.press('Enter');
-  const detail = page.getByRole('dialog', { name: 'Chi tiết việc' });
-  await expect(detail.getByRole('heading')).toHaveText('Việc sớm');
-  await expect(detail).toBeFocused();
+  const detail = page.getByRole('dialog', { name: 'Sửa việc' });
+  await expect(detail.getByLabel('Tên', {exact:true})).toHaveValue('Việc sớm');
+  await expect(detail.getByLabel('Tên', {exact:true})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(detail).toHaveCount(0);
   await page.setViewportSize({ width: 768, height: 1024 });

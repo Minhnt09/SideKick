@@ -34,8 +34,9 @@
               <button
                 type="button"
                 class="day-task-row"
+                [attr.data-task-id]="row.id"
                 [class.completed-row]="row.status === 'done'"
-                (click)="state.showDetails(row)"
+                (click)="state.open(row)"
               >
                 <strong>{{ row.title }}</strong><span
                   >{{ state.time(row.start ?? 0) }}–{{ state.time(row.end ?? 0) }}</span

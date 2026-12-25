@@ -51,7 +51,7 @@ test('ảnh đang kéo ở tám cấu hình, reduced motion và không tràn nga
       await expect(page.locator('.drag-preview')).toBeVisible();
       await page.keyboard.press('Escape');
       await page.mouse.up();
-      await expect(page.getByRole('dialog', { name: 'Chi tiết việc' })).toHaveCount(0);
+      await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toHaveCount(0);
       await expect(page.locator('.task-time')).toHaveText('07:00–09:00');
     }
   }

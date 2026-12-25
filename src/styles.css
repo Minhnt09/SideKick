@@ -11,6 +11,7 @@
 @import './styles/controls.css';
 @import './styles/graphite.css';
 @import './styles/refinements.css';
+@import './styles/calendar-actions.css';
 
 @source './app';
 
@@ -338,14 +339,8 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
     .quick-pane .quick-form { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; }
     .quick-pane .quick-form input { width:100%; min-width:0; }
     .quick-pane .quick-form button { justify-self:start; }
-    .planner-wide .task-details { position:static; transform:none; width:auto; max-height:none; border:0; border-top:1px solid var(--divider); border-radius:0; margin-top:16px; padding:16px 0 0; background:transparent; }
-    .planner-wide .form-panel { position:static; transform:none; width:auto; max-height:none; overflow:visible; margin:16px 0; padding:0; border:0; border-radius:0; }
-    .planner-wide .form-panel label input:not([type=checkbox]), .planner-wide .form-panel textarea, .planner-wide .form-panel select { width:100%; min-width:0; }
-    .planner-tools .form-panel .fields { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; }
-    .writing-pane textarea { min-height:140px; resize:vertical; }
     .daily-overview { margin-top:16px; border-top:1px solid var(--divider); }
     .daily-overview .record { flex-wrap:wrap; }
-    .shell:has(.planner-wide) > .editor-feedback { position:static; transform:none; width:auto; }
   }
 }
 
@@ -475,8 +470,6 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
 }
 .quick-shade { z-index: 29; }
 .leave-shade { z-index: 89; }
-.planner-wide .popup-shade,
-.planner-wide .record-editor .popup-x { display: none; }
 
 .popup-heading, dialog > header {
   display: flex;
@@ -558,7 +551,6 @@ body dialog:not(app-finder dialog), .shell .leave-dialog,
   max-height: 22dvh;
   overflow: auto;
 }
-.planner-wide :is(.task-details, .record-editor) > .popup-heading { position: static; background: transparent; }
 
 .record-editor.task-editor > label { margin-block: 8px; }
 .record-editor.task-editor .fields {

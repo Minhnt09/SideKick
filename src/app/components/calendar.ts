@@ -14,6 +14,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { Workspace } from '../workspace';
 import { ClockService } from '../services/clock.service';
 import { CalendarState } from '../services/calendar-state.service';
 import type { Task } from '../../core/db/schemas';
@@ -25,6 +26,12 @@ import { formatTime, normalize } from '../../core/lib/time';
   selector: 'app-calendar',
   standalone: true,
   imports: [PointerDrag],
+  host: {
+    '(document:contextmenu)': 'context($event)',
+    '(document:keydown)': 'keys($event)',
+    '(window:blur)': 'abortSelection()',
+    '(window:resize)': 'dismissMenu()',
+  },
   templateUrl: './calendar.html',
 })
 export class Calendar {
@@ -44,6 +51,7 @@ export class Calendar {
         left: number;
         width: number;
         valid: boolean;
+        copy?: boolean;
       }
     | undefined
   >(undefined);
@@ -82,14 +90,17 @@ export class Calendar {
         (preview.date !== original.date ||
           preview.start !== original.start ||
           preview.end !== original.end)
-      )
-        this.reschedule.emit({
-          task: original,
-          date: preview.date,
-          start: preview.start,
-          end: preview.end,
-        });
-      else if (!preview?.valid) this.dragMessage.set('Đã hủy kéo. Việc giữ nguyên vị trí.');
+      ) {
+        if (event.copy)
+          void this.workspace.copyAt(original, preview.date, preview.start, preview.end);
+        else
+          this.reschedule.emit({
+            task: original,
+            date: preview.date,
+            start: preview.start,
+            end: preview.end,
+          });
+      } else if (!preview?.valid) this.dragMessage.set('Đã hủy kéo. Việc giữ nguyên vị trí.');
     }
   }
   private preview(): void {
@@ -119,6 +130,7 @@ export class Calendar {
     this.dragging.set({
       id: task.id,
       title: task.title,
+      copy: event.copy,
       color: task.color,
       date:
         event.mode === 'resize' || !this.state.wide()
@@ -193,7 +205,7 @@ export class Calendar {
     this.session = undefined;
     this.dragging.set(undefined);
   }
-  readonly create = output<{ date: string; start: number }>();
+  readonly create = output<{ date: string; start: number; end?: number }>();
   readonly showDay = output<string>();
   readonly progress = computed(() => weekProgress(this.tasks(), this.state.week()));
   readonly toggle = output<Task>();
@@ -306,6 +318,157 @@ export class Calendar {
     this.state.select(day);
     this.showDay.emit(day);
   }
+  readonly workspace = inject(Workspace);
+  readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
+  readonly selected = signal<Task | undefined>(undefined);
+  readonly showColors = signal(false);
+  private hold?: { id: number; timer: number; x: number; y: number };
+  private suppressTouch = false;
+
+  private taskAt(target: EventTarget | null) {
+    if (!(target instanceof Element)) return;
+    const id = target.closest<HTMLElement>(
+      '.calendar-task[data-task-id],.day-task-row[data-task-id]',
+    )?.dataset['taskId'];
+    return id ? this.tasks().find((t) => t.id === id) : undefined;
+  }
+  context(event: MouseEvent) {
+    const task = this.taskAt(event.target);
+    if (!task) return;
+    event.preventDefault();
+    if (this.hold) this.suppressTouch = true;
+    this.stopHold();
+    if (!this.menu().nativeElement.open) this.openMenu(event.clientX, event.clientY, task);
+  }
+  menuPointerDown = false;
+  menuClick(event: MouseEvent) {
+    // Lifting the finger after a long press can send a click to the new backdrop.
+    if (this.menuPointerDown && event.target === this.menu().nativeElement) this.dismissMenu();
+  }
+  openMenu(x: number, y: number, task: Task) {
+    this.menuPointerDown = false;
+    this.selected.set(task);
+    this.showColors.set(false);
+    const panel = this.menu().nativeElement;
+    panel.style.left = Math.max(8, Math.min(x, innerWidth - 280)) + 'px';
+    panel.style.top = Math.max(8, Math.min(y, innerHeight - 412)) + 'px';
+    panel.showModal();
+    requestAnimationFrame(() => {
+      if (!panel.open) return;
+      panel.querySelector('button')?.focus({ preventScroll: true });
+    });
+  }
+  dismissMenu() {
+    this.menu().nativeElement.close();
+    this.selected.set(undefined);
+  }
+  menuAction(action: 'edit' | 'duplicate' | 'toggle' | 'tomorrow' | 'time' | 'delete', task: Task) {
+    this.dismissMenu();
+    switch (action) {
+      case 'edit':
+        this.edit.emit(task);
+        break;
+      case 'duplicate':
+        this.workspace.duplicate(task);
+        break;
+      case 'toggle':
+        this.toggle.emit(task);
+        break;
+      case 'tomorrow':
+        void this.workspace.moveTomorrow(task);
+        break;
+      case 'time':
+        this.adjust.emit(task);
+        this.workspace.focusTime = true;
+        break;
+      case 'delete':
+        void this.workspace.remove(task);
+        break;
+    }
+  }
+  keys(event: KeyboardEvent) {
+    if (event.key === 'Escape') this.abortSelection();
+    if (
+      event.isComposing ||
+      event.altKey ||
+      event.shiftKey ||
+      event.defaultPrevented ||
+      !(event.ctrlKey || event.metaKey) ||
+      !(event.target instanceof HTMLElement) ||
+      event.target.closest('input,textarea,select,[contenteditable]') ||
+      document.querySelector('dialog[open]:not(.task-menu),[role="dialog"]')
+    )
+      return;
+    const key = event.key.toLowerCase();
+    if (key === 'd') {
+      const task = this.selected() ?? this.taskAt(event.target);
+      if (!task) return;
+      event.preventDefault();
+      if (!event.repeat) this.menuAction('duplicate', task);
+    } else if (
+      key === 'z' &&
+      this.workspace.undoAvailable() &&
+      !this.workspace.editing() &&
+      this.workspace.undoEntry()?.images.every((i) => i.table === 'tasks')
+    ) {
+      event.preventDefault();
+      this.dismissMenu();
+      if (!event.repeat) void this.workspace.undo();
+    }
+  }
+  startHold(event: PointerEvent, task: Task) {
+    this.suppressTouch = false;
+    if (event.pointerType !== 'touch' || !(event.target as Element).closest('.task-open')) return;
+    this.stopHold();
+    const x = event.clientX,
+      y = event.clientY;
+    this.hold = {
+      id: event.pointerId,
+      x,
+      y,
+      timer: window.setTimeout(() => {
+        this.hold = undefined;
+        this.suppressTouch = true;
+        this.openMenu(x, y, task);
+      }, 520),
+    };
+  }
+  stopHold() {
+    clearTimeout(this.hold?.timer);
+    this.hold = undefined;
+  }
+  openTask(event: MouseEvent, task: Task) {
+    if (!this.suppressTouch || !event.detail) this.edit.emit(task);
+    this.suppressTouch = false;
+  }
+  readonly range = signal<{ date: string; start: number; end: number } | undefined>(undefined);
+  private anchor?: { id: number; start: number; y: number; date: string };
+  private ignoreClick = false;
+  beginRange(event: PointerEvent, day: string) {
+    this.ignoreClick = false;
+    if (event.button !== 0 || event.pointerType !== 'mouse') return;
+    const slot = this.slotAt(event, day);
+    if (!slot) return;
+    this.anchor = { ...slot, id: event.pointerId, y: event.clientY };
+    (event.target as HTMLElement).setPointerCapture(event.pointerId);
+  }
+  abortSelection() {
+    this.stopHold();
+    if (this.anchor) this.ignoreClick = true;
+    this.anchor = undefined;
+    this.range.set(undefined);
+  }
+  finishRange(event: PointerEvent) {
+    if (this.hold?.id === event.pointerId) this.stopHold();
+    if (this.anchor?.id !== event.pointerId) return;
+    const range = this.range();
+    this.anchor = undefined;
+    this.range.set(undefined);
+    if (range) {
+      this.ignoreClick = true;
+      this.create.emit(range);
+    }
+  }
   readonly hoverSlot = signal<{ date: string; start: number } | undefined>(undefined);
   private slotAt(event: MouseEvent, day: string): { date: string; start: number } | undefined {
     const target = event.target as HTMLElement;
@@ -325,11 +488,34 @@ export class Calendar {
     };
   }
   hover(event: PointerEvent, day: string): void {
+    if (
+      this.hold?.id === event.pointerId &&
+      Math.hypot(event.clientX - this.hold.x, event.clientY - this.hold.y) > 8
+    )
+      this.stopHold();
+    const anchor = this.anchor;
+    if (anchor?.id === event.pointerId && Math.abs(event.clientY - anchor.y) < 4)
+      this.range.set(undefined);
+    if (anchor?.id === event.pointerId && Math.abs(event.clientY - anchor.y) >= 4) {
+      const lane = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      const minute = Math.min(
+        1440,
+        Math.max(
+          this.startMinute,
+          this.startMinute + Math.round(((event.clientY - lane.top) * 12) / HOUR_HEIGHT) * 5,
+        ),
+      );
+      const start = Math.min(anchor.start, minute);
+      this.range.set({ date: anchor.date, start, end: Math.max(start + 5, minute, anchor.start) });
+      this.hoverSlot.set(undefined);
+      return;
+    }
     this.hoverSlot.set(
       event.pointerType === 'touch' || this.session ? undefined : this.slotAt(event, day),
     );
   }
   blank(event: MouseEvent, day: string): void {
+    if (this.ignoreClick && event.detail) return;
     const slot = this.slotAt(event, day);
     if (slot) {
       this.hoverSlot.set(undefined);

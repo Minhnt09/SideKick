@@ -25,7 +25,7 @@ async function savedBodies(page: Page): Promise<string[]> {
   });
 }
 
-test('editing another task preserves the draft until an explicit choice; save keeps both records', async ({ page }) => {
+test('the modal protects the draft until an explicit choice and saves both tasks', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
@@ -36,16 +36,13 @@ test('editing another task preserves the draft until an explicit choice; save ke
   await expect(page.locator('form.form-panel')).toHaveCount(0);
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Bản nháp quan trọng');
-  await page.locator('.calendar-task .task-open').click();
-  await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Sửa', exact: true }).click();
-  const guard = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
-  await expect(guard).toBeVisible();
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.mouse.click(3,3);
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp quan trọng');
   expect(await page.evaluate(() => localStorage.getItem('sidekick-draft-local'))).toContain('Bản nháp quan trọng');
-  await guard.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
-  await page.locator('.calendar-task .task-open').click();
-  await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Sửa', exact: true }).click();
-  await guard.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await page.keyboard.press('Control+Enter');
+  await expect(page.locator('.calendar-task')).toHaveCount(2);
+  await page.locator('.calendar-task .task-open').filter({hasText:'Việc có sẵn'}).click();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Việc có sẵn');
   await expect(page.locator('.calendar-task')).toHaveCount(2);
   await page.reload();

@@ -18,7 +18,7 @@ for (const colorScheme of ['light','dark'] as const) {
     const undoBackground = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--undo-background').trim());
     const rgb = (hex: string) => 'rgb(' + (hex.slice(1).match(/../g) ?? []).map(channel => parseInt(channel,16)).join(', ') + ')';
     await expect(page.getByRole('button',{name:'+ Thêm việc'})).toHaveCSS('background-color',rgb(surface));
-    const primaryButton = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--amber').trim());
+    const primaryButton = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pop').trim());
     const selected = page.getByRole('button',{name:'Việc có lịch',exact:true});
     await expect(selected).toHaveAttribute('aria-pressed','true');
     await expect(selected).toHaveCSS('text-decoration-line','underline');

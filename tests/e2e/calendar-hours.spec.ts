@@ -116,7 +116,7 @@ test('ca đi làm gọn, không chiếm cột của cuộc họp và giữ đún
     expect((await shift.boundingBox())!.y + 56).toBeLessThanOrEqual((await page.locator('.calendar-grid').boundingBox())!.y);
   }
   await shift.locator('.task-open').click();
-  await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Đổi lịch', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
   await expect(page.getByLabel('Giờ bắt đầu')).toHaveValue('08:00');
   await expect(page.getByLabel('Giờ kết thúc')).toHaveValue('17:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
@@ -143,7 +143,7 @@ test('tám màu công việc có nền riêng cả sáng và tối', async ({ pa
   const first = page.locator('.calendar-task').filter({ hasText: 'blue' });
   const green = await page.locator('[data-color="green"]').evaluate(el => getComputedStyle(el).backgroundColor);
   await first.locator('.task-open').click();
-  await page.getByRole('dialog', { name: 'Chi tiết việc' }).getByRole('button', { name: 'Sửa', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
   await page.getByLabel('Màu', { exact: true }).selectOption('green');
   await page.locator(editorSubmit).click();
   await expect(first).toHaveCSS('background-color', green);

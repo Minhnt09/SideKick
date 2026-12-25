@@ -74,10 +74,7 @@ test('khối ngắn 20px, ô tích từ 44px, đã xong và mở sửa bằng b�
   await opener.focus();
   await expect(opener).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
-  await page
-    .getByRole('dialog', { name: 'Chi tiết việc' })
-    .getByRole('button', { name: 'Sửa', exact: true })
-    .click();
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Việc một phút');
 });
 
@@ -144,9 +141,6 @@ test('ô trống mở bản nháp chưa ghi dữ liệu và cuối ngày vẫn m
   const task = page.locator('.calendar-task').filter({ hasText: 'Phút cuối ngày' });
   await expect(task).toHaveCSS('height', '20px');
   await task.getByRole('button', { name: 'Phút cuối ngày 23:59–24:00', exact: true }).click();
-  await page
-    .getByRole('dialog', { name: 'Chi tiết việc' })
-    .getByRole('button', { name: 'Sửa', exact: true })
-    .click();
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
   await expect(page.getByLabel('Giờ kết thúc')).toHaveValue('24:00');
 });

@@ -83,6 +83,9 @@
           class="calendar-lane"
           [style.height.px]="dayHeight"
           (click)="blank($event, lane.day)"
+          (pointerdown)="beginRange($event, lane.day)"
+          (pointerup)="finishRange($event)"
+          (pointercancel)="abortSelection()"
           (pointermove)="hover($event, lane.day)"
           (pointerleave)="hoverSlot.set(undefined)"
           [class.active-day]="lane.day === state.selectedDate()"
@@ -128,10 +131,20 @@
               </div>
             }
           }
+          @if (range(); as selection) {
+            @if (selection.date === lane.day) {
+              <div class="slot-range" [style.top.px]="timeTop(selection.start)"
+                [style.height.px]="pixels(selection.end-selection.start)">
+                <span>{{ time(selection.start) }}–{{ time(selection.end) }}</span>
+              </div>
+            }
+          }
           @for (task of lane.tasks; track task.id) {
             <div
               class="calendar-task"
               [class.work-shift]="task.top < 0"
+              [attr.data-task-id]="task.id"
+              (pointerdown)="startHold($event, task.original)"
               appPointerDrag
               (gesture)="gesture($event, task.original)"
               [class.drag-origin]="dragging()?.id === task.id"
@@ -165,7 +178,7 @@
                   '–' +
                   time(task.end ?? 0)
                 "
-                (click)="edit.emit(task.original)"
+                (click)="openTask($event, task.original)"
               >
                 <strong>{{ task.status === 'done' ? '✓ ' : '' }}{{ task.title }}</strong
                 >{{ ' ' }}
@@ -239,13 +252,38 @@
   </div>
   @if (dragging(); as preview) {
     <p class="drag-feedback" role="status">
-      {{ preview.valid ? 'Thả để lưu' : 'Thả ngoài lưới sẽ hủy' }}: {{ date(preview.date) }},
+      {{ preview.valid ? (preview.copy ? 'Thả để nhân đôi' : 'Thả để lưu') : 'Thả ngoài lưới sẽ hủy' }}: {{ date(preview.date) }},
       {{ time(preview.start) }}–{{ time(preview.end) }}
     </p>
   }
   @if (dragMessage()) {
     <p class="drag-feedback" role="status">{{ dragMessage() }}</p>
   }
+  <dialog #menu class="task-menu" aria-label="Thao tác công việc"
+    (pointerdown)="menuPointerDown = true" (click)="menuClick($event)" (close)="!menu.open && selected.set(undefined)">
+    @if (selected(); as task) {
+      <div>
+        <button (click)="menuAction('edit',task)">Chỉnh sửa</button>
+        <button (click)="menuAction('duplicate',task)" aria-keyshortcuts="Control+D Meta+D">Nhân đôi <kbd>Ctrl+D</kbd></button>
+        <button (click)="menuAction('toggle',task)">{{task.status === 'done' ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu hoàn thành'}}</button>
+        <hr>
+        <button (click)="menuAction('tomorrow',task)">Chuyển sang ngày mai</button>
+        <button (click)="menuAction('time',task)">Đổi thời gian</button>
+        <button (mouseenter)="showColors.set(true)" (click)="showColors.set(true)" [attr.aria-expanded]="showColors()">Đổi màu <span aria-hidden="true">⌄</span></button>
+        @if (showColors()) {
+          <div class="swatches">
+            @for (color of workspace.colors; track color; let i = $index) {
+              <button [attr.data-color]="color" [attr.aria-pressed]="task.color === color"
+                [title]="workspace.colorLabels[i]" [attr.aria-label]="workspace.colorLabels[i]"
+                (click)="dismissMenu(); workspace.recolor(task,color)"><span>{{task.color === color ? '✓' : ''}}</span></button>
+            }
+          </div>
+        }
+        <hr>
+        <button class="delete-task" (click)="menuAction('delete',task)">Xóa</button>
+      </div>
+    }
+  </dialog>
   <dialog #conflicts aria-label="Việc trùng giờ" class="collisions" (close)="overlap.set('')">
     <header>
       <h2>Việc trùng giờ</h2>

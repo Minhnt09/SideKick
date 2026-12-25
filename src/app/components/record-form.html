@@ -1,22 +1,24 @@
 @if (state.editing()) {
-  <div
-    class="popup-shade editor-shade"
-    aria-hidden="true"
-    (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
-  ></div>
+  @if (!state.inPlanner()) {
+    <div
+      class="popup-shade editor-shade"
+      aria-hidden="true"
+      (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
+    ></div>
+  }
   <form
     class="form-panel record-editor"
     [class.task-editor]="
       state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch'
     "
     [class.calendar-editor]="state.formScreen() === 'Việc có lịch'"
-    (keydown.escape)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
+    (keydown.escape)="state.inPlanner() ? null : state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"
     (ngSubmit)="state.save()"
     novalidate
   >
     <div class="popup-heading">
-      <h2>
-        {{ state.id ? 'Sửa' : 'Thêm' }}
+      <h2 [attr.id]="state.inPlanner() ? 'planner-editor-title' : null">
+        {{ state.inPlanner() && state.copying() ? 'Nhân đôi' : state.id ? 'Sửa' : 'Thêm' }}
         {{
           state.formScreen() === 'Note'
             ? 'ghi chú'
@@ -190,7 +192,19 @@
         ></textarea>
       </label>
     }
+    @if (state.inPlanner()) {
+      @if (state.clash(); as conflict) {
+        <p class="time-warning" role="status">Trùng giờ với “{{ conflict.title }}”</p>
+      }
+      @if (state.error()) { <p class="form-error" role="alert">Lỗi: {{ state.error() }}</p> }
+    }
     <div class="actions">
+      @if (state.inPlanner() && state.editingTask(); as task) {
+        @if (task.date) {
+          <button type="button" [disabled]="state.busy()" (click)="state.duplicate(task)">Nhân đôi</button>
+        }
+        <button type="button" class="delete-task" [disabled]="state.busy()" (click)="deleteTask()">Xóa</button>
+      }
       @if (state.formScreen() === 'Chi tiêu' && state.id) {
         <button type="button" [disabled]="state.busy()" (click)="state.removeEditingExpense()">
           Xóa
@@ -211,7 +225,7 @@
               ? state.incomeSource
                 ? 'Thêm khoản thu'
                 : 'Thêm khoản chi'
-              : 'Thêm việc'
+              : state.inPlanner() && state.copying() ? 'Tạo bản sao' : 'Thêm việc'
         }}</button><button
         type="button"
         (click)="state.formScreen() === 'Note' ? state.closeNote() : state.cancel()"

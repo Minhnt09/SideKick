@@ -231,7 +231,7 @@
           @defer (on immediate) {
           <app-calendar
             [tasks]="state.service.data().tasks"
-            (edit)="state.showDetails($event)"
+            (edit)="state.open($event)"
             (toggle)="state.toggle($event)"
             (create)="state.createAt($event)"
             (showDay)="state.showDay($event)"
@@ -254,52 +254,23 @@
         </section>
       }
       @if (state.inPlanner() && state.calendar.wide()) {
-        <aside class="planner-tools" aria-label="Nhập liệu và chi tiết">
-          <section class="planner-card quick-pane" aria-label="Nhập nhanh">
-            @defer (on immediate) {
-              <app-quick-entry />
+        <section class="planner-card quick-pane" aria-label="Nhập nhanh">
+          @defer (on immediate) { <app-quick-entry /> }
+          <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
+        </section>
+        <section class="planner-tools planner-card" aria-label="Danh sách công việc">
+          @defer (on immediate) {
+            <app-record-list context="Việc có lịch" />
+          }
+          <details class="daily-overview">
+            <summary>Danh sách công việc</summary>
+            @defer (on viewport) {
+              <app-unscheduled tabindex="-1" />
+            } @placeholder {
+              <p class="muted">Danh sách công việc</p>
             }
-          </section>
-          <section class="planner-card writing-pane" aria-label="Chi tiết công việc">
-            @let taskFormOpen =
-              state.editing() &&
-              (state.formScreen() === 'Việc có lịch' || state.formScreen() === 'Chưa xếp lịch');
-            <div class="panel-heading">
-              <h2>
-                <svg class="symbol" aria-hidden="true">
-                  <use href="/icons/mobile-navigation.svg#tab-1" />
-                </svg>
-                Công việc
-              </h2>
-              <button
-                type="button"
-                [attr.aria-expanded]="taskFormOpen"
-                (click)="taskFormOpen ? state.cancel() : state.requestForm('Việc có lịch')"
-              >
-                {{ taskFormOpen ? 'Đóng' : '+ Thêm việc' }}
-              </button>
-            </div>
-            @defer (when state.detail()) {
-              <app-task-details />
-            }
-            @if (taskFormOpen) {
-              @defer (when state.editing()) {
-                <app-record-form />
-              }
-            }
-            @defer (on immediate) {
-              <app-record-list context="Việc có lịch" />
-            }
-            <details class="daily-overview">
-              <summary>Danh sách công việc</summary>
-              @defer (on viewport) {
-                <app-unscheduled tabindex="-1" />
-              } @placeholder {
-                <p class="muted">Danh sách công việc</p>
-              }
-            </details>
-          </section>
-        </aside>
+          </details>
+        </section>
       }
       @if (!(state.inPlanner() && state.calendar.wide())) {
         <section
@@ -310,17 +281,16 @@
         </section>
       }
     </div>
-    @if (!(state.inPlanner() && state.calendar.wide())) {
-      @defer (when state.detail()) {
-        <app-task-details />
-      }
+    @defer (when state.detail()) { <app-task-details /> }
+    @if (state.inPlanner() && state.editing()) {
+      <dialog #plannerDialog class="planner-dialog" aria-labelledby="planner-editor-title"
+        (cancel)="$event.preventDefault(); state.cancel()">
+        @defer (on immediate) { <app-record-form /> }
+      </dialog>
+    } @else if (state.screen() !== 'Note' && !state.inPlanner()) {
+      @defer (when state.editing()) { <app-record-form /> }
     }
-    @if (state.screen() !== 'Note' && !(state.inPlanner() && state.calendar.wide())) {
-      @defer (when state.editing()) {
-        <app-record-form />
-      }
-    }
-    @if (state.error()) {
+    @if (state.error() && !(state.inPlanner() && state.editing())) {
       <div
         class="error"
         [class.editor-feedback]="state.editing() && state.formScreen() === 'Việc có lịch'"

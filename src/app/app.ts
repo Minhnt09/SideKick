@@ -4,7 +4,7 @@ import { PwaDiagnostics } from './components/pwa-diagnostics';
 import { Unscheduled } from './components/unscheduled';
 import { Account } from './components/account';
 import { PwaService } from './services/pwa.service';
-import { computed, effect, signal, afterEveryRender, DestroyRef } from '@angular/core';
+import { ElementRef, viewChild, computed, effect, signal, afterEveryRender, DestroyRef } from '@angular/core';
 import { Calendar } from './components/calendar';
 import { RecordList } from './components/record-list';
 import { RecordForm } from './components/record-form';
@@ -50,9 +50,16 @@ export class App {
   reloadPage(): void {
     location.reload();
   }
+  readonly plannerDialog = viewChild<ElementRef<HTMLDialogElement>>('plannerDialog');
   readonly finderRequested = signal(false);
   @HostListener('document:keydown', ['$event'])
   shortcutKey(event: KeyboardEvent) {
+    if (this.plannerDialog()?.nativeElement.open && (event.ctrlKey || event.metaKey) &&
+        !event.altKey && !event.isComposing && !event.defaultPrevented && event.key === 'Enter') {
+      event.preventDefault();
+      if (!event.repeat) void this.state.save();
+      return;
+    }
     if (
       !this.state.guest() &&
       (event.metaKey || event.ctrlKey) &&
@@ -85,6 +92,25 @@ export class App {
   readonly pwa = inject(PwaService);
   readonly updateBottom = signal(16);
   constructor() {
+    let trigger: HTMLElement | undefined;
+    afterEveryRender(() => {
+      const dialog = this.plannerDialog()?.nativeElement;
+      if (!dialog && trigger) {
+        trigger.focus({ preventScroll: true });
+        trigger = undefined;
+      }
+      if (this.state.leaveFor() || this.state.noteAction()) {
+        dialog?.close();
+        return;
+      }
+      if (dialog && !dialog.open && dialog.querySelector('form')) {
+        if (document.activeElement instanceof HTMLElement) trigger ??= document.activeElement;
+        dialog.showModal();
+        const field = dialog.querySelector<HTMLInputElement>(this.state.focusTime ? '[name=start]' : '[name=title]');
+        field?.focus({ preventScroll: true });
+        if (this.state.focusTime) field?.select();
+      }
+    });
     effect(() => {
       const auth = this.state.service.auth;
       if (auth.user() && (auth.confirmation() || auth.recovery())) this.settingsOpen.set(true);
