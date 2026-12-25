@@ -4,14 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { reviewPath } from './review-output';
 
-async function unscheduled(page: Page, width: number) {
-  if (width < 1024) await page.getByRole('button', { name: 'Công việc', exact: true }).click();
-  else {
-    await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
-    await page.locator('.daily-overview > summary').filter({hasText:'Danh sách công việc'}).click();
-    await expect(page.locator('app-unscheduled')).toBeVisible();
-    await page.getByLabel('Tên việc mới').scrollIntoViewIfNeeded();
-  }
+async function unscheduled(page: Page) {
+  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await expect(page.getByLabel('Tên việc mới')).toBeVisible();
 }
 test.beforeEach(async ({ request }) => {
@@ -172,7 +166,7 @@ for (const width of [390, 1440])
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/');
       await controlled(page);
-      await unscheduled(page, width);
+      await unscheduled(page);
       await page.getByLabel('Tên việc mới').fill('Giữ qua cập nhật');
       await page.getByRole('button', { name: 'Thêm việc', exact: true }).click();
       await expect(page.getByLabel('Tên việc mới')).toHaveValue('');
@@ -229,10 +223,10 @@ for (const width of [390, 1440])
       await notice.getByRole('button', { name: 'Cập nhật SideKick' }).click();
       await expect(page.locator('meta[name="e2e-release"]')).toHaveAttribute('content', '2');
       await expect(page.locator('.note-row')).toContainText('Nháp an toàn');
-      await unscheduled(page, width);
-      if(width < 1024) await expect(page.getByLabel('Tên công việc', {exact:true})).toHaveValue('Giữ qua cập nhật');
-      else await expect(page.getByRole('region', {name:'Danh sách chưa xếp lịch',exact:true})).toContainText('Giữ qua cập nhật');
-      await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+      await unscheduled(page);
+      await expect(page.getByLabel('Tên công việc', {exact:true})).toHaveValue('Giữ qua cập nhật');
+      await page.locator('.settings-toggle').click();
+      await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
       await expect(page.getByLabel('Trạng thái lưu trữ')).toContainText(/giữ bền/);
       const settingsAxe = await new AxeBuilder({ page }).analyze();
       await page.screenshot({
@@ -279,7 +273,8 @@ test('persist sau lần ghi đầu, không hỏi lại khi bị từ chối; Sao
     page.getByRole('region', { name: 'Danh sách', exact: true }).locator('.record'),
   ).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, 'persistCalls'))).toBe(1);
-  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await page.locator('.settings-toggle').click();
+  await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
   await expect(page.getByLabel('Trạng thái lưu trữ')).toHaveText('Chưa được trình duyệt giữ bền');
 });
 

@@ -174,11 +174,11 @@ test.describe('Cảm ứng', () => {
   });
 });
 
-test('Menu danh sách ngày mở đúng ô giờ kể cả khi chưa tải biểu mẫu', async ({ page }) => {
+test('Menu trên lịch mở đúng ô giờ kể cả khi chưa tải biểu mẫu', async ({ page }) => {
   const quick = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await quick.fill('7h đi học');
   await quick.press('Enter');
-  const row = page.locator('.day-task-row');
+  const row = page.locator('.task-open');
   await row.click({ button: 'right' });
   await page.getByRole('button', { name: 'Đổi thời gian' }).click();
   await expect(page.locator('[name=start]')).toBeFocused();

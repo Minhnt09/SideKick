@@ -25,7 +25,7 @@ Bảng màu và kích thước dùng chung nằm trong [tokens.css](../src/style
 
 ### Chế độ xem và dữ liệu
 
-- Từ 1024 px, cột trái có lịch tháng, việc chưa xếp lịch và Nhập nhanh. Ẩn cột để lịch tuần dùng hết chiều ngang. Thu gọn tự điều chỉnh từ 24 đến 32 px mỗi giờ, Tiêu chuẩn dùng 48 px và Mở rộng dùng 64 px. Kéo việc chờ vào lưới để đặt lịch một giờ, tối đa đến 24:00. Mở trình sửa giữa màn hình và giữ vị trí cuộn khi lưu hoặc đóng.
+- Từ 1024 px, cột trái có lịch tháng, việc chưa xếp lịch và Nhập nhanh. Khi cột trái mở, lịch tuần chỉ hiện thứ. Ẩn cột để hiện lại số ngày và dùng hết chiều ngang. Tra cứu việc trước 06:00 bằng Tìm kiếm. Thu gọn tự điều chỉnh từ 24 đến 32 px mỗi giờ, Tiêu chuẩn dùng 48 px và Mở rộng dùng 64 px. Kéo việc chờ vào lưới để đặt lịch một giờ, tối đa đến 24:00. Mở trình sửa giữa màn hình và giữ vị trí cuộn khi lưu hoặc đóng.
 - Chuột phải hoặc nhấn giữ mở các thao tác nhanh. Ctrl+D trên khối đang chọn mở bản sao chưa lưu. Alt + kéo tạo bản sao ngay khi thả. Bản sao giữ thời lượng, màu và mô tả, bắt đầu ở trạng thái chưa hoàn thành.
 - Ctrl+Enter lưu biểu mẫu. Esc đóng, hỏi lại nếu có thay đổi. Ctrl+Z hoàn tác giao dịch công việc gần nhất khi con trỏ ở ngoài ô nhập.
 - Lịch thu gọn ca “Đi làm” từ bốn giờ vào hàng riêng. Nút mở ca trả các khối về đúng lưới giờ.

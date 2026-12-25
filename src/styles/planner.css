@@ -278,7 +278,7 @@ select:focus-visible {
 }
 .planner-wide {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "calendar" "tools";
+  grid-template-areas: "calendar";
 }
 .planner-wide .calendar-pane,
 .planner-card,
@@ -373,18 +373,6 @@ select:focus-visible {
 }
 .writing-placeholder p {
   margin-top: 4px;
-}
-.daily-overview {
-  border-color: var(--line);
-  padding-top: 6px;
-}
-.daily-overview > summary {
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
-}
-.daily-overview summary {
-  scroll-margin-top: 20px;
 }
 @media (min-width: 1024px) {
   .shell {
@@ -519,36 +507,6 @@ select:focus-visible {
   color: var(--accent);
   border-color: var(--accent);
 }
-.planner-tools .daily-tasks {
-  padding: 0;
-  margin: 12px 0 0;
-  border: 0;
-  max-height: 330px;
-  overflow: auto;
-  scroll-margin: 18px;
-}
-.planner-tools .daily-tasks .record {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0;
-  padding: 6px 0;
-  border-color: var(--line);
-}
-.planner-tools .day-task-row {
-  display: grid;
-  gap: 2px;
-  padding: 6px 2px;
-  background: transparent;
-}
-.planner-tools .day-task-row strong {
-  min-width: 0;
-}
-.planner-tools .day-task-row span {
-  color: var(--text-secondary);
-}
-.planner-tools .day-task-row span:last-child {
-  display: none;
-}
 .row-tools {
   display: flex;
 }
@@ -571,14 +529,6 @@ select:focus-visible {
 }
 .row-tools button:last-child:hover {
   color: var(--sunday-small-text);
-}
-@media (min-width: 1024px) and (max-width: 1299px) {
-  .planner-tools .daily-tasks .record {
-    grid-template-columns: 1fr;
-  }
-  .planner-tools .day-task-row {
-    display: flex;
-  }
 }
 .standalone-page {
   padding: 24px;
@@ -664,9 +614,6 @@ select:focus-visible {
 }
 .expense-heading h2 {
   font-weight: 600;
-}
-.planner-tools .daily-tasks:focus {
-  outline-offset: 2px;
 }
 @media (min-width: 1024px) {
   .calendar-task:not(.short-task) .task-open {
@@ -794,6 +741,5 @@ app-quick-entry {
   .task-overflow[open] > div { padding:4px; }
   .row-tools .task-overflow button { width:auto; padding:6px; white-space:nowrap; background:var(--paper); margin-top:4px; }
   .row-tools .task-overflow button svg { display:none; }
-  .planner-tools .daily-tasks .record:has(.task-overflow[open]) { flex-wrap:wrap; }
   .row-tools:has(details[open]) { align-items:start; flex-wrap:wrap; }
 }

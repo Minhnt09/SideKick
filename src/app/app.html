@@ -234,7 +234,6 @@
             (edit)="state.open($event)"
             (toggle)="state.toggle($event)"
             (create)="state.createAt($event)"
-            (showDay)="state.showDay($event)"
             (reschedule)="state.moveTask($event)"
             (adjust)="state.open($event)"
           >
@@ -250,25 +249,7 @@
           } @placeholder { <p role="status">Đang mở lịch…</p> } @error { <button (click)="reloadPage()">Tải lại lịch</button> }
           @if (!state.calendar.wide()) {
             <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
-            @defer (on immediate) {
-              <app-record-list context="Việc có lịch" />
-            }
           }
-        </section>
-      }
-      @if (state.inPlanner() && state.calendar.wide()) {
-        <section class="planner-tools planner-card" aria-label="Danh sách công việc">
-          @defer (on immediate) {
-            <app-record-list context="Việc có lịch" />
-          }
-          <details class="daily-overview">
-            <summary>Danh sách công việc</summary>
-            @defer (on viewport) {
-              <app-unscheduled tabindex="-1" />
-            } @placeholder {
-              <p class="muted">Danh sách công việc</p>
-            }
-          </details>
         </section>
       }
       @if (!(state.inPlanner() && state.calendar.wide())) {
@@ -337,21 +318,10 @@
         </div>
       </section>
     }
-    @if (state.screen() !== 'Sao lưu') {
-    <footer class="app-footer">
-      @if (state.service.scope() === 'device') {
+    @if (state.screen() !== 'Sao lưu' && state.service.scope() === 'device') {
+      <footer class="app-footer">
         <span class="muted">Chỉ lưu trong trình duyệt này.</span>
-      }
-      <button
-        type="button"
-        class="backup-link"
-        aria-label="Sao lưu"
-        [attr.aria-pressed]="state.screen() === 'Sao lưu'"
-        (click)="state.changeScreen('Sao lưu')"
-      >
-        Sao lưu
-      </button>
-    </footer>
+      </footer>
     }
     <nav class="mobile-tabs" aria-label="Điều hướng nhanh">
       <button

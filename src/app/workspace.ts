@@ -304,16 +304,6 @@ export class Workspace {
   showDetails(task: Task): void {
     this.detailId.set(task.id);
   }
-  showDay(date: string): void {
-    this.selectedDate.set(date);
-    setTimeout(() => {
-      const list = document.querySelector<HTMLElement>('.daily-tasks');
-      const overview = list?.closest('details');
-      if (overview) overview.open = true;
-      list?.scrollIntoView({ block: 'nearest' });
-      list?.focus();
-    });
-  }
   createAt(slot: { date: string; start: number; end?: number }): void {
     if (
       !this.requireAccount(() => this.createAt(slot), {

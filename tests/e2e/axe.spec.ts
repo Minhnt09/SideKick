@@ -75,7 +75,8 @@ for (const width of [390, 1440])
         await page.getByRole('button', { name: '+ Ghi chú' }).click();
         await audit('form-note');
         await saveTitle('Tên', 'Ghi chú học tập');
-        await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+        await page.locator('.settings-toggle').click();
+        await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
         await audit('backup');
         await mkdir(reviewPath('mvp'), { recursive: true });
         await writeFile(

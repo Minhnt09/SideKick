@@ -12,12 +12,12 @@ test('ảnh duyệt form giai đoạn 1 ở sáu cấu hình', async ({ page }) 
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/');
       for (const screen of ['Việc có lịch', 'Công việc', 'Chi tiêu', 'Ghi chú', 'Sao lưu']) {
-        await page
-          .getByRole('button', {
-            name: screen,
-            exact: true,
-          })
-          .click();
+        if (screen === 'Sao lưu') {
+          await page.locator('.settings-toggle').click();
+          await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
+        } else {
+          await page.getByRole('button', { name: screen, exact: true }).click();
+        }
         if (screen !== 'Sao lưu') {
           await page
             .getByRole('button', {

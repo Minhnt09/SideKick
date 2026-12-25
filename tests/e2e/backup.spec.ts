@@ -11,6 +11,8 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await page.goto('/');
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Có lịch');
+  await page.getByLabel('Giờ bắt đầu').fill('08:00');
+  await page.getByLabel('Giờ kết thúc').fill('09:00');
   await page.locator(editorSubmit).click();
   await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
@@ -25,7 +27,8 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await page.getByRole('button', { name: '+ Ghi chú' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Ghi chép');
   await page.locator(editorSubmit).click();
-  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await page.locator('.settings-toggle').click();
+  await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Xuất bản sao' }).click();
   const download = await downloading;
@@ -36,7 +39,8 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   const empty = await context.newPage();
   await empty.clock.setFixedTime(backupTime);
   await empty.goto('/');
-  await empty.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await empty.locator('.settings-toggle').click();
+  await empty.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
   await empty.getByLabel('Khôi phục từ tệp').setInputFiles(file);
   await expect(empty.getByText('Việc có lịch: 1')).toBeVisible();
   await expect(empty.getByText('Việc chưa xếp lịch: 1')).toBeVisible();
@@ -48,7 +52,9 @@ test('xuất và khôi phục đủ ba bảng trên trình duyệt trống', asy
   await expect(empty.getByRole('status')).toContainText('Đã khôi phục');
   for (const [screen, text] of [['Việc có lịch', 'Có lịch'], ['Công việc', 'Chưa có lịch'], ['Chi tiêu', 'Tiền điện'], ['Ghi chú', 'Ghi chép']]) {
     await empty.getByRole('button', { name: screen, exact: true }).click();
-    if(screen==='Công việc') await expect(empty.locator('.record .title textarea')).toHaveValue(text);
+    if (screen === 'Việc có lịch') await expect(empty.locator('.task-open strong')).toHaveText(text);
+    else if (screen === 'Công việc') await expect(empty.getByLabel('Tên công việc', { exact: true })).toHaveValue(text);
+    else if (screen === 'Chi tiêu') await expect(empty.locator('app-expenses')).toContainText(text);
     else await expect(empty.getByRole('region', {name:'Danh sách',exact:true}).getByText(text, { exact: true })).toBeVisible();
   }
   await context.close();

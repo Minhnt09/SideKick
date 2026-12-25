@@ -48,6 +48,20 @@
   gap: 5px;
   padding: 7px 0;
 }
+.day-heading time[hidden] {
+  display: none;
+}
+.day-heading:has(time[hidden]) .weekday {
+  min-width: 34px;
+  line-height: 28px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.day-heading.selected:has(time[hidden]) .weekday {
+  background: var(--pop);
+  color: var(--pop-ink);
+}
 .planner-wide .calendar button.hour-line {
   height: var(--hour);
   min-height: 0;
@@ -241,8 +255,7 @@
   height: 16px;
 }
 @media (min-width: 1024px) and (max-width: 1240px) {
-  .planner-wide .calendar-progress progress,
-  .planner-wide .calendar-actions button[aria-label='Xem danh sách việc'] .symbol {
+  .planner-wide .calendar-progress progress {
     display: none;
   }
   .planner-wide .calendar .calendar-actions :is(button, select) {

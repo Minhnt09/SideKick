@@ -260,7 +260,6 @@ export class Calendar {
     this.dragging.set(undefined);
   }
   readonly create = output<{ date: string; start: number; end?: number }>();
-  readonly showDay = output<string>();
   readonly progress = computed(() => weekProgress(this.tasks(), this.state.week()));
   readonly toggle = output<Task>();
   readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
@@ -366,10 +365,6 @@ export class Calendar {
       };
     });
   });
-  selectDay(day: string): void {
-    this.state.select(day);
-    this.showDay.emit(day);
-  }
   readonly workspace = inject(Workspace);
   readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
   readonly selected = signal<Task | undefined>(undefined);
@@ -380,7 +375,7 @@ export class Calendar {
   private taskAt(target: EventTarget | null) {
     if (!(target instanceof Element)) return;
     const id = target.closest<HTMLElement>(
-      '.calendar-task[data-task-id],.day-task-row[data-task-id]',
+      '.calendar-task[data-task-id]',
     )?.dataset['taskId'];
     return id ? this.tasks().find((t) => t.id === id) : undefined;
   }

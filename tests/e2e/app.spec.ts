@@ -17,7 +17,8 @@ for (const width of [390, 1440])
     await expect(
       page.locator('.main-navigation').getByRole('button', { name: 'Sao lưu', exact: true }),
     ).toHaveCount(0);
-    await page.locator('.app-footer').getByRole('button', { name: 'Sao lưu', exact: true }).click();
+    await page.locator('.settings-toggle').click();
+    await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
     await expect(page.getByRole('heading', { name: 'Sao lưu', exact: true })).toBeVisible();
   });
 

@@ -106,10 +106,6 @@
         {{ expanded() ? 'Thu gọn ca làm' : 'Mở rộng ca làm' }}
       </button>
     }
-    <button type="button" aria-label="Xem danh sách việc" (click)="selectDay(state.selectedDate())">
-      <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-1" /></svg>
-      Danh sách
-    </button>
     @if (state.wide()) {
       <select
         aria-label="Mật độ lịch"
@@ -139,8 +135,8 @@
         [attr.aria-label]="weekday(day) + ' ' + day.slice(8) + ', Chọn ngày ' + date(day)"
         (click)="state.select(day)"
       >
-        <span class="weekday">{{ weekday(day) }}</span>{{ ' ' }}
-        <time [attr.datetime]="day" [class.sunday]="isSunday(day)">{{ day.slice(8) }}</time>
+        <span class="weekday" [class.sunday]="isSunday(day)">{{ weekday(day) }}</span>
+        <time [attr.datetime]="day" [class.sunday]="isSunday(day)" [hidden]="state.wide() && sidebar()">{{ day.slice(8) }}</time>
       </button>
     }
   </div>

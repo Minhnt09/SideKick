@@ -2,11 +2,6 @@
   position: absolute;
   clip-path: inset(50%);
 }
-.planner-tools .daily-tasks h2 {
-  display: block;
-  font-size: 16px;
-  margin: 0 0 10px;
-}
 html:has(.planner-dialog[open], .task-menu[open]) {
   overflow: hidden;
 }

@@ -39,7 +39,7 @@ for (const width of [390, 1440]) {
   });
 }
 
-test('việc trước 06:00 vẫn trong danh sách, việc qua 06:00 được cắt đúng vị trí', async ({ page }) => {
+test('việc trước 06:00 vẫn tìm được, việc qua 06:00 được cắt đúng vị trí', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto('/');
   await create(page, 'Việc sớm', '04:00', '05:00');
@@ -50,8 +50,9 @@ test('việc trước 06:00 vẫn trong danh sách, việc qua 06:00 được c�
   await expect(crossing).toHaveCSS('top', '0px');
   await expect(crossing).toHaveCSS('height', '24px');
   await expect(page.locator('.calendar-task').filter({ hasText: 'Bảy giờ' })).toHaveCSS('top', '48px');
-  await page.getByRole('button', { name: 'Xem danh sách việc' }).click();
-  await expect(page.locator('.daily-tasks')).toContainText('Việc sớm');
+  await page.locator('.find-trigger').click();
+  await page.getByRole('searchbox').fill('Việc sớm');
+  await expect(page.locator('.result').first()).toContainText('Việc sớm');
   await page.reload();
   await expect(page.locator('.calendar-task').filter({ hasText: 'Qua sáu giờ' })).toHaveCSS('top', '0px');
 });

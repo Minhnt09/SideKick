@@ -91,10 +91,7 @@ test('bốn việc trùng có một cột ở 1024px, hai cột mobile; nhãn m�
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.calendar-task')).toHaveCount(2);
   await expect(page.locator('.overlap-label')).toHaveText('+2 việc');
-  for (const row of await page.locator('.day-task-row').all()) {
-    const box = await row.boundingBox();
-    expect(box?.height).toBeGreaterThanOrEqual(44);
-  }
+  await expect(page.locator('.daily-tasks')).toHaveCount(0);
 });
 test('bàn phím mở ô trống, đổi lịch bằng form, giữ bản nháp qua mốc 1024', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
@@ -140,19 +137,15 @@ test('tiến độ tuần không tính chưa lịch, tuần khác và không ch�
   await expect(page.getByText('Đã xong mọi việc trong tuần này', { exact: true })).toHaveCount(0);
 });
 
-test('danh sách ngày xếp theo giờ, bàn phím mở chi tiết; ngày trống vẫn có lời mời', async ({
+test('bàn phím mở việc trực tiếp trên lịch, không còn danh sách ngày', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await createTask(page, 'Việc muộn', '09:00', '10:00');
   await createTask(page, 'Việc sớm', '07:00', '08:00');
-  const listButton = page.getByRole('button', { name: 'Xem danh sách việc', exact: true });
-  await listButton.focus();
-  await page.keyboard.press('Enter');
-  const list = page.getByRole('region', { name: 'Việc trong ngày', exact: true });
-  await expect(list).toBeFocused();
-  await expect(list.locator('.day-task-row strong')).toHaveText(['Việc sớm', 'Việc muộn']);
-  await list.locator('.day-task-row').first().focus();
+  await expect(page.getByRole('button', { name: 'Xem danh sách việc' })).toHaveCount(0);
+  await expect(page.locator('.daily-tasks')).toHaveCount(0);
+  await page.locator('.task-open').filter({ hasText: 'Việc sớm' }).focus();
   await page.keyboard.press('Enter');
   const detail = page.getByRole('dialog', { name: 'Sửa việc' });
   await expect(detail.getByLabel('Tên', {exact:true})).toHaveValue('Việc sớm');

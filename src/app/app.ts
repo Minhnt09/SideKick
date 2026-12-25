@@ -1,12 +1,10 @@
 import { Finder } from './components/finder';
 import { CapturePanel } from './components/capture-panel';
 import { PwaDiagnostics } from './components/pwa-diagnostics';
-import { Unscheduled } from './components/unscheduled';
 import { Account } from './components/account';
 import { PwaService } from './services/pwa.service';
 import { ElementRef, viewChild, computed, effect, signal, afterEveryRender, DestroyRef } from '@angular/core';
 import { Calendar } from './components/calendar';
-import { RecordList } from './components/record-list';
 import { RecordForm } from './components/record-form';
 import { TaskDetails } from './components/task-details';
 import { QuickEntry } from './components/quick-entry';
@@ -22,9 +20,7 @@ import { Workspace } from './workspace';
     Finder,
     CapturePanel,
     PwaDiagnostics,
-    Unscheduled,
     Calendar,
-    RecordList,
     RecordForm,
     TaskDetails,
     Autofocus,

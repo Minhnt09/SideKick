@@ -31,8 +31,8 @@ test('ẩn bảng chi tiêu dưới lịch, nhập nhanh bên trái và lưu d�
   await writing.getByLabel('Mô tả').fill('Chi tiết cần nhớ');
   await writing.locator(editorSubmit).click();
   await expect(page.locator('.calendar-task')).toContainText('Việc từ lịch');
-  await page.getByRole('button', { name: 'Xem danh sách việc' }).click();
-  await expect(page.locator('.daily-tasks')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Xem danh sách việc' })).toHaveCount(0);
+  await expect(page.locator('.daily-tasks, .planner-tools, .backup-link')).toHaveCount(0);
   await page.locator('.calendar-task .task-open').click();
   await expect(writing.getByLabel('Mô tả')).toHaveValue('Chi tiết cần nhớ');
   await page.keyboard.press('Escape');

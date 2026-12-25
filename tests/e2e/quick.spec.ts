@@ -97,10 +97,12 @@ test('trùng tên chọn đúng việc; bàn phím mobile và nháp qua mốc 10
   await input.fill('Câu đang sửa');
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect(input).toHaveValue('Câu đang sửa');
+  await expect(page.locator('.calendar-side #quick-command')).toHaveValue('Câu đang sửa');
   await page.setViewportSize({ width: 768, height: 1024 });
-  await expect(page.locator('.planner-tools')).toHaveCount(0);
+  await expect(page.locator('.calendar-side')).toHaveCount(0);
   // Resize may preserve the open panel; either state must retain the draft.
   const toggle = page.getByRole('button', { name: 'Nhập nhanh', exact: true });
+  await expect(toggle.or(input)).toBeVisible();
   if (await toggle.isVisible()) await toggle.click();
   await expect(input).toBeVisible();
   await expect(input).toHaveValue('Câu đang sửa');
@@ -132,21 +134,13 @@ test('lưu lỗi giữ nguyên câu và chưa ghi, sửa hạ tầng rồi thự
   const panel = page.getByRole('region', { name: 'Thanh Nhập nhanh' });
   await expect(panel.getByRole('alert')).toContainText('Lỗi:');
   await expect(input).toHaveValue('Thêm việc thử lưu');
-  await page.locator('.daily-overview > summary').filter({hasText:'Danh sách công việc'}).click();
-  await page.locator('app-unscheduled').scrollIntoViewIfNeeded();
-  await expect(page.getByLabel('Tên việc mới')).toBeVisible();
-  await expect(
-    page.getByRole('region', { name: 'Danh sách chưa xếp lịch', exact: true }).locator('.record'),
-  ).toHaveCount(0);
+  const jobs = page.locator('.side-job');
+  await expect(jobs).toHaveCount(0);
   await input.press('Enter');
   await expect(input).toHaveValue('');
-  await expect(page.getByRole('region', { name: 'Danh sách chưa xếp lịch', exact: true })).toContainText(
-    'thử lưu',
-  );
+  await expect(jobs).toContainText('thử lưu');
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
-  await expect(
-    page.getByRole('region', { name: 'Danh sách chưa xếp lịch', exact: true }).locator('.record'),
-  ).toHaveCount(0);
+  await expect(jobs).toHaveCount(0);
 });
 
 test('cả tuần đi làm trừ cuối tuần tạo năm việc và Hoàn tác cả nhóm', async ({ page }) => {

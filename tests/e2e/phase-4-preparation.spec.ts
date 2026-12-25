@@ -69,7 +69,8 @@ test('route chậm giữ tuần, ngày, nháp và lịch sử; mở trực tiế
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await expect(page).toHaveURL(/\/chi-tieu$/);
   await expect(page.locator('[data-month-date="2026-11-28"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await page.locator('.settings-toggle').click();
+  await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
   await expect(page).toHaveURL(/\/sao-luu$/);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Xuất bản sao' })).toBeVisible();
