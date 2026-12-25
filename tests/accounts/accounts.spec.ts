@@ -443,6 +443,7 @@ test('late backup read from A is discarded after switching to B in the same docu
   await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
   await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
+  await expect(page.locator('.settings-toggle')).toHaveAttribute('aria-expanded', 'false');
   await openAccountMenu(page);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue('');
