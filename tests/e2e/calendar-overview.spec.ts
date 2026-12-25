@@ -117,3 +117,79 @@ test('Thả sát nửa đêm và hoàn tác về danh sách chờ', async ({ pag
   await expect(job).toHaveText(/Kiểm tra báo cáo/);
   await expect(lane.locator('.task-time')).toHaveCount(0);
 });
+
+test('Phím / mở lại cột, sắp xếp việc chờ và giữ thứ tự sau tải lại', async ({ page }) => {
+  await page.getByLabel('Ẩn cột trái').click();
+  await page.keyboard.press('/');
+  const input = page.locator('#quick-command');
+  await expect(input).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(input).toHaveValue('/');
+  for (const title of ['Gửi báo giá', 'Kiểm tra lịch']) {
+    await input.fill('Thêm việc ' + title);
+    await input.press('Enter');
+    await expect(input).toHaveValue('');
+  }
+  const jobs = page.locator('.side-job span');
+  await expect(jobs).toHaveCount(2);
+  const titles = await jobs.allTextContents();
+  const first = (await jobs.first().boundingBox())!;
+  const last = (await jobs.last().boundingBox())!;
+  await page.mouse.move(first.x + 8, first.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(last.x + 8, last.y + last.height, { steps: 6 });
+  await page.mouse.up();
+  await expect(jobs).toHaveText([titles[1], titles[0]]);
+  await page.reload();
+  await expect(jobs).toHaveText([titles[1], titles[0]]);
+  await page.locator('.side-job').first().press('Alt+ArrowDown');
+  await expect(jobs).toHaveText(titles);
+  await expect(page.locator('.calendar-task')).toHaveCount(0);
+});
+
+test('Thẻ xem nhanh, dấu ngày có việc và vòng tiến độ', async ({ page }) => {
+  await page.getByRole('button', { name: '+ Thêm việc' }).click();
+  await page.locator('[name=title]').fill('Xem bản thiết kế');
+  await page.locator('[name=body]').fill('Kiểm tra màu');
+  await page.locator('[name=start]').fill('09:00');
+  await page.locator('[name=end]').fill('10:00');
+  await page.locator('form.record-editor button[type=submit]').click();
+  await expect(page.locator('.mini-days .has-work')).toHaveCount(1);
+  await expect(page.locator('.week-ring')).toHaveCount(0);
+  await page.locator('.task-open').hover();
+  const preview = page.locator('.task-peek');
+  for (const text of ['Xem bản thiết kế', '09:00–10:00', 'Kiểm tra màu'])
+    await expect(preview).toContainText(text);
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+  await page.locator('.task-check').click();
+  await expect(page.locator('.week-ring')).toHaveAttribute('title', 'Đã xong 1/1');
+});
+
+test('Lịch di động mở gần giờ hiện tại, vuốt đổi ngày và giữ hàng thứ', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.reload();
+  await expect(page.locator('.clock-label')).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await expect(page.locator('.calendar-days')).toBeInViewport();
+  await expect(page.locator('.mobile-add')).toBeInViewport();
+  const grid = page.locator('.calendar-scroll');
+  await grid.evaluate((el) => {
+    for (const [name, x] of [
+      ['touchstart', 250],
+      ['touchend', 90],
+    ] as const) {
+      const e = new Event(name, { bubbles: true, cancelable: true });
+      Object.assign(e, {
+        touches: [{ clientX: x, clientY: 300 }],
+        changedTouches: [{ clientX: x, clientY: 305 }],
+      });
+      el.dispatchEvent(e);
+    }
+  });
+  await expect(page.locator('.day-heading.selected time')).toHaveAttribute(
+    'datetime',
+    '2026-12-26',
+  );
+  await expect(page.locator('.planner-dialog')).toHaveCount(0);
+});

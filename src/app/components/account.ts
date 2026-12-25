@@ -1,5 +1,6 @@
 import {
   Component,
+  output,
   inject,
   signal,
   effect,
@@ -260,7 +261,7 @@ import { PwaService } from '../services/pwa.service';
             <button (click)="run('sync')" [disabled]="busy()">Thử đồng bộ lại</button>
             <button (click)="run('logout')" [disabled]="busy()">Đăng xuất</button>
             <button (click)="state.export()">Xuất dữ liệu của tôi</button>
-            <button (click)="state.resumeDraft()" [disabled]="!state.draft.pending()">
+            <button (click)="dismissSettings.emit(); state.resumeDraft()" [disabled]="!state.draft.pending()">
               Mở bản nháp đã giữ
             </button>
             <p>
@@ -436,6 +437,7 @@ import { PwaService } from '../services/pwa.service';
   `,
 })
 export class Account {
+  readonly dismissSettings = output<void>();
   readonly data = inject(DataService);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
   readonly sent = signal<'signup' | 'reset' | null>(null);
@@ -614,6 +616,7 @@ export class Account {
       }
       if (action === 'login') {
         await this.auth.signIn(this.email, this.password);
+        this.dismissSettings.emit();
         this.auth.announce('Đăng nhập thành công.');
       }
       if (action === 'signup') {
@@ -660,6 +663,7 @@ export class Account {
         const { error } = await this.auth.client!.auth.signOut({ scope: 'local' });
         if (error) throw new Error('Chưa đăng xuất được. Thử lại.');
         this.auth.announce('Đã đăng xuất.');
+        this.dismissSettings.emit();
       }
       if (action === 'delete') {
         if (

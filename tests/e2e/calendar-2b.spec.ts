@@ -120,20 +120,20 @@ test('bàn phím mở ô trống, đổi lịch bằng form, giữ bản nháp q
 test('tiến độ tuần không tính chưa lịch, tuần khác và không chúc mừng tuần trống', async ({
   page,
 }) => {
-  await expect(page.getByText('Đã xong 0/0', { exact: true })).toBeVisible();
+  await expect(page.locator('.week-ring')).toHaveCount(0);
   await expect(page.getByText('Đã xong mọi việc trong tuần này', { exact: true })).toHaveCount(0);
   await createTask(page, 'Trong tuần');
   await page.locator('.task-check').click();
-  await expect(page.getByText('Đã xong 1/1', { exact: true })).toBeVisible();
-  await expect(page.getByText('Đã xong mọi việc trong tuần này', { exact: true })).toBeVisible();
+  await expect(page.locator('.week-ring')).toHaveAttribute('title', 'Đã xong 1/1');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','1');
   await page.getByRole('button', { name: 'Công việc', exact: true }).click();
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Chưa lịch');
   await page.locator(editorSubmit).click();
   await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
-  await expect(page.getByText('Đã xong 1/1', { exact: true })).toBeVisible();
+  await expect(page.locator('.week-ring')).toHaveAttribute('title', 'Đã xong 1/1');
   await page.getByRole('button', { name: 'Tuần sau', exact: true }).click();
-  await expect(page.getByText('Đã xong 0/0', { exact: true })).toBeVisible();
+  await expect(page.locator('.week-ring')).toHaveCount(0);
   await expect(page.getByText('Đã xong mọi việc trong tuần này', { exact: true })).toHaveCount(0);
 });
 
@@ -155,5 +155,5 @@ test('bàn phím mở việc trực tiếp trên lịch, không còn danh sách 
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.getByRole('button', { name: 'Chọn ngày 28/11/2026' }).click();
   await expect(page.getByText('Nhấp vào ô trống để thêm việc.')).toHaveCount(0);
-  await expect(page.getByText('Đã xong 0/2', { exact: true })).toBeVisible();
+  await expect(page.locator('.week-ring')).toHaveCount(0);
 });

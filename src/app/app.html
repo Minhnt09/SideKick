@@ -102,7 +102,7 @@
             @defer (when settingsOpen()) { <app-pwa-diagnostics /> }
           </details>
           @defer (when state.service.auth.config()?.enabled) {
-            <app-account />
+            <app-account (dismissSettings)="settingsOpen.set(false)" />
           }
           <button
             type="button"
@@ -207,24 +207,6 @@
         </button>
       </div>
     }
-    @if (state.inPlanner()) {
-      <section class="date-line">
-        <span class="date-number" [class.sunday]="state.isSunday()">{{
-          state.selectedDate().slice(8)
-        }}</span>
-        <p class="selected-date-label">{{ state.selectedLabel() }}</p>
-        <div class="week-controls">
-          <button type="button" aria-label="Tuần trước" (click)="state.calendar.changeWeek(-7)">
-            ‹
-          </button>
-          <span class="week-range" aria-label="Tuần đang xem">{{ state.calendar.range() }}</span>
-          <button type="button" aria-label="Tuần sau" (click)="state.calendar.changeWeek(7)">
-            ›
-          </button>
-          <button type="button" (click)="state.calendar.goToday()">Hôm nay</button>
-        </div>
-      </section>
-    }
     <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
       @if (state.inPlanner()) {
         <section class="planner-week" [class.calendar-pane]="!state.calendar.wide()" aria-label="Lịch và việc">
@@ -248,7 +230,7 @@
           </app-calendar>
           } @placeholder { <p role="status">Đang mở lịch…</p> } @error { <button (click)="reloadPage()">Tải lại lịch</button> }
           @if (!state.calendar.wide()) {
-            <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
+            <button class="mobile-add" type="button" aria-label="+ Thêm việc" (click)="state.requestForm('Việc có lịch')">+</button>
           }
         </section>
       }

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 export const origin = 'https://sidekick-vn.vercel.app';
 const staticFile =
-  /^\/(?:index\.html|(?:main|chunk)-[\w-]+\.js|styles-[\w-]+\.css|data-policy\.css|pwa-theme\.js|manifest(?:-light|-dark)?\.webmanifest|icons\/[\w-]+\.(?:svg|png)|media\/[\w-]+\.woff2)$/;
+  /^\/(?:index\.html|(?:main|chunk)-[\w-]+\.js|styles-[\w-]+\.css|calendar-overview\.css|data-policy\.css|pwa-theme\.js|manifest(?:-light|-dark)?\.webmanifest|icons\/[\w-]+\.(?:svg|png)|media\/[\w-]+\.woff2)$/;
 
 export function assetPaths(manifest) {
   // OCR is opt-in. Its models must not compete with app startup.

@@ -89,8 +89,8 @@ for (const width of [1280, 390]) {
       await expect(page.getByLabel('Giờ bắt đầu', { exact: true })).toHaveValue('14:00');
       expect(label).toContain('14:00');
       await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('');
-      await expect(page.getByRole('dialog')).toHaveCount(0);
-      await page.getByRole('button', { name: width >= 1024 ? 'Đóng' : 'Bỏ thay đổi', exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Tài khoản SideKick" })).toHaveCount(0);
+      await page.getByRole("button", { name: "Đóng biểu mẫu" }).click();
       await openAccountMenu(page);
       await expect(page.getByRole('navigation', { name: 'Menu tài khoản' }).getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();

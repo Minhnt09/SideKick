@@ -30,6 +30,10 @@ test('warmup only visits manifest assets and the public app shell on the product
   assert.equal(report.first.hits, 0);
   assert.deepEqual(report.verified, { hits: 6, total: 6, regions: ['hkg1'] });
 });
+test('the calendar stylesheet is included in the offline cache warmup', () => {
+  const sheet = '/calendar-overview.css';
+  assert.ok(assetPaths({ hashTable: { ...hashTable, [sheet]: hash } }).includes(sheet));
+});
 test('rejects untrusted paths, query strings and account data before warming', () => {
   for (const path of [
     '/api/supabase/users',

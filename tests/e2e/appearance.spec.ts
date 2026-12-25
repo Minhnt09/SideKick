@@ -5,8 +5,8 @@ test('Ngày được chọn có nền xanh chanh cả vào Chủ nhật tối', 
   await page.emulateMedia({colorScheme:'dark'});
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00+07:00'));
   await page.goto('/');
-  await expect(page.locator('.date-number.sunday')).toHaveCSS('color','rgb(28, 36, 19)');
-  await expect(page.locator('.date-number.sunday')).toHaveCSS('background-color','rgb(201, 237, 99)');
+  await expect(page.locator('.mini-days button[aria-pressed=true]')).toHaveCSS('color','rgb(28, 36, 19)');
+  await expect(page.locator('.mini-days button[aria-pressed=true]')).toHaveCSS('background-color','rgb(201, 237, 99)');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sunday-small-text').trim())).toBe('#FFAB90');
 });
 

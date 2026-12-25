@@ -4,6 +4,7 @@ import { layoutTasks } from '../../core/calendar/layout';
 import { weekProgress } from '../../core/calendar/progress';
 import {
   Component,
+  afterEveryRender,
   DestroyRef,
   linkedSignal,
   effect,
@@ -81,7 +82,102 @@ export class Calendar {
     this.state.select(day);
     this.month.set(day.slice(0, 7) + '-01');
   }
-  readonly backlog = computed(() => this.tasks().filter((t) => !t.date && t.status !== 'done'));
+  readonly busyDays = computed(() => {
+    const days = new Map<string, Task>();
+    for (const task of this.tasks()) {
+      if (task.date && (days.get(task.date)?.start ?? 1440) > (task.start ?? 0))
+        days.set(task.date, task);
+    }
+    return days;
+  });
+  readonly coveredHour = computed(() => {
+    if (!this.todayVisible() || this.now() < this.startMinute) return -1;
+    const offset = this.now() % 60;
+    return this.pixels(offset) < 21 ? Math.floor(this.now() / 60) : -1;
+  });
+  readonly backlog = computed(() => {
+    const order = new Map((this.prefs.get('order') ?? '').split(',').map((id, i) => [id, i]));
+    return this.tasks()
+      .filter((t) => !t.date && t.status !== 'done')
+      .sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
+  });
+  readonly reorder = signal<{ id: string; after: boolean } | undefined>(undefined);
+  private moveJob(id: string, target: string, after: boolean) {
+    const list = this.backlog().map((t) => t.id);
+    if (id === target || !list.includes(id) || !list.includes(target)) return;
+    list.splice(list.indexOf(id), 1);
+    list.splice(list.indexOf(target) + Number(after), 0, id);
+    this.prefs.set('order', list.join(','));
+  }
+  stepJob(event: Event, task: Task, direction: number) {
+    event.preventDefault();
+    const list = this.backlog();
+    const target = list[list.indexOf(task) + direction];
+    if (target) this.moveJob(task.id, target.id, direction > 0);
+  }
+  readonly previewCard = signal<{ task: Task; x: number; y: number; above: boolean } | undefined>(
+    undefined,
+  );
+  private peekTimer?: number;
+  hidePeek() {
+    clearTimeout(this.peekTimer);
+    this.previewCard.set(undefined);
+  }
+  peek(event: PointerEvent, task: Task) {
+    this.hidePeek();
+    if (event.pointerType !== 'mouse' || event.buttons || this.session || !this.state.wide())
+      return;
+    const node = event.currentTarget as HTMLElement;
+    this.peekTimer = window.setTimeout(() => {
+      if (!node.isConnected || !node.matches(':hover') || document.querySelector('dialog[open]'))
+        return;
+      const box = node.getBoundingClientRect();
+      const above = box.bottom + 200 > window.innerHeight && box.top > 200;
+      const y = above ? box.top - 6 : Math.min(window.innerHeight - 190, box.bottom + 6);
+      this.previewCard.set({
+        task,
+        x: Math.max(8, Math.min(box.left, window.innerWidth - 288)),
+        y,
+        above,
+      });
+    }, 350);
+  }
+  swipe?: { x: number; y: number };
+  swipeStart(event: TouchEvent) {
+    const point = event.touches[0];
+    if (this.suppressTouch && !this.menu().nativeElement.open) this.suppressTouch = false;
+    this.swipe =
+      !this.state.wide() &&
+      event.touches.length === 1 &&
+      !(event.target as Element).closest('[data-drag-mode],.task-check,.overlap-label')
+        ? { x: point.clientX, y: point.clientY }
+        : undefined;
+  }
+  swipeEnd(event: TouchEvent) {
+    const from = this.swipe,
+      point = event.changedTouches[0];
+    this.swipe = undefined;
+    if (!from || !point || this.session || this.suppressTouch || this.state.wide()) return;
+    const dx = point.clientX - from.x;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(point.clientY - from.y)) return;
+    if (event.cancelable) event.preventDefault();
+    this.state.select(shiftDate(this.state.selectedDate(), dx < 0 ? 1 : -1));
+  }
+  today() {
+    this.state.goToday();
+    this.month.set(this.state.today().slice(0, 7) + '-01');
+    this.centerTime();
+  }
+  private centerTime() {
+    if (this.state.wide() || this.state.selectedDate() !== this.state.today()) return;
+    requestAnimationFrame(() => {
+      const grid = this.scroll()?.nativeElement.querySelector('.calendar-grid');
+      if (!grid || this.state.wide() || document.querySelector('dialog[open]')) return;
+      const marker =
+        grid.getBoundingClientRect().top + this.timeTop(Math.max(this.startMinute, this.now()));
+      window.scrollBy(0, marker - window.innerHeight * 0.45);
+    });
+  }
   private readonly available = signal(window.innerHeight - 320);
   readonly hourHeight = computed(() => {
     if (!this.state.wide() || this.density() === 'standard') return HOUR_HEIGHT;
@@ -110,6 +206,24 @@ export class Calendar {
       return;
     }
     this.session.event = event;
+    if (!this.session.task.date) {
+      const row = document
+        .elementFromPoint(event.x, event.y)
+        ?.closest<HTMLElement>('[data-backlog]');
+      const id = row?.dataset['backlog'];
+      if (row && id) {
+        const bounds = row.getBoundingClientRect();
+        const after = event.y > bounds.top + bounds.height / 2;
+        this.dragging.set(undefined);
+        this.reorder.set(id === task.id ? undefined : { id, after });
+        if (event.phase === 'drop') {
+          this.stopDrag();
+          this.moveJob(task.id, id, after);
+        }
+        return;
+      }
+      this.reorder.set(undefined);
+    }
     this.preview();
     if (event.phase === 'move') this.autoScroll();
     if (event.phase === 'drop') {
@@ -147,7 +261,10 @@ export class Calendar {
     });
     const origin = lanes.find((node) => node.dataset['date'] === task.date);
     const target = lane ?? origin;
-    if (!target) return;
+    if (!target) {
+      this.dragging.set(undefined);
+      return;
+    }
     if (!task.date) {
       const bounds = target.getBoundingClientRect();
       const minute =
@@ -256,6 +373,7 @@ export class Calendar {
   private stopDrag(): void {
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.frame = undefined;
+    this.reorder.set(undefined);
     this.session = undefined;
     this.dragging.set(undefined);
   }
@@ -374,9 +492,7 @@ export class Calendar {
 
   private taskAt(target: EventTarget | null) {
     if (!(target instanceof Element)) return;
-    const id = target.closest<HTMLElement>(
-      '.calendar-task[data-task-id]',
-    )?.dataset['taskId'];
+    const id = target.closest<HTMLElement>('.calendar-task[data-task-id]')?.dataset['taskId'];
     return id ? this.tasks().find((t) => t.id === id) : undefined;
   }
   context(event: MouseEvent) {
@@ -434,7 +550,30 @@ export class Calendar {
     }
   }
   keys(event: KeyboardEvent) {
+    this.hidePeek();
     if (event.key === 'Escape') this.abortSelection();
+    if (
+      event.key === '/' &&
+      !event.repeat &&
+      !event.isComposing &&
+      !event.defaultPrevented &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.target instanceof HTMLElement &&
+      !event.target.closest('input,textarea,select,[contenteditable]') &&
+      !document.querySelector('dialog[open],[role="dialog"],.settings-open') &&
+      !this.workspace.guest()
+    ) {
+      event.preventDefault();
+      if (this.state.wide()) this.prefs.set('sidebar', 'open');
+      else this.workspace.quickRequested.set(true);
+      const input = document.querySelector<HTMLInputElement>('#quick-command');
+      this.focusQuick = !input?.getClientRects().length;
+      if (!this.focusQuick) input?.focus();
+      return;
+    }
     if (
       event.isComposing ||
       event.altKey ||
@@ -578,7 +717,15 @@ export class Calendar {
     return now.getHours() * 60 + now.getMinutes();
   }
   readonly now = signal(this.minute());
+  private focusQuick = false;
   constructor() {
+    afterEveryRender(() => {
+      if (!this.focusQuick) return;
+      const input = document.querySelector<HTMLInputElement>('#quick-command');
+      if (!input?.getClientRects().length) return;
+      this.focusQuick = false;
+      input.focus();
+    });
     effect((onCleanup) => {
       const scroll = this.scroll()?.nativeElement;
       if (!scroll) return;
@@ -605,7 +752,16 @@ export class Calendar {
         window.removeEventListener('resize', measure);
       });
     });
-    const onScroll = () => this.condensed.set(window.scrollY > 200);
+    const onScroll = () => {
+      this.hidePeek();
+      this.condensed.set(window.scrollY > 200);
+    };
+    if (window.scrollY === 0) this.centerTime();
+    effect(() => {
+      this.workspace.service.scope();
+      this.hidePeek();
+    });
+    inject(DestroyRef).onDestroy(() => this.hidePeek());
     window.addEventListener('scroll', onScroll, { passive: true });
     inject(DestroyRef).onDestroy(() => window.removeEventListener('scroll', onScroll));
     const refresh = () => this.now.set(this.minute());

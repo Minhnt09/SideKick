@@ -209,41 +209,6 @@ select:focus-visible {
   color: var(--accent);
   background: var(--soft);
 }
-.date-line {
-  isolation: isolate;
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 16px;
-  align-items: center;
-  margin-bottom: 6px;
-  padding: 4px 0 10px;
-  overflow: hidden;
-  border-radius: 3px;
-}
-.date-number, .selected-date-label {
-  font-family: var(--calendar-serif);
-}
-.date-number {
-  background: var(--pop);
-  color: var(--pop-ink);
-  padding: 0 10px;
-  font-size: 68px;
-  line-height: 76px;
-  letter-spacing: -2px;
-  font-variant-numeric: lining-nums;
-}
-.selected-date-label {
-  white-space: pre-line;
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--text-secondary);
-}
-.selected-date-label:first-line {
-  color: var(--text-primary);
-  font-size: 23px;
-  font-weight: 600;
-}
 .week-controls {
   grid-column: 1/-1;
   display: flex;
@@ -407,10 +372,6 @@ select:focus-visible {
     font-size: 13px;
     padding: 6px;
   }
-  .date-line { gap: 8px; }
-  .date-number { font-size: 36px; line-height: 42px; }
-  .selected-date-label { font-size: 12px; }
-  .selected-date-label:first-line { font-size: 16px; }
   .week-controls {
     width: 100%;
     max-width: 328px;
@@ -481,9 +442,6 @@ select:focus-visible {
   .week-controls button:last-child {
     padding-inline: 6px;
   }
-}
-.date-number {
-  font-weight: 700;
 }
 .week-controls button[aria-label] {
   font-size: 24px;
@@ -730,11 +688,7 @@ app-quick-entry {
   }
 }
 
-/* The date and week controls share a row when space allows. */
 @media (min-width:1024px) {
-  .date-line { grid-template-columns:auto auto 1fr; }
-  .date-line .week-controls { grid-column:3; justify-self:end; background:var(--paper); border:1px solid var(--line); }
-  .date-number { font-size:58px; line-height:68px; }
   .task-overflow summary { display:grid; place-items:center; list-style:none; min-width:44px; min-height:44px; color:var(--text-secondary); }
   .task-overflow summary::-webkit-details-marker { display:none; }
   .task-overflow[open] { background:var(--soft); border-radius:10px; }

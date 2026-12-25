@@ -13,8 +13,12 @@
         @for (day of dates(); track day) {
           <button
             [class.other-month]="day.slice(0, 7) !== month().slice(0, 7)"
+            [class.has-work]="busyDays().has(day)"
+            [attr.data-color]="busyDays().get(day)?.color"
             [class.this-week]="state.days().includes(day)"
-            [attr.aria-label]="+day.slice(8) + ' tháng ' + +day.slice(5, 7) + ' năm ' + day.slice(0, 4)"
+            [attr.aria-label]="
+              +day.slice(8) + ' tháng ' + +day.slice(5, 7) + ' năm ' + day.slice(0, 4)
+            "
             [attr.aria-current]="day === state.today() ? 'date' : null"
             [attr.aria-pressed]="day === state.selectedDate()"
             (click)="chooseDay(day)"
@@ -24,14 +28,22 @@
         }
       </div>
     </section>
-    <section>
+    <section class="backlog" [class.empty]="!backlog().length">
       <h2>
-        Chưa xếp lịch <small>{{ backlog().length }} việc</small>
+        Chưa xếp lịch
+        @if (backlog().length) {
+          <small>{{ backlog().length }} việc</small>
+        }
       </h2>
       <div class="side-jobs">
         @for (task of backlog(); track task.id) {
           <button
             class="side-job"
+            [attr.data-backlog]="task.id"
+            [class.reorder-before]="reorder()?.id === task.id && !reorder()?.after"
+            [class.reorder-after]="reorder()?.id === task.id && reorder()?.after"
+            (keydown.alt.arrowup)="stepJob($event, task, -1)"
+            (keydown.alt.arrowdown)="stepJob($event, task, 1)"
             appPointerDrag
             (gesture)="gesture($event, task)"
             [attr.data-color]="task.color"
@@ -42,8 +54,13 @@
             ><b data-drag-mode="move" aria-hidden="true">⠿</b>
           </button>
         } @empty {
-          <button class="empty-job" (click)="workspace.requestForm('Chưa xếp lịch')">
-            + Tạo việc chờ
+          <button
+            class="empty-job"
+            (click)="workspace.requestForm('Chưa xếp lịch')"
+            aria-label="Tạo việc chờ"
+            title="Tạo việc chờ"
+          >
+            +
           </button>
         }
       </div>
@@ -74,21 +91,33 @@
         </svg>
       </button>
     }
-    <h2>
-      <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-0" /></svg>
-      Lịch tuần
-    </h2>
-    @if (state.wide() || progress().total) {
-      <p>Đã xong {{ progress().done }}/{{ progress().total }}</p>
-      <progress
-        [value]="progress().done"
-        [max]="progress().total || 1"
+    <h2>Lịch tuần</h2>
+    @if (progress().done) {
+      <span
+        class="week-ring"
+        role="progressbar"
         aria-label="Tiến độ công việc trong tuần"
-      ></progress>
-      @if (progress().complete) {
-        <p>Đã xong mọi việc trong tuần này</p>
-      }
+        [attr.aria-valuenow]="progress().done"
+        [attr.aria-valuemax]="progress().total"
+        [title]="'Đã xong ' + progress().done + '/' + progress().total"
+        [style.--done]="(progress().done / progress().total) * 100 + '%'"
+      ></span>
     }
+    <div class="week-controls">
+      <button
+        type="button"
+        aria-label="Tuần trước"
+        title="Tuần trước"
+        (click)="state.changeWeek(-7)"
+      >
+        ‹
+      </button>
+      <span class="week-range" aria-label="Tuần đang xem">{{ state.range() }}</span>
+      <button type="button" aria-label="Tuần sau" title="Tuần sau" (click)="state.changeWeek(7)">
+        ›
+      </button>
+      <button type="button" (click)="today()">Hôm nay</button>
+    </div>
   </div>
   <ng-content />
   <div class="calendar-actions">
@@ -103,19 +132,29 @@
         <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4 3h16M4 21h16M12 6v12m-4-8 4-4 4 4m-8 4 4 4 4-4" />
         </svg>
-        {{ expanded() ? 'Thu gọn ca làm' : 'Mở rộng ca làm' }}
       </button>
     }
     @if (state.wide()) {
-      <select
-        aria-label="Mật độ lịch"
-        [value]="density()"
-        (change)="prefs.set('density', $any($event.target).value)"
+      <label
+        class="density-picker"
+        [title]="
+          'Mật độ lịch · ' +
+          (density() === 'compact' ? 'Thu gọn' : density() === 'large' ? 'Mở rộng' : 'Tiêu chuẩn')
+        "
       >
-        <option value="compact">Thu gọn</option>
-        <option value="standard">Tiêu chuẩn</option>
-        <option value="large">Mở rộng</option>
-      </select>
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h5m4 0h9M8 4h4v4H8zM14 10h4v4h-4zM8 16h4v4H8z" />
+        </svg>
+        <select
+          aria-label="Mật độ lịch"
+          [value]="density()"
+          (change)="prefs.set('density', $any($event.target).value)"
+        >
+          <option value="compact">Thu gọn</option>
+          <option value="standard">Tiêu chuẩn</option>
+          <option value="large">Mở rộng</option>
+        </select>
+      </label>
       <button type="button" class="week-add" (click)="workspace.requestForm('Việc có lịch')">
         + Thêm việc
       </button>
@@ -136,13 +175,21 @@
         (click)="state.select(day)"
       >
         <span class="weekday" [class.sunday]="isSunday(day)">{{ weekday(day) }}</span>
-        <time [attr.datetime]="day" [class.sunday]="isSunday(day)" [hidden]="state.wide() && sidebar()">{{ day.slice(8) }}</time>
+        <time
+          [attr.datetime]="day"
+          [class.sunday]="isSunday(day)"
+          [hidden]="state.wide() && sidebar()"
+          >{{ day.slice(8) }}</time
+        >
       </button>
     }
   </div>
   <div
     class="calendar-scroll"
     #scroll
+    (touchstart)="swipeStart($event)"
+    (touchend)="swipeEnd($event)"
+    (touchcancel)="swipe = undefined"
     tabindex="0"
     aria-label="Lưới giờ từ 06:00 đến 24:00"
     (scroll)="hoverSlot.set(undefined)"
@@ -157,7 +204,10 @@
           <span class="clock-label" [style.top.px]="timeTop(now())">{{ time(now()) }}</span>
         }
         @for (hour of hours; track hour) {
-          <span class="calendar-hour" [style.top.px]="(hour - startHour) * hourHeight()"
+          <span
+            class="calendar-hour"
+            [class.covered]="coveredHour() === hour"
+            [style.top.px]="(hour - startHour) * hourHeight()"
             >{{ hour.toString().padStart(2, '0') }}:00</span
           >
         }
@@ -229,9 +279,11 @@
           @for (task of lane.tasks; track task.id) {
             <div
               class="calendar-task"
+              (pointerenter)="peek($event, task.original)"
+              (pointerleave)="hidePeek()"
+              (pointerdown)="hidePeek(); startHold($event, task.original)"
               [class.work-shift]="task.top < 0"
               [attr.data-task-id]="task.id"
-              (pointerdown)="startHold($event, task.original)"
               appPointerDrag
               (gesture)="gesture($event, task.original)"
               [class.drag-origin]="dragging()?.id === task.id"
@@ -257,14 +309,16 @@
               <button
                 type="button"
                 class="task-open"
-                [title]="task.title + ' · ' + time(task.start ?? 0) + '–' + time(task.end ?? 0)"
+                [attr.aria-description]="task.original.description"
                 [attr.aria-label]="
-                  task.top < 0 ? null : (task.status === 'done' ? '✓ ' : '') +
-                  task.title +
-                  ' ' +
-                  time(task.start ?? 0) +
-                  '–' +
-                  time(task.end ?? 0)
+                  task.top < 0
+                    ? null
+                    : (task.status === 'done' ? '✓ ' : '') +
+                      task.title +
+                      ' ' +
+                      time(task.start ?? 0) +
+                      '–' +
+                      time(task.end ?? 0)
                 "
                 (click)="openTask($event, task.original)"
               >
@@ -416,3 +470,20 @@
     }
   </dialog>
 </section>
+
+@if (previewCard(); as card) {
+  <div
+    class="task-peek"
+    aria-hidden="true"
+    [attr.data-color]="card.task.color"
+    [style.left.px]="card.x"
+    [style.top.px]="card.y"
+    [class.above]="card.above"
+  >
+    <strong>{{ card.task.title }}</strong>
+    <span>{{ time(card.task.start ?? 0) }}–{{ time(card.task.end ?? 0) }}</span>
+    @if (card.task.description) {
+      <p>{{ card.task.description }}</p>
+    }
+  </div>
+}

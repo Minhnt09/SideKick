@@ -153,17 +153,6 @@ export class Workspace {
   );
   readonly calendar = inject(CalendarState);
   readonly selectedDate = this.calendar.selectedDate;
-  readonly isSunday = computed(() => new Date(this.selectedDate() + 'T12:00:00').getDay() === 0);
-  readonly selectedLabel = computed(() => {
-    const date = this.selectedDate();
-    if (!date) return '';
-    const local = new Date(date + 'T12:00:00');
-    return (
-      new Intl.DateTimeFormat('vi-VN', { weekday: 'long' }).format(local) +
-      '\n' +
-      new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(local)
-    );
-  });
   readonly colors = colors;
   readonly categories = categories;
   readonly categoryLabels = [

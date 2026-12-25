@@ -60,3 +60,30 @@ for (const width of [390, 1180])
       await expect(page.locator('.task-time')).toHaveText('07:00–09:45');
     },
   );
+
+test('Vuốt ngang qua ranh giới tuần không mở form hay tạo việc', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2026-11-29T14:00:00+07:00'));
+  await page.goto('/');
+  const selected = page.locator('.day-heading.selected time');
+  await expect(selected).toHaveAttribute('datetime', '2026-11-29');
+  const cdp = await context.newCDPSession(page);
+  for (const [start, end, day] of [
+    [290, 90, '2026-11-30'],
+    [90, 290, '2026-11-29'],
+  ] as const) {
+    const touchPoints = (x: number) => [{ x, y: 420 }];
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: touchPoints(start),
+    });
+    for (let i = 1; i <= 6; i++)
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: touchPoints(start + ((end - start) * i) / 6),
+      });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(selected).toHaveAttribute('datetime', day);
+    await expect(page.locator('.planner-dialog,.calendar-task')).toHaveCount(0);
+  }
+});

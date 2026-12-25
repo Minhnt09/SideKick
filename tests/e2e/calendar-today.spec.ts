@@ -11,12 +11,12 @@ test('qua nửa đêm cập nhật Hôm nay, tuần và Nhập nhanh', async ({ 
   await expect(marker).toHaveAccessibleName(/29\/11\/2026/);
   await quick.fill('7h hôm nay làm báo cáo');
   await quick.press('Enter');
-  await expect(page.getByText('Đã xong 0/1', { exact: true })).toBeVisible();
+  await expect(page.locator('.week-ring')).toHaveCount(0);
 
   await page.clock.fastForward(5 * 60 * 1000);
   await expect(marker).toHaveAccessibleName(/30\/11\/2026/);
   await expect(selected).toHaveValue('30/11/2026');
-  await expect(page.getByText('Đã xong 0/0', { exact: true })).toBeVisible();
+  await expect(page.locator('.week-ring')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Tuần trước' }).click();
   await page.getByRole('button', { name: 'Hôm nay', exact: true }).click();
@@ -25,7 +25,7 @@ test('qua nửa đêm cập nhật Hôm nay, tuần và Nhập nhanh', async ({ 
   await quick.fill('8h hôm nay đọc sách');
   await quick.press('Enter');
   await expect(page.getByRole('status')).toContainText('30/11/2026');
-  await expect(page.getByText('Đã xong 0/1', { exact: true })).toBeVisible();
+  await expect(page.locator('.week-ring')).toHaveCount(0);
 });
 
 test('focus và visibilitychange cập nhật ngày, giữ ngày đã chọn khác', async ({ page }) => {

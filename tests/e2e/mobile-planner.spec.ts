@@ -134,7 +134,7 @@ test('Note mở danh sách ngay; chọn ghi chú mới mở ô soạn và không
   await expect(page.getByLabel('Tên', { exact: true })).toBeInViewport();
 });
 
-test('Nhập nhanh nằm cạnh Lịch tuần và tiến độ chỉ hiện khi có việc', async ({ page }) => {
+test('Nhập nhanh trong thanh lịch và ẩn tiến độ khi chưa hoàn thành việc', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const quick = page.getByRole('button', { name: 'Nhập nhanh', exact: true });
@@ -142,15 +142,15 @@ test('Nhập nhanh nằm cạnh Lịch tuần và tiến độ chỉ hiện khi 
   await expect(quick).toBeVisible();
   await expect(quick).toHaveCSS('position', 'static');
   await expect(header).not.toContainText('Đã xong');
-  await expect(header.locator('progress')).toHaveCount(0);
-  expect((await quick.boundingBox())!.y).toBeLessThan((await header.boundingBox())!.y + 20);
+  await expect(header.locator('.week-ring')).toHaveCount(0);
+  expect((await quick.boundingBox())!.y).toBeLessThan((await header.boundingBox())!.y + 60);
   expect((await page.locator('#selected-date-editor').boundingBox())!.width).toBeLessThan(50);
   await quick.click();
   const field = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
   await expect(field).toBeFocused();
   await field.fill('9h hôm nay họp nhóm');
   await field.press('Enter');
-  await expect(header).toContainText('Đã xong 0/1');
+  await expect(header.locator('.week-ring')).toHaveCount(0);
   await page.getByLabel('Đóng Nhập nhanh').click();
   await page.evaluate(() => window.scrollBy(0, 450));
   await expect(quick).not.toBeInViewport();

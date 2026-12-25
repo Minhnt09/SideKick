@@ -68,12 +68,6 @@
 .shell .calendar-task:not(.completed):not(.in-progress) {
   border-left-width: 4px;
 }
-@media (max-width: 1023px) {
-  .shell .date-line .week-controls {
-    width: 100%;
-    justify-content: space-between;
-  }
-}
 .shell .planner-wide .quick-pane .quick-panel {
   background: transparent;
 }

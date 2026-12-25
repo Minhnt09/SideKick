@@ -82,7 +82,8 @@ test('v1 import previews counts, restores all groups from empty browser, reimpor
   const a = await account();
   await configure(context);
   await login(page, a.email);
-  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await openSettings(page);
+  await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
   const fixture = fileURLToPath(new URL('./fixtures/v1.json', import.meta.url));
   await page.getByLabel('Khôi phục từ tệp', { exact: true }).setInputFiles(fixture);
   await expect(page.getByText('Ghi chú: 1', { exact: true })).toBeVisible();
@@ -111,7 +112,8 @@ test('v1 import previews counts, restores all groups from empty browser, reimpor
   await configure(fresh);
   const second = await fresh.newPage();
   await login(second, a.email);
-  await second.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await openSettings(second);
+  await second.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
   const downloading = second.waitForEvent('download');
   await second.getByRole('button', { name: 'Xuất bản sao', exact: true }).click();
   const download = await downloading;
@@ -213,6 +215,8 @@ test('lost response retries safely, offline reload retains edits, same browser c
   await expect(page.getByRole('button', { name: 'Mở bản nháp đã giữ' })).toBeEnabled();
   await logout.click();
   await expect(page.locator('.account-avatar')).toHaveAttribute('aria-label', 'Chưa đăng nhập');
+  await expect(page.locator('.settings-toggle')).toHaveAttribute('aria-expanded','false');
+  await openSettings(page);
   await expect(page.locator('.account-menu-toggle')).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveCount(0);
   await context.unroute('**/rest/v1/**');
@@ -312,7 +316,7 @@ test('account drag changes server schedule only after drop and undo writes a new
     y = box.y + 12;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y + 12, { steps: 8 });
+  await page.mouse.move(x, y + (await page.locator('.hour-line').first().boundingBox())!.height / 4, { steps: 8 });
   await expect(page.locator('.drag-preview')).toContainText('07:15');
   expect((await a.api.rpc('account_snapshot')).data.tasks[0].start).toBe(420);
   await page.mouse.up();
@@ -364,7 +368,8 @@ test('write outage keeps queued edit, read-only still exports, retry recovers', 
   );
   await addNote(page, 'Bản chờ khi chỉ đọc');
   await expect(page.getByLabel('Trạng thái đồng bộ', { exact: true })).toContainText('Chỉ đọc');
-  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await openSettings(page);
+  await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Xuất bản sao', exact: true }).click();
   const download = await downloading;
@@ -416,7 +421,8 @@ test('late backup read from A is discarded after switching to B in the same docu
   const a = await account(),
     b = await account();
   await login(page, a.email);
-  await page.getByRole('button', { name: 'Sao lưu', exact: true }).click();
+  await openSettings(page);
+  await page.getByRole('button', { name: /Dữ liệu và sao lưu/ }).click();
   await page.evaluate(() => {
     const original = File.prototype.text;
     File.prototype.text = async function () {
