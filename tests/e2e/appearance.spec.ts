@@ -11,14 +11,13 @@ test('Ngày được chọn có nền xanh chanh cả vào Chủ nhật tối', 
 });
 
 for (const colorScheme of ['light','dark'] as const) {
-  test('nút thường trung tính, Hoàn tác nổi bật và điều hướng có hình thái ' + colorScheme, async ({page}) => {
+  test('nút thêm việc xanh chanh, Hoàn tác nổi bật và điều hướng có hình thái ' + colorScheme, async ({page}) => {
     await page.emulateMedia({colorScheme});
     await page.goto('/');
-    const surface = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--surface-background').trim());
+    const primaryButton = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pop').trim());
     const undoBackground = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--undo-background').trim());
     const rgb = (hex: string) => 'rgb(' + (hex.slice(1).match(/../g) ?? []).map(channel => parseInt(channel,16)).join(', ') + ')';
-    await expect(page.getByRole('button',{name:'+ Thêm việc'})).toHaveCSS('background-color',rgb(surface));
-    const primaryButton = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pop').trim());
+    await expect(page.getByRole('button',{name:'+ Thêm việc'})).toHaveCSS('background-color',rgb(primaryButton));
     const selected = page.getByRole('button',{name:'Việc có lịch',exact:true});
     await expect(selected).toHaveAttribute('aria-pressed','true');
     await expect(selected).toHaveCSS('text-decoration-line','underline');

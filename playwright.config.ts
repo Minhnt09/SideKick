@@ -13,7 +13,7 @@ export default defineConfig({
     },
     {
       name: 'webkit-data',
-      testMatch: ['calendar-popup.spec.ts','workspace-views.spec.ts','task-board.spec.ts','finder.spec.ts', 'inbox-review.spec.ts', 'capture.spec.ts', 'app.spec.ts', 'manual.spec.ts', 'backup.spec.ts', 'quick.spec.ts'],
+      testMatch: ['calendar-overview.spec.ts','calendar-popup.spec.ts','workspace-views.spec.ts','task-board.spec.ts','finder.spec.ts', 'inbox-review.spec.ts', 'capture.spec.ts', 'app.spec.ts', 'manual.spec.ts', 'backup.spec.ts', 'quick.spec.ts'],
       use: { browserName: 'webkit' },
     },
     {

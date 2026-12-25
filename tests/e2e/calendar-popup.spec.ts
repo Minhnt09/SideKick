@@ -25,6 +25,7 @@ test.beforeEach(async ({ page }) => {
 for (const width of [320, 390, 1440]) {
   test('Sửa việc cuối ngày, lưu và giữ vị trí cuộn ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 760 });
+    if (width >= 1024) await page.getByLabel('Mật độ lịch').selectOption('standard');
     await add(page);
     const task = page.locator('.task-open');
     await task.scrollIntoViewIfNeeded();
@@ -111,6 +112,7 @@ test('Ctrl+D cuối ngày và thao tác nhanh bằng chuột phải', async ({ p
   await expect(task).toHaveCount(1);
 });
 test('Kéo tạo khoảng giờ và Alt kéo sao chép sang cột khác', async ({ page }) => {
+  await page.getByLabel('Mật độ lịch').selectOption('standard');
   const lane = page.locator('.calendar-lane').first();
   await lane.waitFor();
   const box = (await lane.boundingBox())!;

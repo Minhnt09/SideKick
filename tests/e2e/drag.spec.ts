@@ -24,6 +24,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-23T12:00:00+07:00'));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
+  if (page.viewportSize()!.width >= 1024) await page.getByLabel('Mật độ lịch').selectOption('standard');
 });
 test('chuột đổi giờ bước 15 và ngày; chỉ thả mới ghi, có Hoàn tác', async ({ page, context }) => {
   await create(page);

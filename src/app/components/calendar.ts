@@ -5,6 +5,7 @@ import { weekProgress } from '../../core/calendar/progress';
 import {
   Component,
   DestroyRef,
+  linkedSignal,
   effect,
   signal,
   ElementRef,
@@ -18,8 +19,9 @@ import { Workspace } from '../workspace';
 import { ClockService } from '../services/clock.service';
 import { CalendarState } from '../services/calendar-state.service';
 import type { Task } from '../../core/db/schemas';
-import { HOUR_HEIGHT, DAY_HEIGHT } from '../../core/calendar-view';
-import { formatDate } from '../../core/lib/date';
+import { preference } from '../services/view-preferences';
+import { HOUR_HEIGHT } from '../../core/calendar-view';
+import { formatDate, shiftDate, weekStart, daysInMonth } from '../../core/lib/date';
 import { formatTime, normalize } from '../../core/lib/time';
 
 @Component({
@@ -58,13 +60,42 @@ export class Calendar {
   readonly dragMessage = signal('');
   private session?: { task: Task; event: PointerGesture; scrollY: number };
   private frame?: number;
-  readonly pixels = minutesToPixels;
+  readonly prefs = preference('calendar');
+  readonly sidebar = computed(() => this.prefs.get('sidebar') !== 'closed');
+  readonly density = computed(() => this.prefs.get('density') ?? 'compact');
+  readonly month = linkedSignal(() => this.state.selectedDate().slice(0, 7) + '-01');
+  readonly weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  readonly dates = computed(() => {
+    const month = this.month();
+    const start = weekStart(month);
+    const last = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)));
+    const offset = (new Date(month + 'T12:00:00Z').getUTCDay() + 6) % 7;
+    return Array.from({ length: Math.ceil((offset + last) / 7) * 7 }, (_, i) =>
+      shiftDate(start, i),
+    );
+  });
+  browseMonth(delta: number) {
+    this.month.update((m) => shiftDate(m, delta < 0 ? -1 : 31).slice(0, 7) + '-01');
+  }
+  chooseDay(day: string) {
+    this.state.select(day);
+    this.month.set(day.slice(0, 7) + '-01');
+  }
+  readonly backlog = computed(() => this.tasks().filter((t) => !t.date && t.status !== 'done'));
+  private readonly available = signal(window.innerHeight - 320);
+  readonly hourHeight = computed(() => {
+    if (!this.state.wide() || this.density() === 'standard') return HOUR_HEIGHT;
+    if (this.density() === 'large') return 64;
+    return Math.max(24, Math.min(32, Math.floor((this.available() - this.shiftSpace()) / 18)));
+  });
+  readonly pixels = (minutes: number) =>
+    (minutesToPixels(minutes) * this.hourHeight()) / HOUR_HEIGHT;
   readonly startHour = 6;
   readonly startMinute = this.startHour * 60;
-  readonly timeTop = (minute: number) => minutesToPixels(minute - this.startMinute);
+  readonly timeTop = (minute: number) => this.pixels(minute - this.startMinute);
   gesture(event: PointerGesture, task: Task): void {
     if (event.phase === 'start') {
-      if (task.start === undefined || task.end === undefined || !task.date) return;
+      if (task.date && (task.start === undefined || task.end === undefined)) return;
       this.session = {
         task: { ...task },
         event,
@@ -91,7 +122,7 @@ export class Calendar {
           preview.start !== original.start ||
           preview.end !== original.end)
       ) {
-        if (event.copy)
+        if (event.copy && original.date)
           void this.workspace.copyAt(original, preview.date, preview.start, preview.end);
         else
           this.reschedule.emit({
@@ -117,7 +148,30 @@ export class Calendar {
     const origin = lanes.find((node) => node.dataset['date'] === task.date);
     const target = lane ?? origin;
     if (!target) return;
-    const delta = event.y - event.startY + window.scrollY - session.scrollY;
+    if (!task.date) {
+      const bounds = target.getBoundingClientRect();
+      const minute =
+        this.startMinute + Math.round(((event.y - bounds.top) * 4) / this.hourHeight()) * 15;
+      const start = Math.max(this.startMinute, Math.min(1425, minute));
+      this.dragging.set({
+        id: task.id,
+        title: task.title,
+        color: task.color,
+        date: target.dataset['date']!,
+        start,
+        end: Math.min(start + 60, 1440),
+        left: target.offsetLeft,
+        width: target.clientWidth,
+        valid:
+          !!lane &&
+          event.y >= Math.max(viewport.top, bounds.top) &&
+          event.y < Math.min(viewport.bottom, bounds.bottom),
+      });
+      return;
+    }
+    const delta =
+      ((event.y - event.startY + window.scrollY - session.scrollY) * HOUR_HEIGHT) /
+      this.hourHeight();
     const range =
       event.mode === 'resize'
         ? resizeRange(task.start ?? 0, task.end ?? 1, delta)
@@ -214,8 +268,7 @@ export class Calendar {
     { length: 25 - this.startHour },
     (_, index) => index + this.startHour,
   );
-  readonly dayHeight = DAY_HEIGHT - this.startHour * HOUR_HEIGHT;
-  readonly hourHeight = HOUR_HEIGHT;
+  readonly dayHeight = computed(() => (24 - this.startHour) * this.hourHeight());
   readonly time = formatTime;
   readonly date = formatDate;
   private readonly laneWidth = signal(0);
@@ -225,17 +278,16 @@ export class Calendar {
   readonly isShift = (task: Task) =>
     (task.end ?? 0) - (task.start ?? 0) >= 240 &&
     /^di\s+lam(?:\s+co\s+dinh)?$/.test(normalize(task.title.trim()));
-  readonly hasShift = computed(() =>
-    this.tasks().some(
-      (t) =>
-        t.date &&
-        (t.end ?? 0) > this.startMinute &&
-        (this.state.wide()
-          ? this.state.days().includes(t.date)
-          : t.date === this.state.selectedDate()) &&
-        this.isShift(t),
-    ),
-  );
+  readonly shiftCounts = computed(() => {
+    const days = this.state.wide() ? this.state.days() : [this.state.selectedDate()];
+    const counts = new Map(days.map((day) => [day, 0]));
+    for (const t of this.tasks()) {
+      if (t.date && counts.has(t.date) && (t.end ?? 0) > this.startMinute && this.isShift(t))
+        counts.set(t.date, counts.get(t.date)! + 1);
+    }
+    return Math.max(0, ...counts.values());
+  });
+  readonly hasShift = computed(() => this.shiftCounts() > 0);
   readonly overlap = signal('');
   showGroup(event: MouseEvent, id: string, panel: HTMLDialogElement) {
     this.overlap.set(id);
@@ -251,8 +303,8 @@ export class Calendar {
         .find((g) => g.id === this.overlap())?.items ?? [],
   );
   readonly shiftHeight = 60;
-  readonly shiftSpace = computed(
-    () => Math.max(0, ...this.placed().map((lane) => lane.shifts.length)) * this.shiftHeight,
+  readonly shiftSpace = computed(() =>
+    this.expanded() ? 0 : this.shiftCounts() * this.shiftHeight,
   );
   readonly placed = computed(() => {
     const days = this.state.wide() ? this.state.days() : [this.state.selectedDate()];
@@ -296,7 +348,7 @@ export class Calendar {
               top: Math.max(0, this.timeTop(row.task.start ?? this.startMinute)),
               height: Math.max(
                 20,
-                minutesToPixels(
+                this.pixels(
                   (row.task.end ?? this.startMinute) -
                     Math.max(this.startMinute, row.task.start ?? this.startMinute),
                 ),
@@ -482,7 +534,10 @@ export class Calendar {
         Math.max(
           this.startMinute,
           this.startMinute +
-            Math.floor(((event.clientY - lane.getBoundingClientRect().top) / HOUR_HEIGHT) * 12) * 5,
+            Math.round(
+              ((event.clientY - lane.getBoundingClientRect().top) / this.hourHeight()) * 12,
+            ) *
+              5,
         ),
       ),
     };
@@ -502,7 +557,7 @@ export class Calendar {
         1440,
         Math.max(
           this.startMinute,
-          this.startMinute + Math.round(((event.clientY - lane.top) * 12) / HOUR_HEIGHT) * 5,
+          this.startMinute + Math.round(((event.clientY - lane.top) * 12) / this.hourHeight()) * 5,
         ),
       );
       const start = Math.min(anchor.start, minute);
@@ -533,10 +588,13 @@ export class Calendar {
       const scroll = this.scroll()?.nativeElement;
       if (!scroll) return;
       this.state.wide();
-      const measure = () =>
+      const measure = () => {
+        const top = scroll.getBoundingClientRect().top + window.scrollY;
+        this.available.set(window.innerHeight - top - 40);
         this.laneWidth.set(
           scroll.querySelector('.calendar-lane')?.getBoundingClientRect().width ?? 0,
         );
+      };
       if (typeof ResizeObserver === 'undefined') {
         measure();
         window.addEventListener('resize', measure);
@@ -545,7 +603,12 @@ export class Calendar {
       }
       const observer = new ResizeObserver(measure);
       observer.observe(scroll);
-      onCleanup(() => observer.disconnect());
+      observer.observe(scroll.closest('.calendar')!);
+      window.addEventListener('resize', measure);
+      onCleanup(() => {
+        observer.disconnect();
+        window.removeEventListener('resize', measure);
+      });
     });
     const onScroll = () => this.condensed.set(window.scrollY > 200);
     window.addEventListener('scroll', onScroll, { passive: true });

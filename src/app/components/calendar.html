@@ -1,5 +1,79 @@
-<section class="calendar" aria-label="Lịch kế hoạch">
+@if (state.wide()) {
+  <aside class="calendar-side" [hidden]="!sidebar()" aria-label="Tiện ích lịch" id="calendar-side">
+    <section class="mini-month">
+      <div class="month-head">
+        <h2>Tháng {{ +month().slice(5, 7) }}, {{ month().slice(0, 4) }}</h2>
+        <button aria-label="Xem tháng trước" (click)="browseMonth(-1)">‹</button>
+        <button aria-label="Xem tháng sau" (click)="browseMonth(1)">›</button>
+      </div>
+      <div class="mini-days">
+        @for (label of weekdays; track label) {
+          <span>{{ label }}</span>
+        }
+        @for (day of dates(); track day) {
+          <button
+            [class.other-month]="day.slice(0, 7) !== month().slice(0, 7)"
+            [class.this-week]="state.days().includes(day)"
+            [attr.aria-label]="+day.slice(8) + ' tháng ' + +day.slice(5, 7) + ' năm ' + day.slice(0, 4)"
+            [attr.aria-current]="day === state.today() ? 'date' : null"
+            [attr.aria-pressed]="day === state.selectedDate()"
+            (click)="chooseDay(day)"
+          >
+            {{ +day.slice(8) }}
+          </button>
+        }
+      </div>
+    </section>
+    <section>
+      <h2>
+        Chưa xếp lịch <small>{{ backlog().length }} việc</small>
+      </h2>
+      <div class="side-jobs">
+        @for (task of backlog(); track task.id) {
+          <button
+            class="side-job"
+            appPointerDrag
+            (gesture)="gesture($event, task)"
+            [attr.data-color]="task.color"
+            [title]="task.title + ' · Kéo vào lịch hoặc nhấn để chọn giờ'"
+            (click)="workspace.schedule(task)"
+          >
+            <i aria-hidden="true"></i><span>{{ task.title }}</span
+            ><b data-drag-mode="move" aria-hidden="true">⠿</b>
+          </button>
+        } @empty {
+          <button class="empty-job" (click)="workspace.requestForm('Chưa xếp lịch')">
+            + Tạo việc chờ
+          </button>
+        }
+      </div>
+    </section>
+    <ng-content select=".quick-pane" />
+  </aside>
+}
+<section
+  class="calendar"
+  [class.compact-week]="state.wide() && density() === 'compact'"
+  [class.calendar-pane]="state.wide()"
+  [style.--hour.px]="hourHeight()"
+  aria-label="Lịch kế hoạch"
+>
   <div class="calendar-progress">
+    @if (state.wide()) {
+      <button
+        class="side-switch"
+        aria-controls="calendar-side"
+        [attr.aria-expanded]="sidebar()"
+        [attr.aria-label]="sidebar() ? 'Ẩn cột trái' : 'Hiện cột trái'"
+        [title]="sidebar() ? 'Ẩn cột trái' : 'Hiện cột trái'"
+        (click)="prefs.set('sidebar', sidebar() ? 'closed' : 'open')"
+      >
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M10 4v16" />
+        </svg>
+      </button>
+    }
     <h2>
       <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-0" /></svg>
       Lịch tuần
@@ -29,13 +103,27 @@
         <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4 3h16M4 21h16M12 6v12m-4-8 4-4 4 4m-8 4 4 4 4-4" />
         </svg>
-        {{ expanded() ? 'Gọn ca' : 'Mở ca' }}
+        {{ expanded() ? 'Thu gọn ca làm' : 'Mở rộng ca làm' }}
       </button>
     }
     <button type="button" aria-label="Xem danh sách việc" (click)="selectDay(state.selectedDate())">
       <svg class="symbol" aria-hidden="true"><use href="/icons/mobile-navigation.svg#tab-1" /></svg>
       Danh sách
     </button>
+    @if (state.wide()) {
+      <select
+        aria-label="Mật độ lịch"
+        [value]="density()"
+        (change)="prefs.set('density', $any($event.target).value)"
+      >
+        <option value="compact">Thu gọn</option>
+        <option value="standard">Tiêu chuẩn</option>
+        <option value="large">Mở rộng</option>
+      </select>
+      <button type="button" class="week-add" (click)="workspace.requestForm('Việc có lịch')">
+        + Thêm việc
+      </button>
+    }
   </div>
   <div class="calendar-days" [class.condensed]="condensed()">
     <span class="calendar-gutter" aria-hidden="true"></span>
@@ -65,7 +153,7 @@
   >
     <div
       class="calendar-grid"
-      [style.height.px]="dayHeight"
+      [style.height.px]="dayHeight()"
       [style.margin-top.px]="shiftSpace() || null"
     >
       <div class="calendar-gutter hours" aria-hidden="true">
@@ -73,7 +161,7 @@
           <span class="clock-label" [style.top.px]="timeTop(now())">{{ time(now()) }}</span>
         }
         @for (hour of hours; track hour) {
-          <span class="calendar-hour" [style.top.px]="(hour - startHour) * hourHeight"
+          <span class="calendar-hour" [style.top.px]="(hour - startHour) * hourHeight()"
             >{{ hour.toString().padStart(2, '0') }}:00</span
           >
         }
@@ -81,7 +169,7 @@
       @for (lane of placed(); track lane.day) {
         <div
           class="calendar-lane"
-          [style.height.px]="dayHeight"
+          [style.height.px]="dayHeight()"
           (click)="blank($event, lane.day)"
           (pointerdown)="beginRange($event, lane.day)"
           (pointerup)="finishRange($event)"
@@ -133,8 +221,11 @@
           }
           @if (range(); as selection) {
             @if (selection.date === lane.day) {
-              <div class="slot-range" [style.top.px]="timeTop(selection.start)"
-                [style.height.px]="pixels(selection.end-selection.start)">
+              <div
+                class="slot-range"
+                [style.top.px]="timeTop(selection.start)"
+                [style.height.px]="pixels(selection.end - selection.start)"
+              >
                 <span>{{ time(selection.start) }}–{{ time(selection.end) }}</span>
               </div>
             }
@@ -170,8 +261,9 @@
               <button
                 type="button"
                 class="task-open"
+                [title]="task.title + ' · ' + time(task.start ?? 0) + '–' + time(task.end ?? 0)"
                 [attr.aria-label]="
-                  (task.status === 'done' ? '✓ ' : '') +
+                  task.top < 0 ? null : (task.status === 'done' ? '✓ ' : '') +
                   task.title +
                   ' ' +
                   time(task.start ?? 0) +
@@ -205,7 +297,10 @@
               >
                 ⠿
               </button>
-              @if (task.height >= 44) {
+              @if (
+                task.height >= 44 ||
+                (state.wide() && density() === 'compact' && task.height >= 24 && task.columns === 1)
+              ) {
                 <button
                   type="button"
                   class="task-check"
@@ -252,35 +347,58 @@
   </div>
   @if (dragging(); as preview) {
     <p class="drag-feedback" role="status">
-      {{ preview.valid ? (preview.copy ? 'Thả để nhân đôi' : 'Thả để lưu') : 'Thả ngoài lưới sẽ hủy' }}: {{ date(preview.date) }},
-      {{ time(preview.start) }}–{{ time(preview.end) }}
+      {{
+        preview.valid ? (preview.copy ? 'Thả để nhân đôi' : 'Thả để lưu') : 'Thả ngoài lưới sẽ hủy'
+      }}: {{ date(preview.date) }}, {{ time(preview.start) }}–{{ time(preview.end) }}
     </p>
   }
   @if (dragMessage()) {
     <p class="drag-feedback" role="status">{{ dragMessage() }}</p>
   }
-  <dialog #menu class="task-menu" aria-label="Thao tác công việc"
-    (pointerdown)="menuPointerDown = true" (click)="menuClick($event)" (close)="!menu.open && selected.set(undefined)">
+  <dialog
+    #menu
+    class="task-menu"
+    aria-label="Thao tác công việc"
+    (pointerdown)="menuPointerDown = true"
+    (click)="menuClick($event)"
+    (close)="!menu.open && selected.set(undefined)"
+  >
     @if (selected(); as task) {
       <div>
-        <button (click)="menuAction('edit',task)">Chỉnh sửa</button>
-        <button (click)="menuAction('duplicate',task)" aria-keyshortcuts="Control+D Meta+D">Nhân đôi <kbd>Ctrl+D</kbd></button>
-        <button (click)="menuAction('toggle',task)">{{task.status === 'done' ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu hoàn thành'}}</button>
-        <hr>
-        <button (click)="menuAction('tomorrow',task)">Chuyển sang ngày mai</button>
-        <button (click)="menuAction('time',task)">Đổi thời gian</button>
-        <button (mouseenter)="showColors.set(true)" (click)="showColors.set(true)" [attr.aria-expanded]="showColors()">Đổi màu <span aria-hidden="true">⌄</span></button>
+        <button (click)="menuAction('edit', task)">Chỉnh sửa</button>
+        <button (click)="menuAction('duplicate', task)" aria-keyshortcuts="Control+D Meta+D">
+          Nhân đôi <kbd>Ctrl+D</kbd>
+        </button>
+        <button (click)="menuAction('toggle', task)">
+          {{ task.status === 'done' ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu hoàn thành' }}
+        </button>
+        <hr />
+        <button (click)="menuAction('tomorrow', task)">Chuyển sang ngày mai</button>
+        <button (click)="menuAction('time', task)">Đổi thời gian</button>
+        <button
+          (mouseenter)="showColors.set(true)"
+          (click)="showColors.set(true)"
+          [attr.aria-expanded]="showColors()"
+        >
+          Đổi màu <span aria-hidden="true">⌄</span>
+        </button>
         @if (showColors()) {
           <div class="swatches">
             @for (color of workspace.colors; track color; let i = $index) {
-              <button [attr.data-color]="color" [attr.aria-pressed]="task.color === color"
-                [title]="workspace.colorLabels[i]" [attr.aria-label]="workspace.colorLabels[i]"
-                (click)="dismissMenu(); workspace.recolor(task,color)"><span>{{task.color === color ? '✓' : ''}}</span></button>
+              <button
+                [attr.data-color]="color"
+                [attr.aria-pressed]="task.color === color"
+                [title]="workspace.colorLabels[i]"
+                [attr.aria-label]="workspace.colorLabels[i]"
+                (click)="dismissMenu(); workspace.recolor(task, color)"
+              >
+                <span>{{ task.color === color ? '✓' : '' }}</span>
+              </button>
             }
           </div>
         }
-        <hr>
-        <button class="delete-task" (click)="menuAction('delete',task)">Xóa</button>
+        <hr />
+        <button class="delete-task" (click)="menuAction('delete', task)">Xóa</button>
       </div>
     }
   </dialog>

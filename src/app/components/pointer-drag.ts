@@ -52,10 +52,12 @@ export class PointerDrag {
     const target = event.target as HTMLElement;
     const node = event.currentTarget as HTMLElement;
     const handle = target.closest<HTMLElement>('[data-drag-mode]');
-    if (!handle && (event.pointerType !== 'mouse' || !target.closest('.task-open'))) return;
+    if (!handle && (event.pointerType !== 'mouse' || !target.closest('.task-open,.side-job')))
+      return;
     const rect = node.getBoundingClientRect();
     const mode =
-      handle?.dataset['dragMode'] === 'resize' || (!handle && event.clientY >= rect.bottom - 6)
+      handle?.dataset['dragMode'] === 'resize' ||
+      (!handle && !node.matches('.side-job') && event.clientY >= rect.bottom - 6)
         ? 'resize'
         : 'move';
     this.suppressClick = false;
@@ -107,7 +109,15 @@ export class PointerDrag {
   private emit(phase: PointerGesture['phase']): void {
     const p = this.pointer;
     if (p)
-      this.gesture.emit({ phase, copy: p.copy, mode: p.mode, x: p.lastX, y: p.lastY, startX: p.x, startY: p.y });
+      this.gesture.emit({
+        phase,
+        copy: p.copy,
+        mode: p.mode,
+        x: p.lastX,
+        y: p.lastY,
+        startX: p.x,
+        startY: p.y,
+      });
   }
   private finish(phase: 'drop' | 'cancel'): void {
     const p = this.pointer;

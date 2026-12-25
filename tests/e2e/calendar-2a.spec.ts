@@ -18,6 +18,7 @@ async function createTask(page: Page, title: string, start: string, end: string,
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00+07:00'));
   await page.goto('/');
+  if (page.viewportSize()!.width >= 1024) await page.getByLabel('Mật độ lịch').selectOption('standard');
 });
 
 test('quy tắc chọn ngày, đổi tuần, Hôm nay và giữ tuần khi mở Note', async ({ page }) => {

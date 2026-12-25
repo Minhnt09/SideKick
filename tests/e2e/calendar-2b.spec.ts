@@ -12,6 +12,7 @@ async function createTask(page: Page, title: string, start = '07:00', end = '08:
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-29T12:00:00+07:00'));
   await page.goto('/');
+  if (page.viewportSize()!.width >= 1024) await page.getByLabel('Mật độ lịch').selectOption('standard');
 });
 test('ô trống mở form điền sẵn, focus tên, lỗi giữ bản nháp và chỉ ghi sau lưu', async ({
   page,

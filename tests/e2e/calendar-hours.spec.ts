@@ -1,6 +1,11 @@
 import { editorSubmit } from '../editor-selectors';
 import { expect, test, type Page } from '@playwright/test';
 
+// These geometry regressions use the standard 48 px hour.
+test.beforeEach(async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('sidekick:local:calendar',JSON.stringify({density:'standard'})));
+});
+
 async function create(page: Page, title: string, start: string, end: string, color?: string) {
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill(title);

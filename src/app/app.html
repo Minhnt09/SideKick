@@ -227,7 +227,7 @@
     }
     <div class="planner-layout" [class.planner-wide]="state.inPlanner() && state.calendar.wide()">
       @if (state.inPlanner()) {
-        <section class="calendar-pane" aria-label="Lịch và việc">
+        <section class="planner-week" [class.calendar-pane]="!state.calendar.wide()" aria-label="Lịch và việc">
           @defer (on immediate) {
           <app-calendar
             [tasks]="state.service.data().tasks"
@@ -239,10 +239,13 @@
             (adjust)="state.open($event)"
           >
             @if (!state.calendar.wide()) {
-              @defer (on immediate) {
-                <app-quick-entry />
-              }
+              @defer (on immediate) { <app-quick-entry /> }
             }
+            <section class="quick-pane" aria-label="Nhập nhanh">
+              @if (state.calendar.wide()) {
+                @defer (on immediate) { <app-quick-entry /> }
+              }
+            </section>
           </app-calendar>
           } @placeholder { <p role="status">Đang mở lịch…</p> } @error { <button (click)="reloadPage()">Tải lại lịch</button> }
           @if (!state.calendar.wide()) {
@@ -254,10 +257,6 @@
         </section>
       }
       @if (state.inPlanner() && state.calendar.wide()) {
-        <section class="planner-card quick-pane" aria-label="Nhập nhanh">
-          @defer (on immediate) { <app-quick-entry /> }
-          <button type="button" (click)="state.requestForm('Việc có lịch')">+ Thêm việc</button>
-        </section>
         <section class="planner-tools planner-card" aria-label="Danh sách công việc">
           @defer (on immediate) {
             <app-record-list context="Việc có lịch" />

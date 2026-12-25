@@ -278,7 +278,7 @@ select:focus-visible {
 }
 .planner-wide {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "quick" "calendar" "tools";
+  grid-template-areas: "calendar" "tools";
 }
 .planner-wide .calendar-pane,
 .planner-card,

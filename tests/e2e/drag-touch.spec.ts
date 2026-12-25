@@ -20,6 +20,7 @@ for (const width of [390, 1180])
       await page.clock.setFixedTime(new Date('2026-11-23T12:00:00+07:00'));
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
+      if (width >= 1024) await page.getByLabel('Mật độ lịch').selectOption('standard');
       await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
       await page.getByLabel('Tên', { exact: true }).fill('Cảm ứng');
       await page.getByLabel('Giờ bắt đầu').fill('07:00');

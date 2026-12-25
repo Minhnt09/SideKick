@@ -7,6 +7,7 @@ test('tự cuộn hai mép khi kéo, dừng tại giới hạn và chưa thả c
   await page.setViewportSize({ width: 1440, height: 720 });
   await page.clock.install({ time: new Date('2026-11-23T12:00:00+07:00') });
   await page.goto('/');
+  if (page.viewportSize()!.width >= 1024) await page.getByLabel('Mật độ lịch').selectOption('standard');
   await page.getByRole('button', { name: '+ Thêm việc', exact: true }).click();
   await page.getByLabel('Tên', { exact: true }).fill('Cuộn sát mép');
   await page.getByLabel('Giờ bắt đầu').fill('07:00');

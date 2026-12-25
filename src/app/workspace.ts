@@ -561,7 +561,13 @@ export class Workspace {
     this.open(undefined, screen);
   }
   schedule(row: RecordValue): void {
-    this.open(row, 'Việc có lịch', () => { this.scheduled = true; });
+    this.open(row, 'Việc có lịch', () => {
+      this.scheduled = true;
+      if (this.inPlanner()) {
+        this.original = this.formState();
+        this.draft.markSaved();
+      }
+    });
   }
   open(row?: RecordValue, origin: Screen = this.screen(), configure?: () => void): void {
     if (this.busy()) return;

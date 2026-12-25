@@ -1,7 +1,7 @@
 import { editorSubmit } from '../editor-selectors';
 import { expect, test } from '@playwright/test';
 
-test('ẩn bảng chi tiêu dưới lịch, nhập nhanh phía trên và lưu dữ liệu', async ({ page }) => {
+test('ẩn bảng chi tiêu dưới lịch, nhập nhanh bên trái và lưu dữ liệu', async ({ page }) => {
   // The first lane is Monday. Keep the same day selected after reloading the expense page.
   await page.clock.setFixedTime(new Date('2026-12-21T10:00:00+07:00'));
   await page.setViewportSize({ width: 1440, height: 1100 });
@@ -16,8 +16,8 @@ test('ẩn bảng chi tiêu dưới lịch, nhập nhanh phía trên và lưu d�
   await expect(report).toHaveCount(0);
   const c = (await calendar.boundingBox())!;
   const q = (await quick.boundingBox())!;
-  expect(q.y + q.height).toBeLessThan(c.y);
-  expect(q.width).toBe(c.width);
+  expect(q.x + q.width).toBeLessThan(c.x);
+  expect(q.width).toBe(272);
   const lane = page.locator('.calendar-lane').first();
   const laneBox = (await lane.boundingBox())!;
   const scrollBox = (await page.locator('.calendar-scroll').boundingBox())!;
@@ -74,7 +74,7 @@ for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
     await expect(page.locator('.calendar-pane')).toBeVisible();
-    await expect(page.locator('.planner-wide > .planner-card')).toHaveCount(2);
+    await expect(page.locator('.calendar-side > section')).toHaveCount(3);
     await expect(page.locator('app-expenses')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

@@ -70,7 +70,7 @@
         aria-describedby="quick-limit"
         (paste)="paste($event)"
         autocomplete="off"
-        [placeholder]="inline() ? (state.calendar.wide() ? 'Nội dung và số tiền' : 'Nhập nhanh…') : '7h mai đi học hoặc ăn cơm 40k'"
+        [placeholder]="inline() ? (state.calendar.wide() ? 'Nội dung và số tiền' : 'Nhập nhanh…') : state.calendar.wide() ? '7h mai đi học…' : '7h mai đi học hoặc ăn cơm 40k'"
       />
       <button type="submit" [disabled]="state.busy()">
         <span>Thực hiện</span>
