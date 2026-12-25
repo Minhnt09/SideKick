@@ -1,6 +1,6 @@
 // Plain notes remain plain. Structured notes alternate paragraphs and inserts.
 export type Grid = { kind: 'table' | 'columns'; rows: string[][] };
-export type Photo = { kind: 'image'; src: string };
+export type Photo = { kind: 'image'; width?: number; src: string };
 export type Part = string | Grid | Photo;
 const prefix = '[SideKick:note:1]\n';
 export const noteLimit = 50000;
@@ -9,6 +9,7 @@ function validInsert(value: unknown): value is Grid | Photo {
   if (!value || typeof value !== 'object' || !('kind' in value)) return false;
   if (value.kind === 'image')
     return (
+      (!('width' in value) || (typeof value.width === 'number' && value.width >= 15 && value.width <= 100)) &&
       'src' in value &&
       typeof value.src === 'string' &&
       /^data:image\/(?:png|jpeg|webp);base64,[a-zA-Z0-9+/]+={0,2}$/.test(value.src)

@@ -549,3 +549,67 @@
   .note-editor .insert-tools button {padding-inline:6px;min-height:44px}
   .note-editor .block-tools button {padding-inline:5px;min-height:44px}
 }
+
+.shell .notes-sidebar .notes-selection-bar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:6px 0; gap:4px; font-size:13px;
+}
+.shell .notes-selection-bar :is(button,label),.shell .open-trash {
+  margin:0; min-height:34px; font-size:13px; white-space:nowrap; padding:4px 7px;
+}
+.shell .open-trash {display:grid;place-items:center; width:36px; background:transparent;border:0}
+.shell .notes-sidebar input[type=checkbox] {
+  appearance:none; display:grid; place-items:center; flex:none;
+  width:17px;height:17px; min-height:17px; margin:0;padding:0;
+  border:1px solid var(--control-border); border-radius:50%; cursor:pointer;
+}
+.shell .notes-sidebar input[type=checkbox]:is(:checked,:indeterminate) {
+  background:var(--accent);border-color:var(--accent);color:var(--paper);
+}
+.shell .notes-sidebar input[type=checkbox]:checked::after {content:'✓';font: bold 12px/1 sans-serif}
+.shell .notes-sidebar input[type=checkbox]:indeterminate::before {content:'−';font: bold 12px/1 sans-serif}
+.shell .note-row:has(.note-select-checkbox) {grid-template-columns:32px minmax(0,1fr) auto;align-items:center}
+.shell .note-select-checkbox {margin:0;display:grid;place-items:center;min-height:44px;cursor:pointer}
+.shell .note-row:has(.note-select-checkbox) .note-open {padding:7px 3px;gap:2px}
+.shell .note-open strong {font-size:15px}
+.shell .note-preview {font-size:13px}
+.shell .note-menu summary {min-width:32px;padding-inline:3px}
+.shell .note-row + .note-row {margin-top:5px}
+
+app-note-photo {display:block; min-width:0}
+.photo-frame {position:relative;max-width:100%}
+.shell .photo-open {border:0;background:transparent;width:100%;padding:0;display:block;cursor:zoom-in}
+.shell .photo-frame .photo-open img {display:block;width:100%;height:auto;max-height:none;border-radius:8px}
+.size-grip {position:absolute;right:-11px;top:0;height:100%;width:24px;display:grid;place-items:center;cursor:ew-resize;touch-action:none;user-select:none}
+.size-grip::before {content:'';height:clamp(14px,42%,42px);width:6px;border-radius:9px;background:var(--accent);border:2px solid var(--paper);box-shadow:0 0 3px #0004}
+.shell dialog.photo-viewer[open] {
+  width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;
+  border:0;background:#111e;overflow:auto;display:grid;align-items:center;border-radius:0;
+}
+.shell .photo-viewer .photo-close {position:fixed;right:16px;top:16px;border-radius:50%;width:44px;z-index:2;color:white;background:#141414de;font-size:24px;border:1px solid #fff6}
+.shell .photo-viewer .photo-zoom {width:fit-content;max-width:none;margin:auto;padding:0;cursor:zoom-in;background:none;border:0}
+.shell .photo-viewer .photo-zoom img {display:block;width:96vw;height:94dvh;object-fit:contain;max-width:96vw;max-height:94dvh;border-radius:0}
+.shell .photo-viewer .zoomed {cursor:zoom-out}
+.shell .photo-viewer .zoomed img {width:160vw;height:auto;max-width:none;max-height:none}
+
+.shell .note-bin[open] {
+  display:flex;flex-direction:column;width:min(700px,94vw);height:min(720px,86dvh);max-height:90dvh;
+  border:1px solid var(--divider);border-radius:14px;color:var(--text-primary);background:var(--paper);padding:0;
+}
+.note-bin::backdrop {background:#10140d70}
+.note-bin :is(header,footer) {display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px}
+.note-bin header {border-bottom:1px solid var(--divider)}
+.note-bin h2 {font-size:18px;margin:0;flex:1}
+.note-bin header button {border:0;background:transparent;font-size:23px}
+.note-bin footer {border-top:1px solid var(--divider);flex-wrap:wrap}
+.note-bin :is(.bin-list,.bin-preview) {flex:1;overflow:auto;padding:14px 20px;overflow-wrap:anywhere}
+.note-bin .bin-list button {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--divider);background:transparent;padding:14px 4px}
+.bin-list button :is(strong,span) {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bin-list span {grid-column:1/-1;font-size:14px;font-weight:400}
+.note-bin :is(small,.bin-list span) {color:var(--text-secondary)}
+.note-bin .bin-list button:hover {background:var(--wash)}
+.bin-preview :is(p,td) {white-space:pre-wrap;line-height:1.6}
+.bin-grid {overflow:auto}
+.bin-grid table {width:100%;border-collapse:collapse}
+.bin-grid td {min-width:100px;padding:8px;border:1px solid var(--line);vertical-align:top}
+.bin-grid.columns td {border:0}

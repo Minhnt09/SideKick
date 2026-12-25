@@ -1,3 +1,4 @@
+import { trackNoteChanges } from './note-trash';
 import type { Clock } from '../lib/time';
 import { createId } from '../lib/id';
 import type { Database } from '../db/database';
@@ -31,6 +32,7 @@ export class Operations {
         this.db.settings,
         this.db.outbox,
         this.db.undoEntries,
+        this.db.localState,
       ],
       async () => {
         const images: Image[] = [];
@@ -68,6 +70,7 @@ export class Operations {
           images.push({ table: change.table, id, before, after });
         }
         const result = { id: createId(), at: this.clock().toISOString(), images, dataRev: await this.db.advance() };
+        await trackNoteChanges(this.db, images, result.at);
         await this.persist(result);
         return result;
       },
@@ -89,6 +92,7 @@ export class Operations {
         this.db.settings,
         this.db.outbox,
         this.db.undoEntries,
+        this.db.localState,
       ],
       async () => {
         // Re-read under the write lock. A second tab may have undone or evicted this entry.
@@ -119,6 +123,7 @@ export class Operations {
           else await table.put(restored!);
           inverse.push({ table: image.table, id: image.id, before: current, after: restored });
         }
+        await trackNoteChanges(this.db, inverse, this.clock().toISOString());
         const dataRev = await this.db.advance();
         if (this.db.accountId)
           await this.db.outbox.add({

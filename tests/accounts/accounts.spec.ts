@@ -277,7 +277,6 @@ test('two devices retain both conflict versions, remote deletion arrives, explic
   await retry(second);
   await synced(second);
   await second.getByRole('button', { name: 'Cài đặt', exact: true }).click();
-  await second.getByRole('button', { name: 'Chọn', exact: true }).click();
   await second.getByRole('checkbox', { name: 'Chọn ghi chú Chung', exact: true }).check();
   await second.getByRole('button', { name: 'Xóa 1 ghi chú', exact: true }).click();
   await second.getByRole('dialog', { name: 'Xóa 1 ghi chú?' }).getByRole('button', { name: 'Xóa ghi chú', exact: true }).click();
@@ -792,4 +791,27 @@ test('MB Smart isolates diagnostics and holds a debit for its TCB counterpart',a
   await dialog.getByLabel('Phím tắt kết nối').selectOption('MBSMART');
   await expect(dialog.getByRole('link',{name:/Tải SideKick MB Smart/})).toHaveAttribute('href','/SideKick-MB-Smart.shortcut');
   await expect(dialog).toContainText('Không nhận ra số tiền và chiều giao dịch');
+});
+
+test('Note trash restores and permanently removes only deleted notes',async({page,context})=>{
+ const a=await account();
+ await configure(context);
+ await login(page,a.email);
+ await addNote(page,'Ghi chú trong thùng rác');
+ await synced(page);
+ const bin=page.getByRole('dialog',{name:'Thùng rác ghi chú'});
+ for(const action of ['Khôi phục','Xóa hẳn']){
+   await page.locator('.note-select-checkbox input').check();
+   await page.getByRole('button',{name:'Xóa 1 ghi chú',exact:true}).click();
+   await page.getByRole('button',{name:'Xóa ghi chú',exact:true}).click();
+   await expect(page.locator('.note-row')).toHaveCount(0);
+   await page.locator('.open-trash').click();
+   await bin.locator('.bin-list button').click();
+   if(action==='Xóa hẳn')page.once('dialog',d=>d.accept());
+   await bin.getByText(action,{exact:true}).click();
+   await expect(bin).toContainText('Thùng rác trống');
+   await bin.getByLabel('Đóng thùng rác').click();
+   await expect(page.locator('.note-row')).toHaveCount(action==='Khôi phục'?1:0);
+   expect((await a.api.rpc('trash_list')).data).toEqual([]);
+ }
 });

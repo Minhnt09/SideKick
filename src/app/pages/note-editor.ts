@@ -1,3 +1,4 @@
+import { NotePhoto } from './note-photo';
 import {
   Component,
   ElementRef,
@@ -14,6 +15,7 @@ import { compressImage } from './note-image';
 
 @Component({
   selector: 'app-note-editor',
+  imports: [NotePhoto],
   templateUrl: './note-editor.html',
 })
 export class NoteEditor {
@@ -151,12 +153,20 @@ export class NoteEditor {
     }
   }
 
+  resize(i: number, width: number) {
+    const parts = [...this.parts()];
+    const image = parts[i];
+    if(typeof image === 'string' || image.kind !== 'image') return;
+    parts[i] = {...image,width};
+    this.commit(parts);
+  }
+
   remove(i: number) {
     const parts = [...this.parts()];
     const block = parts[i];
     if (typeof block === 'string') return;
     if (
-      (block.kind === 'image' || block.rows.flat().some(Boolean)) &&
+      block.kind !== 'image' && block.rows.flat().some(Boolean) &&
       !confirm('Xóa khối này khỏi ghi chú?')
     )
       return;

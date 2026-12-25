@@ -1,0 +1,83 @@
+<dialog
+  #bin
+  class="note-bin"
+  aria-label="Thùng rác ghi chú"
+  (close)="close()"
+  (cancel)="busy() && $event.preventDefault()"
+>
+  <header>
+    @if (selected()) {
+      <button
+        type="button"
+        (click)="selected.set(undefined)"
+        [disabled]="busy()"
+        aria-label="Trở lại thùng rác"
+      >
+        ‹
+      </button>
+    }
+    <h2>Thùng rác</h2>
+    <button type="button" (click)="bin.close()" [disabled]="busy()" aria-label="Đóng thùng rác">
+      ×
+    </button>
+  </header>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (selected(); as item) {
+    <article class="bin-preview">
+      <h3>{{ item.row.title }}</h3>
+      @for (part of content(); track $index) {
+        @if (typeof part === 'string') {
+          <p>{{ part }}</p>
+        } @else if (part.kind === 'image') {
+          <app-note-photo [photo]="part" />
+        } @else {
+          <div class="bin-grid" [class.columns]="part.kind === 'columns'">
+            <table>
+              <tbody>
+                @for (row of part.rows; track $index) {
+                  <tr>
+                    @for (cell of row; track $index) {
+                      <td>{{ cell }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </article>
+    <footer>
+      <button type="button" class="note-delete" [disabled]="busy()" (click)="change('purge')">
+        Xóa hẳn
+      </button>
+      <button type="button" class="gold" [disabled]="busy()" (click)="change('restore')">
+        Khôi phục
+      </button>
+    </footer>
+  } @else {
+    <div class="bin-list">
+      @for (item of items(); track item.token) {
+        <button type="button" (click)="selected.set(item)" [disabled]="busy()">
+          <strong>{{ item.row.title }}</strong>
+          <small>{{ date.format(stateDate(item.at)) }}</small>
+          <span>{{ noteText(item.row.body).slice(0, 140) }}</span>
+        </button>
+      } @empty {
+        @if (!error()) {
+          <p>{{ busy() ? 'Đang tải…' : 'Thùng rác trống' }}</p>
+        }
+      }
+    </div>
+    @if (items().length) {
+      <footer>
+        <small>Giữ trong 30 ngày</small>
+        <button type="button" class="note-delete" [disabled]="busy()" (click)="change('empty')">
+          Làm rỗng thùng rác
+        </button>
+      </footer>
+    }
+  }
+</dialog>

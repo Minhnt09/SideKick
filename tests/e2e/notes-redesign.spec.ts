@@ -10,7 +10,6 @@ async function note(page: Page, title: string, body: string) {
   await expect(page.locator('form.note-composer')).toHaveCount(0);
 }
 async function choose(page: Page, titles: string[]) {
-  await page.getByRole('button', { name: 'Chọn', exact: true }).click();
   for (const title of titles) await page.getByRole('checkbox', { name: 'Chọn ghi chú ' + title, exact: true }).check();
 }
 async function confirmDelete(page: Page, count: number) {
@@ -69,8 +68,7 @@ test('xóa ghi chú đang sửa hỏi giữ bản nháp; chọn tất cả chỉ
   await page.locator('.note-open').filter({ hasText: 'Ý tưởng' }).click();
   await page.getByLabel('Nội dung', { exact: true }).fill('Chưa lưu');
   await page.getByLabel('Tìm ghi chú').fill('y tuong');
-  await page.getByRole('button', { name: 'Chọn', exact: true }).click();
-  await page.getByRole('checkbox', { name: 'Chọn tất cả kết quả' }).check();
+  await page.getByRole('checkbox', { name: 'Chọn tất cả' }).check();
   await confirmDelete(page, 1);
   const guard = page.getByRole('dialog', { name: 'Thay đổi chưa lưu' });
   await guard.getByRole('button', { name: 'Tiếp tục sửa', exact: true }).click();
@@ -187,3 +185,43 @@ test('điện thoại trở về đúng thẻ sau khi đọc ghi chú', async ({
   await expect(card).toBeFocused();
   await expect(card).toBeInViewport();
 });
+
+for (const width of [390, 1440]) {
+  test('Thùng rác ghi chú, khôi phục và xóa hẳn ' + width, async ({page})=>{
+    await page.setViewportSize({width,height:900});
+    await page.goto('/note');
+    await note(page,'Thứ hai','Nội dung thứ hai');
+    await note(page,'Thứ ba','Nội dung thứ ba');
+    const all=page.getByRole('checkbox',{name:'Chọn tất cả',exact:true});
+    await all.check();
+    const rect=(await all.boundingBox())!;
+    const del=(await page.locator('.notes-selection-bar button').boundingBox())!;
+    expect(Math.abs(rect.y+rect.height/2-del.y-del.height/2)).toBeLessThan(3);
+    await confirmDelete(page,2);
+    await expect(page.locator('.note-row')).toHaveCount(0);
+    await page.reload();
+    const bin=page.getByRole('dialog',{name:'Thùng rác ghi chú'});
+    const open=page.getByRole('button',{name:'Thùng rác',exact:true});
+    await open.click();
+    await bin.getByText('Thứ hai',{exact:true}).click();
+    await expect(bin.locator('article')).toContainText('Nội dung thứ hai');
+    await expect(bin.locator('input,textarea')).toHaveCount(0);
+    await bin.getByText('Khôi phục',{exact:true}).click();
+    await expect(page.locator('.note-row')).toHaveCount(1);
+    await bin.getByText('Thứ ba',{exact:true}).click();
+    page.once('dialog',d=>d.accept());
+    await bin.getByText('Xóa hẳn',{exact:true}).click();
+    await expect(bin).toContainText('Thùng rác trống');
+    await bin.getByLabel('Đóng thùng rác').click();
+    await all.check();
+    await confirmDelete(page,1);
+    await expect(page.locator('.note-row')).toHaveCount(0);
+    await open.click();
+    page.once('dialog',d=>d.accept());
+    await bin.getByText('Làm rỗng thùng rác').click();
+    await expect(bin).toContainText('Thùng rác trống');
+    await page.reload();
+    await open.click();
+    await expect(bin).toContainText('Thùng rác trống');
+  });
+}

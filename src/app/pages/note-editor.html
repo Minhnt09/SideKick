@@ -61,9 +61,7 @@
     } @else {
       <div class="note-block" [class.note-columns]="part.kind === 'columns'">
         @if (part.kind === 'image') {
-          <a [href]="part.src" download="anh-ghi-chu" title="Tải ảnh đã nén"
-            ><img [src]="part.src" alt="Ảnh trong ghi chú"
-          /></a>
+          <app-note-photo [photo]="part" [editable]="true" (resized)="resize(i,$event)" />
         } @else {
           <div class="grid-scroll">
             <div

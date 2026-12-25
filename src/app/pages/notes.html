@@ -69,8 +69,8 @@
       <h3>
         Tất cả ghi chú <span>{{ state.service.data().notes.length }}</span>
       </h3>
-      <button type="button" [attr.aria-pressed]="selecting()" (click)="toggleSelection()">
-        {{ selecting() ? 'Xong' : 'Chọn' }}
+      <button type="button" class="open-trash" aria-label="Thùng rác" title="Thùng rác" (click)="state.guest() ? state.showAccount() : trash.show()">
+        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
       </button>
     </div>
     <div class="note-filters">
@@ -104,15 +104,16 @@
         </div>
       </details>
     </div>
-    @if (selecting()) {
+    @if (notes().length) {
       <div class="notes-selection-bar">
         <label class="checkbox"
           ><input
             type="checkbox"
+            [disabled]="!state.service.data().notes.length"
             [checked]="allSelected()"
             [indeterminate]="selectedNotes().length > 0 && !allSelected()"
             (change)="toggleAll()"
-          />Chọn tất cả kết quả</label
+          />Chọn tất cả</label
         >
         <button
           type="button"
@@ -131,7 +132,7 @@
           [class.note-selected]="note.id === draftPreview()?.id"
           [class.note-checked]="selected().has(note.id)"
         >
-          @if (selecting() && note.rev > 0) {
+          @if (note.rev > 0) {
             <label class="note-select-checkbox"
               ><input
                 type="checkbox"
@@ -154,7 +155,7 @@
               <span class="note-live-status">Chưa lưu</span>
             }
           </button>
-          @if (!selecting() && note.rev > 0) {
+          @if (note.rev > 0) {
             <details class="note-menu" name="note-options" #menu>
               <summary aria-label="Tùy chọn ghi chú">···</summary>
               <div class="note-menu-actions">
@@ -202,7 +203,7 @@
       ×
     </button>
   </div>
-  <p>Các ghi chú đã chọn sẽ bị xóa.</p>
+  <p>Ghi chú sẽ được chuyển vào thùng rác trong 30 ngày.</p>
   <div class="actions">
     <button type="button" (click)="cancelDelete()">Hủy</button
     ><button type="button" class="note-delete" [disabled]="state.busy()" (click)="confirmDelete()">
@@ -210,3 +211,5 @@
     </button>
   </div>
 </dialog>
+
+<app-note-trash #trash />

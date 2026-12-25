@@ -26,6 +26,15 @@ begin
   assert (select rev=3 and body='Nội dung' from public.notes where user_id=u and id='x');
   perform public.apply_command_v2(gen_random_uuid(),jsonb_build_array(c||'{"expectedRev":3}'));
   assert not public.trash_restore(x);
+  assert not has_function_privilege('anon','public.note_trash_purge(uuid[])','execute');
+  x:=(public.trash_list()->0->>'token')::uuid;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
+  assert public.note_trash_purge(array[x])=0;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',u)::text,true);
+  insert into private.trash(owner,kind,rid,payload) values(u,'tasks','x','{}');
+  assert public.note_trash_purge(array(select token from private.trash where owner=u))=1;
+  assert not public.trash_restore(x);
+  assert exists(select 1 from private.trash where owner=u and kind='tasks');
   delete from auth.users where id=u;
   assert not exists(select 1 from private.trash where owner=u);
 end $$;

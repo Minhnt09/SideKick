@@ -1,3 +1,4 @@
+import { NoteTrash } from './note-trash';
 import { noteText } from '../../core/lib/note-content';
 import {
   Component,
@@ -22,7 +23,7 @@ import type { Note } from '../../core/db/schemas';
 
 import { NoteEditor } from './note-editor';
 @Component({
-  imports: [FormsModule, Autofocus, NoteEditor],
+  imports: [FormsModule, Autofocus, NoteEditor, NoteTrash],
   templateUrl: './notes.html',
   host: { '(document:visibilitychange)': 'onVisibilityChange()' },
 })
@@ -67,7 +68,6 @@ export class NotesPage {
     if (document.hidden && !this.state.error()) void this.flush();
   }
   readonly sort = signal('updated');
-  readonly selecting = signal(false);
   readonly selected = signal(new Set<string>());
   readonly pendingDelete = signal<Note[]>([]);
   readonly deleteDialog = viewChild<ElementRef<HTMLDialogElement>>('deleteDialog');
@@ -159,7 +159,6 @@ export class NotesPage {
       this.state.service.scope();
       this.stopTimers();
       this.selected.set(new Set());
-      this.selecting.set(false);
       this.pendingDelete.set([]);
       this.deleting.set(false);
       this.deleteDialog()?.nativeElement.close();
@@ -254,10 +253,6 @@ export class NotesPage {
           ),
     );
   }
-  toggleSelection(): void {
-    this.selecting.update((value) => !value);
-    this.selected.set(new Set());
-  }
   askDelete(rows: Note[]): void {
     if (!rows.length) return;
     this.stopTimers();
@@ -280,7 +275,6 @@ export class NotesPage {
       await this.state.removeNotes(rows.filter((note): note is Note => !!note));
       if (!this.state.error()) {
         this.selected.set(new Set());
-        this.selecting.set(false);
       }
     };
     if (this.state.hasChanges() && ids.has(this.state.id ?? ''))
