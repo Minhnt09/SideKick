@@ -65,7 +65,7 @@
 .shell :is(.calendar-hour, .week-range, .task-time, .numbers strong) {
   font-family: ui-monospace, monospace;
 }
-.shell .calendar-task:not(.completed):not(.in-progress) {
+.shell .calendar-task:not(.in-progress) {
   border-left-width: 4px;
 }
 .shell .planner-wide .quick-pane .quick-panel {

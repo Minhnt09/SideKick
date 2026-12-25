@@ -87,7 +87,7 @@ for (const width of [390, 1440]) {
 
 test.describe('Lịch giấy', () => {
   test.use({ timezoneId: 'Asia/Ho_Chi_Minh' });
-  test('việc đang diễn ra có viền nổi bật và giữ sắc màu sau khi hoàn thành', async ({ page }) => {
+  test('việc đang diễn ra có viền nổi bật theo giờ trên lịch', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+07:00'));
     await page.goto('/');
     await create(page, 'Việc trước', '09:00', '10:00');
@@ -96,9 +96,7 @@ test.describe('Lịch giấy', () => {
     await expect(active).toHaveCount(1);
     await expect(active).toContainText('Đang họp');
     await expect(active).toHaveCSS('border-left-color', 'rgb(83, 113, 166)');
-    await active.locator('.task-check').click();
-    await expect(active).toHaveCount(0);
-    await expect(page.locator('.calendar-task.completed')).toHaveCSS('border-left-color', 'rgb(83, 113, 166)');
+    await expect(page.locator('.task-check, .calendar-task.completed')).toHaveCount(0);
   });
 });
 

@@ -244,16 +244,6 @@
 .planner-wide .compact-week .short-task .task-time {
   display: none;
 }
-.compact-week .calendar-task:not(.work-shift) .task-check {
-  min-height: 0;
-  height: min(100%, 32px);
-  width: 26px;
-  padding: 3px;
-}
-.compact-week .calendar-task.short-task .task-check span {
-  width: 16px;
-  height: 16px;
-}
 @media (min-width: 1024px) and (max-width: 1240px) {
   .planner-wide .calendar .calendar-actions :is(button, select) {
     font-size: 12px;
@@ -299,22 +289,6 @@
 }
 .planner-wide .calendar .calendar-progress {
   flex-wrap: nowrap;
-}
-.calendar-progress .week-ring {
-  display: block;
-  width: 18px;
-  height: 18px;
-  flex: none;
-  border-radius: 50%;
-  background: conic-gradient(var(--accent) var(--done), var(--line) 0);
-  position: relative;
-}
-.week-ring::after {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  background: var(--paper);
-  border-radius: 50%;
 }
 .calendar-actions .density-picker,
 .planner-wide .calendar .calendar-actions [aria-expanded] {
@@ -388,21 +362,11 @@
 .side-jobs .reorder-after {
   box-shadow: inset 0 -2px var(--accent);
 }
-.shell .calendar .calendar-task.completed {
-  --task-done-background: color-mix(in srgb, var(--task-background) 24%, var(--paper));
-  --task-done-text: var(--task-text);
-}
-.shell .calendar .calendar-task.in-progress:not(.completed) {
+.shell .calendar .calendar-task.in-progress {
   outline: 0;
   box-shadow: inset 0 0 0 1px var(--task-border);
 }
 @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
-  .calendar-task:not(:hover, :focus-within) .task-check {
-    opacity: 0;
-  }
-  .shell .calendar-task:not(:hover, :focus-within) .task-open strong {
-    padding-right: 0;
-  }
   .shell .calendar-task.in-progress strong::before {
     display: none;
   }

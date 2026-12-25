@@ -107,7 +107,7 @@ test('đổi kích thước giữ bản nháp và chặn Hoàn tác xung đột 
   await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeDisabled();
 });
 
-test('Hoàn tác sau tạo sửa tích bỏ lịch và xóa', async ({ page }) => {
+test('Hoàn tác sau tạo sửa bỏ lịch và xóa', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', {name:'+ Thêm việc'}).click();
   await page.getByLabel('Tên',{exact:true}).fill('Kiểm tra Hoàn tác');
@@ -118,9 +118,7 @@ test('Hoàn tác sau tạo sửa tích bỏ lịch và xóa', async ({ page }) =
   await page.locator(editorSubmit).click();
   await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
   await expect(page.getByRole('region', { name: 'Danh sách', exact: true }).getByText('Kiểm tra Hoàn tác',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Tích xong',exact:true}).click();
-  await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Tích xong',exact:true})).toBeVisible();
+  await expect(page.locator('.task-check, .calendar-task.completed')).toHaveCount(0);
   await page.locator('.task-overflow summary').click();
   await page.getByRole('button',{name:'Bỏ xếp lịch',exact:true}).click();
   await page.getByRole('button',{name:'Hoàn tác',exact:true}).click();

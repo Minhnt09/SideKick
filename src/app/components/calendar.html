@@ -92,17 +92,6 @@
       </button>
     }
     <h2>Lịch tuần</h2>
-    @if (progress().done) {
-      <span
-        class="week-ring"
-        role="progressbar"
-        aria-label="Tiến độ công việc trong tuần"
-        [attr.aria-valuenow]="progress().done"
-        [attr.aria-valuemax]="progress().total"
-        [title]="'Đã xong ' + progress().done + '/' + progress().total"
-        [style.--done]="(progress().done / progress().total) * 100 + '%'"
-      ></span>
-    }
     <div class="week-controls">
       <button
         type="button"
@@ -289,12 +278,10 @@
               [class.drag-origin]="dragging()?.id === task.id"
               [attr.data-color]="task.color"
               [class.in-progress]="
-                task.status !== 'done' &&
                 lane.day === state.today() &&
                 (task.start ?? 0) <= now() &&
                 now() < (task.end ?? 0)
               "
-              [class.completed]="task.status === 'done'"
               [class.short-task]="task.height < 36"
               [class.roomy]="task.height >= 56 && task.top >= 0"
               [class.spacious]="task.height >= 72 && task.top >= 0"
@@ -313,8 +300,7 @@
                 [attr.aria-label]="
                   task.top < 0
                     ? null
-                    : (task.status === 'done' ? '✓ ' : '') +
-                      task.title +
+                    : task.title +
                       ' ' +
                       time(task.start ?? 0) +
                       '–' +
@@ -322,7 +308,7 @@
                 "
                 (click)="openTask($event, task.original)"
               >
-                <strong>{{ task.status === 'done' ? '✓ ' : '' }}{{ task.title }}</strong
+                <strong>{{ task.title }}</strong
                 >{{ ' ' }}
                 <span class="task-time"
                   ><span>{{ time(task.start ?? 0) }}</span
@@ -347,21 +333,6 @@
               >
                 ⠿
               </button>
-              @if (
-                task.height >= 44 ||
-                (state.wide() && density() === 'compact' && task.height >= 24 && task.columns === 1)
-              ) {
-                <button
-                  type="button"
-                  class="task-check"
-                  [attr.aria-label]="
-                    (task.status === 'done' ? 'Bỏ tích ' : 'Tích xong ') + task.title
-                  "
-                  (click)="toggle.emit(task.original)"
-                >
-                  <span aria-hidden="true">{{ task.status === 'done' ? '✓' : '' }}</span>
-                </button>
-              }
             </div>
           }
           @for (group of lane.groups; track group.id) {
@@ -418,9 +389,6 @@
         <button (click)="menuAction('edit', task)">Chỉnh sửa</button>
         <button (click)="menuAction('duplicate', task)" aria-keyshortcuts="Control+D Meta+D">
           Nhân đôi <kbd>Ctrl+D</kbd>
-        </button>
-        <button (click)="menuAction('toggle', task)">
-          {{ task.status === 'done' ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu hoàn thành' }}
         </button>
         <hr />
         <button (click)="menuAction('tomorrow', task)">Chuyển sang ngày mai</button>

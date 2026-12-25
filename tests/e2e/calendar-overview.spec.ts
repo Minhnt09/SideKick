@@ -72,6 +72,7 @@ for (const [mode, step] of [
     await expect(job).toHaveCount(1);
     await job.click();
     await expect(page.locator('.planner-dialog [name=title]')).toHaveValue('Gửi báo giá');
+    await expect(page.locator('.planner-dialog .form-percent')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.locator('.planner-dialog')).toHaveCount(0);
     const start = (await job.boundingBox())!,
@@ -147,7 +148,7 @@ test('Phím / mở lại cột, sắp xếp việc chờ và giữ thứ tự sa
   await expect(page.locator('.calendar-task')).toHaveCount(0);
 });
 
-test('Thẻ xem nhanh, dấu ngày có việc và vòng tiến độ', async ({ page }) => {
+test('Thẻ xem nhanh, dấu ngày có việc và chặn đánh dấu xong kế hoạch', async ({ page }) => {
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await page.locator('[name=title]').fill('Xem bản thiết kế');
   await page.locator('[name=body]').fill('Kiểm tra màu');
@@ -162,8 +163,13 @@ test('Thẻ xem nhanh, dấu ngày có việc và vòng tiến độ', async ({ 
     await expect(preview).toContainText(text);
   await page.keyboard.press('Escape');
   await expect(preview).toHaveCount(0);
-  await page.locator('.task-check').click();
-  await expect(page.locator('.week-ring')).toHaveAttribute('title', 'Đã xong 1/1');
+  await expect(page.locator('.task-check, .calendar-task.completed')).toHaveCount(0);
+  await expect(page.locator('app-calendar').getByRole('progressbar')).toHaveCount(0);
+  const quick = page.locator('#quick-command');
+  await quick.fill('Đánh dấu xong Xem bản thiết kế');
+  await quick.press('Enter');
+  await expect(page.getByText(/Lịch chỉ dùng để ghi kế hoạch/)).toBeVisible();
+  await expect(page.locator('.task-open strong')).toHaveText('Xem bản thiết kế');
 });
 
 test('Lịch di động mở gần giờ hiện tại, vuốt đổi ngày và giữ hàng thứ', async ({ page }) => {

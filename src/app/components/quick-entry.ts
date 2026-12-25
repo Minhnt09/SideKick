@@ -11,8 +11,6 @@ import {
 } from '@angular/core';
 import { Workspace } from '../workspace';
 import { needsTaskLookup, parseCommand, MAX_COMMAND_LENGTH, type ParseResult } from '../../core/parser/rule-parser';
-import { formatTime } from '../../core/lib/time';
-import { formatDate } from '../../core/lib/date';
 @Component({ selector: 'app-quick-entry', templateUrl: './quick-entry.html' })
 export class QuickEntry {
   readonly inline = input(false);
@@ -27,8 +25,6 @@ export class QuickEntry {
   readonly input = viewChild<ElementRef<HTMLInputElement>>('command');
   readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   readonly keyboardOffset = signal(0);
-  readonly date = formatDate;
-  readonly time = formatTime;
   constructor() {
     effect(() => {
       this.state.service.scope();

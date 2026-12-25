@@ -1,7 +1,6 @@
 import { PointerDrag, type PointerGesture } from './pointer-drag';
 import { moveRange, resizeRange, minutesToPixels } from '../../core/calendar/drag';
 import { layoutTasks } from '../../core/calendar/layout';
-import { weekProgress } from '../../core/calendar/progress';
 import {
   Component,
   afterEveryRender,
@@ -149,7 +148,7 @@ export class Calendar {
     this.swipe =
       !this.state.wide() &&
       event.touches.length === 1 &&
-      !(event.target as Element).closest('[data-drag-mode],.task-check,.overlap-label')
+      !(event.target as Element).closest('[data-drag-mode],.overlap-label')
         ? { x: point.clientX, y: point.clientY }
         : undefined;
   }
@@ -378,8 +377,6 @@ export class Calendar {
     this.dragging.set(undefined);
   }
   readonly create = output<{ date: string; start: number; end?: number }>();
-  readonly progress = computed(() => weekProgress(this.tasks(), this.state.week()));
-  readonly toggle = output<Task>();
   readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
   readonly hours = Array.from(
     { length: 25 - this.startHour },
@@ -525,7 +522,7 @@ export class Calendar {
     this.menu().nativeElement.close();
     this.selected.set(undefined);
   }
-  menuAction(action: 'edit' | 'duplicate' | 'toggle' | 'tomorrow' | 'time' | 'delete', task: Task) {
+  menuAction(action: 'edit' | 'duplicate' | 'tomorrow' | 'time' | 'delete', task: Task) {
     this.dismissMenu();
     switch (action) {
       case 'edit':
@@ -533,9 +530,6 @@ export class Calendar {
         break;
       case 'duplicate':
         this.workspace.duplicate(task);
-        break;
-      case 'toggle':
-        this.toggle.emit(task);
         break;
       case 'tomorrow':
         void this.workspace.moveTomorrow(task);

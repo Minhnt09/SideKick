@@ -20,7 +20,9 @@
     } @else {
       <p>Chưa xếp lịch</p>
     }
-    <p>{{ task.status === 'done' ? 'Đã xong' : 'Đang làm' }}</p>
+    @if (!task.date) {
+      <p>{{ task.status === 'done' ? 'Đã xong' : 'Đang làm' }}</p>
+    }
     @if (task.description) {
       <p class="note-body">{{ task.description }}</p>
     }
@@ -43,9 +45,11 @@
       <button type="button" [disabled]="state.busy()" (click)="state.detailAction('delete', task)">
         Xóa
       </button>
-      <button type="button" [disabled]="state.busy()" (click)="state.detailAction('toggle', task)">
-        {{ task.status === 'done' ? 'Bỏ tích' : 'Tích xong' }}
-      </button>
+      @if (!task.date) {
+        <button type="button" [disabled]="state.busy()" (click)="state.detailAction('toggle', task)">
+          {{ task.status === 'done' ? 'Bỏ tích' : 'Tích xong' }}
+        </button>
+      }
     </div>
   </section>
 }

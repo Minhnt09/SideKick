@@ -577,9 +577,6 @@ select:focus-visible {
   .calendar-task:not(.short-task) .task-open {
     padding: 4px 6px;
   }
-  .calendar-task:not(.short-task) .task-check {
-    padding: 6px;
-  }
   .calendar-task:not(.short-task) {
     border-block-color: transparent;
     border-right-color: transparent;

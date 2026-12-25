@@ -143,10 +143,6 @@
   height: 6px;
   border-radius: 50%;
 }
-.calendar-task.completed {
-  --task-done-background: color-mix(in srgb, var(--task-background) 36%, var(--paper));
-  --task-done-text: color-mix(in srgb, var(--task-text), var(--text-secondary) 55%);
-}
 .calendar .time-marker {
   border-top: 1px solid #e85e4a;
   z-index: 2;
@@ -569,7 +565,7 @@ body:has(.full-writing) {
 .shell .calendar-task:not(.drag-preview) {
   z-index: 1;
 }
-.shell .calendar-task.in-progress:not(.completed) {
+.shell .calendar-task.in-progress {
   outline: 0;
 }
 .calendar-lane:has(.calendar-task.in-progress:not(.work-shift)) .time-marker {

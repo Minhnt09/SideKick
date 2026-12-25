@@ -60,12 +60,12 @@ for (const width of [320, 390, 1440]) {
     expect(await page.evaluate(() => window.scrollY)).toBe(y);
   });
 }
-test('Nhân đôi việc đã xong, cảnh báo trùng giờ, sửa độc lập và hoàn tác', async ({ page }) => {
+test('Nhân đôi kế hoạch, cảnh báo trùng giờ, sửa độc lập và hoàn tác', async ({ page }) => {
   await add(page);
   const cards = page.locator('.calendar-task');
-  await cards.locator('.task-check').click();
-  await expect(cards).toHaveClass(/completed/);
+  await expect(page.locator('.task-check, .calendar-task.completed')).toHaveCount(0);
   await cards.locator('.task-open').click({ button: 'right' });
+  await expect(page.getByRole('button', { name: /đánh dấu hoàn thành/i })).toHaveCount(0);
   await page.getByRole('button', { name: 'Nhân đôi' }).click();
   await expect(page.locator('[name=start]')).toHaveValue('23:00');
   await expect(page.locator('[name=end]')).toHaveValue('24:00');
@@ -77,11 +77,11 @@ test('Nhân đôi việc đã xong, cảnh báo trùng giờ, sửa độc lập
   await page.locator('[name=title]').fill('Bản sao');
   await page.getByRole('button', { name: 'Tạo bản sao' }).click();
   await expect(cards).toHaveCount(2);
-  await expect(cards.filter({ hasText: 'Đối soát' })).toHaveClass(/completed/);
-  await expect(cards.filter({ hasText: 'Bản sao' })).not.toHaveClass(/completed/);
+  await expect(cards.filter({ hasText: 'Đối soát' })).toHaveCount(1);
+  await expect(cards.filter({ hasText: 'Bản sao' })).toHaveCount(1);
   await page.keyboard.press('Control+z');
   await expect(cards).toHaveCount(1);
-  await expect(cards).toHaveClass(/completed/);
+  await expect(cards).toContainText('Đối soát');
 });
 test('Ctrl+D cuối ngày và thao tác nhanh bằng chuột phải', async ({ page }) => {
   await add(page, '23:30', '24:00');

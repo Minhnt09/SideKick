@@ -105,9 +105,6 @@
   .task-open { display:grid; align-content:start; text-align:left; width:100%; height:100%; overflow:hidden; min-height:0; border:0; padding:0 4px; background:inherit; color:inherit; font-size:14px; line-height:18px; font-weight:400; border-radius:3px; }
   .task-open strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
   .task-time { font-size:12px; line-height:16px; white-space:nowrap; }
-  .task-check { position:absolute; right:0; top:0; width:44px; height:44px; padding:0; background:inherit; color:inherit; }
-  .calendar-task.completed { background:var(--task-done-background); color:var(--task-done-text); }
-  .calendar-task.completed strong { text-decoration:line-through; }
   [data-color=lavender] { --task-background:light-dark(#DCCAFF,#4D396E); --task-text:light-dark(#43246A,#F0DFFF); --task-border:light-dark(#7246A8,#C8A4FF); }
   [data-color=rose] { --task-background:light-dark(#FFB9CA,#762F48); --task-text:light-dark(#6B1735,#FFE2EE); --task-border:light-dark(#AD2F5B,#FF97BB); }
   [data-color=blue] { --task-background:light-dark(#BBD9FF,#324766); --task-text:light-dark(#213557,#E2EEFF); --task-border:light-dark(#5371A6,#99BFFF); }
@@ -128,15 +125,10 @@
   }
 }
 @layer components {
-  .task-open:focus-visible, .task-check:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; z-index:2; }
+  .task-open:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; z-index:2; }
 }
 @layer components {
   .task-open { grid-template-rows:18px 16px; }
-  .calendar-task:has(.task-check) .task-open { padding-right:4px; }
-  .calendar-task:has(.task-check) .task-open strong { padding-right:24px; }
-  .task-check { display:flex; justify-content:flex-end; align-items:flex-start; padding:3px; border:0; background:none; }
-  .task-check span { display:grid; place-items:center; width:18px; height:18px; border:1px solid var(--control-border); border-radius:4px; background:var(--task-background); font-size:12px; line-height:16px; }
-  .completed .task-check span { background:var(--task-done-background); }
   .short-task .task-open { display:flex; align-items:center; gap:8px; font-size:12px; line-height:16px; }
   .short-task .task-open strong { flex:1; min-width:0; }
   .short-task .task-time { flex:none; }
@@ -163,12 +155,9 @@
 @layer components {
  .daily-tasks .record { align-items:center; }
  .daily-tasks .day-task-row { border-bottom:0; flex:1; }
- .completed-row strong { text-decoration:line-through; }
  .stacked-time .task-open { grid-template-rows:18px auto; padding-inline:1px; }
- .calendar-task.stacked-time:has(.task-check) .task-open strong { padding-right:0; }
  .stacked-time .task-time > span { display:block; }
  .stacked-time .task-time > .time-separator { display:none; }
- .stacked-time .task-check { top:auto; bottom:0; }
 }
 
 @layer components {
@@ -405,8 +394,6 @@ dialog form, dialog label { display: grid; gap: 8px; margin-block: 12px; }
     .hours { font-size:11px; }
     .calendar-task { border-radius:9px; }
     .calendar-task .task-open { padding:4px 8px; border-radius:8px; }
-    .calendar-task .task-check { padding:5px; }
-    .calendar-task .task-check span { width:20px; height:20px; border-radius:6px; }
     .calendar-task.short-task .task-open { padding:0 4px; }
     .mobile-tabs { padding:6px max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); gap:4px; border-color:var(--divider); box-shadow:0 -8px 28px rgb(0 0 0 / 5%); }
     .mobile-tabs button { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:56px; padding:6px 2px; border:0; border-radius:14px; background:transparent; color:var(--text-secondary); font-size:11px; line-height:16px; font-weight:500; }

@@ -214,7 +214,6 @@
           <app-calendar
             [tasks]="state.service.data().tasks"
             (edit)="state.open($event)"
-            (toggle)="state.toggle($event)"
             (create)="state.createAt($event)"
             (reschedule)="state.moveTask($event)"
             (adjust)="state.open($event)"

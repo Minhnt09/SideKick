@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { editorSubmit } from '../editor-selectors';
 import { seed } from './seed-expenses';
 
-test('ca làm, bỏ tập trung, hoàn thành và màu tự đặt', async ({ page }) => {
+test('ca làm, bỏ tập trung và màu tự đặt', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 24, 9, 15));
   await page.goto('/');
   const quick = page.getByRole('textbox', { name: 'Nhập nhanh', exact: true });
@@ -29,8 +29,8 @@ test('ca làm, bỏ tập trung, hoàn thành và màu tự đặt', async ({ pa
   await expect(page.locator('.calendar-actions')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Tập trung' })).toHaveCount(0);
   const card = page.locator('.calendar-task[data-color=rose]');
-  await card.locator('.task-check').click();
-  await expect(card).toHaveClass(/completed/);
+  await expect(card).toContainText('Duyệt giao diện');
+  await expect(page.locator('.task-check, .calendar-task.completed')).toHaveCount(0);
   await page.getByRole('button', { name: '+ Thêm việc' }).click();
   await expect(page.locator('.swatches [data-color=rose]')).toHaveAttribute(
     'aria-label',

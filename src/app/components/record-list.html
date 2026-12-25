@@ -35,12 +35,11 @@
                 type="button"
                 class="day-task-row"
                 [attr.data-task-id]="row.id"
-                [class.completed-row]="row.status === 'done'"
                 (click)="state.open(row)"
               >
                 <strong>{{ row.title }}</strong><span
                   >{{ state.time(row.start ?? 0) }}–{{ state.time(row.end ?? 0) }}</span
-                ><span>{{ row.status === 'done' ? '✓ Đã xong' : 'Đang làm' }}</span>
+                >
               </button>
             } @else {
               <div>
@@ -70,17 +69,6 @@
                       <use href="/icons/mobile-navigation.svg#tab-3" />
                     </svg>
                   </button>
-                  <button
-                    [title]="row.status === 'done' ? 'Bỏ tích' : 'Tích xong'"
-                    [attr.aria-label]="row.status === 'done' ? 'Bỏ tích' : 'Tích xong'"
-                    [attr.aria-pressed]="row.status === 'done'"
-                    (click)="state.toggle(row)"
-                  >
-                    <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="m8 12 3 3 5-6" />
-                    </svg>
-                  </button>
                   <details class="task-overflow" name="calendar-actions" #menu>
                     <summary aria-label="Thao tác khác">•••</summary>
                     <div>
@@ -106,18 +94,18 @@
                 <div class="actions">
                   <button (click)="state.open(row)">Sửa</button>
                   @if ('status' in row) {
-                    <button
-                      class="unscheduled-check"
-                      [attr.aria-label]="row.status === 'done' ? 'Bỏ tích' : 'Tích xong'"
-                      [attr.aria-pressed]="row.status === 'done'"
-                      (click)="state.toggle(row)"
-                    >
-                      <span aria-hidden="true">{{ row.status === 'done' ? '☑' : '☐' }}</span>
-                      {{ row.status === 'done' ? 'Bỏ tích' : 'Tích xong' }}
-                    </button>
                     @if (row.date) {
                       <button (click)="state.unschedule(row)">Bỏ xếp lịch</button>
                     } @else {
+                      <button
+                        class="unscheduled-check"
+                        [attr.aria-label]="row.status === 'done' ? 'Bỏ tích' : 'Tích xong'"
+                        [attr.aria-pressed]="row.status === 'done'"
+                        (click)="state.toggle(row)"
+                      >
+                        <span aria-hidden="true">{{ row.status === 'done' ? '☑' : '☐' }}</span>
+                        {{ row.status === 'done' ? 'Bỏ tích' : 'Tích xong' }}
+                      </button>
                       <button (click)="state.schedule(row)">Xếp lịch</button>
                     }
                   }

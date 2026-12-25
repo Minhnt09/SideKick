@@ -46,8 +46,6 @@ for (const width of [390, 1440])
         await saveTitle('Tên', 'Họp nhóm');
         await audit('notice-success');
         await audit(width < 1024 ? 'calendar-day' : 'calendar-week');
-        await page.locator('.task-check').click();
-        await audit('calendar-done');
         await page.locator('.task-open').click();
         await audit('task-details');
         await page.getByRole('button', { name: 'Đóng biểu mẫu' }).click();

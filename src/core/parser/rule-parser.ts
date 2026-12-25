@@ -381,14 +381,17 @@ export function parseCommand(input: string, context: ParseContext): ParseResult 
       );
     const done = completion.exec(normalized);
     if (done) {
-      const candidates = context.tasks.filter(
+      const matches = context.tasks.filter(
         (row) => normalize(row.title.trim()) === done[1].trim(),
       );
+      const candidates = matches.filter((row) => !row.date);
+      if (matches.length && !candidates.length)
+        fail('error', 'NOT_FOUND', 'Lịch chỉ dùng để ghi kế hoạch. Bạn có thể đánh dấu xong trong Công việc.');
       if (!candidates.length)
         fail('error', 'NOT_FOUND', 'Không tìm thấy việc trùng toàn bộ tên. Kiểm tra lại tên việc.');
       const selected = context.taskId
         ? candidates.find((row) => row.id === context.taskId)
-        : candidates.length === 1
+        : matches.length === 1
           ? candidates[0]
           : undefined;
       if (!selected) {
@@ -400,12 +403,7 @@ export function parseCommand(input: string, context: ParseContext): ParseResult 
         changes: [
           { table: 'tasks', id: selected.id, expectedRev: selected.rev, patch: { status: 'done' } },
         ],
-        summary:
-          'Đã đánh dấu xong “' +
-          selected.title +
-          '”' +
-          (selected.date ? ', ' + formatDate(selected.date) : ', Chưa xếp lịch') +
-          '.',
+        summary: 'Đã đánh dấu xong “' + selected.title + '”, Chưa xếp lịch.',
       };
     }
     const hasTime = !!clock(text),

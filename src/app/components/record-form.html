@@ -90,17 +90,19 @@
               [value]="meta?.due ?? ''"
               (change)="setField('due', due.value)"
           /></label>
-          <label class="form-percent"
-            >Tiến độ (%)<input
-              type="number"
-              min="0"
-              max="100"
-              step="1"
-              inputmode="numeric"
-              #pct
-              [value]="meta?.progress ?? 0"
-              (input)="setField('progress', pct.value)"
-          /></label>
+          @if (!state.inPlanner()) {
+            <label class="form-percent"
+              >Tiến độ (%)<input
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                inputmode="numeric"
+                #pct
+                [value]="meta?.progress ?? 0"
+                (input)="setField('progress', pct.value)"
+            /></label>
+          }
         </div>
       }
       <label class="checkbox"

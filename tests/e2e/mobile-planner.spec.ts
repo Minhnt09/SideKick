@@ -90,11 +90,11 @@ test('thêm khoản chi mở ngay ô nhập; thông báo trạng thái và hoàn
   await page.getByLabel('Tên', { exact: true }).fill('Đi làm');
   await page.getByLabel('Giờ bắt đầu').fill('08:00');
   await page.getByLabel('Giờ kết thúc').fill('09:00');
+  await page.clock.install();
   await page.locator(editorSubmit).click();
   await expect(page.locator('.calendar-task')).toContainText('Đi làm');
-  await page.clock.install();
-  await page.locator('.calendar-task .task-check').click();
-  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await expect(page.locator('.task-check, .calendar-task.completed')).toHaveCount(0);
+  await expect(page.locator('app-calendar').getByRole('progressbar')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeVisible();
   await page.clock.fastForward(900);
   await expect(page.locator('.notice')).toBeVisible();

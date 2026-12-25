@@ -196,6 +196,16 @@ for (const c of cases)
           if (c.expected.texts)
             expect(parsed.changes.map((row) => row.patch?.['text'])).toEqual(c.expected.texts);
         }
+        if (c.id === 31) {
+          const plan = { ...before.tasks[0], id: 'plan', date: context.today, start: 540, end: 600 };
+          expect(parseCommand(c.input, { ...context, tasks: [plan] })).toMatchObject(error('NOT_FOUND'));
+          const mixed = { ...context, tasks: [plan, ...context.tasks] };
+          expect(parseCommand(c.input, mixed)).toMatchObject({
+            kind: 'choose-task', candidates: before.tasks,
+          });
+          expect(parseCommand(c.input, { ...mixed, taskId: before.tasks[0].id })).toEqual(parsed);
+          expect(parseCommand(c.input, { ...mixed, taskId: plan.id })).toMatchObject(error('NOT_FOUND'));
+        }
         if (c.id === 31 || c.id === 53) {
           expect(parsed.changes).toHaveLength(1);
           expect(parsed.changes[0]).toMatchObject({

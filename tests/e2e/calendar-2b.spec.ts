@@ -38,7 +38,7 @@ test('ô trống mở form điền sẵn, focus tên, lỗi giữ bản nháp v�
   await expect(second.locator('.calendar-task')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Hoàn tác', exact: true })).toBeEnabled();
 });
-test('chi tiết việc ngắn có đủ hành động, tích xong, đổi lịch, bỏ lịch và xóa đều hoàn tác', async ({
+test('chi tiết việc ngắn có đủ hành động, đổi lịch, bỏ lịch và xóa đều hoàn tác', async ({
   page,
 }) => {
   await createTask(page, 'Việc một phút', '07:00', '07:01');
@@ -51,10 +51,8 @@ test('chi tiết việc ngắn có đủ hành động, tích xong, đổi lịc
     await expect(detail.getByRole('button', { name, exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.locator('.task-open').click({button:'right'});
-  await page.getByRole('button',{name:'Đánh dấu hoàn thành'}).click();
-  await expect(page.locator('.calendar-task')).toHaveClass(/completed/);
-  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
-  await expect(page.locator('.calendar-task')).not.toHaveClass(/completed/);
+  await expect(page.getByRole('button', { name: /đánh dấu hoàn thành/i })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await page.locator('.calendar-task .task-open').click();
   await expect(detail).toBeVisible();
   await page.getByLabel('Giờ bắt đầu').fill('08:00');
@@ -117,21 +115,14 @@ test('bàn phím mở ô trống, đổi lịch bằng form, giữ bản nháp q
   await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bản nháp từ lưới');
 });
-test('tiến độ tuần không tính chưa lịch, tuần khác và không chúc mừng tuần trống', async ({
+test('không hiển thị tiến độ khi thêm kế hoạch hoặc đổi tuần', async ({
   page,
 }) => {
   await expect(page.locator('.week-ring')).toHaveCount(0);
   await expect(page.getByText('Đã xong mọi việc trong tuần này', { exact: true })).toHaveCount(0);
   await createTask(page, 'Trong tuần');
-  await page.locator('.task-check').click();
-  await expect(page.locator('.week-ring')).toHaveAttribute('title', 'Đã xong 1/1');
-  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','1');
-  await page.getByRole('button', { name: 'Công việc', exact: true }).click();
-  await page.getByRole('button', { name: '+ Thêm việc' }).click();
-  await page.getByLabel('Tên', { exact: true }).fill('Chưa lịch');
-  await page.locator(editorSubmit).click();
-  await page.getByRole('button', { name: 'Việc có lịch', exact: true }).click();
-  await expect(page.locator('.week-ring')).toHaveAttribute('title', 'Đã xong 1/1');
+  await expect(page.locator('.task-check, .calendar-task.completed')).toHaveCount(0);
+  await expect(page.locator('app-calendar').getByRole('progressbar')).toHaveCount(0);
   await page.getByRole('button', { name: 'Tuần sau', exact: true }).click();
   await expect(page.locator('.week-ring')).toHaveCount(0);
   await expect(page.getByText('Đã xong mọi việc trong tuần này', { exact: true })).toHaveCount(0);

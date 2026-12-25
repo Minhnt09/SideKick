@@ -951,7 +951,7 @@ export class Workspace {
     });
   }
   async toggle(row: RecordValue): Promise<void> {
-    if (!('status' in row)) return;
+    if (!('status' in row) || row.date) return;
     await this.perform(async () => {
       const entry = await this.service.operations.applyBatch([
         {

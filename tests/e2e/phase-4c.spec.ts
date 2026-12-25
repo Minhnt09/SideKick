@@ -66,7 +66,7 @@ test('bảng 7 nhóm đúng tháng/ngày, đổi tháng; sửa tiền/nhóm/ngà
     small = await summary.boundingBox();
   expect(list && small && small.y >= list.y + list.height).toBeTruthy();
 });
-test('tracking ổn định: tích bằng bàn phím giữ focus, node và scroll; đổi dữ liệu/tuần không NG0956', async ({
+test('tracking ổn định: mở bằng bàn phím giữ focus, node và scroll; đổi dữ liệu/tuần không NG0956', async ({
   page,
 }) => {
   const warnings: string[] = [];
@@ -78,20 +78,19 @@ test('tracking ổn định: tích bằng bàn phím giữ focus, node và scrol
   await page.getByLabel('Giờ bắt đầu').fill('10:00');
   await page.getByLabel('Giờ kết thúc').fill('12:00');
   await save(page);
-  await page.locator('.task-check').scrollIntoViewIfNeeded();
-  await page.locator('.task-check').focus();
+  await page.locator('.task-open').scrollIntoViewIfNeeded();
+  await page.locator('.task-open').focus();
   const scroll = await page.locator('.calendar-scroll').evaluate((el) => el.scrollTop);
-  const original = await page.locator('.task-check').elementHandle();
-  if (!original) throw new Error('Thiếu ô tích');
+  const original = await page.locator('.task-open').elementHandle();
+  if (!original) throw new Error('Thiếu thẻ lịch');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.calendar-task')).toHaveClass(/completed/);
-  await expect(page.locator('.task-check')).toBeFocused();
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.task-open')).toBeFocused();
   expect(await page.locator('.calendar-scroll').evaluate((el) => el.scrollTop)).toBe(scroll);
   expect(await original.evaluate((el) => el.isConnected && el === document.activeElement)).toBe(
     true,
   );
-  await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
-  await expect(page.locator('.calendar-task')).not.toHaveClass(/completed/);
   await page.getByRole('button', { name: 'Chi tiêu', exact: true }).click();
   await page.getByRole('button', { name: 'Tháng sau' }).click();
   await page.getByRole('button', { name: 'Tháng trước' }).click();

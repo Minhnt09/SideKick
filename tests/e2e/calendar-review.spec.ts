@@ -24,13 +24,6 @@ test('ảnh lịch 2a ở 390, 768, 1024 và 1440 sáng/tối', async ({ page })
     await page.getByLabel('Giờ kết thúc', { exact: true }).fill(end);
     await page.getByLabel('Màu', { exact: true }).selectOption(color);
     await page.locator(editorSubmit).click();
-    if (title === 'Viết ghi chú' || title === 'Đi bộ buổi sáng') {
-      await page
-        .locator('.record')
-        .filter({ hasText: title })
-        .getByRole('button', { name: 'Tích xong', exact: true })
-        .click();
-    }
   }
   await page.getByRole('button', { name: 'Hôm nay', exact: true }).click();
   // Hide the success toast through its real five-second lifetime.
