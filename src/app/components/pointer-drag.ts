@@ -1,5 +1,9 @@
 import { Directive, DestroyRef, ElementRef, inject, output } from '@angular/core';
 
+// Ignore hand jitter on a click. A finger needs more room than a mouse.
+export const DRAG_DISTANCE = 8;
+export const TOUCH_DRAG_DISTANCE = 10;
+
 export type PointerGesture = {
   copy?: boolean;
   phase: 'start' | 'move' | 'drop' | 'cancel';
@@ -33,6 +37,7 @@ export class PointerDrag {
     lastX: number;
     lastY: number;
     mode: 'move' | 'resize';
+    threshold: number;
     active: boolean;
     copy: boolean;
   };
@@ -54,13 +59,7 @@ export class PointerDrag {
     const handle = target.closest<HTMLElement>('[data-drag-mode]');
     if (!handle && (event.pointerType !== 'mouse' || !target.closest('.task-open,.side-job')))
       return;
-    const rect = node.getBoundingClientRect();
-    const mode =
-      handle?.dataset['dragMode'] === 'resize' ||
-      (!handle && !node.matches('.side-job') && event.clientY >= rect.bottom - 6)
-        ? 'resize'
-        : 'move';
-    this.suppressClick = false;
+    const mode = handle?.dataset['dragMode'] === 'resize' ? 'resize' : 'move';
     this.pointer = {
       id: event.pointerId,
       node,
@@ -70,6 +69,7 @@ export class PointerDrag {
       lastX: event.clientX,
       lastY: event.clientY,
       mode,
+      threshold: event.pointerType === 'mouse' ? DRAG_DISTANCE : TOUCH_DRAG_DISTANCE,
       active: false,
       copy: event.altKey && mode === 'move',
     };
@@ -81,8 +81,10 @@ export class PointerDrag {
     if (!pointer || pointer.id !== event.pointerId) return;
     pointer.lastX = event.clientX;
     pointer.lastY = event.clientY;
-    if (!pointer.active && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) < 4)
-      return;
+    const dx = event.clientX - pointer.x;
+    const dy = event.clientY - pointer.y;
+    const distance = pointer.mode === 'resize' ? Math.abs(dy) : Math.hypot(dx, dy);
+    if (!pointer.active && distance < pointer.threshold) return;
     event.preventDefault();
     if (!pointer.active) {
       pointer.node.setPointerCapture(event.pointerId);

@@ -231,3 +231,30 @@ html:has(.planner-dialog[open], .task-menu[open]) {
   border: 2px solid var(--error-border);
   border-radius: 8px;
 }
+
+.calendar-task :is(.move-handle, .resize-handle) {
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  opacity: 1;
+}
+.calendar-task :is(.move-handle, .resize-handle):is(:hover, :active, :focus-visible) {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.calendar-task.drag-origin, .drag-preview { cursor: grabbing; }
+@media (pointer: coarse) {
+  .calendar-task .task-open { cursor: pointer; }
+}
+/* Short meetings still have a visible resize target on hover, separate from the title. */
+@media (hover: hover) and (pointer: fine) {
+  .calendar-task:not(.tall-task):is(:hover, :focus-within) .resize-handle {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 16px;
+    min-height: 0;
+    font-size: 12px;
+    line-height: 1;
+    background: var(--paper);
+    color: var(--accent);
+  }
+}

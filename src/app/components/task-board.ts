@@ -4,7 +4,7 @@ import type { Task } from '../../core/db/schemas';
 import { wireDescription } from '../../core/db/task-fields';
 import { shiftDate } from '../../core/lib/date';
 
-type Column = 'title' | 'priority' | 'stage' | 'progress' | 'due' | 'description' | 'focusDay';
+type Column = 'title' | 'priority' | 'stage' | 'progress' | 'due' | 'description';
 type Option = 'priority' | 'stage';
 @Component({ selector: 'app-task-board', templateUrl: './task-board.html' })
 export class TaskBoard {
@@ -24,7 +24,6 @@ export class TaskBoard {
     ['progress', 'Tiến độ'],
     ['due', 'Hạn'],
     ['description', 'Ghi chú'],
-    ['focusDay', '★'],
   ];
   readonly view = signal(0);
   readonly kanban = signal(false);
@@ -70,7 +69,6 @@ export class TaskBoard {
     if (index === this.lane(t)) return;
     const patch: Partial<Task> =
       index === 3 ? { status: 'done' } : { status: 'todo', stage: index };
-    if (index === 1 && !this.picked(t)) patch.focusDay = this.date();
     if (!(await this.patch(t, patch)) && el) el.value = String(this.lane(t));
   }
   dueLabel(t: Task) {
@@ -102,17 +100,10 @@ export class TaskBoard {
     const active = this.tasks().filter((t) => t.status !== 'done');
     return [
       active,
-      active.filter((t) => this.picked(t)),
       this.tasks().filter((t) => t.status === 'done'),
     ];
   });
-  readonly tabs = computed(() => [
-    'Tất cả',
-    this.date() === this.state.calendar.today()
-      ? 'Hôm nay'
-      : this.state.formattedDate(this.date()).slice(0, 5),
-    'Đã xong',
-  ]);
+  readonly tabs = ['Tất cả', 'Đã xong'];
   readonly rows = computed(() => {
     const q = this.query().trim().toLowerCase(),
       f = this.filters(),
@@ -131,7 +122,6 @@ export class TaskBoard {
       result.sort((a, b) => {
         if (key === 'progress') return dir * (this.percent(a) - this.percent(b));
         if (key === 'due' && (!a.due || !b.due)) return Number(!!b.due) - Number(!!a.due);
-        if (key === 'focusDay') return dir * (Number(this.picked(b)) - Number(this.picked(a)));
         if (key === 'priority' || key === 'stage')
           return dir * (this.option(a, key) - this.option(b, key));
         return dir * (a[key] ?? '').localeCompare(b[key] ?? '', 'vi');
@@ -142,9 +132,6 @@ export class TaskBoard {
   option(t: Task, k: Option) {
     return t[k] ?? this.defaults[k];
   }
-  picked(t: Task) {
-    return !!t.focusDay && t.focusDay <= this.date();
-  }
   order(key: Column) {
     const s = this.sort();
     this.sort.set(s?.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null);
@@ -152,19 +139,14 @@ export class TaskBoard {
   filter(k: Option, v: string) {
     this.filters.update((f) => ({ ...f, [k]: +v }));
   }
-  day(n: number) {
-    this.state.calendar.select(n ? shiftDate(this.date(), n) : this.state.calendar.today());
-    this.view.set(1);
-  }
   openForm() {
     const f = this.filters();
     this.state.open(undefined, 'Chưa xếp lịch', () => {
       this.state.draft.set('board', {
         priority: f.priority < 0 ? undefined : f.priority,
         stage: f.stage < 0 ? undefined : f.stage,
-        focusDay: this.view() === 1 || f.stage === 1 ? this.date() : undefined,
       });
-      if (this.view() === 2) this.view.set(0);
+      this.view.set(0);
       this.query.set('');
     });
   }
@@ -199,14 +181,13 @@ export class TaskBoard {
             createdBy: 'manual',
             priority: f.priority < 0 ? undefined : f.priority,
             stage: f.stage < 0 ? undefined : f.stage,
-            focusDay: this.view() === 1 || f.stage === 1 ? this.date() : undefined,
           },
         },
       ]);
       if (scope !== w.service.scope()) return;
       if (w.quickUnscheduled().trim() === title) w.quickUnscheduled.set('');
       this.query.set('');
-      if (this.view() === 2) this.view.set(0);
+      this.view.set(0);
       w.success('Đã thêm việc.', entry);
     });
   }
@@ -276,15 +257,11 @@ export class TaskBoard {
     }
     if (value === this.percent(t)) return;
     const patch: Partial<Task> = value === 100 ? { status: 'done' } : { progress: value };
-    if (value > 0 && value < 100 && !t.stage) {
-      patch.stage = 1;
-      if (!this.picked(t)) patch.focusDay = this.date();
-    }
+    if (value > 0 && value < 100 && !t.stage) patch.stage = 1;
     if (!(await this.patch(t, patch)) && el) el.value = String(this.percent(t));
   }
   async choose(t: Task, k: Option, el: HTMLSelectElement) {
     const patch: Partial<Task> = { [k]: +el.value };
-    if (k === 'stage' && patch.stage === 1 && !this.picked(t)) patch.focusDay = this.date();
     if (!(await this.patch(t, patch))) el.value = String(this.option(t, k));
   }
   async text(

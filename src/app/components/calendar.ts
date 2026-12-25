@@ -1,4 +1,4 @@
-import { PointerDrag, type PointerGesture } from './pointer-drag';
+import { DRAG_DISTANCE, TOUCH_DRAG_DISTANCE, PointerDrag, type PointerGesture } from './pointer-drag';
 import { moveRange, resizeRange, minutesToPixels } from '../../core/calendar/drag';
 import { layoutTasks } from '../../core/calendar/layout';
 import {
@@ -159,6 +159,8 @@ export class Calendar {
     if (!from || !point || this.session || this.suppressTouch || this.state.wide()) return;
     const dx = point.clientX - from.x;
     if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(point.clientY - from.y)) return;
+    this.suppressTouch = true;
+    this.ignoreClick = true;
     if (event.cancelable) event.preventDefault();
     this.state.select(shiftDate(this.state.selectedDate(), dx < 0 ? 1 : -1));
   }
@@ -486,6 +488,7 @@ export class Calendar {
   readonly showColors = signal(false);
   private hold?: { id: number; timer: number; x: number; y: number };
   private suppressTouch = false;
+  private cancelTap = false;
 
   private taskAt(target: EventTarget | null) {
     if (!(target instanceof Element)) return;
@@ -598,6 +601,7 @@ export class Calendar {
   }
   startHold(event: PointerEvent, task: Task) {
     this.suppressTouch = false;
+    this.cancelTap = false;
     if (event.pointerType !== 'touch' || !(event.target as Element).closest('.task-open')) return;
     this.stopHold();
     const x = event.clientX,
@@ -618,14 +622,16 @@ export class Calendar {
     this.hold = undefined;
   }
   openTask(event: MouseEvent, task: Task) {
-    if (!this.suppressTouch || !event.detail) this.edit.emit(task);
+    if ((!this.suppressTouch && !this.cancelTap) || !event.detail) this.edit.emit(task);
     this.suppressTouch = false;
   }
   readonly range = signal<{ date: string; start: number; end: number } | undefined>(undefined);
   private anchor?: { id: number; start: number; y: number; date: string };
   private ignoreClick = false;
+  private clickSlot?: { date: string; start: number };
   beginRange(event: PointerEvent, day: string) {
     this.ignoreClick = false;
+    this.clickSlot = undefined;
     if (event.button !== 0 || event.pointerType !== 'mouse') return;
     const slot = this.slotAt(event, day);
     if (!slot) return;
@@ -642,6 +648,8 @@ export class Calendar {
     if (this.hold?.id === event.pointerId) this.stopHold();
     if (this.anchor?.id !== event.pointerId) return;
     const range = this.range();
+    // A slightly shaky click still selects the time under the initial press.
+    this.clickSlot = range ? undefined : { date: this.anchor.date, start: this.anchor.start };
     this.anchor = undefined;
     this.range.set(undefined);
     if (range) {
@@ -673,13 +681,15 @@ export class Calendar {
   hover(event: PointerEvent, day: string): void {
     if (
       this.hold?.id === event.pointerId &&
-      Math.hypot(event.clientX - this.hold.x, event.clientY - this.hold.y) > 8
-    )
+      Math.hypot(event.clientX - this.hold.x, event.clientY - this.hold.y) >= TOUCH_DRAG_DISTANCE
+    ) {
       this.stopHold();
+      this.cancelTap = true;
+    }
     const anchor = this.anchor;
-    if (anchor?.id === event.pointerId && Math.abs(event.clientY - anchor.y) < 4)
+    if (anchor?.id === event.pointerId && Math.abs(event.clientY - anchor.y) < DRAG_DISTANCE)
       this.range.set(undefined);
-    if (anchor?.id === event.pointerId && Math.abs(event.clientY - anchor.y) >= 4) {
+    if (anchor?.id === event.pointerId && Math.abs(event.clientY - anchor.y) >= DRAG_DISTANCE) {
       const lane = (event.currentTarget as HTMLElement).getBoundingClientRect();
       const minute = Math.min(
         1440,
@@ -699,7 +709,8 @@ export class Calendar {
   }
   blank(event: MouseEvent, day: string): void {
     if (this.ignoreClick && event.detail) return;
-    const slot = this.slotAt(event, day);
+    const slot = event.detail && this.clickSlot?.date === day ? this.clickSlot : this.slotAt(event, day);
+    this.clickSlot = undefined;
     if (slot) {
       this.hoverSlot.set(undefined);
       this.create.emit(slot);

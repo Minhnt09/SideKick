@@ -317,19 +317,19 @@
               </button>
               <button
                 type="button"
-                class="resize-handle"
+                class="resize-handle" title="Kéo để đổi độ dài"
                 data-drag-mode="resize"
                 [attr.aria-label]="'Đổi độ dài ' + task.title"
-                (click)="adjust.emit(task.original)"
+                (click)="$event.detail === 0 && adjust.emit(task.original)"
               >
                 ↕
               </button>
               <button
                 type="button"
-                class="move-handle"
+                class="move-handle" title="Kéo để dời lịch"
                 data-drag-mode="move"
                 [attr.aria-label]="'Đổi lịch ' + task.title"
-                (click)="adjust.emit(task.original)"
+                (click)="$event.detail === 0 && adjust.emit(task.original)"
               >
                 ⠿
               </button>

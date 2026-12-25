@@ -398,11 +398,6 @@ app-task-board .gridbox:has(.lanes) {
     white-space: nowrap;
   }
 }
-@media (max-width: 374px) {
-  app-task-board .toolbar .tabs {
-    flex-basis: 100%;
-  }
-}
 /* Notes */
 .shell .note-row.note-selected {
   border-color: transparent;

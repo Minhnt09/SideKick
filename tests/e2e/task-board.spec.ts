@@ -5,6 +5,8 @@ for (const width of [320, 390, 1024, 1440]) {
     await page.goto('/');
     await page.getByRole('button', { name: 'Công việc', exact: true }).click();
     const board = page.locator('app-task-board');
+    await expect(board.locator('.tabs button span')).toHaveText(['Tất cả', 'Đã xong']);
+    await expect(board.locator('.dates, .star')).toHaveCount(0);
     const add = board.getByLabel('Tên việc mới');
     await add.fill('Xử lý lỗi cân bằng tải LB');
     await add.press('Enter');
@@ -29,8 +31,6 @@ for (const width of [320, 390, 1024, 1440]) {
     await expect(row.locator('.memo textarea')).toHaveAttribute('title', 'Đối chiếu log');
     await row.locator('.due input').fill('2027-02-15');
     await row.locator('.due input').blur();
-    await expect(row.locator('.star button')).toHaveAttribute('aria-pressed', 'true');
-    await board.getByLabel('Ngày sau').click();
     await expect(row).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
@@ -77,7 +77,7 @@ test('Ưu tiên từ biểu mẫu, sửa ô, sắp xếp, tìm kiếm và hoàn 
     .click();
   const first = rows.first();
   await expect(first.locator('.priority select')).toHaveValue('0');
-  await expect(first.locator('.star button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(first.locator('.star')).toHaveCount(0);
   await expect(first.locator('.due span')).toHaveText('02/06/2027');
   const title = first.getByLabel('Tên công việc');
   await title.fill('A đã sửa');
@@ -271,3 +271,24 @@ test('Việc mới đứng cuối theo thời điểm tạo, kể cả khi sửa
   await page.reload();
   await expect(board.locator('.mobileTitle')).toHaveText(expected);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Phân biệt ba mức ưu tiên và phần trăm tiến độ · ' + colorScheme, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/chua-xep-lich');
+    const add = page.getByLabel('Tên việc mới');
+    await add.fill('Đọc báo cáo');
+    await add.press('Enter');
+    const priority = page.locator('.priority select');
+    const colors = new Set<string>();
+    for (const value of ['1', '0', '2']) {
+      await priority.selectOption(value);
+      await expect(priority).toHaveAttribute('data-option', value);
+      colors.add(await priority.evaluate((el) => getComputedStyle(el).color));
+    }
+    expect(colors.size).toBe(3);
+    const ink = await page.locator('.pct input').evaluate((el) => getComputedStyle(el).color);
+    await expect(page.locator('.pct label')).toHaveCSS('color', ink);
+    expect(ink).not.toBe(await page.locator('app-task-board').evaluate((el) => getComputedStyle(el).color));
+  });
+}

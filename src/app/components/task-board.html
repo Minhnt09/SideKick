@@ -2,13 +2,7 @@
   <div class="heading">
     <div>
       <h2>Công việc</h2>
-      <small>Đã xong {{ lists()[2].length }}/{{ tasks().length }}</small>
-    </div>
-    <div class="dates" [class.today]="date() === state.calendar.today()">
-      <button aria-label="Ngày trước" (click)="day(-1)">‹</button
-      ><span>{{ state.formattedDate(date()) }}</span
-      ><button aria-label="Ngày sau" (click)="day(1)">›</button
-      ><button aria-label="Về hôm nay" (click)="day(0)">Hôm nay</button>
+      <small>Đã xong {{ lists()[1].length }}/{{ tasks().length }}</small>
     </div>
     <button
       class="filterToggle"
@@ -37,7 +31,7 @@
     <button class="mode-switch" [class.active]="kanban()" [attr.aria-label]="kanban() ? 'Xem danh sách công việc' : 'Kanban'" (click)="switchLayout()">{{kanban() ? 'Danh sách' : 'Kanban'}}</button>
     @if (!kanban()) {
     <div class="tabs">
-      @for (name of tabs(); track $index) {
+      @for (name of tabs; track $index) {
         <button [attr.aria-pressed]="view() === $index" (click)="view.set($index)">
           <span>{{ name }}</span> <small>{{ lists()[$index].length }}</small>
         </button>
@@ -58,7 +52,7 @@
       @for (k of choices; track k) {
         <select
           [attr.aria-label]="'Lọc ' + names[k]"
-          [disabled]="k === 'stage' && view() === 2"
+          [disabled]="k === 'stage' && view() === 1"
           [value]="filters()[k]"
           #filterBox
           (change)="filter(k, filterBox.value)"
@@ -102,7 +96,13 @@
               <article draggable="true" (dragstart)="begin($event,t)" (dragend)="end()"
                 [class.moving]="moving()?.id===t.id">
                 <button class="card-title" (click)="state.open(t)">{{t.title}}</button>
-                <small [class.late]="t.due && t.due < state.calendar.today() && t.status !== 'done'">{{labels.priority[option(t,'priority')]}} · {{percent(t)}}% {{t.due ? '· '+dueLabel(t) : ''}}</small>
+                <small>
+                  <span [attr.data-priority]="option(t, 'priority')">{{ labels.priority[option(t, 'priority')] }}</span>
+                  · <span class="progress-value">{{ percent(t) }}%</span>
+                  @if (t.due) {
+                    · <span [class.late]="t.due < state.calendar.today() && t.status !== 'done'">{{ dueLabel(t) }}</span>
+                  }
+                </small>
                 <select #destination [attr.aria-label]="'Chuyển '+t.title" [disabled]="state.busy()"
                   (change)="transfer(t,+destination.value,destination)">
                   @for(label of stages;track $index){<option [value]="$index" [selected]="lane.index===$index">{{label}}</option>}
@@ -256,17 +256,6 @@
                 (keydown.escape)="note.value = t.description ?? ''; note.blur()"
               ></textarea>
             </td>
-            <td class="star">
-              @if (t.status !== 'done') {
-                <button
-                  [attr.aria-label]="'Làm ngày ' + state.formattedDate(date())"
-                  [attr.aria-pressed]="picked(t)"
-                  (click)="patch(t, { focusDay: picked(t) ? undefined : date() })"
-                >
-                  {{ picked(t) ? '★' : '☆' }}
-                </button>
-              }
-            </td>
             <td class="summary">
               @let stage = option(t, 'stage');
               @let priority = option(t, 'priority');
@@ -276,7 +265,7 @@
                 }}</span>
                 <span [attr.data-priority]="priority">⚑ {{ labels.priority[priority] }}</span>
                 @if (percent(t) && t.status !== 'done') {
-                  <span>{{ percent(t) }}%</span>
+                  <span class="progress-value">{{ percent(t) }}%</span>
                 }
                 @if (t.due) {
                   <span [class.late]="t.due < state.calendar.today() && t.status !== 'done'">

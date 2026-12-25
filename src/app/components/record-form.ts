@@ -16,8 +16,6 @@ export class RecordForm {
     else board[key] = Number(value);
     if (key === 'progress' && board.progress && board.progress < 100 && !board.stage)
       board.stage = 1;
-    if ((key === 'stage' || key === 'progress') && board.stage === 1 && !board.focusDay)
-      board.focusDay = this.state.selectedDate();
     this.state.draft.set('board', board);
   }
   deleteTask() {

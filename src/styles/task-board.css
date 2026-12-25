@@ -1,3 +1,26 @@
+app-task-board, .task-options {
+  --priority-high: #b5362c;
+  --priority-medium: #965100;
+  --priority-low: #137456;
+  --progress-fill: #3282ba;
+  --progress-ink: #196597;
+  :is(.priority [data-option="0"], [data-priority="0"]) { color: var(--priority-high); }
+  :is(.priority [data-option="1"], [data-priority="1"]) { color: var(--priority-medium); }
+  :is(.priority [data-option="2"], [data-priority="2"]) { color: var(--priority-low); }
+  :is(.pct label, .pct input, .progress-value, .form-percent input) {
+    color: var(--progress-ink);
+    font-weight: 600;
+  }
+  [data-priority] { font-weight: 600; }
+}
+:root[data-theme="dark"] :is(app-task-board, .task-options) {
+  --priority-high: #ff9688;
+  --priority-medium: #ffc265;
+  --priority-low: #69d8aa;
+  --progress-fill: #69b7ed;
+  --progress-ink: #89cdff;
+}
+
 app-task-board {
   display: block;
   min-width: 0;
@@ -27,13 +50,6 @@ app-task-board {
   .empty,
   .ops button {
     color: var(--text-secondary);
-  }
-  .heading .dates {
-    margin-left: auto;
-    font-size: 13px;
-  }
-  .dates button {
-    padding: 6px 12px;
   }
   button,
   input,
@@ -119,8 +135,7 @@ app-task-board {
   th:nth-child(1) {
     width: 3%;
   }
-  th:nth-child(2),
-  th:nth-child(9) {
+  th:nth-child(2) {
     width: 4%;
   }
   th:nth-child(3) {
@@ -196,7 +211,7 @@ app-task-board {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: var(--amber);
+    background: var(--progress-fill);
     box-shadow: 0 0 0 2px var(--paper);
   }
   .meter:active {
@@ -212,13 +227,13 @@ app-task-board {
     display: block;
     height: 6px;
     border-radius: 8px;
-    background: var(--amber);
+    background: var(--progress-fill);
   }
   .finished .meter i {
-    background: var(--positive);
+    background: var(--priority-low);
   }
   .finished .pct b {
-    color: var(--positive);
+    color: var(--priority-low);
   }
   .record {
     display: table-row;
@@ -320,31 +335,19 @@ app-task-board {
     color: var(--work);
   }
   .priority select {
-    background: transparent;
-    color: var(--text-secondary);
+    background: color-mix(in srgb, currentColor 9%, transparent);
   }
-  .priority [data-option='2'] {
-    color: var(--positive);
-  }
-  .priority [data-option='0'],
-  .late {
-    color: var(--negative);
-  }
-  .priority [data-option='1'] {
-    color: var(--amber-ink);
-  }
+  .late { color: var(--negative); }
   option {
     background: var(--paper);
     color: var(--text-primary);
   }
-  .check button,
-  .star button {
+  .check button {
     font-size: 22px;
     padding: 2px;
     width: 100%;
     color: var(--text-secondary);
   }
-  .star button[aria-pressed='true'],
   form button {
     color: var(--amber-ink);
   }
@@ -405,13 +408,6 @@ app-task-board {
       padding: 6px 10px;
       border-radius: 12px;
     }
-    .heading .dates {
-      order: 3;
-      width: 100%;
-    }
-    .dates button:last-child {
-      margin-left: auto;
-    }
     .toolbar {
       margin-bottom: 0;
     }
@@ -459,7 +455,7 @@ app-task-board {
       background: var(--amber-tint);
       color: var(--amber-ink);
     }
-    section:not(.filterOpen) :is(.heading .dates.today, .filters) {
+    section:not(.filterOpen) .filters {
       display: none;
     }
     .filterOpen .mobileSort {
@@ -499,16 +495,16 @@ app-task-board {
       gap: 0;
       grid-template-columns: 40px 1fr 1fr 1fr 44px;
       grid-template-areas:
-        'check title title title star'
-        '. summary summary summary more';
+        'check title title title more'
+        '. summary summary summary summary';
       align-items: center;
       border-bottom: 1px solid var(--divider);
       padding: 5px 0;
     }
     .expanded {
       grid-template-areas:
-        'check title title title star'
-        'priority priority stage due more'
+        'check title title title more'
+        'priority priority stage due due'
         '. pct pct pct pct'
         'memo memo memo memo memo'
         'ops ops ops ops ops';
@@ -560,9 +556,6 @@ app-task-board {
       text-decoration: line-through;
       color: var(--text-secondary);
     }
-    .star {
-      grid-area: star;
-    }
     .more {
       grid-area: more;
       display: block;
@@ -603,15 +596,6 @@ app-task-board {
       color: var(--wait);
     }
     [data-stage='3'] { color: var(--positive); }
-    [data-priority='2'] {
-      color: var(--text-secondary);
-    }
-    [data-priority='1'] {
-      color: var(--amber-ink);
-    }
-    [data-priority='0'] {
-      color: var(--negative);
-    }
     .priority {
       grid-area: priority;
     }

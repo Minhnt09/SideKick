@@ -152,3 +152,27 @@ test('giữ chuột sát mép trên cuộn tới 06:00 rồi dừng mà vẫn th
   await page.mouse.up();
   await expect(page.locator('.task-time')).toHaveText('06:00–07:00');
 });
+
+test('Rê nhẹ khi bấm vẫn mở việc, không đổi giờ', async ({ page }) => {
+  await create(page);
+  await drag(page, '.task-open', 1, 6);
+  await expect(page.getByRole('dialog', { name: 'Sửa việc' })).toBeVisible();
+  await expect(page.getByLabel('Giờ bắt đầu')).toHaveValue('07:00');
+  await expect(page.getByLabel('Giờ kết thúc')).toHaveValue('09:00');
+});
+
+test('Chỉ kéo tay cầm mới đổi thời lượng, bấm hụt không mở form', async ({ page }) => {
+  await create(page);
+  await page.locator('.move-handle').click();
+  await drag(page, '.resize-handle', 12, 2);
+  await expect(page.locator('.planner-dialog')).toHaveCount(0);
+  const box = (await page.locator('.task-open').boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height - 3;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 12, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('.task-time')).toHaveText('07:15–09:15');
+  await expect(page.locator('.planner-dialog')).toHaveCount(0);
+});
